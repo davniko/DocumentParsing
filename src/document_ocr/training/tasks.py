@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
 
 from document_ocr.hashing import canonical_json_bytes, sha256_bytes
 from document_ocr.label_schemas.bill_of_lading import BillOfLadingLabel
+from document_ocr.label_schemas.bill_of_lading_r32 import BillOfLadingR32DirectTarget
 from document_ocr.label_schemas.bill_of_lading_v3 import (
     BillOfLadingRelationExplicitLabel,
     CategoryToken,
@@ -28,7 +29,8 @@ from document_ocr.training.config import TrainingConfig, resolve_config_path
 Canonicalizer = Callable[[dict[str, Any]], dict[str, Any]]
 Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 _V7_DIRECT_TASK = "bill_of_lading_extraction_v7_reduced_direct"
-_V7_REDUCED_TASKS = {"bill_of_lading_extraction_v7_reduced", _V7_DIRECT_TASK}
+_R32_DIRECT_TASK = "bill_of_lading_extraction_r32_reduced_direct"
+_V7_REDUCED_TASKS = {"bill_of_lading_extraction_v7_reduced", _V7_DIRECT_TASK, _R32_DIRECT_TASK}
 _V7_TASKS = {"bill_of_lading_extraction_v7", *_V7_REDUCED_TASKS}
 _MPCI_ALIGNED_TASKS = {"bill_of_lading_mpci_aligned_v6", *_V7_TASKS}
 _V7_REDUCED_FIELDS = {
@@ -53,6 +55,7 @@ class RelationExplicitTaskConstraints(BaseModel):
         "bill_of_lading_extraction_v7",
         "bill_of_lading_extraction_v7_reduced",
         "bill_of_lading_extraction_v7_reduced_direct",
+        "bill_of_lading_extraction_r32_reduced_direct",
     ]
     basePromptSchemaSha256: Sha256
     targetSchemaSha256: Sha256
@@ -426,10 +429,9 @@ def _validate_reduced_v7_fields(patch: dict[str, Any]) -> None:
 
 def _canonicalize_bill_of_lading_extraction_v7_reduced_direct(
     value: dict[str, Any],
+    model: type[BillOfLadingExtractionV7DirectTarget] = BillOfLadingExtractionV7DirectTarget,
 ) -> dict[str, Any]:
-    label = BillOfLadingExtractionV7DirectTarget.model_validate_json(
-        canonical_json(value), strict=True
-    )
+    label = model.model_validate_json(canonical_json(value), strict=True)
     canonical = label.canonical_target()
     if canonical != value:
         raise ValueError("target differs from the task schema's canonical sparse representation")
@@ -477,6 +479,14 @@ _TASKS = {
         name=_V7_DIRECT_TASK,
         canonicalizer=_canonicalize_bill_of_lading_extraction_v7_reduced_direct,
         target_model=BillOfLadingExtractionV7DirectTarget,
+        document_field=None,
+    ),
+    _R32_DIRECT_TASK: TrainingTask(
+        name=_R32_DIRECT_TASK,
+        canonicalizer=lambda value: _canonicalize_bill_of_lading_extraction_v7_reduced_direct(
+            value, BillOfLadingR32DirectTarget
+        ),
+        target_model=BillOfLadingR32DirectTarget,
         document_field=None,
     ),
 }

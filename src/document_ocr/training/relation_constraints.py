@@ -115,6 +115,7 @@ def _source_tokens(
                 "bill_of_lading_extraction_v7",
                 "bill_of_lading_extraction_v7_reduced",
                 "bill_of_lading_extraction_v7_reduced_direct",
+                "bill_of_lading_extraction_r32_reduced_direct",
             }
             else patch.get("cargoPackages", [])
         )
@@ -130,6 +131,7 @@ def _source_tokens(
                 "bill_of_lading_extraction_v7",
                 "bill_of_lading_extraction_v7_reduced",
                 "bill_of_lading_extraction_v7_reduced_direct",
+                "bill_of_lading_extraction_r32_reduced_direct",
             }
             else "containers"
         )

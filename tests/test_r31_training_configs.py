@@ -102,3 +102,27 @@ def test_r31_offline_pod_deployment_only_changes_storage_and_model_access():
     deployed = load_training_config(ROOT / 'configs/training/deployment/r31_runpod_offline.yaml')
     assert deployed.model_dump(mode='json') == expected
     assert not Path(deployed.dataset.preprocessing.cache_dir).is_absolute()
+
+
+@pytest.mark.parametrize("hardware,micro,accumulation", [("local", 1, 48), ("runpod", 4, 12)])
+def test_full_smoothing_is_a_fresh_run_of_the_matched_r31_experiment(hardware, micro, accumulation):
+    deployment = ROOT / "configs/training/deployment"
+    fork = load_training_config(deployment / f"r31_e5_smooth001_{hardware}_offline.yaml")
+    fresh = load_training_config(deployment / f"r31_e10_smooth001_{hardware}_offline.yaml")
+    expected = fork.model_dump(mode="json")
+    expected["run"]["run_id"] = f"r31-r64-{hardware}-e10-smooth001-v1"
+    expected["checkpoint"]["fork_from_checkpoint"] = None
+    tags = expected["logging"]["mlflow"]["tags"]
+    tags["training_objective"] = tags.pop("objective_after_epoch_5")
+    tags["objective_start"] = "first-update"
+    del tags["parent_run"], tags["parent_step"]
+    assert fresh.model_dump(mode="json") == expected
+    assert fresh.checkpoint.resume_from_checkpoint is fresh.logging.mlflow.resume_run_id is None
+    assert fresh.peft.init_lora_weights == "eva"
+    assert (fresh.optimization.label_smoothing_factor, fresh.optimization.focal_gamma) == (.01, 0.)
+    assert fresh.checkpoint.metric_for_best_model == "extraction_composite_f1"
+    assert (fresh.optimization.per_device_train_batch_size, fresh.optimization.gradient_accumulation_steps) == (micro, accumulation)
+    records = sum(s.records for s in fresh.dataset.splits.train)
+    per_epoch = ceil(ceil(records / micro) / accumulation)
+    assert records == 10750 and per_epoch * fresh.optimization.num_train_epochs == 2240
+    assert fresh.checkpoint.steps == fresh.evaluation.steps == 560

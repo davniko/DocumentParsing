@@ -77,9 +77,9 @@ def validate(pages: tuple[PaddlePage, ...]) -> None:
                 raise ValueError("region outside page or empty rectangle")
 
 
-def serialize(
+def serialize_pages(
     pages: tuple[PaddlePage, ...], *, geometry: Literal["centroid", "bbox", "none"] = "centroid"
-) -> str:
+) -> list[str]:
     """Round only at serialization, in a normalized 0..1000 page frame.
 
     Native region order is authoritative; sorting flattened text into semantic blocks
@@ -105,7 +105,13 @@ def serialize(
             suffix = "" if geometry == "none" else " || " + ",".join(str(round(v)) for v in values)
             lines.append(region.text + suffix)
         output.append(f"--- PAGE {page.index + 1} ---\n" + "\n".join(lines))
-    return "\n\n".join(output)
+    return output
+
+
+def serialize(
+    pages: tuple[PaddlePage, ...], *, geometry: Literal["centroid", "bbox", "none"] = "centroid"
+) -> str:
+    return "\n\n".join(serialize_pages(pages, geometry=geometry))
 
 
 def fingerprint(pages: tuple[PaddlePage, ...]) -> str:

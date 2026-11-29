@@ -1384,12 +1384,20 @@ class IndependentCampaign(Campaign):
         actors = resolve_reviewed_distinct_actors(
             blueprint, self.distinct_actor_reviews.for_document(blueprint.document_id)
         )
-        return strengthen_presentation_request(
+        request = strengthen_presentation_request(
             request,
             locality_assemblies=localities,
             distinct_actors=actors,
             regime=self.requests[f"{blueprint.document_id}:{scenario.variant}"]["regime"],
         )
+        contrast = self.config.get("party_boundary_contrasts", {}).get(
+            f"{blueprint.document_id}:{scenario.variant}"
+        )
+        if contrast is not None:
+            from document_ocr.synthesis.party_boundary_contrast import BoundaryContrast
+
+            request = BoundaryContrast.model_validate(contrast).steer(request)
+        return request
 
     def _check_independent_wording_values(
         self,

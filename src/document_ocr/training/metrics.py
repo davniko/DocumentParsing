@@ -525,6 +525,9 @@ def structured_metrics(
                 "category_value_precision": category_precision,
                 "category_value_recall": category_recall,
                 "category_value_f1": category_f1,
+                "extraction_composite_f1": (
+                    metrics["field_value_f1"] + relation_f1 + category_f1
+                ) / 3,
                 "category_value_accuracy": category_accuracy,
                 "category_value_exact_match": sum(
                     row.predicted_category_values == row.reference_category_values

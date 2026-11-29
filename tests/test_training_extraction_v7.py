@@ -66,6 +66,9 @@ def test_full_postal_contract_and_relation_metrics_round_trip(task_name: str) ->
     scores, _ = structured_metrics([canonical_json(changed)], [wire], task)
     assert scores["cargo_relation_f1"] < 1
     assert scores["category_value_f1"] == 1
+    assert scores["extraction_composite_f1"] == pytest.approx(sum(
+        scores[key] for key in ("field_value_f1", "cargo_relation_f1", "category_value_f1")
+    ) / 3)
 
 
 @pytest.mark.parametrize("field", ["address", "city"])

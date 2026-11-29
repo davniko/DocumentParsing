@@ -1,13 +1,15 @@
 # MPCI extraction: run results and next experiments
 
-Updated: 2026-11-08. This is the consolidated results ledger for **eighteen completed runs**, now including **R/R30 rank96**, compared with **Q/R30 rank64** on Paddle-only inputs, 9,400 synthetic +600 anonymized real and RunPod effective batch48; P/R28; the same-data **O/R27 rank64 versus N/R27 rank48** comparison; synthetic-only **L/R22** and restored-real **M/R23**. Keep this document as the entry point rather than reconstructing the experiment history from artifact directories.
+**Latest completed experiment — 2026-11-29:** R32 rank 64, 1% smoothing throughout. Best **and** final checkpoint **2400 (epoch 10)**: **93.424%** equal-weight composite, **95.708%** cargo relation F1, **58/60** JSON, **53/60** schema-valid. R31 full-smoothing 1680 still leads on all-document composite (**93.877%** after aligning HS spelling; **93.865%** on its historical contract). R32 leads on all three F1s on the 58 documents both parse. See [the completed R32 audit](#r32-smoothing-results) and [the previous R31 comparison](#r31-full-smoothing-results).
+
+Historical overview through 2026-11-08: the ledger at that point covered **eighteen completed runs**, now including **R/R30 rank96**, compared with **Q/R30 rank64** on Paddle-only inputs, 9,400 synthetic +600 anonymized real and RunPod effective batch48; P/R28; the same-data **O/R27 rank64 versus N/R27 rank48** comparison; synthetic-only **L/R22** and restored-real **M/R23**. Keep this document as the entry point rather than reconstructing the experiment history from artifact directories.
 
 **Default for subsequent experiments: LoRA rank64**, explicitly accepted by the
 user after the native terminal checkpoint comparison. Historical rank48 configs
 and completed-run exports are not rewritten. The contained R28 sampling follow-up
 is documented in [its report](analysis/r28-donor-independent-followup-20261018/REPORT.md).
 
-**Current result:** **R/R30 rank96 checkpoint1566, epoch7.4944, is preferred for this run**: field F1/accuracy **0.910305/0.879665**, relation F1/accuracy **0.937500/0.882353**, category F1 **0.925865**, JSON60/60, schema53/60. Selected evaluation repeats exactly and all504 export tensors match1566. Terminal2090 has field F1 **0.903769**, the same aggregate relation F1, higher category F1 **0.931092**, but two new malformed outputs. Against Q/rank64 best, common-gold field F1 improves **0.902568→0.910305**;41 of44 net additional correct fields come from two previously malformed outputs. On actual-container documents, relation F1 is **0.948936→0.949367**; new false relationships in no-container documents explain the overall relation loss. Five training targets and two validation party-boundary targets changed before this run; inputs changed in only one synthetic record, not validation. Full archival and local MLflow import are verified. See [section32](#32-rr30-rank96-completed-runpod-run) and the [detailed audit](analysis/r30-rank96-results-20261108/REPORT.md). Rank64 remains the agreed default pending a separate decision; this audit does not change configs or releases.
+**Historical R30 rank-96 result:** **R/R30 rank96 checkpoint1566, epoch7.4944, is preferred for this run**: field F1/accuracy **0.910305/0.879665**, relation F1/accuracy **0.937500/0.882353**, category F1 **0.925865**, JSON60/60, schema53/60. Selected evaluation repeats exactly and all504 export tensors match1566. Terminal2090 has field F1 **0.903769**, the same aggregate relation F1, higher category F1 **0.931092**, but two new malformed outputs. Against Q/rank64 best, common-gold field F1 improves **0.902568→0.910305**;41 of44 net additional correct fields come from two previously malformed outputs. On actual-container documents, relation F1 is **0.948936→0.949367**; new false relationships in no-container documents explain the overall relation loss. Five training targets and two validation party-boundary targets changed before this run; inputs changed in only one synthetic record, not validation. Full archival and local MLflow import are verified. See [section32](#32-rr30-rank96-completed-runpod-run) and the [detailed audit](analysis/r30-rank96-results-20261108/REPORT.md). Rank64 remains the agreed default pending a separate decision; this audit does not change configs or releases.
 
 **Previous Paddle-only result:** **Q/R30's selected checkpoint1044, approximately epoch5, remains preferred within the rank64 run**, with field F1/accuracy **0.902204/0.865176**, relation F1/accuracy **0.948936/0.902834**, JSON58/60 and schema55/60. Its two saved evaluations agree byte-for-byte, and all504 exported adapter tensors match1044. Terminal2090 is weaker on native field/relations (0.895197/0.889344 F1), despite better descriptions and whole-document exact9/60. Relative to R28,56/60 validation targets changed and effective batch32→48; this was not a pure OCR ablation. See [section31](#31-qr30-completed-paddle-only-runpod-run) and its [full audit](analysis/r30-training-results-20261108/REPORT.md).
 
@@ -5224,3 +5226,1204 @@ allocation negatives, strict identifier copying and package aggregation remain
 separate priorities. Do not call the new boundary cohort a demonstrated success,
 or the overall result a rank64/rank96 capacity conclusion. No follow-up training,
 dataset modifications or publication were performed by this audit.
+
+## 39. R31 epoch-5 objective forks (2026-11-25)
+
+These are **late switches**, not tests from initialization. Both start at the original
+rank-64 RunPod checkpoint 1120, keep the full ScheduleFree, scheduler and RNG state,
+and continue at effective batch 48 to step 2240. Neither recalibrates EVA or updates
+the R31 data. Select between the two post-switch checkpoints by the arithmetic mean
+of the three corpus F1s (field value, cargo relation and category value). Compare
+against the original CE scores at **the same steps**:
+
+| Epoch | Step | Original CE eval_loss | Original equal-weight F1 |
+| --- | ---: | ---: | ---: |
+| 5 (shared starting point) | 1120 | 0.05360987 | 89.9569% |
+| 7.5 | 1680 | 0.06290329 | 92.5597% |
+| 10 | 2240 | 0.06682047 | 92.4889% |
+
+On the provisioned 96-GB R31 pod with the updated checkout in `/opt/DocumentParsing`,
+the same local model/cache and MLflow listening on port 5003, run one at a time:
+
+```bash
+cd /opt/DocumentParsing
+bash scripts/training/run_r31_runpod.sh smooth001
+# After completion:
+bash scripts/training/run_r31_runpod.sh mar1
+```
+
+The persistent output root is `/workspace/DocumentParsing/artifacts/kie-training/`.
+Each arm creates a new directory named `r31-r64-runpod-e5-<arm>-v1` and a **new**
+MLflow run. On a fresh pod, provide the completed parent's `manifest.json`,
+`resolved-config.json`, `environment.json`, `dataset-report.json`, `prompt.txt`,
+`eva-initialization.json` and `checkpoints/checkpoint-1120/` under its original run
+directory there. The exported Hugging Face adapter alone cannot resume training.
+Fork startup authenticates the parent manifest and required files, checks the
+model/package versions, dataset and config, and records the new lineage. The
+imported state lives under `fork-origin/`, outside child checkpoint selection.
+Rerunning a launch cannot overwrite a child. To resume an interrupted child that
+has saved a checkpoint, retain its original fork config and specify **that child's**
+`checkpoint.resume_from_checkpoint` and `logging.mlflow.resume_run_id`.
+
+With either switch, evaluation calls native unsmoothed CE, with the original
+Trainer aggregation and greedy generation. Only **training** changes:
+`smooth001` uses uniform vocabulary label smoothing (epsilon 0.01); `mar1` uses
+`(1 - exp(-CE)) * CE` per non-padding gold token, differentiating through the
+weight. They are mutually exclusive. Training losses across these objectives
+are not on the same scale. Inspect generated composite, its three components,
+JSON/schema validity, and raw validation CE together.
+
+The pinned Trainer's ordinary resume recreated persistent workers using the same
+CPU RNG that draws the grouped training permutation. A small no-change CE control
+therefore saw different rows after a native restart. The fork gives replacement
+workers their own seed and records the actual grouped permutation in mid-epoch child
+checkpoints. On a tiny named-PEFT/ScheduleFree run with dropout, the corrected CE
+fork reproduced the uninterrupted suffix **in order and bit-for-bit in adapter
+tensors**. Both objective arms saw that same suffix; a separate mid-epoch restart
+also reproduced the MAR arm's terminal tensors. This tests the continuation path;
+it is not a claim that different production GPUs/kernels are bit-deterministic.
+
+A forward/backward timing probe on the actual R31 adapter and one training record
+(2,393 input, 640 target tokens) measured medians of **415 ms CE, 410 ms MAR,
+403 ms smoothing**, with **3,644 MiB** peak allocated in each arm. The timing
+ranges overlap. This is a single-record kernel-path check, not RunPod throughput
+or a forecast of extraction scores.
+
+Verification: both deployment YAMLs pass CLI validation and independently stage
+the archived epoch-5 state. The training test suite passed 274 checks; its two
+failures also reproduce on the unmodified revision (R27 rank-48/64 resume config
+comparison and R27's historical target-schema SHA). Neither check concerns an
+R31 fork. No full experimental run was started.
+
+### Local epoch-5 forks and R32 input-length audit (2026-11-26)
+
+The native RTX 4090 deployment configs are
+[`smooth001`](../configs/training/deployment/r31_e5_smooth001_local_offline.yaml)
+and [`mar1`](../configs/training/deployment/r31_e5_mar1_local_offline.yaml).
+The complete parent remains read-only. Child names are
+`r31-r64-local-e5-smooth001-v1` and `r31-r64-local-e5-mar1-v1`,
+under `artifacts/kie-training/`, each with a fresh MLflow run. Use the host
+endpoint of the existing local tracking service, not the RunPod port or Docker DNS:
+
+```bash
+cd /mnt/d/projects/documentparsing
+export UV_PROJECT_ENVIRONMENT="$HOME/.local/share/venvs/documentparsing-train"
+docker compose --profile training up -d mlflow-server
+uv run --no-sync document-kie-train train --config configs/training/deployment/r31_e5_smooth001_local_offline.yaml --project-root "$PWD"
+# After the first finishes:
+uv run --no-sync document-kie-train train --config configs/training/deployment/r31_e5_mar1_local_offline.yaml --project-root "$PWD"
+```
+
+The native environment above was installed with `uv sync --frozen --no-dev --group train`
+and passed `uv pip check`. For direct invocation without uv, use
+`"$UV_PROJECT_ENVIRONMENT/bin/document-kie-train"` instead of
+`uv run --no-sync document-kie-train`. Both actual fork configs passed native
+model/data/environment and parent-state verification using temporary destinations.
+The full 10,750/60 dataset was tokenized locally. No training or tracking run was started.
+The only batching change is **4 × 12 → 1 × 48**. Exactly the same records form each
+optimizer update; the last update of an epoch still has 46 records. The smaller
+microbatch changes padding, dropout and floating-point execution, so **compare the
+two local arms head-to-head**, not as bit-exact replays of the RunPod trajectory.
+
+Separate CUDA fit controls on that 4090 loaded the 504-parameter-set optimizer
+state. Successful forward/backward passes (no optimizer step) with each loss
+peaked at about 5.7 GiB on the longest encoder input and 11.5 GiB on the
+longest target. These are individual training microbatches, not a bound on all
+generation or on other applications' VRAM use.
+
+**Separate R32 feasibility probe; neither R31 fork clips its inputs.** The current
+OCR corpus was selected as whole 1–5-page PDFs, not first-five-page extracts.
+Of 2,175 candidates, 133 were flagged outside that range (21 also had a published
+curation exclusion); 1,918 PDFs / 3,717 pages were admitted. The trainer has no
+five-page rule: a short six-page fixture survived tokenization intact. Its R31
+19,200-token *document* limit is `source_overflow: error`, not a filter.
+A separate 5,500-token *target* ceiling filters whole overlong training records
+and errors on held-out records; neither limit removed any R31 examples.
+
+Measured with the pinned R31 tokenizer, native region order and centroid strings.
+The candidate page budget counts the actual numbered page header, all retained
+region text and coordinates, and one standalone BOS. Clip only complete
+trailing regions of that page, keep later pages, rejoin and tokenize the whole
+document (only one actual document BOS). This tests a specified policy; it is
+not yet a parity certificate for a separate inference-server implementation.
+
+| R31 split | Documents | Pages | Max page tokens | Max document tokens | Documents/pages affected at 6,144 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Synthetic training | 10,150 | 19,539 | 8,574 | 11,229 | 211 |
+| Anonymized real training | 600 | 1,160 | 8,272 | 10,630 | 15 |
+| Real validation | 60 | 111 | 4,081 | 8,653 | 0 |
+
+All R31 records are 1–4 pages. On 226 pages (all page 2 or 3) the cap removes
+13,180 complete regions, or 358,273 encoder tokens across the documents (about
+0.92% of the corpus). The 211 synthetic tails are legal boilerplate, repeated
+within nine parent families. Fourteen real tails are legal conditions. One real
+rider contains largely unreadable OCR; none of its removed strings establishes
+a labeled equipment/allocation fact. Five automated lost-literal flags were
+false matches (US carriage law vs shipper USA; numbered clauses vs retained
+quantity expressions such as `16PK`). No unique gold witness was found to be
+lost on the affected records. The unmodified trainer successfully tokenized
+all 226 bounded inputs with identical target IDs. This is not blanket approval
+to cut the tail of a new cargo, DG or equipment table.
+
+The wider source pool is a separate, overlapping sample: 44 of 1,918 original
+documents have 45 over-budget pages; eight documents have five pages. One
+four-page original exceeds 19,200 tokens (19,703); its two 8,201-token pages
+bring it down to 15,521 after page caps. None then exceeds 19,200. Wider-pool
+counts describe text lengths, not a gold-label safety audit.
+
+For R32, generate an audited bounded text view (for example
+`positionedText6144`), select it through the existing `dataset.fields.input_text`,
+and retain full native OCR and geometry as evidence. Match exact cutoff fixtures
+with serving first. Pin the new shard hashes; review lost evidence before
+retaining targets, especially on cargo-bearing continuations. Add independent
+long legal *and* cargo test cases: the current 60 validation documents cannot
+measure this intervention. Don't silently discard later pages or solve total
+overflow by truncating through a region. See the local
+[R31 measurements](analysis/r32-page-limit-probe-20261126/coverage.json),
+[tail adjudications](analysis/r32-page-limit-probe-20261126/tail-adjudications.json),
+[training-path replay](analysis/r32-page-limit-probe-20261126/replay.py) and
+[wider-source probe](analysis/r32-page-limit-probe-20261126/wider.py).
+
+**Implemented, opt-in R32 preparation (no R31 training changes).** The
+[preparation guide and serving parity vector](kie-r32-paddle-page-budget.md)
+describe the review/build commands and release pins. An independent replay
+of all 10,810 records / 20,810 pages matched every prior affected document,
+native cutoff index and retained token count: 12,271 synthetic and 909 real
+training regions removed; zero validation changes. A scratch build preserved
+all other JSON fields on every row. The actual training reader accepted all
+10,810 records using the new view and per-record digests; paired training
+tokenization preserved target IDs and verified encoder lengths on every one
+of the 226 changed inputs plus three unchanged controls. Full plan/build took
+57/64 s respectively on local CPU (peak RSS 526/525 MiB, eight tokenizer
+threads). On 20 overflowing real/synthetic pages, cut selection alone took
+0.18–0.21 s versus 0.55–0.57 s for the probe's prefix binary search, with
+identical boundaries. No dataset release, live inference change, or training
+was performed; a new corpus needs its own approval.
+
+The equal-weight checkpoint criterion is already emitted by `structured_metrics`
+and selected via `checkpoint.metric_for_best_model: extraction_composite_f1`
+and `greater_is_better: true`. No selection change is required. Different
+weight ratios are not presently a YAML parameter. Selection matters: on
+the original R31 receipts equal weighting selects step 1680 (92.5597% vs
+92.4889% at step 2240); 50/25/25 selects 2240 (92.0401% vs 92.0137% at 1680).
+
+## 40. R31 rank 64: 1% label smoothing from epoch 5 — 2026-11-26
+
+**Prefer the smoothing fork's step 2240 (epoch 10) for overall R31 extraction.**
+It is both the terminal checkpoint and the selected best, with **93.5649%** on
+the equal average of field, cargo-relation and category F1. This is the highest
+observed composite, field F1 and category F1 in the 94 evaluation entries
+across 23 completed local archives reporting all three F1s. It is not a new
+relation-F1, schema-validity or whole-document exact-match record.
+
+### Controlled comparison: same 60 documents, same references and greedy decoding
+
+Percentages except loss (ordinary, **unsmoothed** teacher-forced NLL) and counts.
+Use the same three-F1 formula retrospectively, regardless of the selection rule
+configured at the time. The epoch-5 row is the common checkpoint, not a
+smoothing evaluation.
+
+| Objective | Epoch / step | Loss ↓ | Field F1 | Relation F1 | Category F1 | Composite | Field accuracy | JSON / schema valid |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| CE, common start | 5 / 1120 | .053610 | 89.231 | 91.868 | 88.772 | 89.957 | 84.843 | 58 / 53 |
+| CE | 7.5 / 1680 | .062903 | 90.376 | 93.501 | 93.802 | 92.560 | 86.979 | 58 / 54 |
+| 1% smoothing | 7.5 / 1680 | .057146 | 90.531 | 93.043 | 90.501 | 91.359 | 86.997 | 59 / 54 |
+| CE | 10 / 2240 | .066820 | 90.694 | 93.305 | 93.467 | 92.489 | 87.338 | 59 / 53 |
+| **1% smoothing** | **10 / 2240** | **.060973** | **91.857** | **93.474** | **95.364** | **93.565** | **89.523** | **60 / 54** |
+
+Epoch 7.5 was **not** a uniform win: smoothing reduced loss by 9.15% versus CE
+but lost 1.201 composite points, mainly from categories (262/297 correct vs
+280/297). At epoch 10 it reduced loss by 8.75% and gained **1.076 composite
+points over same-step CE**, or **1.005 over CE's strongest composite** at 1680.
+From 7.5 to 10, smoothed NLL still rose .003827 while smoothed composite gained
+2.206 points. Smoothing shifted late NLL down; it didn't eliminate the divergence
+between NLL and generated extraction. The initial training-norm spike subsided:
+median logged pre-clip gradient norm was 0.98 in the first half of the fork and
+0.41 in the second (max 14.08 and 2.70). Training loss uses a different objective
+and should not be compared to ordinary CE as if both had the same zero point.
+
+### Why loss improved: separately measured on the saved adapters
+
+Fresh BF16 teacher-forced forwards on the two smoothing checkpoints, same
+36,960 gold positions/EOS, reference prefixes, padding, document order and
+two-document batches as the parent probe. The independently calculated pair
+means reproduced both logged smoothing losses within 1e-7 nats. These are
+next-token decisions given correct history, **not** free-running prediction counts.
+
+| Epoch | Wrong top-1 tokens, CE → smooth | Wrong at ≥99% confidence | Mean confidence when wrong | Mean gold-token NLL when wrong |
+|---|---:|---:|---:|---:|
+| 7.5 | 294 → 303 | 143 → 44 | 87.05% → 79.35% | 8.03 → 5.75 |
+| 10 | 302 → 291 | 151 → 50 | 87.16% → 80.05% | 8.34 → 6.35 |
+
+The reduction is not just a different mix of errors. At epoch 10, the 218
+positions **both** systems got wrong went from mean NLL 9.84 to 7.28. Of the
+positions that switched, smoothing corrected 84 and lost 73. Correct-token
+predictions also softened (99.90% → 98.88% mean top confidence; correct-token
+NLL .00127 → .01175). Reducing the penalty on very confident mistakes more than
+offset that cost. At epoch 7.5 this lowered NLL **despite nine more** wrong
+top-1 tokens. Evidence for fewer overconfident mistakes, not proof that every
+output probability is calibrated or that every generated field improved.
+
+### Where the terminal extraction gains came from
+
+All counts below compare CE 2240 → smoothing 2240 unless indicated. Official
+scoring retains malformed and schema-invalid outputs; parseable predictions
+can legitimately earn partial field credit.
+
+- **Field gain was mostly recall:** 2,490 → 2,555 correct of 2,777 reference
+  values; recall 89.67% → 92.01%, precision 91.75% → 91.71%. Correct field
+  counts improved in 23 documents, declined in 13 and tied in 24. Field
+  accuracy rose 2.186 points; combined extraction-fact F1 rose 90.37% → 91.65%.
+- **Parse recovery matters, but isn't the whole gain.** The CE-malformed
+  `45ed05eb` now contributes 32 correct fields. On the 59 documents both
+  parsed, 2,490 → 2,523 fields were correct; field F1 91.343% → 91.929%,
+  category 93.939% → 95.318%, relations 93.697% → 93.418%, and composite
+  still gained 0.562 points. On the 50 schema-valid for both, composite gained
+  0.842 points (a selected subset, not a substitute for all 60).
+- **Copying and party boundaries:** case-insensitive exact names 168 → 173/197,
+  addresses 141 → 145/189, descriptions 44 → 47/60. With strict printed case the
+  counts were 168 → 173, 140 → 144 and 44 → 47. Phones 108 → 117/134, country
+  values 258 → 266/272, equipment identifiers 116 → 120/122 and seals
+  120 → 123/127. Of 14 shared-line name/address roles, both fields were right
+  on **5 → 8** (uncued 5 → 8/12; explicitly cued 0 → 0/2). Only two distinct
+  documents account for the three recovered roles: `9f97c8ed` keeps
+  `PRODUCTION` in the consignee and repeated notify name, and `6fa0b967`
+  keeps `MSC SOKHNA` in the delivery agent's name. Separate-line pairs
+  **126 → 125/167**. Promising on the difficult subset, not a solved boundary task.
+- **Categories:** 279 → 288 correct of 297, with 300 → 307 predictions.
+  The nine additional correct facts comprise four equipment sizes, four types
+  and the sole DG packing group. Package types remained **56/61 correct**, with
+  two more predicted (63 → 65). On `5d6b477c` the model still lists portions
+  rather than the two shipment totals: five package rows under CE, six under
+  smoothing. At smoothing epoch 7.5, a malformed six-container `891555b9`
+  lost the entire output; the terminal parse recovered 13 category facts there,
+  but still supplied unsupported per-container quantities.
+- **Relations:** 223/240 predicted → 222/237 predicted (238 gold). Precision
+  increased, recall decreased: correct container membership stayed 116/122,
+  correct ID–quantity pairs went 107 → 106/116. Entire relation sets exact
+  **51 → 55/60**, but errors became more concentrated. `13ea92fa` improved
+  from five to **all seven** correct container/quantity pairs; `5cabcd4b`
+  regressed from **ten to five** correct pairs. On the latter the smoothed
+  model output ten inventory rows, only nine correct distinct IDs, and six
+  placement rows. The failure was not a length cap: every generation reached
+  EOS, and the maximum was 1,333 of 3,329 tokens.
+- **Remaining validity:** all 60 parse, 54 validate; strict whole-document exact
+  **6 → 5/60**. The six terminal schema failures involve malformed/non-ID equipment
+  identifiers, a duplicate identifier, duplicate HS values, zero volume, or
+  out-of-vocabulary `PACKAGE_CARGO`. No repair or constrained decoding has
+  been credited to these results.
+
+### Historical context, uncertainty, and next comparison
+
+Best **native** equal-weight composite for each recent completed run (not
+necessarily its published best-by-field checkpoint):
+
+| Run | Step | Composite | Field F1 | Relation F1 | Category F1 |
+|---|---:|---:|---:|---:|---:|
+| R27 rank 48 | 2348 | 91.593 | 89.254 | 95.692 | 89.834 |
+| R27 rank 64 | 2350 | 92.153 | 89.909 | **97.065** | 89.483 |
+| R28 rank 64 | 3128 | 92.337 | 90.218 | 93.736 | 93.058 |
+| R30 rank 64 | 1044 | 92.108 | 90.220 | 94.894 | 91.211 |
+| R30 rank 96 | 1566 | 92.456 | 91.031 | 93.750 | 92.587 |
+| R31 rank 64 CE | 1680 | 92.560 | 90.376 | 93.501 | 93.802 |
+| **R31 rank 64, 1% smoothing after epoch 5** | **2240** | **93.565** | **91.857** | **93.474** | **95.364** |
+
+Lowest NLL near epoch 7.5 in this inventory: yes. Lowest terminal NLL: **not
+quite**. R30 rank 64 ended at **.060951** (and .060907 just before terminal);
+smoothing ended at **.060973**. Earlier checkpoints have lower NLL again.
+Historical rankings use each run's own input and gold: R27/R28 precede Paddle,
+and R30/R31 have target-policy revisions. On common R31 gold the prior R30
+best composites were 92.120% (rank 64) and 92.456% (rank 96).
+
+These are 60 repeatedly evaluated validation documents and a single training
+trajectory. A paired 20,000-draw document bootstrap put the terminal composite
+delta versus CE 2240 at **+1.076 pp, 95% interval −1.80 to +4.08**; versus
+CE 1680, **+1.005 pp, −1.95 to +4.24**. Intervals describe document variability,
+not seed variance or correction for checkpoint selection. The fork restored
+checkpoint 1120 including ScheduleFree state, but the local 4090 used
+1 × 48 rather than the parent's RunPod 4 × 12. Prefer smoothing 2240 as the
+current candidate; keep CE for comparison. Run the already configured local
+MAR fork from the same epoch-5 state, using the same three-F1 criterion and
+raw NLL/overconfident-error checks. A local CE replay or an independent panel
+would strengthen attribution. This does **not** test smoothing from initialization.
+
+**Verification:** complete manifest, all 48 artifact hashes/sizes and all
+configured data pins checked; the selected adapter file (504 tensors) and
+validation prediction export matched checkpoint 2240 byte-for-byte. Replayed
+the two fork and four parent prediction archives against their receipts; no
+regeneration or changes to weights, data, configs or MLflow. Evidence:
+[paired replay](analysis/r31-smoothing-results-20261126/audit.py),
+[comparisons and intervals](analysis/r31-smoothing-results-20261126/summary.json),
+[field slices](analysis/r31-smoothing-results-20261126/field-slices.json),
+[teacher-forced probe](analysis/r31-smoothing-results-20261126/confidence.py),
+[token results](analysis/r31-smoothing-results-20261126/confidence.json),
+[local MLflow run](http://127.0.0.1:5000/#/experiments/3/runs/bc57149d6bda4a4dbc43b6e957fc32ac).
+
+## 41. R31 rank 64: token focal loss (MAR, γ = 1) from epoch 5 — 2026-11-27
+
+**Keep smoothing 2240 as the overall extraction candidate.** Focal 2240 is its
+own best and terminal checkpoint. It achieved the best *late teacher-forced
+loss* in the comparison, but lower unconstrained extraction F1 than smoothing
+or ordinary CE. The local focal and smoothing forks are particularly informative:
+identical parent checkpoint/optimizer/RNG provenance, data pins, environment,
+evaluation settings and 4090 microbatch 1 × accumulation 48. All 373 logged
+training-step/token counters match. Resolved configs differ only in loss
+settings, run ID and objective tracking tag. Original CE used RunPod 4 × 12.
+
+### Generated validation results, all 60 real documents
+
+Common origin: CE step 1120, raw NLL .053610, composite 89.957%. Both forks
+continued to 2240 without reinitialization. Percentages below; composite is
+the equal average of the three corpus-level micro-F1s. Focal uses
+`(1 − p_gold) × CE` during training; all reported evaluation losses use **plain CE**.
+
+| Epoch / step | Objective | Raw NLL ↓ | Field F1 | Relation F1 | Category F1 | Composite | JSON / schema valid | Entirely exact |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 7.5 / 1680 | CE | .062903 | 90.376 | 93.501 | 93.802 | 92.560 | 58 / 54 | 5 |
+| 7.5 / 1680 | Smoothing 1% | .057146 | 90.531 | 93.043 | 90.501 | 91.359 | 59 / 54 | 7 |
+| 7.5 / 1680 | Focal | **.048285** | 88.689 | 92.340 | 91.438 | 90.823 | 56 / 50 | 4 |
+| 10 / 2240 | CE | .066820 | 90.694 | 93.305 | 93.467 | 92.489 | 59 / 53 | 6 |
+| 10 / 2240 | **Smoothing 1%** | .060973 | **91.857** | **93.474** | **95.364** | **93.565** | **60 / 54** | 5 |
+| 10 / 2240 | Focal | **.051043** | 90.015 | 92.437 | 93.581 | 92.011 | 58 / 52 | **7** |
+
+Focal's terminal NLL was **23.61% below CE**, **16.28% below smoothing**, and
+even below the common epoch-5 start. This is a late-loss record against the
+prior archived runs with all three metrics, not an all-epoch minimum (R30 r64
+reached .046298 early). Within focal itself NLL rose from .048285 to .051043
+while composite rose **1.188 pp**. Across the 55 documents parseable at both
+focal checkpoints composite was nearly unchanged (92.985% → 92.990%); the
+all-document gain should not be interpreted as uniform improvement. Every
+generation reached EOS, maximum 1,307 / 1,326 tokens versus the 3,329-token cap.
+Focal's continuation took 8h30m vs 8h24m for smoothing. Its median logged
+pre-clip norm was 0.44 before step 1680 and 0.35 afterward; the small focal
+*training* loss (.00172 overall) is not comparable to a CE or smoothed training loss.
+
+### Why lowest NLL did not mean best extraction
+
+Fresh teacher-forced BF16 replay on both local adapters, using the same gold
+prefixes, EOS, 36,960 target positions and original validation pair order.
+Focal replay matched both native scalar losses within 1e-7. At epoch 7.5 the
+CE / smoothing / focal top-1 error counts were **294 / 303 / 312** and errors
+made at ≥99% confidence **143 / 44 / 98**. At epoch 10:
+
+| Terminal measure | CE | Smoothing | Focal |
+|---|---:|---:|---:|
+| Wrong next tokens | 302 | **291** | 311 |
+| Wrong next tokens with ≥99% confidence | 151 | **50** | 99 |
+| Mean top confidence on wrong positions | 87.16% | **80.05%** | 83.40% |
+| Mean NLL on wrong positions | 8.34 | 6.35 | **6.04** |
+| Mean NLL on correct positions | .00127 | .01175 | .00268 |
+
+Relative to CE, focal substantially reduced the severity of mistakes, including
+on the 223 positions both got wrong (mean NLL 9.76 → 7.06). Relative to
+smoothing the story is different: focal corrected 78 of smoothing's mistakes
+but introduced 98, and its mean NLL on the 213 positions both missed was
+**7.40 vs 7.22**. Its pooled per-token loss advantage comes from the **correct**
+majority: correct positions contributed .00266 vs .01166 to mean loss; wrong
+positions contributed .05084 vs .05003. These add to pooled NLL, not the trainer's
+equal-weighted mean across document pairs. Focal had lower mean NLL on 41/60
+documents, so this is not just one long document. Focal preserved sharper correct
+predictions; smoothing produced fewer errors and fewer highly confident errors.
+Neither raw NLL nor the count of such errors alone measures free-running extraction
+or proves global probability calibration.
+
+### Which generated outputs changed?
+
+- **Recall, not precision, is the main cost.** Focal emitted 2,651 scored
+  fields, 2,443 correct of 2,777 gold; smoothing emitted 2,786, 2,555 correct.
+  Focal precision was slightly higher (92.15% vs 91.71%), recall much lower
+  (87.97% vs 92.01%). Compared to CE terminal, focal had 47 fewer correct
+  fields. Compared to smoothing it had fewer correct fields on 25 documents,
+  more on 15, and tied on 20. Whole-document exact was nevertheless 7 vs 5.
+- **Malformed JSON explains a substantial part, not all, of the gap.** Two
+  terminal focal outputs fail to parse: a stray closer after a contact value
+  in `45ed05eb`, and unmatched closers repeated in the consignee and notify
+  blocks of `a44bb232`. On the 58 documents all three terminal models parsed,
+  composites were **93.089 CE / 93.643 smoothing / 93.029 focal**. Of smoothing's
+  112 additional correct fields, 68 came from the two nonparses and 44 from
+  the shared 58. A separate diagnostic removed only those inspected closing
+  characters, changing no generated field names, values, quantities or assignments.
+  Focal then scored **92.956%** (53 schema-valid); analogous CE **93.009%**,
+  smoothing unchanged **93.565%**. These are not official scores, nor a
+  prediction of how constrained decoding will behave. An email in the address
+  field remains wrong after a bracket is removed.
+- **Copying / ownership:** terminal correct names **167/197 focal vs 173
+  smoothing**; addresses **139/189 vs 145**; descriptions **43/60 vs 47**;
+  phones **105/134 vs 117**; seals **114/127 vs 123**. Both party fields on
+  shared OCR lines: **6/14 focal, 8/14 smoothing, 5/14 CE**. Separate lines:
+  **121/167, 125/167, 126/167**, respectively. Tiny shared-line supports and
+  repeated party roles are not independent evidence of a new ownership rule.
+- **Cargo is not uniformly worse.** On `5cabcd4b`, the ten-container
+  equal-load case, focal and CE recovered **all ten** correct ID–quantity pairs;
+  smoothing recovered five. Conversely on `13ea92fa` focal recovered **three of
+  seven**, CE five, smoothing all seven. Across 238 reference relation facts
+  focal recovered 220, smoothing 222 and CE 223. On the mixed pallet/box
+  `5d6b477c`, focal still emitted four public package rows for two declared
+  totals (smoothing six). Focal recovered 54/61 relation-aware package categories
+  vs smoothing's 56/61; both recovered the sole DG packing group. One long
+  inventory or one DG is not a reason to change the overall selection.
+
+### Decision and limits
+
+Focal 2240 is **1.554 pp below smoothing 2240** on the primary composite (paired
+document bootstrap, 20,000 draws, 95% interval for focal minus smoothing
+**−5.25 to +1.63 pp**), and **0.478 pp below CE 2240** (−2.13 to +0.91).
+The observed ordering favors smoothing; these intervals don't establish a
+universal ordering across new documents or training seeds. The most useful
+next test is **1% smoothing from initialization over ten epochs**, compared
+to CE under matched hardware/batching and to the 5-epoch switch. Keep equal
+composite for selection and raw NLL, high-confidence errors, JSON/schema
+validity, copying and long-inventory allocations as distinct diagnostics.
+Neither this comparison nor the earlier short dose screen identifies a better
+smoothing strength than 1%; changing the dose simultaneously would confound
+the timing experiment. No new training, deployment, data edits or artifact
+publication were performed.
+
+All 48 focal manifest entries and dataset pins verified; the selected
+504-tensor adapter file and final prediction archive matched checkpoint 2240
+byte-for-byte. Seven saved evaluations (shared origin and the three arms at
+both late steps) replayed on identical references. Evidence: [replay and
+paired controls](analysis/r31-focal-results-20261127/audit.py),
+[full results](analysis/r31-focal-results-20261127/results.json),
+[token probe](analysis/r31-focal-results-20261127/confidence.py),
+[focal vs CE](analysis/r31-focal-results-20261127/confidence.json),
+[focal vs smoothing](analysis/r31-focal-results-20261127/paired-confidence.json)
+and [local MLflow run](http://127.0.0.1:5000/#/experiments/3/runs/914452ba0a1849e6b30108909b207c81).
+
+## 42. R31: ten epochs of 1% smoothing, then the R32 data experiment (2026-11-27)
+
+**Question:** does applying the same 1% smoothing from the first update outperform
+switching to it at epoch 5? The new [local](../configs/training/deployment/r31_e10_smooth001_local_offline.yaml)
+and [RunPod](../configs/training/deployment/r31_e10_smooth001_runpod_offline.yaml)
+profiles start from the pinned pretrained model with a new rank-64 EVA adapter and
+fresh ScheduleFree AdamW. Neither loads an R31 checkpoint, optimizer, or tracking
+run. Dataset, tokenization, precision, optimizer settings, seeds and decoding are
+unchanged from the respective smoothing continuations. No R32 clipping or data
+changes are in this experiment.
+
+Both use effective batch 48 (local 1 × 48; pod 4 × 12), 112 warmup steps and
+224 updates per epoch. Evaluate/save at steps **560, 1120, 1680, 2240**. Select by
+the equal-weight mean of field, cargo-relation and category F1; record terminal
+metrics independently. Evaluation loss remains **ordinary unsmoothed CE**. For a
+local run, compare chiefly with the local late-switch arm (epoch-10 composite
+**93.565%**); for comparison to original CE, the pod profile also matches its
+microbatch. Neither comparison is a multi-seed estimate; local and pod are
+alternatives, not bitwise-equivalent trajectories.
+
+From the local repository root:
+
+```bash
+UV_PROJECT_ENVIRONMENT="$HOME/.local/share/venvs/documentparsing-train" \
+  uv run --no-sync document-kie-train train \
+  --config configs/training/deployment/r31_e10_smooth001_local_offline.yaml \
+  --project-root "$PWD"
+```
+
+On an already provisioned RunPod with the updated checkout and MLflow running:
+`bash scripts/training/run_r31_runpod.sh smooth001-full`. The pre-existing
+`smooth001` option still means the **epoch-5 fork**. Compare the three F1s, valid
+JSON/schema counts, raw NLL and confident token errors alongside the composite;
+lower NLL alone is not the success criterion.
+
+**R32 data plan (not yet applied):**
+
+1. Freeze a disjoint real diagnostic panel **before** admitting new parents or
+   generating descendants. Keep the historical 60 unchanged. Group by source/layout
+   family; score familiar layouts with novel wording separately from unseen layouts.
+2. Target party field ownership instead of repeating new names on the same frame:
+   include uncued shared lines where the ambiguous word ends the name versus starts
+   the address, alongside clear controls. Count these patterns **after rendering**;
+   report both-field exact recovery per role and the number of independent documents
+   and parents, not just role totals.
+3. Pilot the proposed 120–160 older near-equal allocation refreshes, conditional
+   on equivalent row capacity and replay. Keep equipment IDs and printed row order,
+   vary which row receives the extra unit, and regenerate every dependent total and
+   repeated expression. Preserve genuine equal and unequal controls. Decide whether
+   to expand from the measured first-maximum bias and relation errors, not the quota.
+4. Pilot source-supported seal absence on long inventories (20–40 equipment IDs):
+   blank columns, explicit absence, supported partial sealing, and sealed controls.
+   Do not remove a printed seal only from its target. Verify pagination, centroids
+   and the complete ID list; measure ID recall and spurious seals separately.
+5. Prepare the [6,144-token per-page input view](kie-r32-paddle-page-budget.md)
+   after R32 content is finalized. Count page headers and coordinates; audit every
+   clipped tail for lost target evidence before release. Preserve a common-input
+   comparison on unchanged validation documents so clipping and training-data
+   effects are not mistaken for one another.
+
+Use small, inspected pilots before setting final synthesis counts. Lock the training
+recipe used for the R31/R32 comparison; don't change smoothing dose and dataset
+in the same comparison.
+
+## 43. R32 execution plan: 11,500 training documents (2026-11-27)
+
+**Status: plan, not a dataset release.** The agreed increment is **750 net new
+training documents**. Budget them as synthetic: **10,150 + 750 synthetic, 600
+anonymized real = 11,500 train**. The historical 60 validation documents and
+any new diagnostic panel are outside that number. If new real documents are
+later approved for direct training, explicitly substitute them within the 750
+or revisit the total. R31 shards, labels, templates and runs remain immutable.
+The split below is a proposed use of the budget, not a reason to certify an
+unsupported presentation.
+
+### 43.1 What changes, and what does not
+
+| Workstream | Net train documents | Scope |
+|---|---:|---|
+| Party name/address ownership | +350 | New donor-free wording on verified shared-line, continuation and clear-control layouts. |
+| Equipment inventories and seal visibility | +150 | Long and short, sealed and unsealed controls; include partial sealing only on reviewed row evidence. |
+| Allocation visibility and numeric distractors | +150 | Known equipment with complete, partly stated or entirely absent counts, in the presence of other numbers. |
+| Mixed package totals and container subtotals | +100 | Multiple public types, varying per-container sums and non-additive inner/support controls. |
+| Near-equal allocation refresh | 0 | Propose 120–160 **replacements** of older R31 synthetic records; change only the ledger and dependent surfaces. |
+| HS output policy (proposed), 6,144-token page view | 0 | Versioned target-only transformation, then a separate input-only view. No bulk goods or party regeneration. |
+
+Assign each addition exactly one primary cohort; a boundary document can also
+supply thermal, DG, forwarding-agent, multi-row or seal coverage. Keep the single
+goods-entry convention, printed casing of names/addresses/descriptions, flat
+package categories, existing alias rendering and scalar container allocations.
+No R27-specific model change: on the 55 documents with unchanged relation gold,
+R27 and R30 rank 64 each recovered 198/202 facts. Retain contrasting examples,
+not the old GLM input, donor distribution or a new relation loss.
+
+### 43.2 Freeze evaluation and qualify sources before spending on wording
+
+1. Pin the [R31 release](../data/curated/mpci-bl-r31-paddle-centroids-v1/manifest.json),
+   active catalog, historical validation membership and references. Inventory
+   real, synthetic and validation separately. Count parent IDs **and** cluster
+   layout families by repeated row structure, party geometry, captions and rider
+   design; a carrier or a different PDF hash alone is not a layout family.
+2. Reserve an independent real panel first, using the wider source pool and any
+   incoming documents only after provenance/usage checks. Split by original PDF
+   hash, shipment/near-duplicate and layout family before choosing synthesis
+   parents. Keep familiar-layout/new-wording diagnostics separate from genuinely
+   unseen layouts. Include quantity-present/absent, hard/clear party boundaries,
+   long legal and long cargo continuations. If rare long-unsealed sources are too
+   few for both sets, protect the independent test, report its small denominator
+   and admit a different layout. Never use validation as a template or wording seed.
+3. Use a capability table per candidate: layout family, prior R31 usage, party
+   boundary type/role, equipment count and repeatable row budget, seal and quantity
+   visibility per occurrence, public vs nested package groups, repeated measures,
+   private bindings and pagination. Distinguish **observed source → eligible
+   template → tested mode → accepted final document**. Use the pinned donor-free
+   sampler and [native campaign renderer](../src/document_ocr/synthesis/paddle_campaign.py).
+   Reuse the controls in the [R31 extension](analysis/r31-boundary-extension-20261109/REPORT.md);
+   its stager hard-codes 40 parents and its publisher appends to R31. Neither is
+   an R32 command. Give the R32 campaign its own manifest, destinations and pins.
+
+**New read-only feasibility screen:** the original Paddle pool contains 1,918
+PDFs. Excluding 707 original PDF SHA-256s covering real train, validation,
+synthetic parents and the active catalog leaves 1,211. In single OCR regions,
+match a four-letter equipment prefix ending in U/J/Z, six digits and a check
+digit, allowing spaces, dots or hyphens at the two group boundaries. Check the
+ISO 6346 digit and count distinct IDs per document. Outside the 707, **44**
+documents show 8–19 IDs, **7** show 20–40 (four with 20, one each with 21, 22
+and 23), and **2** show more than 40. This is a candidate screen, not
+ground truth for inventory size, seal absence, train/test independence or layout
+diversity. Split IDs and OCR errors can be missed; text can repeat or reference
+other shipments. Verify PDF, native regions, true cargo scope and seal columns
+before admission. Do not join `pdf_…` and `doc_…` by their ID strings.
+
+### 43.3 Synthesis recipes and acceptance
+
+| Primary cohort | How to draw and render | What earns credit |
+|---|---|---|
+| **350 party boundaries** | Start with training-eligible, distinct layouts. On unrelated documents give the same kind of word opposite ownership: e.g. `IMPORT & / EXPORT 17 PORT ROAD` vs `… TRADING / EXPORT PROCESSING ZONE, LOT 17`. Generate names and postal text within the existing country/locality and role constraints. Vary separators, casing, continuations and roles; include both uncued and genuinely captioned/clear controls. Use source-owned region fragments; never add a guessed `ADDRESS:` marker. | Read final native text against separate name/address spans, including repeated roles. Record name-end, address-start, layout and role **after** rendering. A shared frame that rendered on separate lines counts only as a clear control. Do not count repeated consignee/notify as independent shipments. Seek both ownership directions on unrelated families, including shipper where available. |
+| **150 inventory/seal** | Qualify the four existing no-seal parent shapes (1–5 IDs) as short controls, not as long templates. Review new long sources first. Where source structure supports it, certify a bounded variable-length table/rider with repeated headings and page breaks. Draw distinct valid IDs, including shared prefixes; draw seals independently only where evidence supports printing them. Include long sealed controls, blank/no seal slots, and explicit absence when actually supported. A draft label is neither necessary nor sufficient. | Compare the entire intended public ID list and each row's seals to final Paddle regions and targets; a repeated occurrence of one ID is not new equipment. Check first/middle/last rows, page breaks, column fit and repeated references. No invented seal from a caption, dash, size/type string or unrelated reference. Exercise 20 and 40 where the presentation actually supports them, with shorter controls. The two old R29 long source-preserving cases are **not** general donor-free admissions. |
+| **150 allocation visibility** | Use independently sampled private loads, then project only the counts permitted by the document. Start with complete positive controls, membership-only layouts and reviewed partial layouts; include visually similar controls with tare, gross/net weights, lot quantities or shipment totals nearby. Vary location of the printed row only on presentations certified for it. | Crosscheck quantity × container ID × accounting unit against the final row/column or supported declaration. Never publish zero to mean absent, fill unknown shares by subtraction, or demand that visible subsets sum to total. Preserve the specific sole-container inference rule. R31 has **161** fully unquantified synthetic multi-container cases on **5** parents and **88** partial ones on **1**; scaling one parent does not solve the generalization problem. |
+| **100 mixed accounting** | Use the [declared-package ledger](../src/document_ocr/synthesis/declared_packages.py) on certified multi-row templates. Draw disjoint group counts and compatible equipment loads; calculate totals and per-container scalar sums in code. Vary compositions between containers; retain family-only repetitions and source-appropriate abbreviations. Pair additive groups with visually similar non-additive packing statements. | Example: 12 IBCs + 8 loose pallets = 20 public packages; 12 pallets **containing** cartons does not add the cartons. A group subtotal is not the shipment total. Check all repeated equations, masses, volume and visible allocations. Do not print or target a per-type container partition that the document does not disclose. Keep single-row-only templates restricted. |
+
+The existing projector retains the source's quantity-visibility mask; it does
+not authorize deleting a quantity or seal only in the target. Expansion work
+is confined to the specific presentation that is missing: e.g. certify row
+repetition, page capacity, ownership of nearby cells and source-supported blank
+columns. Require deterministic fixed-ledger controls and a fresh full synthesis
+on each new mode before including it in a production batch. If a mode cannot
+pass, hold it and report the coverage shortfall; do not relabel easier examples.
+
+Use secondary opportunities **inside** these 750: contact lines beside a postal
+continuation; handling instructions vs goods specifications or carrier boilerplate;
+repeated IDs on a continuation; long shared-prefix *unequal* as well as equal
+loads. Do not manufacture an instruction or extra party to earn coverage.
+Publish before/after coverage for packages, roles, thermal, DG, forwarding and
+transshipment. R31 had 1,135 thermal / 1,074 DG / 1,242 forwarding documents.
+For orientation, a 10% share at 11,500 is 1,150: net +15 thermal / +76 DG /
+no mandatory forwarding additions to reach that level. These cross-cohort counts
+overlap and are guardrails, not exclusive quotas.
+
+### 43.4 Existing records, output policy and page budget
+
+- **Allocation refresh:** the earlier screen found 192 older first-maximum,
+  near-equal candidates with uniform labeled equipment. Verify actual capacity,
+  source constraints and complete numeric ownership; equal equipment labels
+  alone do not make loads interchangeable. On eligible records, keep row order
+  and IDs; redistribute the remainder within capacity using a recorded seed and
+  balance which eligible positions receive it. Recompute row masses/volumes,
+  group equations, summaries, text/geometry and public links where dependent.
+  Parties, routes, seals, goods wording and other fields stay unchanged unless
+  repeating a changed fact. Before/after allowlisted diffs, replay receipts and
+  target-evidence checks are required. Baseline: first row is a maximum in
+  **370/427** near-equal complete synthetic records (ties counted); about **213**
+  would be expected if positions were exchangeable. Measure the result by row
+  count, eligible positions and layout, before and after the new additions. Do
+  not replace first-maximum bias with last-maximum bias or disturb genuinely
+  equal, constrained or partial cases. Do not just permute the JSON array.
+- **HS is a policy decision before labels are written.** Recommended R32 public
+  `hsCodes[]` values: strings matching `^[0-9]{6,18}$`. Strip only approved
+  presentation separators *inside an already identified code*; keep leading
+  zeros, first occurrence order and distinct codes. Never concatenate a list,
+  truncate excess digits or infer HS from goods. Keep OCR, literal descriptions
+  and printed aliases untouched. Current R31 scan: 1,496 synthetic, 83 real train
+  and 13 validation documents change formatting; no code exceeds 12 digits and
+  no within-item collision was observed. Version the R32 target schema, examples,
+  constraints, validation/projection, synthesis export and serving handoff together;
+  do not edit the shared historical V7 type in place. Keep immutable R31 validation
+  and emit a separate same-ID R32 view. Compare old predictions under both
+  contracts via explicit normalization, reporting invalid predictions, never
+  silently dropping them. If not approved, keep R31 HS policy end-to-end.
+- **Build the [6,144-token view](kie-r32-paddle-page-budget.md) last.** Keep full
+  Paddle evidence; use native order and whole lines. Count header, text, centroid
+  and the configured special token before clipping each page; retain later pages.
+  Review all affected tails for unique *and relational* evidence (not just string
+  matches), especially on long riders. On R31, 211 synthetic / 15 real train /
+  zero historical validation documents were affected. Repin and review actual
+  R32, and verify against the serving fixture. Fail on document overflow after
+  assembly; don't silently drop pages or rows. Tokenize every target including EOS
+  and check the evaluation generation cap as well as the training target limit;
+  passing the 5,500 training limit alone is insufficient for a 40-container run.
+
+### 43.5 Order of work and sign-off
+
+1. Freeze panel and R31 pins; decide HS policy. Issue a source/capability matrix
+   and **available / needs admission / hold** counts before booking full cohorts.
+2. Stage the HS migration separately, if approved. Run a small allocation-refresh
+   canary across eligible parents, then batches of up to 100 to reach 120–160
+   if the measured bias and eligible rows justify it. Keep separate change
+   receipts for HS, cargo refresh and clipping even when they touch the same ID.
+3. **Pilot 100 accepted new records**: proposed 40 boundary / 20 inventory /
+   25 allocation-visibility / 15 mixed. The pilot counts toward the 750. Before
+   scaling, produce side-by-side final text/target examples for both ownership
+   directions, partial vs complete, sealed vs unsealed, and additive vs nested.
+   Include at least one validated long unsealed presentation before declaring
+   that gap addressed; report whether results generalize beyond one family.
+4. Scale the remaining 650 in **six batches of 100 and one of 50**. Per batch,
+   verify every ID, source eligibility, target schema, masks, arithmetic where
+   justified, alias scope, literal casing, privacy, layout fit, monotonic page/region
+   sequence in native order, coordinate and text-view replay, and evidence hashes.
+   Review all new/changed modes and flagged rows, plus stratified passing examples
+   across parents, including the hardest document. Publish only after review.
+   Fix deterministic failures at the owning layer and replay affected siblings;
+   regenerate isolated bad wording without adding source-specific rules. Log
+   retries, spend, wall time and accepted yield per batch.
+5. Release only after full readback confirms **11,500 unique train IDs**, frozen
+   validation membership, no held-out parents or near-duplicate leakage, checked
+   token budgets, and no unaccounted target or text differences. Report independent
+   layout counts and concentration per cohort (historical R31: 457 parent IDs
+   across 10,150 synthetic records, median 19, top ten 8.2%). No indiscriminate
+   equalization of parent frequencies. If source supply falls short, request a
+   budget reallocation; don't spend the rest on near-identical siblings.
+6. Evaluate R31 and R32 on common evidence and normalized HS where applicable,
+   with **one fixed rank-64 training recipe** selected from the R31 experiments.
+   Retain equal field/relation/category F1 for checkpoint selection, plus JSON/
+   schema validity and per-document paired results. On the diagnostic panel,
+   report both party fields correct, unique-ID recall by inventory length, spurious
+   seals, unsupported quantities, correct ID–quantity pairs, duplicate rows,
+   exact inventory and mixed shipment totals. Show document and family support;
+   distinguish common vs changed inputs, and best vs terminal. The panel is for
+   evaluation, not selecting synthesis examples from model failures on that panel.
+
+<a id="r31-full-smoothing-results"></a>
+
+## 44. R31 rank 64: 1% smoothing from the first update (2026-11-28)
+
+**Decision:** use 1% uniform label smoothing from initialization as the R32
+training baseline; keep the ten-epoch budget and select by equal field, cargo
+relation and category F1, not terminal step or minimum loss. **Prefer checkpoint
+1680** within this run. It has the highest observed composite in the recent
+ledger, not a decisive lead over the other smoothing schedule on unseen data.
+No training, data, configuration or deployment changes were made by this audit.
+
+### Four native scheduled evaluations
+
+Same 10,750 R31 training documents, 60 validation documents, greedy decoding and
+rank 64. Percentages except loss (raw, **unsmoothed** teacher-forced CE) and
+document counts. The last column is full-target **canonical exact match**:
+list order alone does not matter, but printed-case differences can. The three
+F1 metrics use case-insensitive value scoring.
+
+| Epoch / step | Loss ↓ | Field F1 | Field accuracy | Relation F1 | Category F1 | Equal composite | JSON / schema valid | Whole exact |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2.5 / 560 | .049781 | 89.391 | 84.618 | 92.704 | 93.772 | 91.956 | 56 / 51 | 5 |
+| 5 / 1120 | .050382 | 90.572 | 86.784 | 89.760 | 90.278 | 90.203 | 59 / 51 | 6 |
+| **7.5 / 1680** | **.054265** | **92.118** | **89.570** | **95.359** | **94.118** | **93.865** | **60 / 56** | **10** |
+| 10 / 2240 | .054430 | 91.846 | 88.651 | 94.468 | 93.039 | 93.118 | 59 / 54 | 7 |
+
+Minimum NLL was at 2.5; maximum extraction quality at 7.5. Epoch 5 illustrates
+why document validity alone is not sufficient: more JSON parsed, but a repetitive
+ten-container output became malformed and relation recall fell. At each of the
+first two evaluations one generation did not reach EOS and the maximum generated
+length hit 3,329. At both late evaluations all reached EOS and the maximum was
+1,346. The terminal miss on `d87589f1` was not clipping: the output repeats
+description/HS fragments into an HS list and breaks JSON. It loses all field
+credit there (40 correct at 1680), four correct relations and five correct
+categories. Across all documents full-run terminal loses 19 correct fields,
+four relations and six categories versus 1680. On the same **59** documents
+both outputs parsed, composite is **93.845% → 93.929%**. Thus one nonparse
+reverses that ordering; the remaining cases do not exhibit a uniform late
+decline. No repaired text is credited in official results.
+
+### Compare like checkpoints and like selection rules
+
+| Recipe / checkpoint | Composite | Field F1 | Relation F1 | Category F1 | Raw loss | JSON / schema | Whole exact |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Plain CE, best composite 1680 | 92.560 | 90.376 | 93.501 | 93.802 | .062903 | 58 / 54 | 5 |
+| Plain CE, terminal 2240 | 92.489 | 90.694 | 93.305 | 93.467 | .066820 | 59 / 53 | 6 |
+| CE → 1% at epoch 5, 1680 | 91.359 | 90.531 | 93.043 | 90.501 | .057146 | 59 / 54 | 7 |
+| CE → 1% at epoch 5, best/terminal 2240 | 93.565 | 91.857 | 93.474 | **95.364** | .060973 | 60 / 54 | 5 |
+| CE → focal γ=1 at epoch 5, best/terminal 2240 | 92.011 | 90.015 | 92.437 | 93.581 | .051043 | 58 / 52 | 7 |
+| **1% throughout, best 1680** | **93.865** | **92.118** | **95.359** | 94.118 | .054265 | **60 / 56** | **10** |
+| 1% throughout, terminal 2240 | 93.118 | 91.846 | 94.468 | 93.039 | .054430 | 59 / 54 | 7 |
+
+Best vs best, full smoothing gains **1.305 pp over CE**, **0.300 pp over
+late-switch smoothing**, and **1.854 pp over focal**. Against the late-switch
+winner the component changes are **+0.261 field, +1.885 relation, −1.247
+category pp**. It is more precise on scalar fields (92.706% vs 91.709%), but
+late-switch recovers more of them (2,555 vs 2,542 of 2,777). Both parse all 60;
+on the 53 schema-valid for both, late-switch actually leads **94.694% vs
+93.804%**. These conditional scores explain trade-offs and do not replace
+all-document metrics. At equal terminal steps full smoothing beats CE by
+**0.629 pp** but trails late-switch by **0.447 pp** despite lower NLL.
+
+Paired bootstrap on documents (20,000 draws, recompute micro F1s per draw):
+full 1680 minus CE 1680 **+1.305 pp [0.05, 3.02]**; minus late-switch 2240
+**+0.300 pp [−2.48, 2.86]**. These intervals describe the repeatedly inspected
+60-document panel for fixed checkpoints, not training-seed uncertainty or
+post-selection-adjusted inference. Effective batch is 48 and the input-token
+counters match at shared evaluations. Full smoothing ran locally (1 × 48);
+CE and the switch arm's first five epochs ran on RunPod (4 × 12); both smoothing
+arms' late updates used local 1 × 48. EVA used the same candidate ID hash and
+settings but converged in **219 vs 242** forwards. These are comparisons of
+observed recipes, not an identical-initial-weights ablation of smoothing timing.
+
+### Literal extraction, boundaries, and the R32 cargo cases
+
+- Case-sensitive exact party names / postal addresses / descriptions: **177/197,
+  149/189, 45/60** at 1680; **177, 152, 47** terminal; **173, 144, 47** for
+  late-switch 2240. Full terminal improves copying even though its overall score
+  falls. For the same 14 shared-line roles, case-insensitive exact recovery of
+  **both** name and address is **10** at 1680, **8** terminal, **8** late-switch
+  terminal, **6** CE 1680. Full 1680 gets **10/12 uncued, 0/2 captioned** and
+  **130/167** separate-line pairs. Small role counts, including repeated parties,
+  are not independent evidence of generalization across new layouts.
+- At 1680 the model gets **117/122** goods–container memberships and **109/116**
+  ID–quantity pairs correct (226 correct, ten extra, 12 missed in total).
+  The ten shared-prefix equal-load containers in `5cabcd4b` give **9/10** pairs
+  at 1680, **10/10** terminal, **5/10** late-switch terminal. Conversely
+  `13ea92fa` gives **4/7**, **3/7**, **7/7** respectively. No single checkpoint
+  dominates inventories. A schema-valid output need not be a complete inventory.
+- `891555b9`: all six memberships recovered, but both full-run checkpoints
+  invent all six unprinted quantities. `5d6b477c`: both emit four group-level
+  public package rows for two declared totals and allocations **610,24,24,24**
+  instead of **620,620,24,24**. Keep source-evidence and subtotal contrasts in
+  the R32 data plan rather than expecting regularization to teach them.
+- Late-switch remains useful as a comparator for phones (**117 vs 109** correct
+  of 134), seals (**123 vs 118** of 127), and categories (**288 vs 280** of 297)
+  against full 1680. Handling instructions remain thin: **3 correct of 12
+  predicted / 11 gold** at full 1680. Its four schema failures include HS text
+  contaminated by a non-code reference, zero volume, unsupported `PACKAGE_CARGO`,
+  and non-equipment wording used as an equipment ID.
+
+### Did smoothing address overconfidence?
+
+Fresh read-only forward passes at the two late full-run checkpoints used the
+same 36,960 non-padding gold target positions, stable document pairings and
+pinned tokenizer as the prior probes. “≥99% wrong” counts wrong top-1 predictions
+assigned at least 99% probability, not low probability on the gold alone.
+
+| Epoch | CE wrong / ≥99% wrong | Late-switch wrong / ≥99% wrong | Full smoothing wrong / ≥99% wrong |
+|---|---:|---:|---:|
+| 7.5 | 294 / 143 | 303 / 44 | **262 / 44** |
+| 10 | 302 / 151 | 291 / 50 | **256 / 44** |
+
+Terminal raw NLL is **18.54% below CE** and **10.73% below late-switch**.
+CE's raw loss rises .046751 → .066820 from first eval to terminal; full
+smoothing rises .049781 → .054430. It reduces the late rise without eliminating
+it, and does not beat CE's first-checkpoint NLL. At terminal, mean gold-token
+NLL on incorrect positions falls **8.34 → 6.36** versus CE; on the **175**
+positions both got wrong, **10.24 → 7.72**. The new model therefore makes fewer
+teacher-forced mistakes and assigns less extreme odds to many of the shared
+mistakes. Teacher forcing is not free-running extraction or proof that output
+confidence is calibrated in deployment.
+
+### Integrity and handoff
+
+All **72** manifest entries and R31 dataset/constraint pins verified. Replayed
+the structured metrics for **12 saved evaluations** across four arms. The
+selected 504-tensor adapter file and final prediction file match checkpoint
+1680 byte-for-byte; the separate terminal weights are at checkpoint 2240.
+The two teacher-forced replays matched logged loss within the existing .001
+tolerance. No release/push or R32 preparation was performed.
+
+[Replay script](analysis/r31-full-smoothing-20261128/audit.py) ·
+[metrics, paired intervals and field/document slices](analysis/r31-full-smoothing-20261128/results.json) ·
+[token probe](analysis/r31-full-smoothing-20261128/confidence.py) and
+[measurements](analysis/r31-full-smoothing-20261128/confidence.json) ·
+[MLflow run](http://127.0.0.1:5000/#/experiments/3/runs/0c78efd4efe444758b5e6366d336cd3a).
+
+## 45. R32 execution ledger (2026-11-28)
+
+**Released and read back through the trainer:** [R32 manifest](../data/curated/mpci-bl-r32-paddle-centroids-v1/manifest.json)
+and [pinned input view](../data/curated/mpci-bl-r32-paddle-centroids-v1/dataset-view.json).
+11,500 train (600 real + 10,900 synthetic), same 60 validation IDs, no training started.
+
+R31 is immutable. The [R32 staging directory](../data/curated/staging/mpci-bl-r32-paddle-centroids-v1)
+is not a training release. The [campaign ledger](../artifacts/synthesis-campaigns/r32-20261128)
+separates inherited-label migration, replacements, native wording proposals,
+screening, rejected attempts and accepted new documents. No model training is part of this change.
+
+- **Decoder-only HS migration:** the new versioned task requires 6–18 ASCII digits per code;
+  OCR surfaces and copied descriptions remain literal. The [base manifest](../data/curated/staging/mpci-bl-r32-paddle-centroids-v1/base/stage.json)
+  covers 600 real, 10,150 synthetic and 60 validation records: 110, 1,870 and 14 HS values changed,
+  in 83, 1,496 and 13 documents respectively. Membership stayed fixed.
+- **Allocation remainder refresh:** [127 replacements from 21 parents](../data/curated/staging/mpci-bl-r32-paddle-centroids-v1/after-allocations/stage.json),
+  in batches of 100 and 27; 442 changed native regions. A first canary moved counts without the
+  corresponding physical quantities and was rejected. The corrected path exchanges complete loads, replays
+  the original and new native records, and compares IDs, unrelated target fields and repeated measurements.
+  Among the 427 inherited complete near-equal shipments the first-row maximum rate fell from 370/427 to 243/427.
+- **Evaluation separation:** [25 original PDFs reserved](../artifacts/synthesis-campaigns/r32-20261128/panel-reservation.json);
+  these are reservations, not gold labels or a claim of 25 unseen layout families. All seven wider-pool
+  20–40-ID candidates inspected actually contain seal values. The user approved proceeding without
+  external unsealed test evidence. Neither a sealed source nor a synthetic control is counted as a genuine unsealed test.
+- **First 100 accepted:** [cohort certificate](../data/curated/staging/mpci-bl-r32-paddle-centroids-v1/additions/batch-01/certificate.json).
+  Boundaries: nine explicitly steered and observed, 14 continuations, 12 other shared, five clear.
+  Inventories: one 20-ID unsealed rider, nine short unsealed, ten longer sealed. Allocations: seven
+  membership-only, eight partial, ten complete. Mixed: seven additive, five nested/support, three
+  single-group controls. Each document has exactly one primary cohort.
+- **Two ownership directions, not merely new names:** new native shared lines end a name with
+  `… Seafood House` or begin a postal address with `HOUSE NO. 14…`; `EXPORT` likewise occurs
+  in both roles on different parents. Of 11 rendered steered pilot cases, nine realized their intended cut.
+  `EXPORTGADE` is not an `EXPORT` witness. Repeated consignee/notify does not increase the shipment count.
+- **20-container unsealed control:** [independent row readback](../artifacts/synthesis-campaigns/r32-20261128/rider-donor-free-control/rider-4-seed-3211/readback.json).
+  One cover + four five-row sheets; seal caption retained, no seal values/targets. Twenty valid IDs,
+  2,680 declared sacks, all counts/ranges/gross/net amounts, rider numbering and final-only totals checked.
+  10,413 input tokens; 1,580 target tokens including EOS; no page cut. This establishes one family,
+  not external model performance and not a 40-ID unsealed precedent.
+- **Page view:** [base cut ledger](../artifacts/synthesis-campaigns/r32-20261128/base-page-review.json):
+  211 synthetic and 15 real training pages, none in validation. Revalidate the exact final shards before
+  publishing their bounded input view. Batch screens use the frozen tokenizer, complete Paddle regions,
+  printed headers, coordinates, special tokens and compact target JSON.
+
+### R32 additions and final cross-batch audit
+
+The [eight batch certificates](../data/curated/staging/mpci-bl-r32-paddle-centroids-v1/additions)
+cover **750 distinct new shipments** (7 × 100 + 50). The
+[independent distribution readback](../artifacts/synthesis-campaigns/r32-20261128/release-distribution.json)
+recounts from actual targets, tracks each signed batch digest and checks new B/L numbers, complete
+target hashes and full positioned inputs against the other additions and the inherited records.
+
+| Primary cohort | New | Parents | What actually rendered |
+|---|---:|---:|---|
+| Party ownership | 350 | 46 | 149 explicitly contrasted shared cuts; 71 other continuation cuts; 90 other shared cuts; 40 clear controls |
+| Inventory/seals | 150 | 12 | 68 short unsealed (1–5 IDs); one 15-ID and six 20-ID unsealed; 75 fully sealed controls (8–14 IDs) |
+| Allocation visibility | 150 | 48 | 50 membership-only, 25 partial, 75 fully quantified |
+| Mixed public vs inner packing | 100 | 75 | 75 distinct additive public groups on 60 parents; 22 nested/support controls with one public group; 3 other single-group controls |
+
+Across cohorts there are **148 unique parents**. A first-page printed-caption/position clustering
+screen gives 42, 11, 37 and 53 clusters respectively. These overlap between cohorts and are layout
+**proxies**, not independently certified carrier designs. All 25 primary partial-quantity cases are
+on one 13-row parent; all seven long-unsealed examples are on one rider design. No evidence was
+found to justify fabricating partial sealing. The 25-PDF reservation is not a scored external test.
+
+**What the model will actually see.** On separate parents, `Seafood House/Refinery Shore Road`
+ends the name with House, whereas `SEAFOOD TRADERS HOUSE NO. 14, RAIDAKHEDA ROAD` starts
+the address with HOUSE. Counts for name-end/address-start: HOUSE 19/15, EXPORT 16/21,
+CENTRE 19/20, TRADING 19/19; PARK has one address-start only. 134 verified steered cuts are
+consignee, 15 shipper, on 10 parents; six parents with observed shared lines were outside the
+old targeted R31 boundary cohort. These are document counts, not repeated notify-role credits.
+In one membership-only shipment all six containers are identified; 39 bales are declared,
+but none of the six quantities is filled from that total. In a partial example with 13 containers
+and 211 wooden cases, position five is unquantified; the other 12 counts remain visible.
+
+**Dataset distribution** (real + synthetic training documents, excluding validation):
+
+| Observable | R31 | R32 | Change |
+|---|---:|---:|---:|
+| Multi-container / at least eight IDs | 3,291 / 462 | 3,717 / 593 | +426 / +131 |
+| Completely unsealed / at least 20 IDs and unsealed | 92 / 0 | 167 / 6 | +75 / +6 |
+| All memberships but no quantities / partial quantities | 168 / 89 | 218 / 129 | +50 / +40 |
+| Multiple public package rows / mixed size or type of equipment | 2,334 / 1,144 | 2,409 / 1,144 | +75 / 0 |
+| Thermal / DG | 1,135 / 1,074 | 1,223 / 1,172 | +88 / +98 |
+| Forwarding agent / delivery agent | 1,242 / 5,030 | 1,369 / 5,418 | +127 / +388 |
+| Transshipment / handling instructions | 588 / 1,766 | 603 / 1,838 | +15 / +72 |
+
+New shipments cover 47 of 48 flat package categories (no new SET; inherited SET coverage remains).
+Of 131 additions with eight or more containers, 120 repeat a four-letter ID prefix on at least two
+rows; 11 use one prefix throughout. All 11 have complete allocations: ten unequal, one equal.
+All 457 synthetic-parent IDs remain in the dataset; median stays at 19 descendants, top-ten share
+8.21% → 8.72%. This targeted increment did not increase mixed-equipment variety. Among complete
+near-equal synthetic allocations, first maximum: 370/427 originally, 243/427 after replacements,
+249/438 after additions; last maximum 46/427 → 146/438. A maximum on row one remains somewhat
+overrepresented (about 217/438 expected if interchangeable). Fully equal and incomplete loads
+were not permuted. Equal complete loads did not decrease in number (964 → 1,002 across training),
+though their share of complete multi-container shipments fell from 31.8% to 29.7%.
+
+**What failed and what was changed.** Native readback rejects wrong ownership, unsupported nested
+groups, capacity/format overruns, and incomplete witnesses. Isolated defective wording is excluded
+in favor of separately drawn records. A staged batch with `ROSIN OLI` was superseded before release.
+Independent cross-batch readback found two different shipments with the source-shaped three-digit
+B/L serial `135`. One was replaced by another already-reviewed, address-start shared boundary;
+the [correction receipt](../artifacts/synthesis-campaigns/r32-20261128/short-serial-substitution.json)
+preserves prior and replacement certificates. The per-batch publisher now also checks preceding
+new shipment serials, and the full audit still checks against inherited records. The other 749
+selections were unchanged by this correction. No inherited document was dropped.
+
+**Cost and checks.** 1,030 booked ordinary slots plus a separate rider control; reserves, failed
+candidates and the pilot are included in spend, not counted as new documents. Recorded provider
+cost **$1.42885**, including native extra wording; 3,837 ordinary call receipts, none unpriced,
+218 recorded ordinary output retries. Main 100-slot draws after the pilot reached native eligibility
+in 5.1–6.5 minutes per draw, excluding additional reserve draws and final integration. 486 focused
+tests passed, including the short-serial regression. In seven measured passes over all 600 real
+targets, median validation time was 87.1 ms (R31), 88.2 ms (R32), with overlapping ranges.
+
+**Baseline comparability.** On exactly the same 60 validation IDs, using the saved R31 full-smoothing
+epoch-7.5 generations: historical field/relation/category F1 92.118/95.359/94.118%, schema 56/60;
+literal new gold/contract 91.647/95.359/94.118%, schema 43/60; applying only the named HS projection
+to old, separately identified predicted HS entries 92.154/95.359/94.118%, schema 56/60. Four
+checkpoints and per-mode validity are in the [reference replay](../artifacts/synthesis-campaigns/r32-20261128/historical-reference-replay.json).
+A malformed HS prediction remains invalid; this comparison is not a new R32 model score.
+
+**Final sign-off.** Scanned all 22,291 pages (21,020 synthetic train, 1,160 real train, 111 validation).
+Exactly 211 synthetic and 15 real pages lost reviewed tails; zero new or validation pages were
+clipped. Total reduction: 358,273 input tokens. Full native text/regions/boxes are preserved.
+The [actual trainer readback](../artifacts/synthesis-campaigns/r32-20261128/trainer-readback.json)
+verified the release hashes, new constrained task, sparse compact targets and bounded inputs for
+all 11,560 IDs. Max input tokens train/validation: **11,229 / 8,653** (limit 19,200).
+Max target tokens including EOS real/synthetic/validation: **3,182 / 2,919 / 1,356**, all within
+3,329 generation tokens even allowing one decoder start. Distribution audit: 38.36 s / 198,756 KiB
+peak RSS; final assembly and page replay: 107.97 s / 589,588 KiB;
+trainer readback: 32.83 s / 746,860 KiB. No model inference or training was used for the release check.
+
+### R32 local training comparison (configuration at dataset release)
+
+Run the [1% smoothing baseline](../configs/training/deployment/r32_e10_smooth001_local_offline.yaml)
+first; then the [matched focal + 1% smoothing experiment](../configs/training/deployment/r32_e10_mar1_smooth001_local_offline.yaml).
+Each starts at epoch zero from the same pinned base with a fresh rank-64 EVA adapter, local
+microbatch 1 × 48 accumulation, 120 ScheduleFree warmup updates and ten epochs. Evaluate/save
+at 600, 1200, 1800 and 2400 updates; select on equal-weight field/relation/category F1.
+The run directories and MLflow runs are separate; only the verified tokenized inputs can be shared.
+
+The experimental per-token loss is `0.99 * (1 - p_gold) * NLL_gold + 0.01 * CE_uniform`,
+where `CE_uniform` is minus the mean log probability over the vocabulary. The focal weight is
+differentiated, and it does not attenuate the smoothing penalty. Padding contributes neither
+term. Both arms evaluate with raw teacher-forced CE. Compare generated metrics and eval loss
+across arms; their reported training losses are different objectives.
+
+On one complete real R32 validation example (1,080 input / 244 target tokens), a no-update
+probe through the cached model and actual LoRA hook matched the reference combined loss
+(1.921212), yielded 504 finite adapter gradients, and returned native CE in eval mode.
+An isolated 4090 loss forward/backward at 512 positions × 262,144 vocabulary entries took
+9.95 ms for smoothing and 11.04 ms combined (12 timed repetitions, equal 1,536 MiB peak
+incremental allocation); before the change, smoothing took 10.29 ms. These are not full-step
+or end-to-end training timings.
+
+<a id="r32-smoothing-results"></a>
+
+## 46. R32 rank 64, 1% smoothing throughout: results (2026-11-29)
+
+**Decision:** 2400 is the R32 checkpoint to evaluate or serve. There is no separate
+terminal-vs-selected trade: both are the same weights and predictions. Do not replace R31
+1680 as the best *unconstrained, all-document* composite on this panel. R32 is a useful
+alternative for its native HS contract and more precise cargo relations. The companion
+focal + smoothing configuration is a separate experiment; no completed artifact for it
+was present at this audit.
+
+### Training and like-for-like comparison
+
+All 11,500 training records (600 real, 10,900 synthetic) and 60 validation records were
+retained, with no document-level source truncation. Ten epochs took 17 h 56 min, at
+effective batch 48 and 2,400 optimizer updates (R31: 2,240). Training loss used 1%
+smoothing; eval loss below is raw teacher-forced CE; generated metrics are unconstrained
+greedy decoding. Whole exact is the evaluator's case-insensitive canonical exact, not
+byte equality. Percentages are micro F1s except the composite, their arithmetic mean.
+
+| Epoch / step | Raw loss ↓ | Field | Relation | Category | Composite | JSON / schema (of 60) | Whole exact |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 2.5 / 600 | .051755 | 90.219 | 92.077 | 93.654 | 91.983 | 58 / 50 | 5 |
+| 5 / 1200 | .052588 | **91.114** | 94.894 | 88.815 | 91.607 | **59 / 54** | 7 |
+| 7.5 / 1800 | .057143 | 89.746 | 91.304 | 89.310 | 90.120 | 57 / 51 | 7 |
+| **10 / 2400** | .059076 | 90.826 | **95.708** | **93.739** | **93.424** | 58 / 53 | **8** |
+
+At 7.5, three documents were lost to malformed JSON, including the eight-container
+`51820556` (`206.300.0` as a JSON number). At 10 it parses and recovers all eight
+placements. The rebound isn't only syntax: among the 56 parsing at both 7.5 and 10,
+composite rises **93.490 → 95.176**. All terminal generations reached EOS; maximum
+1,334 of 3,329 tokens. Raw CE rose at every scheduled evaluation and ended above
+R31 full smoothing's .054430; neither the CE minimum nor R31's preferred epoch identifies
+the R32 winner. Different target tokens on 13 documents qualify cross-version loss comparisons.
+
+| Comparator | Field | Relation | Category | Composite | JSON / schema |
+|---|---:|---:|---:|---:|---:|
+| R31 full smoothing, best 1680, HS-aligned | **92.154** | 95.359 | 94.118 | **93.877** | **60 / 56** |
+| R31 full smoothing, terminal 2240, HS-aligned | 91.882 | 94.468 | 93.039 | 93.130 | 59 / 54 |
+| R31 CE, best composite 1680, historical | 90.376 | 93.501 | 93.802 | 92.560 | 58 / 54 |
+| R31 CE → smoothing, terminal 2240, historical | 91.857 | 93.474 | **95.364** | 93.565 | 60 / 54 |
+| R31 CE → focal, terminal 2240, historical | 90.015 | 92.437 | 93.581 | 92.011 | 58 / 52 |
+| **R32 full smoothing 2400** | 90.826 | **95.708** | 93.739 | 93.424 | 58 / 53 |
+
+The first two comparisons use identical 60 IDs, identical input strings, and R32 gold.
+Only 14 HS entries in 13 gold documents changed. The R31 prediction bridge normalizes
+only already-identified, legal HS presentations; malformed strings remain malformed.
+The other R31 arms are historical context, not rescored here. R27 terminal reached
+97.066% relation F1, but on the earlier input/targets and 220 gold relation facts
+instead of today's 238; it is not a matched comparison.
+
+### Syntax versus underlying extraction
+
+| Fixed common population | N | R31 1680: field / relation / category | R32 2400: field / relation / category | Composite R31 → R32 |
+|---|---:|---:|---:|---:|
+| All documents | 60 | 92.154 / 95.359 / 94.118 | 90.826 / 95.708 / 93.739 | 93.877 → 93.424 |
+| Both parse | 58 | 92.148 / 95.154 / 93.870 | 92.631 / 97.807 / 95.682 | 93.724 → 95.373 |
+| Both pass schema | 52 | 92.520 / 95.327 / 94.249 | 92.919 / 99.070 / 96.161 | 94.032 → 96.050 |
+
+The two malformed R32 documents contain **106 gold scalar fields**; R31 1680 got
+**96** of these. On the other 58, R32 gets **2,470 vs 2,447** correct. Overall field
+precision is essentially flat (**92.79 vs 92.74%**); recall falls **91.57 → 88.94%**.
+All-document R32 minus R31 composite: **−0.453 pp**, paired document-bootstrap 95%
+interval **[−4.46, +2.98]** (20,000 draws, fixed checkpoints). Versus R31 terminal:
+**+0.294 pp [−3.47, +4.00]**. The conditional comparisons describe survivors, not
+deployment scores. This is one seed and a repeatedly examined 60-document panel.
+
+- `f0f120de`: text reads `Temperature: -18,0 C` three times. The model copies
+  all three as `"value":-18,0` instead of JSON numeric `-18.0`. A literal scan
+  found the exact spelling `-18,0` in **zero of 11,500 training inputs**. That is
+  not a claim that other decimal commas, or −18°C itself, are absent.
+- `d87589f1`: a contact-name string absorbs an email, followed by a stray `]`
+  before `phoneNumbers`. Removing the bracket does **not** fix the semantic ownership.
+- **Non-official sensitivity:** changing only those four punctuation marks in archived
+  strings brings both outputs through the schema: **60 JSON / 55 schema**, **92.638
+  field / 97.899 relation / 95.854 category**, composite **95.464**. Nothing was
+  changed in the logged predictions. This is neither a proposed general repair nor
+  measured constrained decoding; a constrained decoder can choose a different continuation.
+- Five other terminal outputs parse but fail the schema: invalid equipment ID, zero
+  volume, email in a postal address, unsupported `PACKAGE_CARGO`, and a goods phrase
+  used as a placement ID. These are different from JSON punctuation.
+
+### What the R32 interventions bought
+
+**Allocations and inventories.** R32 gets **223/238** true relations, with **5 extras
+and 15 misses**; R31 best got **226/238**, with **10 extras and 12 misses**. Precision
+rises **95.76 → 97.81%**, recall slips **94.96 → 93.70%**, exact relation graphs
+remain **54/60**. R32 finds 115/122 memberships and 108/116 linked quantities; R31
+found 117 and 109. Correct *standalone* quantity values are not a substitute for having
+the right container at the other end of the link.
+
+- On the **five inventories of 6–10 IDs**, R32 gets **41/41 IDs and 34/35 printed
+  quantities attached to the right ID**, up from **38/41 and 31/35**. Four of five
+  allocation graphs are exact versus two. `13ea92fa` improves from **4/7 to 7/7**
+  quantities. The ten-ID shared-prefix equal-load case `5cabcd4b` is **9/10 for
+  both best checkpoints**, although R32 epoch 5 and R31 terminal each get ten.
+- On 20 inventories of **2–5 IDs**, equipment recovery instead falls **51/52 → 47/52**.
+  Across all 13 complete equal-load multi-container documents, linked quantities fall
+  **50/51 → 45/51**; both terminal malformed documents belong to this slice. The
+  three complete near-equal documents already scored **12/12** in R31 and still do.
+  Validation cannot establish that the 127 historical load swaps reduced first-row bias.
+- `891555b9`, the only document with unquantified placements, retains all six links;
+  R32 suppresses all six invented quantities from R31 best. It **still emits six
+  unsupported seals**: T306712–T306717 are printed, one per row, in **Marks and Nos
+  of Goods**, not a seal column. The [source PDF](../data/corpora/paddle-bl-swb-filtered-max5/files/deb0b2b0c18544e19673170747c00b280a351a215063a7a7947f060e39e7bff9.pdf)
+  confirms both the header and the row alignment. This is an ownership error, not
+  invented text. Validation contains no partial-quantity or partially sealed inventory
+  and no genuinely unsealed 20–40-ID draft. Do not infer long-draft readiness from it.
+
+**Paired no-seal probe (new decoding, not part of the 60 scores).** Two real validation
+layouts allow seal removal without touching a container, quantity, neighboring text or
+centroid. On `51820556` each seal is the sole content of a Paddle line; on `5cabcd4b`
+the whole line is `SEAL <value>`. We removed those dedicated regions and only their gold
+seal fields. Both selected adapters saw the same two-document batches with greedy,
+unconstrained decoding, on both originals and both edits. The originals are positive
+controls, not additional validation documents.
+
+| Input | R31: correct IDs / false seals / correct quantities | R32: correct IDs / false seals / correct quantities |
+|---|---:|---:|
+| Eight rows, seals removed | 5/8 · 5 · 7/8 | 6/8 · 6 · 8/8 |
+| Ten rows, seals removed | 8/10 · 8 · 7/10 | **10/10 · 0 · 10/10** |
+
+With seals printed, both models recovered all 18 inventory IDs, all 18 correctly paired
+seals, and 17/18 linked quantities. The edited eight-row input highlights why the
+inventory and the placement list require separate scoring: R32 finds every ID in its
+placement list but lists only six under container information. Its six false seals
+are five actual equipment IDs and the printed number `32`. **R32 omits
+seals on one layout, not across layouts.** These edits isolate seal evidence on existing
+documents; they are not two external drafts. In the **entire training set**, all seven
+documents with six or more IDs and no seals are synthetic, from one parent; the
+six-row validation document alone passes the narrow screen for six adjacent standalone
+letter-plus-six-digit strings to the right of the IDs. This screen is descriptive, not a
+classifier of what is or isn't a seal. [Probe](analysis/r32-smoothing-results-20261129/seal_probe.py) ·
+[R31](analysis/r32-smoothing-results-20261129/seal-probe-r31.json) ·
+[R32](analysis/r32-smoothing-results-20261129/seal-probe-r32.json).
+
+**Public package rows vs inner or local counts.** The single real two-row validation
+case `5d6b477c` repeats `20 PALLET + 600 BOXES` for two containers and `24 PALLET`
+for each of two others. The goods target is **88 pallets + 1,200 boxes**, not four
+package rows from individual containers. R32 still emits **20 pallets, 600 boxes,
+24 pallets, 24 pallets**. Allocations improve from **610,24,24,24** to
+**620,24,24,24**; gold is **620,620,24,24**. Across the 59 single-group documents
+the complete public package multiset is exact on **48 vs 49**. The 75 new additive
+examples do not establish that the model learned to aggregate repeated declarations.
+
+**Party boundaries and copying.** Using the previous gold/Paddle alignment and case-insensitive
+exact recovery of *both* fields: **8/12 uncued + 0/2 captioned** at R32 terminal,
+vs **10/12 + 0/2** R31 best. R32 epoch 5 matches 10/12. These are 14 roles in
+**11 documents**; both terminal losses relative to R31 best are the **same** cut in
+`ce3f0739`, repeated for consignee and notify. The company ends in `… WRAPPING
+MATERIALS` and the address starts `10TH OF RAMADAN CITY`; R32 moves `MATERIALS`
+to the address. On `5e03e6b2`, R32 fixes the address start but still truncates the
+company name, so this partial gain rightly does not count as both fields correct.
+Separate-line pairs: **124/167** vs **130/167**; among the 161 on mutually parseable
+documents, **124 vs 125**. Case-sensitive name/address/description exact counts:
+**166/197, 143/189, 43/60** vs **177/197, 149/189, 45/60**. The 350 ownership
+documents did not yield a demonstrated best-to-best boundary gain. The panel is too
+small to conclude augmentation harmed unseen layouts in general.
+
+The [training tally](../artifacts/synthesis-campaigns/r32-20261128/release-distribution.json)
+also helps interpret the weak transfer. The **149 explicitly steered cuts** were 134
+consignee and 15 shipper; in the 14 shared validation roles, seven are delivery agents,
+four consignees, three notify roles. Only **two roles in one document** have one of the
+steered words *at the boundary in the trained direction*: `EXPORT` ending the name.
+Neither is fully correct. `MATERIALS`, `BRANCH` and the delivery-agent endings are
+different cases. This is evidence of a mismatch in what this panel tests, not proof
+that the augmentation only works for seen words. Test ownership by role and physical
+layout on independent documents; do not synthesize copies of these validation mistakes.
+
+**HS and page limits.** On parsed outputs no R32 checkpoint emits a nonconforming
+HS string. At terminal, **47/51** gold codes are recovered with **48 proposed**;
+R31 best after HS projection gets **47/51** with **49 proposed**, one invalid.
+On the 13 gold documents whose spelling changed, each checkpoint gets the complete
+list right on **11/13** (R31 best, R32 terminal). Digits-only formatting transferred;
+there is no aggregate recall gain, and valid shape alone does not establish the
+correct code. The 6,144-token page budget removed tails from 226 training pages
+but **zero** validation pages. Inference robustness on clipped pages was not measured.
+
+**Other fields.** Phone values improve **109/134 → 110/134** with fewer proposed
+(119 → 116); handling instructions **3 correct of 12 proposed → 4 of 8** (11 gold).
+Locality names fall **226/245 → 212/245**, countries **265/272 → 256/272**. The
+single dangerous-goods declaration still gets UN/class but not packing group in
+both selected models. These small or uneven slices do not justify broad coverage claims.
+
+**What to test next:** keep 2400 as the frozen R32 baseline for the already configured
+focal + smoothing arm. For the serving decision, compare both selected checkpoints using
+the actual constrained decoder, checking numbers and contact ownership as well as validity.
+For the next data change, prefer independent, role-diverse boundary layouts and blank
+seal tables with plausible neighboring identifiers; include repeated subtotals whose
+shipment totals differ from every individual group. Keep ordinary sealed tables as
+positive controls. Count false seals on unsealed rows and correct ID–quantity links
+separately. Use new sources
+for training and a separate adjudicated panel for decisions, not the reviewed 60.
+
+**Evidence:** verified all **72** manifest entries and dataset/constraint hashes, matched
+the selected export to checkpoint 2400 (504 tensors) and the exported prediction file
+byte-for-byte, and replayed all four R32 scheduled evaluations against their logged
+structured metrics. The four R31 HS-projected comparisons independently match the
+pre-training reference replay. All 33 tests in the training metrics suite passed; local
+MLflow reports FINISHED and the same composite at step 2400. No dataset, prediction,
+training config or released adapter was changed. [Audit script](analysis/r32-smoothing-results-20261129/audit.py) ·
+[metrics, per-document and paired readbacks](analysis/r32-smoothing-results-20261129/results.json) ·
+[MLflow run](http://127.0.0.1:5000/#/experiments/3/runs/c4f6c5dd24c54ed39fa254fee95f1c47).

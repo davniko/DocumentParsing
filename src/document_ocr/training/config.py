@@ -253,6 +253,7 @@ class RelationConstraintsBuildConfig(_StrictModel):
         "bill_of_lading_extraction_v7",
         "bill_of_lading_extraction_v7_reduced",
         "bill_of_lading_extraction_v7_reduced_direct",
+        "bill_of_lading_extraction_r32_reduced_direct",
     ]
     sources: list[DatasetFileConfig] = Field(min_length=1)
     target_field: NonEmptyString
@@ -538,6 +539,8 @@ class OptimizationConfig(_StrictModel):
     weight_decay: NonNegativeFloat
     max_grad_norm: NonNegativeFloat
     label_smoothing_factor: OpenUnitFloat
+    # Focusing applies to the hard-label term only; gamma=1 is the token MAR weight.
+    focal_gamma: NonNegativeFloat = 0.0
     average_tokens_across_devices: bool
     seed: NonNegativeInteger
     data_seed: NonNegativeInteger
@@ -664,6 +667,20 @@ class EvaluationConfig(_StrictModel):
         return self
 
 
+class ObjectiveForkConfig(_StrictModel):
+    """Immutable identity of the completed parent and its exact continuation point."""
+
+    path: NonEmptyString
+    manifest_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    global_step: PositiveInteger
+    epoch: PositiveFloat
+
+    @field_validator("path")
+    @classmethod
+    def path_is_safe(cls, value: str) -> str:
+        return _validate_config_path(value)
+
+
 class CheckpointConfig(_StrictModel):
     strategy: Literal["no", "steps", "epoch", "best"]
     steps: PositiveInteger | None
@@ -672,6 +689,7 @@ class CheckpointConfig(_StrictModel):
     metric_for_best_model: NonEmptyString | None
     greater_is_better: bool | None
     resume_from_checkpoint: NonEmptyString | None
+    fork_from_checkpoint: ObjectiveForkConfig | None = None
     allow_resume_source_code_drift: bool = False
     enable_jit_checkpoint: bool
     save_only_model: bool
@@ -772,6 +790,7 @@ class TrainingConfig(_StrictModel):
             "bill_of_lading_extraction_v7",
             "bill_of_lading_extraction_v7_reduced",
             "bill_of_lading_extraction_v7_reduced_direct",
+            "bill_of_lading_extraction_r32_reduced_direct",
         }
         if relation_explicit != (self.task_constraints is not None):
             raise ValueError(
@@ -840,7 +859,10 @@ class TrainingConfig(_StrictModel):
             raise ValueError("early stopping requires load_best_model_at_end=true")
         if self.checkpoint.strategy == "best" and self.evaluation.strategy == "no":
             raise ValueError("best checkpointing requires evaluation")
-        if self.checkpoint.save_only_model and self.checkpoint.resume_from_checkpoint is not None:
+        if self.checkpoint.save_only_model and (
+            self.checkpoint.resume_from_checkpoint is not None
+            or self.checkpoint.fork_from_checkpoint is not None
+        ):
             raise ValueError("save_only_model checkpoints cannot be used for training resumption")
         has_checkpoint_resume = self.checkpoint.resume_from_checkpoint is not None
         has_mlflow_resume = self.logging.mlflow.resume_run_id is not None

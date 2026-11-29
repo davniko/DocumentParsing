@@ -26,7 +26,9 @@ from document_ocr.training.checkpoints import PeftBestCheckpointMixin, verify_be
 from document_ocr.training.collator import MetadataStrippingCollator
 from document_ocr.training.config import TrainingConfig, parse_training_config, resolve_config_path
 from document_ocr.training.data import PreparedDatasets, prepare_datasets
+from document_ocr.training.fork_sampling import ForkSamplingMixin
 from document_ocr.training.metrics import make_compute_metrics, structured_metrics
+from document_ocr.training.objectives import install_training_objective
 from document_ocr.training.prediction import SamplerAwarePredictionMixin
 from document_ocr.training.prompting import PromptTemplate
 from document_ocr.training.schedule_free import ScheduleFreeTrainerMixin
@@ -219,6 +221,11 @@ def load_lora_model(config: TrainingConfig) -> tuple[Any, dict[str, Any]]:
             f"{config.model.model_type!r}, found {model_type!r}"
         )
     model.config.use_cache = config.model.use_cache
+    install_training_objective(
+        model,
+        focal_gamma=config.optimization.focal_gamma,
+        label_smoothing=config.optimization.label_smoothing_factor,
+    )
     encoder_config = model.config.get_text_config(decoder=False)
     encoder_config.use_cache = config.model.use_cache
     decoder_config = model.config.get_text_config(decoder=True)
@@ -391,7 +398,9 @@ def build_training_arguments(config: TrainingConfig, run_dir: Path) -> Any:
         ),
         "weight_decay": config.optimization.weight_decay,
         "max_grad_norm": config.optimization.max_grad_norm,
-        "label_smoothing_factor": config.optimization.label_smoothing_factor,
+        # Our aligned model loss owns training-only smoothing. The HF helper would
+        # consume labels before forward and also report a smoothed generation eval_loss.
+        "label_smoothing_factor": 0.0,
         "average_tokens_across_devices": config.optimization.average_tokens_across_devices,
         "seed": config.optimization.seed,
         "data_seed": config.optimization.data_seed,
@@ -413,7 +422,9 @@ def build_training_arguments(config: TrainingConfig, run_dir: Path) -> Any:
         "use_cache": config.model.use_cache,
         "auto_find_batch_size": False,
         "eval_strategy": config.evaluation.strategy,
-        "eval_on_start": config.evaluation.on_start,
+        "eval_on_start": (
+            config.evaluation.on_start and config.checkpoint.fork_from_checkpoint is None
+        ),
         "predict_with_generate": config.evaluation.predict_with_generate,
         "generation_max_length": config.evaluation.generation_max_length,
         "generation_num_beams": config.evaluation.generation_num_beams,
@@ -614,7 +625,7 @@ def _base_model_on_start_evaluation_callback(*, enabled: bool) -> Any:
     return BaseModelOnStartEvaluationCallback()
 
 
-def _cumulative_loss_callback() -> Any:
+def _cumulative_loss_callback(*, history_start_step: int = 0) -> Any:
     """Publish the optimizer-step-weighted cumulative training loss."""
 
     from transformers import TrainerCallback
@@ -631,7 +642,7 @@ def _cumulative_loss_callback() -> Any:
             if logs is None or "loss" not in logs:
                 return
             weighted_loss = 0.0
-            previous_step = 0
+            previous_step = history_start_step
             for entry in state.log_history:
                 if "loss" not in entry:
                     continue
@@ -648,10 +659,50 @@ def _cumulative_loss_callback() -> Any:
             _update_current_log(
                 state=state,
                 logs=logs,
-                additions={"train_cumulative_loss": weighted_loss / previous_step},
+                additions={
+                    "train_cumulative_loss": weighted_loss / (previous_step - history_start_step),
+                },
             )
 
     return CumulativeLossCallback()
+
+
+def _fork_session_metrics_callback(train_rows: int) -> Any:
+    """Trainer 5.15 uses lifetime steps/samples for a new session's loss/time."""
+    from transformers import TrainerCallback
+
+    class ForkSessionMetrics(TrainerCallback):
+        def on_train_begin(self, args: Any, state: Any, control: Any, **kwargs: Any) -> None:
+            self.start_step = state.global_step
+
+        def on_log(
+            self, args: Any, state: Any, control: Any, logs: dict[str, Any] | None = None,
+            **kwargs: Any,
+        ) -> None:
+            if not logs or "train_loss" not in logs:
+                return
+            steps = state.global_step - self.start_step
+            if steps <= 0 or logs["train_runtime"] <= 0 or args.world_size != 1:
+                raise RuntimeError("fork session metrics require completed single-process updates")
+            batch: int = args.per_device_train_batch_size
+            rows = train_rows - train_rows % batch if args.dataloader_drop_last else train_rows
+            effective: int = batch * args.gradient_accumulation_steps
+            per_epoch = math.ceil(rows / effective)
+
+            def consumed(step: int) -> int:
+                epoch, partial = divmod(step, per_epoch)
+                return epoch * rows + min(partial * effective, rows)
+
+            elapsed = logs["train_runtime"]
+            _update_current_log(state=state, logs=logs, additions={
+                "train_loss": logs["train_loss"] * state.global_step / steps,
+                "train_steps_per_second": steps / elapsed,
+                "train_samples_per_second": (
+                    consumed(state.global_step) - consumed(self.start_step)
+                ) / elapsed,
+            })
+
+    return ForkSessionMetrics()
 
 
 def _evaluation_memory_cleanup_callback() -> Any:
@@ -1085,8 +1136,11 @@ def _source_code_identity(project_root: Path) -> list[dict[str, Any]]:
         "document_ocr.training.config",
         "document_ocr.training.data",
         "document_ocr.training.eva",
+        "document_ocr.training.fork_sampling",
         "document_ocr.training.metric_matching",
         "document_ocr.training.metrics",
+        "document_ocr.training.objective_fork",
+        "document_ocr.training.objectives",
         "document_ocr.training.prediction",
         "document_ocr.training.prompting",
         "document_ocr.training.runtime",
@@ -1177,6 +1231,11 @@ def _preflight_run_destination(project_root: Path, config: TrainingConfig) -> No
         )
     if resume is not None and (not run_dir.is_dir() or run_dir.is_symlink()):
         raise RuntimeError(f"resumed run directory is not a real directory: {run_dir}")
+    fork = config.checkpoint.fork_from_checkpoint
+    if fork is not None and resume is None:
+        source = resolve_config_path(project_root, fork.path)
+        if not source.is_dir() or not (source.parent.parent / "manifest.json").is_file():
+            raise RuntimeError(f"missing parent checkpoint or completed parent manifest: {source}")
 
 
 def _prepare_run_directory(
@@ -1397,6 +1456,18 @@ def run_training(
     ]
     all_metrics: dict[str, Any] = {}
     try:
+        # A fork is a fresh publication/MLflow run but a *full* HF state resume.
+        # On later interruption resume the child's checkpoint, never restage the parent.
+        fork = config.checkpoint.fork_from_checkpoint
+        trainer_checkpoint = resume_checkpoint
+        if fork is not None:
+            if resume_checkpoint is None:
+                from document_ocr.training.objective_fork import stage_objective_fork
+
+                trainer_checkpoint = stage_objective_fork(
+                    project_root=project_root, run_dir=run_dir, config=config,
+                )
+            artifact_paths.append(run_dir / "fork-provenance.json")
         structured_callback, structured_stream = _structured_log_callback(
             structured_log_path
         )
@@ -1405,6 +1476,10 @@ def run_training(
             "document_ocr.model_revision": config.model.revision,
             "document_ocr.run_id": config.run.run_id,
             "document_ocr.task": config.task,
+            "document_ocr.training_focal_gamma": str(config.optimization.focal_gamma),
+            "document_ocr.training_label_smoothing": str(
+                config.optimization.label_smoothing_factor
+            ),
         }
         duplicate_tags = set(generated_tags) & set(config.logging.mlflow.tags)
         if duplicate_tags:
@@ -1430,10 +1505,11 @@ def run_training(
         # consume them. Default progress rendering still receives the original payload.
         callbacks = [
             _base_model_on_start_evaluation_callback(
-                enabled=config.evaluation.on_start and resume_checkpoint is None
+                enabled=config.evaluation.on_start and trainer_checkpoint is None
             ),
             _final_evaluation_policy_callback(config.evaluation.run_final_evaluation),
-            _cumulative_loss_callback(),
+            _cumulative_loss_callback(history_start_step=fork.global_step if fork else 0),
+            *([_fork_session_metrics_callback(len(prepared.datasets["train"]))] if fork else []),
             _evaluation_memory_cleanup_callback(),
             mlflow_callback,
             structured_callback,
@@ -1457,7 +1533,7 @@ def run_training(
 
             eva_path = run_dir / "eva-initialization.json"
             initialize_eva_for_run(
-                path=eva_path, resuming=resume_checkpoint is not None,
+                path=eva_path, resuming=trainer_checkpoint is not None,
                 model=model, train_dataset=prepared.datasets["train"], collator=collator,
                 peft=config.peft, dataset_identity=prepared.cache_identity,
                 device=training_arguments.device,
@@ -1475,11 +1551,13 @@ def run_training(
         ):
             schedule_free_adamw = config.optimization.schedule_free_adamw
 
-        trainer_type = (
+        trainer_type: type[Any] = (
             ScheduleFreeSeq2SeqTrainer
             if config.optimization.schedule_free_adamw is not None
             else StandardSeq2SeqTrainer
         )
+        if fork is not None:
+            trainer_type = type("ObjectiveForkTrainer", (ForkSamplingMixin, trainer_type), {})
         trainer = trainer_type(
             model=model,
             args=training_arguments,
@@ -1508,8 +1586,14 @@ def run_training(
             )
             trainer.evaluation_recorder = evaluation_recorder
 
+        if fork is not None:
+            assert trainer_checkpoint is not None
+            lineage = json.loads(read_regular_file_bytes(run_dir / "fork-provenance.json"))
+            trainer.configure_fork_sampling(
+                trainer_checkpoint, had_evaluation=lineage["had_evaluation"],
+            )
         train_result = trainer.train(
-            resume_from_checkpoint=str(resume_checkpoint) if resume_checkpoint is not None else None
+            resume_from_checkpoint=str(trainer_checkpoint) if trainer_checkpoint else None
         )
         train_metrics = _json_ready(train_result.metrics)
         trainer.log_metrics("train", train_metrics)
