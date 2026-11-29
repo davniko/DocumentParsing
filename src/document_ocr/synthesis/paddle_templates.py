@@ -13,9 +13,14 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from document_ocr.hashing import sha256_file
+from document_ocr.hashing import sha256_bytes, sha256_file
 from document_ocr.label_schemas.bill_of_lading_v7 import BillOfLadingExtractionV7DirectTarget
-from document_ocr.spatial_inputs.paddle import fingerprint, pages_from_record
+from document_ocr.spatial_inputs.paddle import fingerprint, pages_from_record, serialize
+from document_ocr.spatial_inputs.paddle_layout_jitter import (
+    PaddleLayoutJitterPolicy,
+    apply_paddle_layout_jitter,
+    pages_to_dicts,
+)
 from document_ocr.synthesis.curated_equipment_aliases import EquipmentAliasRegistry
 from document_ocr.synthesis.curated_reflow_policy import ReflowPolicy
 from document_ocr.synthesis.package_presentations import PackageVocabulary
@@ -73,9 +78,27 @@ def validate_override_selectors(overlay: dict) -> None:
 class PaddleTemplateCatalog:
     """Load one explicitly pinned catalog; cache only its finite admitted members."""
 
-    def __init__(self, root: Path, manifest: dict):
+    layout_jitter: PaddleLayoutJitterPolicy | None = None
+
+    def __init__(
+        self,
+        root: Path,
+        manifest: dict,
+        *,
+        layout_jitter: PaddleLayoutJitterPolicy | None = None,
+    ):
         self.root = root.resolve()
         self.manifest = read_pin(self.root, manifest)
+        manifest_jitter = self.manifest.get("layoutJitter")
+        self.layout_jitter = (
+            layout_jitter
+            if layout_jitter is not None
+            else (
+                PaddleLayoutJitterPolicy.model_validate(manifest_jitter)
+                if manifest_jitter is not None
+                else None
+            )
+        )
         self.target_casing = self.manifest.get("targetCasing")
         if self.target_casing not in (None, PRINTED_CASING_POLICY):
             raise ValueError("unsupported native target casing policy")
@@ -193,7 +216,14 @@ class PaddleTemplateCatalog:
             },
         }
 
-    def render(self, candidate_path: Path, *, current=None, wording_receipt=None):
+    def render(
+        self,
+        candidate_path: Path,
+        *,
+        current=None,
+        wording_receipt=None,
+        layout_jitter: PaddleLayoutJitterPolicy | None = None,
+    ):
         """Return an audited candidate, never an automatically accepted training row."""
         template, source, transfer, candidate = self.shipment(candidate_path)
         identity = candidate["documentId"]
@@ -235,6 +265,26 @@ class PaddleTemplateCatalog:
         rendered = json.loads(json.dumps(rendered, ensure_ascii=False, allow_nan=False))
         if self.target_casing == PRINTED_CASING_POLICY:
             rendered = project_source_casing(rendered, candidate, template["overlay"], source)
+        active_jitter = layout_jitter if layout_jitter is not None else self.layout_jitter
+        if active_jitter is not None:
+            jittered_pages, jitter_receipt = apply_paddle_layout_jitter(
+                pages_from_record(rendered),
+                policy=active_jitter,
+                identity=identity,
+            )
+            rendered["pages"] = pages_to_dicts(jittered_pages)
+            rendered["joinedRawText"] = serialize(jittered_pages, geometry="none")
+            rendered["positionedText"] = serialize(jittered_pages, geometry="centroid")
+            rendered["bboxText"] = serialize(jittered_pages, geometry="bbox")
+            if "joinedRawTextSha256" in rendered:
+                rendered["joinedRawTextSha256"] = sha256_bytes(
+                    rendered["joinedRawText"].encode("utf-8")
+                )
+            if "positionedTextSha256" in rendered:
+                rendered["positionedTextSha256"] = sha256_bytes(
+                    rendered["positionedText"].encode("utf-8")
+                )
+            rendered["layoutJitter"] = jitter_receipt
         self.validator.validate(rendered["target"])
         check_views(rendered, pages_from_record(rendered))
         check_conservation(source, rendered, template["overlay"])

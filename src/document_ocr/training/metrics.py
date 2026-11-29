@@ -13,7 +13,7 @@ from document_ocr.label_schemas.bill_of_lading_v5 import RelationExplicitDocumen
 from document_ocr.label_schemas.bill_of_lading_v6 import BillOfLadingDocumentPatchV6
 from document_ocr.label_schemas.bill_of_lading_v7 import BillOfLadingDocumentPatchV7
 from document_ocr.training.metric_matching import UNMATCHED, align_list_items, unordered_key
-from document_ocr.training.tasks import TrainingTask, canonical_json
+from document_ocr.training.tasks import TrainingTask
 
 
 class DecoderTokenizer(Protocol):
@@ -378,7 +378,7 @@ def _assess_prediction(
     if not isinstance(reference_value, dict):
         raise ValueError("reference decoder target must be a JSON object")
     reference = task.canonicalize(cast(dict[str, Any], reference_value))
-    reference_canonical = canonical_json(reference)
+    reference_canonical = task.serialize_target(reference)
 
     try:
         parsed = json.loads(generated_text)

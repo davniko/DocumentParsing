@@ -12,14 +12,28 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Protocol, cast
 
-from document_ocr.training.config import DatasetFileConfig, TrainingConfig, resolve_config_path
+from document_ocr.spatial_inputs.paddle import pages_from_record
+from document_ocr.spatial_inputs.paddle import serialize as serialize_paddle
+from document_ocr.training.config import (
+    DatasetFileConfig,
+    StratifiedIpfConfig,
+    TrainingConfig,
+    resolve_config_path,
+)
 from document_ocr.training.prompting import PromptTemplate
+from document_ocr.training.samplers import extract_ipf_features
+from document_ocr.training.spatial_alignment import (
+    align_paddle_pages_to_tokens,
+    prompt_document_affixes,
+    validate_aligned_spatial_tokens,
+)
+from document_ocr.training.spatial_config import SpatialEmbeddingConfig
 from document_ocr.training.splitting import (
     PartitionCandidate,
     select_runtime_partition,
     target_leaf_paths,
 )
-from document_ocr.training.tasks import TrainingTask, canonical_json
+from document_ocr.training.tasks import TrainingTask
 
 
 class Tokenizer(Protocol):
@@ -42,6 +56,9 @@ class NormalizedRecord:
     input_text: str
     target_text: str
     target_leaf_paths: frozenset[str]
+    sampling_group: str | None = None
+    sampling_features: frozenset[str] = frozenset()
+    pages_json: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,6 +96,7 @@ class PreparedDatasets:
     cache_identity: str
     token_lengths: dict[str, dict[str, dict[str, float | int] | int]]
     target_length_filter: dict[str, dict[str, Any]]
+    train_sampling_metadata: tuple[tuple[str, str, frozenset[str]], ...] | None = None
 
     def report(self) -> dict[str, Any]:
         return {
@@ -146,6 +164,8 @@ def _read_source_file(
     task: TrainingTask,
     seen_document_ids: set[str],
     collect_partition_metadata: bool,
+    stratified_ipf: StratifiedIpfConfig | None = None,
+    spatial_embeddings: SpatialEmbeddingConfig | None = None,
 ) -> tuple[list[NormalizedRecord], SourceFileReport, list[int], list[int]]:
     path = _regular_source_file(project_root, configured)
     digest = hashlib.sha256()
@@ -203,10 +223,30 @@ def _read_source_file(
                 raise ValueError(f"{context}: target schema validation failed: {error}") from error
 
             rendered_input = prompt.render(raw_input)
-            target_text = canonical_json(
+            target_text = task.serialize_target(
                 canonical_target,
                 pretty=config.dataset.preprocessing.target_format == "pretty",
             )
+            sampling_group: str | None = None
+            sampling_features: frozenset[str] = frozenset()
+            if stratified_ipf is not None and split in {"train", "source"}:
+                sampling_group = _require_string(record, stratified_ipf.group_field, context)
+                sampling_features = extract_ipf_features(canonical_target)
+            pages_json: str | None = None
+            if spatial_embeddings is not None:
+                raw_pages = record.get(spatial_embeddings.pages_field)
+                if not isinstance(raw_pages, list) or not raw_pages:
+                    raise ValueError(
+                        f"{context}: spatial field {spatial_embeddings.pages_field!r} "
+                        "must be a non-empty list of Paddle pages"
+                    )
+                pages_obj = pages_from_record({"pages": raw_pages})
+                if serialize_paddle(pages_obj, geometry="none") != raw_input:
+                    raise ValueError(
+                        f"{context}: spatial pages raw text does not match "
+                        f"input_text field {fields.input_text!r}"
+                    )
+                pages_json = json.dumps(raw_pages, ensure_ascii=False, separators=(",", ":"))
             normalized.append(
                 NormalizedRecord(
                     document_id=document_id,
@@ -218,6 +258,9 @@ def _read_source_file(
                         if collect_partition_metadata
                         else frozenset()
                     ),
+                    sampling_group=sampling_group,
+                    sampling_features=sampling_features,
+                    pages_json=pages_json,
                 )
             )
             input_lengths.append(len(rendered_input))
@@ -266,6 +309,7 @@ def inspect_dataset(
     seen_document_ids: set[str] = set()
     partition_report: dict[str, Any] | None = None
 
+    ipf_cfg = config.optimization.stratified_ipf if isinstance(config, TrainingConfig) else None
     if config.dataset.splits is not None:
         for split in _SPLITS:
             records: list[NormalizedRecord] = []
@@ -279,6 +323,8 @@ def inspect_dataset(
                     task=task,
                     seen_document_ids=seen_document_ids,
                     collect_partition_metadata=False,
+                    stratified_ipf=ipf_cfg,
+                    spatial_embeddings=config.model.spatial_embeddings,
                 )
                 records.extend(source_records)
                 reports.append(report)
@@ -299,6 +345,8 @@ def inspect_dataset(
             task=task,
             seen_document_ids=seen_document_ids,
             collect_partition_metadata=True,
+            stratified_ipf=ipf_cfg,
+            spatial_embeddings=config.model.spatial_embeddings,
         )
         selection = select_runtime_partition(
             [
@@ -370,40 +418,79 @@ def _tokenize_batch(
     *,
     tokenizer: Tokenizer,
     config: TrainingConfig,
+    prompt_prefix: str = "",
+    prompt_suffix: str = "",
 ) -> dict[str, Any]:
     preprocessing = config.dataset.preprocessing
+    spatial_cfg = config.model.spatial_embeddings
     inputs = list(batch["input_text"])
     targets = list(batch["target_text"])
-    source_tokens = tokenizer(
-        inputs,
-        add_special_tokens=preprocessing.source_add_special_tokens,
-        padding=False,
-        truncation=False,
-        return_attention_mask=True,
-    )
-    source_ids = cast(list[list[int]], source_tokens["input_ids"])
-    source_lengths = [len(item) for item in source_ids]
-    source_original_lengths = list(source_lengths)
-    overflowing_sources = [
-        length for length in source_lengths if length > preprocessing.max_source_length
-    ]
-    if overflowing_sources:
-        if preprocessing.source_overflow == "error":
-            raise ValueError(
-                "source token length exceeds max_source_length; "
-                f"maximum observed in batch={max(overflowing_sources)}, "
-                f"configured={preprocessing.max_source_length}"
+
+    spatial_features_col: list[list[list[float]]] | None = None
+    spatial_pages_col: list[list[int]] | None = None
+    spatial_roles_col: list[list[int]] | None = None
+
+    if spatial_cfg is not None:
+        source_ids = []
+        attention_masks = []
+        source_lengths = []
+        source_original_lengths = []
+        spatial_features_col = []
+        spatial_pages_col = []
+        spatial_roles_col = []
+        for pages_raw_json in batch["pages_json"]:
+            pages_obj = pages_from_record({"pages": json.loads(pages_raw_json)})
+            aligned = align_paddle_pages_to_tokens(
+                pages_obj,
+                tokenizer=tokenizer,
+                config=spatial_cfg,
+                prompt_prefix=prompt_prefix,
+                prompt_suffix=prompt_suffix,
+                add_special_tokens=preprocessing.source_add_special_tokens,
+                max_length=preprocessing.max_source_length,
+                truncation=preprocessing.source_overflow == "truncate",
             )
+            validate_aligned_spatial_tokens(aligned)
+            source_ids.append(aligned.input_ids)
+            attention_masks.append(aligned.attention_mask)
+            source_lengths.append(len(aligned.input_ids))
+            source_original_lengths.append(aligned.original_length)
+            spatial_features_col.append(aligned.spatial_features)
+            spatial_pages_col.append(aligned.spatial_pages)
+            spatial_roles_col.append(aligned.spatial_roles)
+    else:
         source_tokens = tokenizer(
             inputs,
             add_special_tokens=preprocessing.source_add_special_tokens,
-            max_length=preprocessing.max_source_length,
             padding=False,
-            truncation=True,
+            truncation=False,
             return_attention_mask=True,
         )
         source_ids = cast(list[list[int]], source_tokens["input_ids"])
+        attention_masks = cast(list[list[int]], source_tokens["attention_mask"])
         source_lengths = [len(item) for item in source_ids]
+        source_original_lengths = list(source_lengths)
+        overflowing_sources = [
+            length for length in source_lengths if length > preprocessing.max_source_length
+        ]
+        if overflowing_sources:
+            if preprocessing.source_overflow == "error":
+                raise ValueError(
+                    "source token length exceeds max_source_length; "
+                    f"maximum observed in batch={max(overflowing_sources)}, "
+                    f"configured={preprocessing.max_source_length}"
+                )
+            source_tokens = tokenizer(
+                inputs,
+                add_special_tokens=preprocessing.source_add_special_tokens,
+                max_length=preprocessing.max_source_length,
+                padding=False,
+                truncation=True,
+                return_attention_mask=True,
+            )
+            source_ids = cast(list[list[int]], source_tokens["input_ids"])
+            attention_masks = cast(list[list[int]], source_tokens["attention_mask"])
+            source_lengths = [len(item) for item in source_ids]
 
     target_tokens = tokenizer(
         text_target=targets,
@@ -432,10 +519,10 @@ def _tokenize_batch(
             )
         label_ids.append([*content_ids, eos_token_id])
     target_lengths = [len(item) for item in label_ids]
-    return {
+    result: dict[str, Any] = {
         "document_id": list(batch["document_id"]),
         "input_ids": source_ids,
-        "attention_mask": source_tokens["attention_mask"],
+        "attention_mask": attention_masks,
         "labels": label_ids,
         "input_length": source_lengths,
         "target_length": target_lengths,
@@ -445,6 +532,11 @@ def _tokenize_batch(
             for original, final in zip(source_original_lengths, source_lengths, strict=True)
         ],
     }
+    if spatial_features_col is not None:
+        result["spatial_features"] = spatial_features_col
+        result["spatial_pages"] = spatial_pages_col
+        result["spatial_roles"] = spatial_roles_col
+    return result
 
 
 def _apply_target_length_limit(
@@ -522,6 +614,10 @@ def prepare_datasets(
         "decoder_target_contract": decoder_target_contract,
         "target_length_policy": "exclude_training_only_v1",
     }
+    if config.model.spatial_embeddings is not None:
+        identity_payload["spatial_embeddings"] = config.model.spatial_embeddings.model_dump(
+            mode="json"
+        )
     if config.dataset.splits is not None:
         # Preserve the existing pre-split cache identity exactly; adding the runtime
         # mode must not invalidate immutable pre-split caches.
@@ -547,20 +643,36 @@ def prepare_datasets(
     prepared: dict[str, Any] = {}
     token_lengths: dict[str, dict[str, dict[str, float | int] | int]] = {}
     target_length_filter: dict[str, dict[str, Any]] = {}
+    prompt_prefix, prompt_suffix = (
+        prompt_document_affixes(
+            rendered_template=prompt.text,
+            placeholder=prompt.placeholder,
+        )
+        if config.model.spatial_embeddings is not None
+        else ("", "")
+    )
     for split in _SPLITS:
         records = records_by_split[split]
         if not records:
             continue
-        dataset = Dataset.from_list(
-            [
+        rows_for_dataset = [
+            (
                 {
                     "document_id": record.document_id,
                     "input_text": record.input_text,
                     "target_text": record.target_text,
+                    "pages_json": record.pages_json,
                 }
-                for record in records
-            ]
-        )
+                if config.model.spatial_embeddings is not None
+                else {
+                    "document_id": record.document_id,
+                    "input_text": record.input_text,
+                    "target_text": record.target_text,
+                }
+            )
+            for record in records
+        ]
+        dataset = Dataset.from_list(rows_for_dataset)
         cache_file = cache_dir / f"{split}-{cache_identity}.arrow"
         tokenized = dataset.map(
             _tokenize_batch,
@@ -570,7 +682,12 @@ def prepare_datasets(
             remove_columns=dataset.column_names,
             load_from_cache_file=config.dataset.preprocessing.load_from_cache_file,
             cache_file_name=str(cache_file),
-            fn_kwargs={"tokenizer": tokenizer, "config": config},
+            fn_kwargs={
+                "tokenizer": tokenizer,
+                "config": config,
+                "prompt_prefix": prompt_prefix,
+                "prompt_suffix": prompt_suffix,
+            },
             desc=f"Tokenizing {split}",
         )
         tokenized, target_length_filter[split] = _apply_target_length_limit(
@@ -604,6 +721,21 @@ def prepare_datasets(
                 f"configured={config.evaluation.generation_max_length}"
             )
 
+    train_sampling_metadata: tuple[tuple[str, str, frozenset[str]], ...] | None = None
+    if config.optimization.stratified_ipf is not None and "train" in prepared:
+        by_doc_id = {
+            record.document_id: record for record in records_by_split["train"]
+        }
+        retained_meta: list[tuple[str, str, frozenset[str]]] = []
+        for doc_id in cast(list[str], prepared["train"]["document_id"]):
+            rec = by_doc_id.get(doc_id)
+            if rec is None or rec.sampling_group is None:
+                raise RuntimeError(
+                    f"stratified_ipf metadata missing for retained train document {doc_id!r}"
+                )
+            retained_meta.append((doc_id, rec.sampling_group, rec.sampling_features))
+        train_sampling_metadata = tuple(retained_meta)
+
     return PreparedDatasets(
         datasets=DatasetDict(prepared),
         inspection=inspection,
@@ -612,4 +744,5 @@ def prepare_datasets(
         cache_identity=cache_identity,
         token_lengths=token_lengths,
         target_length_filter=target_length_filter,
+        train_sampling_metadata=train_sampling_metadata,
     )

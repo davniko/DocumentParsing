@@ -115,18 +115,28 @@ class SamplerAwarePredictionMixin:
             delegate = _OrderedEvaluationSampler(self.evaluation_indices)
         else:
             delegate = super()._get_eval_sampler(eval_dataset)  # type: ignore[misc]
-        if (
-            self.evaluation_indices is None
-            and self.args.train_sampling_strategy == "group_by_length"  # type: ignore[attr-defined]
+        if self.evaluation_indices is None and (
+            self.args.train_sampling_strategy == "group_by_length"  # type: ignore[attr-defined]
+            or getattr(self, "_use_length_sorted_eval", False)
         ):
             if self.args.world_size != 1:  # type: ignore[attr-defined]
                 raise PredictionPublicationError("fixed evaluation requires one process")
             # The pinned Trainer has already validated/extracted the configured
             # lengths. Missing lengths are an execution-contract error, not a
             # reason to silently switch sampling algorithms.
-            if delegate is None or not hasattr(delegate, "lengths"):
+            if delegate is not None and hasattr(delegate, "lengths"):
+                lengths = delegate.lengths
+            elif getattr(self, "_use_length_sorted_eval", False):
+                length_column = self.args.length_column_name  # type: ignore[attr-defined]
+                try:
+                    lengths = eval_dataset[length_column]
+                except (KeyError, TypeError) as error:
+                    raise PredictionPublicationError(
+                        "length-sorted evaluation lacks input lengths"
+                    ) from error
+            else:
                 raise PredictionPublicationError("length-grouped evaluation lacks input lengths")
-            delegate = _OrderedEvaluationSampler(length_sorted_evaluation_indices(delegate.lengths))
+            delegate = _OrderedEvaluationSampler(length_sorted_evaluation_indices(lengths))
         if not self._capture_publication_prediction:
             return delegate
         if self._publication_sampler is not None:

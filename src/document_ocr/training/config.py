@@ -19,6 +19,8 @@ from pydantic import (
 from yaml.constructor import ConstructorError
 from yaml.nodes import MappingNode
 
+from document_ocr.training.spatial_config import SpatialEmbeddingConfig
+
 NonEmptyString = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 PositiveInteger = Annotated[int, Field(gt=0)]
 NonNegativeInteger = Annotated[int, Field(ge=0)]
@@ -113,6 +115,7 @@ class ModelConfig(_StrictModel):
     attention_implementation: Literal["sdpa", "eager"]
     low_cpu_mem_usage: bool
     use_cache: Literal[False]
+    spatial_embeddings: SpatialEmbeddingConfig | None = None
 
     @field_validator("revision", "tokenizer_revision")
     @classmethod
@@ -254,6 +257,7 @@ class RelationConstraintsBuildConfig(_StrictModel):
         "bill_of_lading_extraction_v7_reduced",
         "bill_of_lading_extraction_v7_reduced_direct",
         "bill_of_lading_extraction_r32_reduced_direct",
+        "bill_of_lading_extraction_r33_reduced_direct",
     ]
     sources: list[DatasetFileConfig] = Field(min_length=1)
     target_field: NonEmptyString
@@ -513,6 +517,44 @@ class ScheduleFreeAdamWConfig(_StrictModel):
     foreach: bool
 
 
+IpfFeatureName = Literal[
+    "containers:0",
+    "containers:5+",
+    "dangerousGoods",
+    "dg_flashPoint",
+    "dg_subsidiary",
+    "thermal_reefer",
+    "route:transshipmentPort",
+    "party:forwardingAgent",
+    "masterBillOfLadingNumber",
+    "vesselImoNumber",
+    "unsealed_container",
+    "ctrType:OPEN_TOP",
+    "ctrType:PRESSURIZED_TANK",
+    "unit:pound",
+]
+
+
+class StratifiedIpfConfig(_StrictModel):
+    """Feature-floor-preserving iterative proportional fitting (IPF) epoch sampler."""
+
+    epoch_size: PositiveInteger
+    layout_exponent: Annotated[float, Field(ge=0.0, le=1.0)] = 0.35
+    max_singleton_repeat: PositiveFloat = 1.0
+    max_multi_repeat: PositiveFloat = 1.5
+    min_layout_draws: NonNegativeFloat = 0.0
+    iterations: Annotated[int, Field(ge=1, le=500)] = 60
+    group_field: NonEmptyString = "sourceDocumentId"
+    feature_floors: dict[IpfFeatureName, OpenUnitFloat] = Field(default_factory=dict)
+
+    @field_validator("group_field")
+    @classmethod
+    def group_field_is_top_level_identifier(cls, value: str) -> str:
+        if not _FIELD_PATTERN.fullmatch(value):
+            raise ValueError("stratified_ipf.group_field must be a top-level identifier")
+        return value
+
+
 class OptimizationConfig(_StrictModel):
     num_train_epochs: PositiveFloat
     max_steps: int
@@ -539,14 +581,19 @@ class OptimizationConfig(_StrictModel):
     weight_decay: NonNegativeFloat
     max_grad_norm: NonNegativeFloat
     label_smoothing_factor: OpenUnitFloat
-    # Focusing applies to the hard-label term only; gamma=1 is the token MAR weight.
+    # Focusing applies to the hard-label term (equilibrium_matched) or detached
+    # confidence weight over smoothed CE (detached_confidence); gamma=1 is MAR weight.
     focal_gamma: NonNegativeFloat = 0.0
+    focal_smoothing_mode: Literal["detached_confidence", "equilibrium_matched"] = (
+        "detached_confidence"
+    )
     average_tokens_across_devices: bool
     seed: NonNegativeInteger
     data_seed: NonNegativeInteger
     full_determinism: bool
-    train_sampling_strategy: Literal["random", "group_by_length"]
+    train_sampling_strategy: Literal["random", "group_by_length", "bucketed_shuffled"]
     length_column_name: Literal["input_length"]
+    stratified_ipf: StratifiedIpfConfig | None = None
 
     @field_validator("max_steps")
     @classmethod
@@ -557,6 +604,10 @@ class OptimizationConfig(_StrictModel):
 
     @model_validator(mode="after")
     def schedule_free_options_are_coherent(self) -> OptimizationConfig:
+        if self.stratified_ipf is not None and self.train_sampling_strategy != "bucketed_shuffled":
+            raise ValueError(
+                "stratified_ipf requires train_sampling_strategy='bucketed_shuffled'"
+            )
         if self.optimizer == "schedule_free_adamw":
             if self.schedule_free_adamw is None:
                 raise ValueError(
@@ -791,6 +842,7 @@ class TrainingConfig(_StrictModel):
             "bill_of_lading_extraction_v7_reduced",
             "bill_of_lading_extraction_v7_reduced_direct",
             "bill_of_lading_extraction_r32_reduced_direct",
+            "bill_of_lading_extraction_r33_reduced_direct",
         }
         if relation_explicit != (self.task_constraints is not None):
             raise ValueError(
@@ -880,6 +932,20 @@ class TrainingConfig(_StrictModel):
             raise ValueError("float16 model loading requires runtime.fp16=true")
         if self.model.dtype == "float32" and (self.runtime.bf16 or self.runtime.fp16):
             raise ValueError("float32 model loading is incompatible with mixed-precision flags")
+        if self.model.spatial_embeddings is not None:
+            if self.model.model_type != "t5gemma2":
+                raise ValueError(
+                    "model.spatial_embeddings currently requires model_type='t5gemma2'"
+                )
+            if not self.model.tokenizer_use_fast:
+                raise ValueError(
+                    "model.spatial_embeddings requires tokenizer_use_fast=true for offset mapping"
+                )
+            if self.dataset.fields.input_text != "joinedRawText":
+                raise ValueError(
+                    "model.spatial_embeddings requires dataset.fields.input_text='joinedRawText' "
+                    "so coordinate text tokens are not double-injected alongside 2D embeddings"
+                )
         return self
 
 

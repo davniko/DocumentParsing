@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import random
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
@@ -131,6 +132,110 @@ def foreign_in_new_envelope(envelope, owned, foreign) -> bool:
         if covered < bottom - 1e-9:
             return True
     return False
+
+
+def column_right_bound(
+    bbox: np.ndarray,
+    foreign: Sequence[np.ndarray],
+    *,
+    height: float,
+    guard: float,
+    corridor_height_fraction: float,
+) -> float:
+    """Compute a block's right wrapping boundary from same-row and adjacent-column barriers.
+
+    Checking only exact same-row sliver overlap misses table columns (e.g., Gross Weight or
+    Measurement) whose cells sit above or below a short goods description row, allowing
+    reflowed text to sprawl to the right page margin. Extending into an unbroken local
+    vertical corridor (bounded below by the proven right extent of left-aligned sibling
+    lines in the same column, and blocked by any full-width intervening span) keeps wrapped
+    text inside its true table column without over-clamping against centered headers.
+    """
+
+    hard_right = min(
+        [1000.0 - guard]
+        + [
+            float(b[0]) - guard
+            for b in foreign
+            if float(b[0]) >= float(bbox[2])
+            and min(float(b[3]), float(bbox[3])) > max(float(b[1]), float(bbox[1]))
+        ]
+    )
+    if corridor_height_fraction <= 0.0 or height <= 0.0:
+        return max(float(bbox[2]), hard_right)
+
+    band_reach = corridor_height_fraction * height
+    y_lo = float(bbox[1]) - band_reach
+    y_hi = float(bbox[3]) + band_reach
+    align_tol = 1.5 * height
+
+    # Establish this column's proven horizontal extent from left-aligned sibling lines in
+    # the same vertical corridor so centered captions above cannot over-clamp the column.
+    col_min_right = float(bbox[2])
+    for sibling in foreign:
+        if float(sibling[3]) < y_lo or float(sibling[1]) > y_hi:
+            continue
+        if abs(float(sibling[0]) - float(bbox[0])) > align_tol:
+            continue
+        if float(sibling[2]) > hard_right + guard:
+            continue
+        if float(sibling[3]) <= float(bbox[1]):
+            s_lo, s_hi = float(sibling[3]), float(bbox[1])
+        elif float(sibling[1]) >= float(bbox[3]):
+            s_lo, s_hi = float(bbox[3]), float(sibling[1])
+        else:
+            continue
+        sep_blocks = any(
+            c is not sibling
+            and float(c[3]) > s_lo
+            and float(c[1]) < s_hi
+            and float(c[0]) < float(bbox[0]) - align_tol
+            and float(c[2]) > float(sibling[2])
+            for c in foreign
+        )
+        if not sep_blocks:
+            col_min_right = max(col_min_right, float(sibling[2]))
+
+    right = hard_right
+    for candidate in foreign:
+        col_x = float(candidate[0])
+        if col_x < col_min_right or col_x - guard >= right:
+            continue
+        if float(candidate[3]) < y_lo or float(candidate[1]) > y_hi:
+            continue
+        if min(float(candidate[3]), float(bbox[3])) > max(float(candidate[1]), float(bbox[1])):
+            continue
+
+        # (C1) Unbroken vertical corridor: no intervening box spans across col_x.
+        if float(candidate[3]) <= float(bbox[1]):
+            mid_lo, mid_hi = float(candidate[3]), float(bbox[1])
+        else:
+            mid_lo, mid_hi = float(bbox[3]), float(candidate[1])
+        corridor_blocked = any(
+            c is not candidate
+            and float(c[3]) > mid_lo
+            and float(c[1]) < mid_hi
+            and float(c[0]) < col_x < float(c[2])
+            for c in foreign
+        )
+        if corridor_blocked:
+            continue
+
+        # (C2) Multi-column evidence: candidate shares a visual row with a left-side peer.
+        has_left_peer = any(
+            peer is not candidate
+            and float(peer[2]) <= col_x + 1e-6
+            and min(float(peer[3]), float(candidate[3]))
+            > max(float(peer[1]), float(candidate[1]))
+            and float(peer[0]) < float(bbox[2])
+            for peer in foreign
+        )
+        if not has_left_peer:
+            continue
+
+        right = min(right, col_x - guard)
+
+    return max(float(bbox[2]), right)
 
 
 class PaddleReflow:
@@ -301,15 +406,13 @@ class PaddleReflow:
                         if i not in block.regions and (page.index, i) not in watermarks
                     ):
                         raise ValueError("right-aligned number overlaps foreign text")
-                right = min(
-                    [1000 - height * self.policy.column_guard_height_fraction]
-                    + [
-                        b[0] - height * self.policy.column_guard_height_fraction
-                        for b in foreign
-                        if b[0] >= bbox[2] and min(b[3], bbox[3]) > max(b[1], bbox[1])
-                    ]
+                right = column_right_bound(
+                    bbox,
+                    foreign,
+                    height=height,
+                    guard=height * self.policy.column_guard_height_fraction,
+                    corridor_height_fraction=self.policy.column_corridor_height_fraction,
                 )
-                right = max(float(bbox[2]), right)
                 fragments = (
                     [block.text]
                     if (page.index, block.regions[0]) in scalar_alignment

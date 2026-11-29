@@ -31,7 +31,13 @@ from document_ocr.training.metrics import make_compute_metrics, structured_metri
 from document_ocr.training.objectives import install_training_objective
 from document_ocr.training.prediction import SamplerAwarePredictionMixin
 from document_ocr.training.prompting import PromptTemplate
+from document_ocr.training.samplers import (
+    BucketedShuffledTrainingMixin,
+    IpfSamplingPlan,
+    build_stratified_ipf_plan,
+)
 from document_ocr.training.schedule_free import ScheduleFreeTrainerMixin
+from document_ocr.training.spatial_config import SpatialEmbeddingConfig
 from document_ocr.training.tasks import TrainingTask
 
 _TRAINING_PACKAGES = (
@@ -225,6 +231,7 @@ def load_lora_model(config: TrainingConfig) -> tuple[Any, dict[str, Any]]:
         model,
         focal_gamma=config.optimization.focal_gamma,
         label_smoothing=config.optimization.label_smoothing_factor,
+        focal_smoothing_mode=config.optimization.focal_smoothing_mode,
     )
     encoder_config = model.config.get_text_config(decoder=False)
     encoder_config.use_cache = config.model.use_cache
@@ -276,6 +283,21 @@ def load_lora_model(config: TrainingConfig) -> tuple[Any, dict[str, Any]]:
             f"LoRA target regex reaches prohibited multimodal modules: {sorted(prohibited)}"
         )
 
+    spatial_parameter_count = 0
+    effective_modules_to_save = list(config.peft.modules_to_save)
+    if config.model.spatial_embeddings is not None:
+        from document_ocr.training.spatial_embeddings import (
+            SPATIAL_ENCODER_MODULE_NAME,
+            install_spatial_encoder,
+        )
+
+        spatial_module = install_spatial_encoder(model, config.model.spatial_embeddings)
+        spatial_parameter_count = sum(
+            parameter.numel() for parameter in spatial_module.parameters()
+        )
+        if SPATIAL_ENCODER_MODULE_NAME not in effective_modules_to_save:
+            effective_modules_to_save.append(SPATIAL_ENCODER_MODULE_NAME)
+
     peft_config = PeftLoraConfig(
         task_type=TaskType.SEQ_2_SEQ_LM,
         r=config.peft.rank,
@@ -293,7 +315,7 @@ def load_lora_model(config: TrainingConfig) -> tuple[Any, dict[str, Any]]:
             if config.peft.eva is not None else None
         ),
         target_modules=config.peft.target_modules_regex,
-        modules_to_save=config.peft.modules_to_save or None,
+        modules_to_save=effective_modules_to_save or None,
         ensure_weight_tying=config.peft.ensure_weight_tying,
     )
     model = get_peft_model(model, peft_config, adapter_name=config.peft.adapter_name)
@@ -341,6 +363,8 @@ def load_lora_model(config: TrainingConfig) -> tuple[Any, dict[str, Any]]:
         "training_use_cache": decoder_config.use_cache,
         "training_cache_config_count": len(runtime_cache_configs),
         "generation_use_cache": model.generation_config.use_cache,
+        "spatial_embeddings_enabled": config.model.spatial_embeddings is not None,
+        "spatial_encoder_parameters": spatial_parameter_count,
     }
 
 
@@ -405,7 +429,11 @@ def build_training_arguments(config: TrainingConfig, run_dir: Path) -> Any:
         "seed": config.optimization.seed,
         "data_seed": config.optimization.data_seed,
         "full_determinism": config.optimization.full_determinism,
-        "train_sampling_strategy": config.optimization.train_sampling_strategy,
+        "train_sampling_strategy": (
+            "random"
+            if config.optimization.train_sampling_strategy == "bucketed_shuffled"
+            else config.optimization.train_sampling_strategy
+        ),
         "length_column_name": config.optimization.length_column_name,
         "bf16": config.runtime.bf16,
         "fp16": config.runtime.fp16,
@@ -1093,7 +1121,8 @@ class _EvaluationRecorder:
             "split": self.config.evaluation.split,
             "sampler": (
                 "stable_length_descending_v1"
-                if self.config.optimization.train_sampling_strategy == "group_by_length"
+                if self.config.optimization.train_sampling_strategy
+                in {"group_by_length", "bucketed_shuffled"}
                 else "sequential"
             ),
             "batch_size": self.config.evaluation.per_device_batch_size,
@@ -1130,6 +1159,7 @@ def _source_code_identity(project_root: Path) -> list[dict[str, Any]]:
         "document_ocr.atomic",
         "document_ocr.hashing",
         "document_ocr.label_schemas.bill_of_lading",
+        "document_ocr.label_schemas.bill_of_lading_r33",
         "document_ocr.training.cli",
         "document_ocr.training.checkpoints",
         "document_ocr.training.collator",
@@ -1144,6 +1174,7 @@ def _source_code_identity(project_root: Path) -> list[dict[str, Any]]:
         "document_ocr.training.prediction",
         "document_ocr.training.prompting",
         "document_ocr.training.runtime",
+        "document_ocr.training.samplers",
         "document_ocr.training.schedule_free",
         "document_ocr.training.splitting",
         "document_ocr.training.tasks",
@@ -1471,14 +1502,64 @@ def run_training(
         structured_callback, structured_stream = _structured_log_callback(
             structured_log_path
         )
+        ipf_plan: IpfSamplingPlan | None = None
+        if config.optimization.stratified_ipf is not None:
+            if prepared.train_sampling_metadata is None:
+                raise RuntimeError(
+                    "stratified_ipf was configured but prepared train sampling metadata is absent"
+                )
+            ipf_plan = build_stratified_ipf_plan(
+                groups=[group for _, group, _ in prepared.train_sampling_metadata],
+                features=[feats for _, _, feats in prepared.train_sampling_metadata],
+                config=config.optimization.stratified_ipf,
+            )
+            ipf_plan_path = run_dir / "ipf-sampling-plan.json"
+            if resume_checkpoint is None:
+                atomic_publish_json(ipf_plan_path, ipf_plan.report())
+            else:
+                existing_plan = json.loads(
+                    read_regular_file_bytes(ipf_plan_path).decode("utf-8")
+                )
+                if existing_plan != ipf_plan.report():
+                    raise RuntimeError(
+                        "resumed IPF sampling plan differs from its immutable run report"
+                    )
+            artifact_paths.append(ipf_plan_path)
+
         generated_tags = {
             "document_ocr.dataset_cache_identity": prepared.cache_identity,
             "document_ocr.model_revision": config.model.revision,
             "document_ocr.run_id": config.run.run_id,
             "document_ocr.task": config.task,
             "document_ocr.training_focal_gamma": str(config.optimization.focal_gamma),
+            "document_ocr.training_focal_smoothing_mode": config.optimization.focal_smoothing_mode,
             "document_ocr.training_label_smoothing": str(
                 config.optimization.label_smoothing_factor
+            ),
+            **(
+                {
+                    "document_ocr.training_ipf_epoch_size": str(ipf_plan.epoch_size),
+                    "document_ocr.training_ipf_kish_ess": f"{ipf_plan.kish_ess:.2f}",
+                    "document_ocr.training_ipf_singleton_max_repeat": (
+                        f"{ipf_plan.singleton_max_repeat:.2f}"
+                    ),
+                }
+                if ipf_plan is not None
+                else {}
+            ),
+            **(
+                {
+                    "document_ocr.spatial_projection_type": (
+                        config.model.spatial_embeddings.projection_type
+                    ),
+                    "document_ocr.spatial_activation": config.model.spatial_embeddings.activation,
+                    "document_ocr.spatial_output_init": config.model.spatial_embeddings.output_init,
+                    "document_ocr.spatial_lr_multiplier": str(
+                        config.model.spatial_embeddings.lr_multiplier
+                    ),
+                }
+                if config.model.spatial_embeddings is not None
+                else {}
             ),
         }
         duplicate_tags = set(generated_tags) & set(config.logging.mlflow.tags)
@@ -1556,6 +1637,65 @@ def run_training(
             if config.optimization.schedule_free_adamw is not None
             else StandardSeq2SeqTrainer
         )
+        if config.model.spatial_embeddings is not None:
+            spatial_cfg: SpatialEmbeddingConfig = config.model.spatial_embeddings
+
+            class SpatialOptimizerMixin:
+                """Separate optimizer LR/WD groups for randomly initialized 2D spatial weights."""
+
+                def create_optimizer(self) -> Any:
+                    if self.optimizer is not None:  # type: ignore[attr-defined]
+                        return self.optimizer  # type: ignore[attr-defined]
+                    opt_model = self.model  # type: ignore[attr-defined]
+                    decay_params = set(self.get_decay_parameter_names(opt_model))  # type: ignore[attr-defined]
+                    lora_decay, lora_nodecay = [], []
+                    spatial_decay, spatial_nodecay = [], []
+                    for name, param in opt_model.named_parameters():
+                        if not param.requires_grad:
+                            continue
+                        is_spatial = ".spatial_encoder." in name
+                        is_decay = name in decay_params and not name.endswith(".gate")
+                        if is_spatial:
+                            (spatial_decay if is_decay else spatial_nodecay).append(param)
+                        else:
+                            (lora_decay if is_decay else lora_nodecay).append(param)
+                    base_lr = self.args.learning_rate  # type: ignore[attr-defined]
+                    spatial_lr = base_lr * spatial_cfg.lr_multiplier
+                    grouped = [
+                        group
+                        for group in (
+                            {
+                                "params": lora_decay,
+                                "lr": base_lr,
+                                "weight_decay": self.args.weight_decay,  # type: ignore[attr-defined]
+                            },
+                            {"params": lora_nodecay, "lr": base_lr, "weight_decay": 0.0},
+                            {
+                                "params": spatial_decay,
+                                "lr": spatial_lr,
+                                "weight_decay": spatial_cfg.weight_decay,
+                            },
+                            {"params": spatial_nodecay, "lr": spatial_lr, "weight_decay": 0.0},
+                        )
+                        if group["params"]
+                    ]
+                    opt_cls, opt_kwargs = self.get_optimizer_cls_and_kwargs(  # type: ignore[attr-defined]
+                        self.args, opt_model  # type: ignore[attr-defined]
+                    )
+                    self.optimizer = opt_cls(grouped, **opt_kwargs)
+                    return self.optimizer
+
+            trainer_type = type(
+                "SpatialAwareTrainer",
+                (SpatialOptimizerMixin, trainer_type),
+                {},
+            )
+        if config.optimization.train_sampling_strategy == "bucketed_shuffled":
+            trainer_type = type(
+                "BucketedShuffledTrainer",
+                (BucketedShuffledTrainingMixin, trainer_type),
+                {"_ipf_plan": ipf_plan},
+            )
         if fork is not None:
             trainer_type = type("ObjectiveForkTrainer", (ForkSamplingMixin, trainer_type), {})
         trainer = trainer_type(
@@ -1656,6 +1796,10 @@ def run_training(
 
         final_adapter_dir = run_dir / "final-adapter"
         trainer.save_model(str(final_adapter_dir))
+        if config.model.spatial_embeddings is not None:
+            from document_ocr.training.spatial_embeddings import export_spatial_encoder_sidecar
+
+            export_spatial_encoder_sidecar(model, final_adapter_dir)
         if config.checkpoint.load_best_model_at_end:
             if trainer.state.best_model_checkpoint is None:
                 raise RuntimeError("best-model export has no selected checkpoint")

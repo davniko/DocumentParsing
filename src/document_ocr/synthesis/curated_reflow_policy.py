@@ -25,6 +25,7 @@ class ReflowPolicy(BaseModel):
     row_lock_height_fraction: float = Field(gt=0, le=1)
     column_guard_height_fraction: float = Field(ge=0, le=1)
     bottom_guard_height_fraction: float = Field(ge=0, le=2)
+    column_corridor_height_fraction: float = Field(default=12.0, ge=0, le=30)
 
 
 class ReflowCalibration(BaseModel):

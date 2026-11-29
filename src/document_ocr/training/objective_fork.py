@@ -27,7 +27,11 @@ def _comparable_config(config: TrainingConfig) -> dict[str, Any]:
         contract["checkpoint"]["fork_from_checkpoint"],
         contract["checkpoint"]["metric_for_best_model"],
     )
-    del contract["optimization"]["label_smoothing_factor"], contract["optimization"]["focal_gamma"]
+    del (
+        contract["optimization"]["label_smoothing_factor"],
+        contract["optimization"]["focal_gamma"],
+        contract["optimization"]["focal_smoothing_mode"],
+    )
     # A separately validated microbatch re-expression can keep the exact optimizer
     # update groups across different VRAM sizes; the effective batch must match.
     opt = contract["optimization"]
@@ -63,10 +67,10 @@ def _neutral_trainer_state(
     ):
         raise ValueError("fork checkpoint does not match its declared training position")
     if (
-        config.optimization.train_sampling_strategy == "group_by_length"
+        config.optimization.train_sampling_strategy in {"group_by_length", "bucketed_shuffled"}
         and not fork.epoch.is_integer()
     ):
-        raise ValueError("grouped sampling requires an epoch-boundary external fork")
+        raise ValueError("length-grouped sampling requires an epoch-boundary external fork")
     if (
         source_config.optimization.per_device_train_batch_size
         != config.optimization.per_device_train_batch_size

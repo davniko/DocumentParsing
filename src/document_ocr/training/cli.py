@@ -19,6 +19,7 @@ from document_ocr.training.config import (
     load_training_config,
 )
 from document_ocr.training.data import inspect_dataset, prepare_datasets
+from document_ocr.training.grpo_config import GrpoTrainingConfig, load_grpo_training_config
 from document_ocr.training.prompting import load_prompt
 from document_ocr.training.tasks import load_training_task
 
@@ -95,6 +96,8 @@ def _parser() -> argparse.ArgumentParser:
         ("inspect-dataset", "verify all hashed JSONL records and target schemas without a model"),
         ("prepare-dataset", "load only the tokenizer and build the exact cached tokenized dataset"),
         ("train", "load the model and execute the configured PEFT training run"),
+        ("validate-grpo-config", "validate strict Dr. GRPO RLVR YAML without loading a model"),
+        ("grpo", "run Encoder-Decoder Dr. GRPO / Span-Dr.GRPO RLVR post-training"),
     ):
         command = commands.add_parser(name, help=help_text)
         command.add_argument("--config", required=True, type=Path, metavar="PATH")
@@ -105,6 +108,19 @@ def _parser() -> argparse.ArgumentParser:
             metavar="PATH",
             help="repository root used to resolve relative paths (default: current directory)",
         )
+    difficulty_command = commands.add_parser(
+        "score-difficulty",
+        help="score training pool with an SFT checkpoint to build an RLVR difficulty manifest",
+    )
+    difficulty_command.add_argument("--config", required=True, type=Path, metavar="PATH")
+    difficulty_command.add_argument("--output", required=True, type=Path, metavar="PATH")
+    difficulty_command.add_argument(
+        "--project-root",
+        type=Path,
+        default=Path.cwd(),
+        metavar="PATH",
+        help="repository root used to resolve relative paths (default: current directory)",
+    )
     return parser
 
 
@@ -247,6 +263,56 @@ def _dispatch(arguments: argparse.Namespace) -> dict[str, Any]:
         except Exception as error:
             raise _CommandFailure(
                 _EXIT_OPERATION,
+                type(error).__name__,
+                str(error).strip() or type(error).__name__,
+            ) from error
+
+    if command in {"validate-grpo-config", "grpo", "score-difficulty"}:
+        config_path = _regular_config_path(
+            cast(Path, arguments.config), "GRPO training configuration"
+        )
+        try:
+            grpo_config: GrpoTrainingConfig = load_grpo_training_config(config_path)
+            task = load_training_task(project_root, cast(Any, grpo_config))
+            prompt = load_prompt(project_root, grpo_config.prompt, task)
+            grpo_common = {
+                "command": command,
+                "status": "valid" if command == "validate-grpo-config" else "complete",
+                "run_id": grpo_config.run.run_id,
+                "task": grpo_config.task,
+                "config_path": str(config_path),
+                "config_file_sha256": sha256_file(config_path),
+                "resolved_config_sha256": canonical_json_sha256(
+                    grpo_config.model_dump(mode="json")
+                ),
+                "prompt_sha256": prompt.sha256,
+            }
+            if command == "validate-grpo-config":
+                return grpo_common
+            if command == "score-difficulty":
+                from document_ocr.training.grpo_trainer import score_pool_difficulty
+
+                report = score_pool_difficulty(
+                    project_root=project_root,
+                    config=grpo_config,
+                    prompt=prompt,
+                    task=task,
+                    output_path=cast(Path, arguments.output),
+                )
+                return {**grpo_common, "difficulty_report": report}
+            from document_ocr.training.grpo_trainer import run_grpo_training
+
+            manifest = run_grpo_training(
+                project_root=project_root,
+                config_path=config_path,
+                config=grpo_config,
+                prompt=prompt,
+                task=task,
+            )
+            return {**grpo_common, "grpo_manifest": manifest}
+        except Exception as error:
+            raise _CommandFailure(
+                _EXIT_OPERATION if command != "validate-grpo-config" else _EXIT_CONFIG,
                 type(error).__name__,
                 str(error).strip() or type(error).__name__,
             ) from error

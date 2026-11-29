@@ -168,6 +168,11 @@ def initialize_eva(
                 for name, mask in self.masks.items()
             }
             self.batches = {name: [] for name in adapted}
+            spatial_kwargs = {
+                key: batch[key]
+                for key in ("spatial_features", "spatial_pages", "spatial_roles")
+                if key in batch
+            }
             # Bypass the vocabulary head: EVA needs layer inputs, not logits/loss.
             self.base.get_base_model().model(
                 input_ids=batch["input_ids"],
@@ -176,6 +181,7 @@ def initialize_eva(
                 decoder_attention_mask=self.masks["decoder"],
                 use_cache=False,
                 return_dict=True,
+                **spatial_kwargs,
             )
             for index, name in enumerate(adapted):
                 values = self.batches.pop(name)

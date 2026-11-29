@@ -13,13 +13,27 @@ from pathlib import Path
 
 from document_ocr.atomic import atomic_publish_json
 from document_ocr.hashing import sha256_file
+from document_ocr.spatial_inputs.paddle_layout_jitter import PaddleLayoutJitterPolicy
 from document_ocr.synthesis.curated import CuratedSynthesisConfig, Runner
 from document_ocr.synthesis.paddle_templates import PaddleTemplateCatalog, read_pin
 from document_ocr.synthesis.paddle_wording import propose
 
 
-async def run(root, catalog_pin, candidates, output, *, action, wording_directory=None):
-    catalog = PaddleTemplateCatalog(root, catalog_pin)
+async def run(
+    root,
+    catalog_pin,
+    candidates,
+    output,
+    *,
+    action,
+    wording_directory=None,
+    layout_jitter: PaddleLayoutJitterPolicy | None = None,
+):
+    catalog = (
+        PaddleTemplateCatalog(root, catalog_pin, layout_jitter=layout_jitter)
+        if layout_jitter is not None
+        else PaddleTemplateCatalog(root, catalog_pin)
+    )
     if not candidates or len(set(candidates)) != len(candidates):
         raise ValueError("select a nonempty distinct set of shipment receipts")
     ids = [catalog.shipment(p)[3]["documentId"] for p in candidates]

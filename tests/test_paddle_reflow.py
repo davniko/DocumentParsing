@@ -324,3 +324,63 @@ def test_numeric_slot_alignment_does_not_restrict_complete_package_lists(engine,
     )
     assert aligned == normal
     assert receipt["reviewedRightAlignedNumericRegions"] == [(0, 0)]
+
+
+def test_column_corridor_bounds_goods_inside_table_without_overclamping_centered_header(engine):
+    """Long reflowed goods descriptions must respect adjacent table columns above/below
+    while honoring wider same-column sibling lines over centered column headers."""
+
+    page = PaddlePage(
+        0,
+        1000,
+        1000,
+        (
+            # Upper section above a full-width divider (must NOT bleed across divider)
+            PaddleRegion(0, "TOP LEFT", (40, 320, 180, 332)),
+            PaddleRegion(1, "UPPER RIGHT", (520, 320, 680, 332)),
+            PaddleRegion(2, "PARTICULARS FURNISHED BY SHIPPER", (40, 370, 920, 382)),
+            # Cargo table header row (centered goods header at x1=472, weight column at x1=760)
+            PaddleRegion(3, "Marks", (40, 400, 160, 412)),
+            PaddleRegion(4, "Description of Goods", (472, 400, 620, 412)),
+            PaddleRegion(5, "Gross Weight", (760, 400, 880, 412)),
+            # Data row 1 (weight value sits in right column at x1=755)
+            PaddleRegion(6, "MSCU1234566", (40, 422, 180, 434)),
+            PaddleRegion(7, "12,500 KGS", (755, 422, 870, 434)),
+            # Target short goods description on row 3 (whitespace to its right on this row!)
+            PaddleRegion(8, "NEW TYRES", (348, 460, 449, 472)),
+            # Same-column sibling below proves the description column extends to x2=710
+            PaddleRegion(9, "AS PER PROFORMA INVOICE 2026-009911", (348, 478, 710, 490)),
+        ),
+    )
+    long_goods = (
+        "PREPARED BONE AND HORN-CORE MEAL INCLUDING BONE POWDER AND MINERAL "
+        "SUPPLEMENTS PACKED IN EXPORT BAGS"
+    )
+    block = PaddleBlock("goods", 0, (8,), ("NEW TYRES",), long_goods)
+    _, receipt = engine.render((page,), (block,), identity="corridor-goods")
+    fragments = receipt["pages"][0]["blocks"][0]["physicalFragments"]
+    assert len(fragments) >= 2
+    # Must stay strictly left of the Gross Weight column (x1=755), never bleeding to 995.
+    assert all(f["box"][2] < 755.0 for f in fragments)
+    # Must NOT be over-clamped to the centered header (x1=472) since sibling extends to 710.
+    assert max(f["box"][2] for f in fragments) > 550.0
+    assert not receipt["pages"][0]["geometryFailures"]
+
+
+def test_column_corridor_ignores_solo_right_aligned_footer_and_respects_dividers(engine):
+    page = PaddlePage(
+        0,
+        1000,
+        1000,
+        (
+            PaddleRegion(0, "REMARKS", (50, 500, 140, 512)),
+            # Solo right-aligned stamp below with NO left-side peer on its row.
+            PaddleRegion(1, "PAGE 1 OF 2", (700, 540, 820, 552)),
+        ),
+    )
+    text = "SHIPPER LOAD STOW WEIGHT AND COUNT SUBJECT TO CARRIER TARIFF TERMS AND CONDITIONS"
+    block = PaddleBlock("remarks", 0, (0,), ("REMARKS",), text)
+    _, receipt = engine.render((page,), (block,), identity="solo-footer")
+    fragments = receipt["pages"][0]["blocks"][0]["physicalFragments"]
+    # Solo right stamp has no left peer -> remarks may freely extend past x=700.
+    assert max(f["box"][2] for f in fragments) > 700.0
