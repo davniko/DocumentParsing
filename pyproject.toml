@@ -98,5 +98,5 @@ packages = ["document_ocr"]
 warn_unused_configs = true
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "datasets.*", "mlflow.*", "peft.*", "pypdfium2.*", "pyarrow.*"]
+module = ["boto3.*", "botocore.*", "datasets.*", "mlflow.*", "peft.*", "pypdfium2.*", "pyarrow.*", "schedulefree.*"]
 ignore_missing_imports = true

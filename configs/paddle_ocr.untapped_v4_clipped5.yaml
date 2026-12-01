@@ -1,0 +1,62 @@
+schema_version: 1
+backend: paddleocr
+run:
+  run_id: untapped-bl-swb-v4-clipped5-ppocr6-v1
+  resume: true
+  fail_fast: false
+  expected_pages: 1738
+expected_source_documents: 706
+expected_unique_documents: 706
+exclusions: []
+sources:
+  - type: local
+    root: /mnt/d/Projects/DocumentParsing/data/corpora/paddle-bl-swb-untapped-v4-clipped5/files
+    dataset_version: paddle-bl-swb-untapped-v4-clipped5-abb9188bb0557cb4cc29d1a5b96e420e86638803cd884639bd47c86b1872e5d8
+    include_glob: "**/*.pdf"
+    require_content_sha256: true
+concurrency:
+  renderer_processes: 4
+  prefetch_pages: 8
+raster:
+  dpi: 200
+  image_format: png
+  jpeg_quality: null
+  draw_annotations: true
+  reject_xfa: true
+  max_pdf_bytes: 20000000
+  max_pages_per_document: 5
+  max_side_pixels: 3500
+  max_pixels: 12250000
+  max_cached_documents_per_process: 2
+paddle:
+  device: "gpu:0"
+  cpu_threads: 4
+  enable_mkldnn: false
+  mkldnn_cache_capacity: 4
+  models_directory: /mnt/d/Projects/DocumentParsing/data/models/paddle-ocr
+  detection:
+    name: PP-OCRv6_medium_det
+    repository: PaddlePaddle/PP-OCRv6_medium_det
+    revision: 8e0f56fb2ef86b461d99cfc7ac5c137738985f61
+  recognition:
+    name: PP-OCRv6_medium_rec
+    repository: PaddlePaddle/PP-OCRv6_medium_rec
+    revision: e5a92bcbc5cc1b494628e458d267778f0704fd7c
+  document_orientation: null
+  document_unwarping: null
+  textline_orientation: null
+  detection_limit_side_len: 64
+  detection_limit_type: min
+  detection_max_side_limit: 3500
+  detection_threshold: 0.3
+  detection_box_threshold: 0.6
+  detection_unclip_ratio: 1.5
+  recognition_batch_size: 16
+  recognition_score_threshold: 0.0
+  orientation_batch_size: 16
+  return_word_boxes: false
+output:
+  root: /mnt/d/Projects/DocumentParsing/artifacts/paddle-ocr
+  retain_page_images: true
+  parquet_compression: zstd
+  write_batch_rows: 1024

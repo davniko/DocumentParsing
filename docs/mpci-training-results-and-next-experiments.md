@@ -1,6 +1,8 @@
 # MPCI extraction: run results and next experiments
 
-**Latest completed experiment — 2026-11-29:** R32 rank 64, 1% smoothing throughout. Best **and** final checkpoint **2400 (epoch 10)**: **93.424%** equal-weight composite, **95.708%** cargo relation F1, **58/60** JSON, **53/60** schema-valid. R31 full-smoothing 1680 still leads on all-document composite (**93.877%** after aligning HS spelling; **93.865%** on its historical contract). R32 leads on all three F1s on the 58 documents both parse. See [the completed R32 audit](#r32-smoothing-results) and [the previous R31 comparison](#r31-full-smoothing-results).
+**Latest completed experiment — 2026-11-30:** **R33 Run 1** (`r33-r64-local-e12-detached-mar1-smooth001-ipf9500-v1`: rank 64, detached-confidence focal $\gamma=1$ + 1% smoothing, IPF epoch-size 9,500, 12 epochs / 2,376 updates, 11,652 train records). Best and exported checkpoint **1188 (epoch 6.0)**: **94.282%** equal-weight composite (**new all-document high** across the ledger), **91.754%** field F1 (**88.783%** field accuracy), **94.670%** cargo relation F1, **96.422%** category F1, **59/60** JSON, **56/60** schema-valid (27/27 JSON & schema-valid on seen layouts; 36/36 JSON & 35/36 schema-valid on multi-page docs). Terminal **2376 (epoch 12.0)** scores **93.305%** composite (**58/60** JSON, **54/60** schema-valid, **8** whole-document exact). Caveat: Track A modified 36/60 validation targets (`route`, `placeOfIssue`, `goodsItemDetails`, `parties`, `freight`), so cross-version comparisons must separate own-contract scores from the **24 byte-identical gold documents**, where R33 improves composite **93.544% → 94.860%** (1188) and **95.728%** (2376) over R32 smooth001 2400. On mutually schema-valid subsets, R32 smooth001 2400 still holds an edge on heavy `5plus_ctr` relations (`98.824%` vs `93.103%` at 1188 / `95.455%` at 2376). See [Section 47 (R32 interrupted coupled-focal arm)](#r32-mar1-interrupted) and [Section 48 (R33 dataset & Run 1 audit)](#r33-run1-results).
+
+**Previous completed experiment — 2026-11-29:** R32 rank 64, 1% smoothing throughout. Best **and** final checkpoint **2400 (epoch 10)**: **93.424%** equal-weight composite, **95.708%** cargo relation F1, **58/60** JSON, **53/60** schema-valid. R31 full-smoothing 1680 led prior R31/R32 all-document composite (**93.877%** after aligning HS spelling; **93.865%** on its historical contract). R32 led on all three F1s on the 58 documents both parse. See [the completed R32 audit](#r32-smoothing-results) and [the previous R31 comparison](#r31-full-smoothing-results).
 
 Historical overview through 2026-11-08: the ledger at that point covered **eighteen completed runs**, now including **R/R30 rank96**, compared with **Q/R30 rank64** on Paddle-only inputs, 9,400 synthetic +600 anonymized real and RunPod effective batch48; P/R28; the same-data **O/R27 rank64 versus N/R27 rank48** comparison; synthetic-only **L/R22** and restored-real **M/R23**. Keep this document as the entry point rather than reconstructing the experiment history from artifact directories.
 
@@ -6427,3 +6429,76 @@ MLflow reports FINISHED and the same composite at step 2400. No dataset, predict
 training config or released adapter was changed. [Audit script](analysis/r32-smoothing-results-20261129/audit.py) ·
 [metrics, per-document and paired readbacks](analysis/r32-smoothing-results-20261129/results.json) ·
 [MLflow run](http://127.0.0.1:5000/#/experiments/3/runs/c4f6c5dd24c54ed39fa254fee95f1c47).
+
+<a id="r32-mar1-interrupted"></a>
+
+## 47. R32 companion focal + 1% smoothing arm (interrupted, 2026-11-29)
+
+**Status:** Interrupted manually (`KeyboardInterrupt` at `2026-11-29T12:39:48Z`, ~5.33 h elapsed, no final export) after its first scheduled evaluation (`step-600`, epoch 2.5) exposed severe teacher-forced CE inflation under coupled focal weighting (`eval_loss = 0.098363`, nearly 2× R32 smooth001's `0.051755` at the same step). That observation motivated switching to **`detached_confidence`** focal weighting in R33 (detaching $(1 - p_t)^\gamma$ from the backward graph so logit calibration is not distorted).
+
+- **Run directory:** `artifacts/kie-training/r32-r64-local-e10-mar1-smooth001-v1` · [MLflow run](http://127.0.0.1:5000/#/experiments/3/runs/0658ac9fb8254c5c858b68e2b9e598db).
+- **Single completed evaluation (`step-600`, epoch 2.5):** raw CE **0.098363**, Field F1 **91.227%** (accuracy **88.470%**), Relation F1 **92.245%** (accuracy **85.606%**), Category F1 **93.960%**, Composite **92.477%**, JSON **60/60**, Schema **54/60**, Whole exact **8/60** (100% EOS reached, max 1,278 tokens).
+- **Diagnostics:** At epoch 2.5 it beat R32 smooth001's epoch 2.5 composite (`92.477` vs `91.983`), parsed all 60/60 documents (including `f0f120de`, `d87589f1`, and `5cabcd4b` 20/20), and reached `97.203%` composite (`100.0%` relation F1) on the 27 seen-layout validation docs — **but** collapsed on `5plus_ctr` relations (`85.714%` vs `98.824%` in R32 2400; `13ea92fa` repeated 16 split-placement entries for 7 containers) and `val_novel` relations (`85.271%`). Against R32 smooth001 2400 on all 60 docs: **−0.947 pp** (95% CI `[−5.61, +3.86]`, `P(B>A) = 0.359`); on mutually parseable 58 docs: **95.373 → 92.244%**. No adapter was released from this interrupted run.
+
+<a id="r33-run1-results"></a>
+
+## 48. R33 dataset release & Run 1: detached focal + 1% smoothing + IPF-9500 (2026-11-30)
+
+**Decision:** **Checkpoint 1188 (epoch 6.0)** is the selected, verified, and exported R33 Run 1 adapter (`final-adapter/`, 504 tensors, 121.5 MiB). It sets a **new all-document composite high of 94.282%** (`+0.857 pp` over R32 smooth001 2400, `+0.405 pp` over R31 full-smoothing 1680 HS-aligned), driven by a large leap in **category F1 (96.422%)**, **schema validity (56/60)**, **packages (93.16%)**, **containers core (97.66%)**, and **multi-page reliability (36/36 JSON, 35/36 schema)**. Keep R32 smooth001 2400 as a reference comparator on heavy `5plus_ctr` allocation graphs until R34/template-diversity upgrades close the remaining `val_novel` / `1_page` gap (`96.917%` seen vs `91.855%` novel).
+
+### R33 dataset & recipe summary
+
+- **Dataset release:** [R33 manifest](../data/curated/mpci-bl-r33-paddle-centroids-v1/manifest.json) (`mpci-bl-r33-paddle-centroids-v1`, created `2026-11-29T14:38:48Z`): **11,652 training records** (`600` real + `11,052` synthetic) and the same `60` validation IDs (`task: bill_of_lading_extraction_r33_reduced_direct`).
+- **Data lineage:** Track A label/schema cleanup (`passA1Totals`, `passA2A4TrackA`, `passA3Ports`) + Pass B2 offline Paddle layout jitter + Pass B3 realism drifts + **152 newly synthesized zero-container documents** (`113` main + `39` supplemental; zero-container training total `469` across real+synth).
+- **Training recipe:** [R33 Run 1 config](../configs/training/deployment/r33_e12_r64_detached_mar1_smooth001_ipf9500_local_offline.yaml) · run dir `artifacts/kie-training/r33-r64-local-e12-detached-mar1-smooth001-ipf9500-v1` · [MLflow run](http://127.0.0.1:5000/#/experiments/3/runs/aba5320ecc5b42e8b7129a7732abb17c). Rank 64 / alpha 32 / rsLoRA / EVA, ScheduleFree AdamW (`lr=1e-4`), **detached-confidence focal** (`focal_gamma=1.0`, `focal_smoothing_mode=detached_confidence`) + `0.01` label smoothing, **Stratified IPF sampling** (`epoch_size=9,500`, `647` layout groups, `layout_exponent=0.35`, Kish ESS `393.53` = `60.82%`, 13 enforced rare-feature floors all hit within `0.001`), **12 epochs / 2,376 updates** (~19.1 h on local RTX 4090).
+
+### Complete scheduled progression (native logged metrics, unconstrained greedy decoding)
+
+| Epoch / step | Raw CE ↓ | Field F1 | Field Acc | Relation F1 | Category F1 | Composite | JSON / Schema (of 60) | Whole exact |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 3.0 / 594 | .040944 | 91.258 | 87.759 | 94.492 | 96.082 | 93.944 | 59 / 53 | 7 |
+| **6.0 / 1188 (best)** | .040849 | **91.754** | **88.783** | **94.670** | **96.422** | **94.282** | **59 / 56** | 7 |
+| 9.0 / 1782 | **.039221** | 88.666 | 82.709 | 91.324 | 88.455 | 89.482 | 55 / 51 | **8** |
+| 12.0 / 2376 (term) | .041026 | 91.491 | 88.044 | 94.268 | 94.158 | 93.305 | 58 / 54 | **8** |
+
+- **Detached focal eliminated late CE drift:** Raw teacher-forced CE stayed flat across all 12 epochs (`.0409 → .0408 → .0392 → .0410`), compared with monotonic CE rise in R32 smooth001 (`.0518 → .0591`) and CE blow-up in coupled-focal R32 mar1 (`.0984` at epoch 2.5). Every generation across all four checkpoints reached EOS (`100%`, max 1,369 of 3,329 tokens).
+- **Epoch-9 dip (`step-1782`) was syntax-driven:** Five documents broke JSON at step 1782 (three of which — `13ea92fa`, `891555b9`, `8475b366` — are high-container docs), recovering cleanly by epoch 12 (`2376`).
+
+### Cross-version comparison & contract-controlled evaluation
+
+Track A updated **36 of 60 validation targets** (`route`: 98 changed fact entries, `placeOfIssue`: 34, `goodsItemDetails`: 31, `parties`: 10, `freight`: 6), leaving **24 byte-identical gold documents** between R32 and R33. Both all-60 own-contract metrics and the strict 24-document unchanged-gold subset are reported below:
+
+| Population | N | R32 smooth001 2400 (Fld / Rel / Cat → Comp) | R33 best 1188 (Fld / Rel / Cat → Comp) | R33 term 2376 (Fld / Rel / Cat → Comp) |
+|---|---:|---|---|---|
+| All validation (own contract) | 60 | 90.826 / **95.708** / 93.739 → 93.424 (58/53) | **91.754** / 94.670 / **96.422** → **94.282** (59/56) | 91.491 / 94.268 / 94.158 → 93.305 (58/54) |
+| **Byte-identical gold subset** | **24** | 91.333 / 93.333 / 95.964 → 93.544 (23/21) | **92.596** / 95.556 / 96.429 → 94.860 (24/23) | 92.468 / **97.826** / **96.889** → **95.728** (23/22) |
+| Mutually parseable (vs R32 2400) | 57 / 56 | 92.640 / **97.807** / 95.667 → **95.371** | 92.173 / 94.432 / **96.441** → 94.349 | **92.749** / 94.855 / 94.928 → 94.177 |
+| Mutually schema-valid (vs R32 2400) | 51 / 49 | 92.829 / **99.061** / 96.118 → **96.003** | 92.747 / 96.454 / **98.106** → 95.769 | 93.067 / 97.539 / 97.091 → 95.919 |
+
+- **Paired bootstrap (10,000 draws, all 60):** R33 1188 vs R32 smooth001 2400: **+0.857 pp**, 95% CI `[−2.66, +5.10]`, `P(R33>R32) = 0.656`. R33 1188 vs R32 mar1 600: **+1.805 pp** `[−1.78, +5.86]`, `P = 0.816`. R33 2376 vs R33 1188: **−0.976 pp** `[−3.38, +0.98]`.
+- **Non-official minimal JSON syntax sensitivity:** At R33 `step-1188`, the lone malformed doc (`da651f2f`, missing 1 closing `}`) parses upon appending `}`, shifting composite **94.282 → 94.337%** (60/60 JSON, 56/60 schema). At `step-2376`, the two malformed docs (`48c177a3`, `839005dd`) have mid-object structural corruptions that do not parse under minimal punctuation edits.
+
+### Field families, layout strata & error forensics
+
+| Slice / Field Family | R32 smooth 2400 | R33 best 1188 | R33 term 2376 | Notes |
+|---|---:|---:|---:|---|
+| **Packages F1** | 86.89 | **93.16** | 91.38 | **+6.27 pp** jump (109/117 exact) |
+| **Route locations F1** | 89.49 | 93.02 | **94.00** | **+3.53 to +4.51 pp** (Track A port policy + IPF) |
+| **Containers core F1** | 95.16 | **97.66** | 96.52 | **+2.50 pp** (355/368) |
+| **Other goods F1** | 90.26 | **92.22** | 91.20 | **+1.96 pp** (thermal/DG/weights) |
+| **Seals F1** | 93.28 | 93.39 | **94.49** | 120/127 |
+| **Party names / addresses / descriptions** | 85.79 / **77.01** / **72.88** | 85.27 / 76.06 / 72.27 | **88.02** / 76.55 / 67.80 | Descriptions still sensitive to late overtraining |
+| **`val_seen` (27 docs, Comp / JSON / Sch)** | 95.278 (26/25) | **96.917 (27/27)** | 95.107 (26/25) | **100% JSON & schema-valid** at 1188 |
+| **`val_novel` (33 docs, Comp / JSON / Sch)** | 91.769 (32/28) | **91.855 (32/29)** | 91.678 (32/29) | **5.06 pp seen-vs-novel layout gap persists!** |
+| **`1_page` (24 docs, Comp / JSON / Sch)** | 91.966 (24/20) | **92.144 (23/21)** | 88.550 (22/19) | Both terminal malformed docs are 1-page |
+| **`2plus_page` (36 docs, Comp / JSON / Sch)** | 93.993 (34/33) | 95.158 (**36/35**) | **95.206 (36/35)** | **100% JSON, 97.2% schema-valid** on multi-page! |
+| **`0_ctr` (6 docs, Field F1 / Cat F1)** | 87.58 / 66.67 | 81.48 / 72.73 | **89.66 / 83.33** | Zero-ctr campaign paid off strongly by ep 12 |
+| **`2_4_ctr` (19 docs, Comp / JSON / Sch)** | 89.451 (17/16) | **94.445 (19/18)** | 92.698 (19/17) | **+4.99 pp** (both R32 malformed docs recovered!) |
+| **`5plus_ctr` (6 docs, Comp / Rel F1)** | **97.097 / 98.824** | 93.982 / 93.103 | 95.121 / 95.455 | Main remaining regression vs R32 2400 |
+
+- **Hard validation cases resolved by R33 1188:** `f0f120de` (EU `-18,0 C` reefer, malformed in R32) achieves **100.0% whole-document exact match**; `d87589f1` (stray bracket in R32) parses and passes schema cleanly (`Rel 100%`); `51820556` (8-ctr heavy doc) climbs to **99.41% Field F1 / 16/16 relations**; `5cabcd4b` (10-ctr equal-load) reaches **98.88% Field F1 / 20/20 relations** at terminal `2376` (`18/20` at `1188`).
+- **Remaining schema failures at R33 `step-1188` (3 of 59 parsed):** `29080611` (1-digit OCR/copy error failing ISO 6346 check digit on `UASU4971573`), `217e911a` (non-ISO equipment string), and `e5a37f5a` (invented enum `PACKAGE_CAR` on a 0-container vehicle B/L).
+- **Remaining cargo-relation gap (`891555b9`):** R33 `1188` & `2376` regressed on the 6-container unquantified Marks-as-Seals doc (`Rel F1 66.67%` vs R32 2400's `100.0%`), copying Marks numbers `306714–306717` into `packageQuantity` and emitting 6 false seals.
+- **Strategic takeaway for R34/R35:** Seen-layout validation is already at **96.92% composite / 27/27 schema-valid** (`2plus_page` at **95.21% / 36/36 JSON**). The primary bottleneck is the **5.06 pp generalization gap to unseen layouts (`val_novel = 91.86%`) and compact `1_page` forwarder HBLs** — directly validating our next two pillars: **direct OCR-space novel layout template synthesis** (Zone-Mix v2.3, Quadrant-Mix v1, and Track 3 learned Macro-Layout CVAE) and **R34 Pillar 1 2D spatial embeddings** (calibrated v2 jitter already staged in `data/curated/mpci-bl-r34-paddle-spatial-v1/`).
+
+**Evidence:** All 4 R33 scheduled evaluations replayed independently against logged structured metrics; `best-adapter-export.json` verified `checkpoint-1188` (`504` tensors, `121,503,744` bytes); `manifest.json` (`16,064` bytes) and `ipf-sampling-plan.json` confirmed; R32 `mar1` `step-600` replayed and `status.json` (`KeyboardInterrupt`) documented. No dataset, prediction, or adapter was modified.

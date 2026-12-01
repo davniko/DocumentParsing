@@ -50,20 +50,20 @@ prompt:
   placeholder: '{{document_text}}'
   schema_placeholder: null
 task_constraints:
-  path: data/curated/mpci-bl-r33-paddle-centroids-v1/task-constraints.json
+  path: data/curated/mpci-bl-r34-paddle-spatial-v1/task-constraints.json
   sha256: dd2d4f89f57345906048b268c92bb4e9e70838da247072e3416fe9d184c7a78f
 dataset:
   format: jsonl
   splits:
     train:
-    - path: data/curated/mpci-bl-r33-paddle-centroids-v1/synthetic-train.jsonl
-      sha256: fc737715e922079947788960ebfbdd91eb51d79ce59ad46ce1233fc2ad9c2a7d
+    - path: data/curated/mpci-bl-r34-paddle-spatial-v1/synthetic-train.jsonl
+      sha256: a343ad109163e83d0139d9b352bf936fae9c05c088b170eeefccbaf9d99620fd
       records: 11052
-    - path: data/curated/mpci-bl-r33-paddle-centroids-v1/real-train.jsonl
+    - path: data/curated/mpci-bl-r34-paddle-spatial-v1/real-train.jsonl
       sha256: d37d7fb1a2fd2ceebd3d1a0b2c542858815db31b12f20004da714f190a21e2c3
       records: 600
     validation:
-    - path: data/curated/mpci-bl-r33-paddle-centroids-v1/validation.jsonl
+    - path: data/curated/mpci-bl-r34-paddle-spatial-v1/validation.jsonl
       sha256: d62bf7b99575f9944b8d0e80f53b40474bf5c68f40e1989d11b2b26f23ad5f62
       records: 60
     test: []

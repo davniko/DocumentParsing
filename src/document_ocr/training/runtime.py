@@ -38,6 +38,10 @@ from document_ocr.training.samplers import (
 )
 from document_ocr.training.schedule_free import ScheduleFreeTrainerMixin
 from document_ocr.training.spatial_config import SpatialEmbeddingConfig
+from document_ocr.training.t5gemma2_inference import (
+    build_vision_tower_offload_callback,
+    offload_unused_vision_tower,
+)
 from document_ocr.training.tasks import TrainingTask
 
 _TRAINING_PACKAGES = (
@@ -1177,6 +1181,7 @@ def _source_code_identity(project_root: Path) -> list[dict[str, Any]]:
         "document_ocr.training.samplers",
         "document_ocr.training.schedule_free",
         "document_ocr.training.splitting",
+        "document_ocr.training.t5gemma2_inference",
         "document_ocr.training.tasks",
     ]
     results = []
@@ -1592,6 +1597,7 @@ def run_training(
             _cumulative_loss_callback(history_start_step=fork.global_step if fork else 0),
             *([_fork_session_metrics_callback(len(prepared.datasets["train"]))] if fork else []),
             _evaluation_memory_cleanup_callback(),
+            build_vision_tower_offload_callback(),
             mlflow_callback,
             structured_callback,
         ]
@@ -1714,6 +1720,8 @@ def run_training(
             ),
             callbacks=callbacks,
         )
+        if training_arguments.device.type == "cuda":
+            offload_unused_vision_tower(trainer.model)
 
         evaluation_recorder = None
         if config.evaluation.predict_with_generate and evaluation_dataset is not None:

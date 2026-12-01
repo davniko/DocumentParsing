@@ -1,0 +1,377 @@
+{
+  "composition": {
+    "v3_page_counts": {
+      "1": 438,
+      "2": 568,
+      "3": 315,
+      "4": 42,
+      "5": 6
+    },
+    "v4_page_counts": {
+      "1": 622,
+      "2": 832,
+      "3": 370,
+      "4": 32,
+      "5": 14
+    },
+    "v4_total_p0": 1870,
+    "v4_total_cont": 1724
+  },
+  "p0_atlas": {
+    "header_banner": {
+      "presence_pct": 84.0,
+      "snap_pct": 26.1,
+      "median_rect": [
+        0.492,
+        0.033,
+        0.894,
+        0.08
+      ]
+    },
+    "bl_number": {
+      "presence_pct": 98.2,
+      "snap_pct": 53.8,
+      "median_rect": [
+        0.514,
+        0.055,
+        0.948,
+        0.206
+      ]
+    },
+    "booking_export_ref": {
+      "presence_pct": 48.2,
+      "snap_pct": 48.4,
+      "median_rect": [
+        0.502,
+        0.08,
+        0.746,
+        0.108
+      ]
+    },
+    "shipper": {
+      "presence_pct": 99.6,
+      "snap_pct": 52.7,
+      "median_rect": [
+        0.048,
+        0.038,
+        0.501,
+        0.161
+      ]
+    },
+    "consignee": {
+      "presence_pct": 99.2,
+      "snap_pct": 66.0,
+      "median_rect": [
+        0.048,
+        0.151,
+        0.495,
+        0.239
+      ]
+    },
+    "notify": {
+      "presence_pct": 96.0,
+      "snap_pct": 45.6,
+      "median_rect": [
+        0.049,
+        0.216,
+        0.522,
+        0.288
+      ]
+    },
+    "delivery_agent": {
+      "presence_pct": 35.1,
+      "snap_pct": 48.7,
+      "median_rect": [
+        0.5,
+        0.155,
+        0.889,
+        0.289
+      ]
+    },
+    "forwarding_agent": {
+      "presence_pct": 28.0,
+      "snap_pct": 51.4,
+      "median_rect": [
+        0.516,
+        0.156,
+        0.759,
+        0.2
+      ]
+    },
+    "pre_carriage": {
+      "presence_pct": 46.6,
+      "snap_pct": 32.5,
+      "median_rect": [
+        0.055,
+        0.312,
+        0.202,
+        0.333
+      ]
+    },
+    "place_of_receipt": {
+      "presence_pct": 84.8,
+      "snap_pct": 47.3,
+      "median_rect": [
+        0.309,
+        0.289,
+        0.66,
+        0.343
+      ]
+    },
+    "vessel_voyage": {
+      "presence_pct": 98.7,
+      "snap_pct": 44.0,
+      "median_rect": [
+        0.05,
+        0.297,
+        0.649,
+        0.359
+      ]
+    },
+    "port_of_loading": {
+      "presence_pct": 94.9,
+      "snap_pct": 38.3,
+      "median_rect": [
+        0.277,
+        0.321,
+        0.493,
+        0.358
+      ]
+    },
+    "port_of_discharge": {
+      "presence_pct": 93.4,
+      "snap_pct": 42.6,
+      "median_rect": [
+        0.097,
+        0.32,
+        0.595,
+        0.372
+      ]
+    },
+    "place_of_delivery": {
+      "presence_pct": 84.1,
+      "snap_pct": 56.4,
+      "median_rect": [
+        0.503,
+        0.35,
+        0.875,
+        0.373
+      ]
+    },
+    "cargo_header": {
+      "presence_pct": 96.7,
+      "snap_pct": 28.0,
+      "median_rect": [
+        0.062,
+        0.382,
+        0.917,
+        0.419
+      ]
+    },
+    "cargo_body": {
+      "presence_pct": 100.0,
+      "snap_pct": 35.6,
+      "median_rect": [
+        0.046,
+        0.378,
+        0.952,
+        0.77
+      ]
+    },
+    "freight_terms": {
+      "presence_pct": 50.1,
+      "snap_pct": 21.2,
+      "median_rect": [
+        0.054,
+        0.78,
+        0.614,
+        0.899
+      ]
+    },
+    "declared_totals": {
+      "presence_pct": 8.0,
+      "snap_pct": 28.2,
+      "median_rect": [
+        0.064,
+        0.828,
+        0.521,
+        0.869
+      ]
+    },
+    "place_of_issue": {
+      "presence_pct": 63.3,
+      "snap_pct": 28.2,
+      "median_rect": [
+        0.428,
+        0.862,
+        0.732,
+        0.919
+      ]
+    },
+    "issue_sob_date": {
+      "presence_pct": 56.1,
+      "snap_pct": 29.0,
+      "median_rect": [
+        0.11,
+        0.791,
+        0.577,
+        0.874
+      ]
+    },
+    "signature_stamp": {
+      "presence_pct": 98.4,
+      "snap_pct": 22.0,
+      "median_rect": [
+        0.054,
+        0.799,
+        0.94,
+        0.959
+      ]
+    }
+  },
+  "geometry": {
+    "aspect_p05_p50_p95": [
+      0.7067,
+      0.7071,
+      0.7727
+    ],
+    "topology_counts": {
+      "unified_upper": 864,
+      "quadrant_split": 1006
+    }
+  },
+  "transitions": {
+    "archetype_counts": {
+      "legal_terms": 520,
+      "party_cargo_cont": 348,
+      "goods_desc_cont": 233,
+      "mixed_continuation": 213,
+      "tabular_ctr_cargo": 161,
+      "freight_schedule": 149,
+      "sparse_overflow": 95,
+      "container_list": 5
+    },
+    "legal_position_counts": {
+      "Mid-Doc (before cargo/end)": 188,
+      "Trailing (last page)": 332
+    },
+    "top_10_sequences": [
+      {
+        "seq": "legal_terms",
+        "count": 176
+      },
+      {
+        "seq": "mixed_continuation",
+        "count": 159
+      },
+      {
+        "seq": "goods_desc_cont",
+        "count": 152
+      },
+      {
+        "seq": "party_cargo_cont",
+        "count": 149
+      },
+      {
+        "seq": "legal_terms -> legal_terms",
+        "count": 90
+      },
+      {
+        "seq": "freight_schedule",
+        "count": 77
+      },
+      {
+        "seq": "tabular_ctr_cargo",
+        "count": 70
+      },
+      {
+        "seq": "legal_terms -> party_cargo_cont",
+        "count": 64
+      },
+      {
+        "seq": "sparse_overflow",
+        "count": 47
+      },
+      {
+        "seq": "party_cargo_cont -> legal_terms",
+        "count": 28
+      }
+    ]
+  },
+  "coupling": {
+    "p0_aspect_r": 0.7791,
+    "p0_aspect_mae": 0.00847,
+    "p0_left_r": 0.6768,
+    "p0_left_mae": 0.01354,
+    "p0_right_r": 0.4884,
+    "p0_right_mae": 0.03011,
+    "p0_font_r": 0.5786,
+    "p0_font_mae": 0.00185
+  },
+  "cont_atlas": {
+    "two_col_rate_by_archetype_pct": {
+      "goods_desc_cont": 14.6,
+      "legal_terms": 52.7,
+      "tabular_ctr_cargo": 42.2,
+      "freight_schedule": 11.4,
+      "container_list": 80.0,
+      "sparse_overflow": 0.0,
+      "party_cargo_cont": 26.1,
+      "mixed_continuation": 21.6
+    }
+  },
+  "snapping": {
+    "p0_median_visual_cells": 120.0,
+    "cont_median_visual_cells": 9.0,
+    "top_snapping_deltas": [
+      {
+        "slot": "pre_carriage",
+        "v3": 6.9,
+        "v4": 32.5,
+        "delta": 25.5
+      },
+      {
+        "slot": "port_of_loading",
+        "v3": 18.5,
+        "v4": 38.3,
+        "delta": 19.8
+      },
+      {
+        "slot": "place_of_delivery",
+        "v3": 37.6,
+        "v4": 56.4,
+        "delta": 18.7
+      },
+      {
+        "slot": "booking_export_ref",
+        "v3": 32.4,
+        "v4": 48.4,
+        "delta": 16.0
+      },
+      {
+        "slot": "port_of_discharge",
+        "v3": 30.9,
+        "v4": 42.6,
+        "delta": 11.6
+      },
+      {
+        "slot": "place_of_receipt",
+        "v3": 35.9,
+        "v4": 47.3,
+        "delta": 11.4
+      },
+      {
+        "slot": "vessel_voyage",
+        "v3": 32.6,
+        "v4": 44.0,
+        "delta": 11.4
+      },
+      {
+        "slot": "forwarding_agent",
+        "v3": 42.7,
+        "v4": 51.4,
+        "delta": 8.7
+      }
+    ]
+  }
+}

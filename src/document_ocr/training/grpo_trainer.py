@@ -48,6 +48,7 @@ from document_ocr.training.spatial_alignment import (
     prompt_document_affixes,
     validate_aligned_spatial_tokens,
 )
+from document_ocr.training.t5gemma2_inference import offload_unused_vision_tower
 from document_ocr.training.tasks import TrainingTask
 
 _PROHIBITED_ADAPTER_PATHS = ("vision_tower", "multi_modal_projector")
@@ -328,6 +329,8 @@ def load_grpo_policy_model(
             }
         )
     policy_model.to(device)
+    if device.type == "cuda":
+        offload_unused_vision_tower(policy_model)
 
     total_params = sum(p.numel() for p in policy_model.parameters())
     trainable_params = sum(p.numel() for p in policy_model.parameters() if p.requires_grad)
