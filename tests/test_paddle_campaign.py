@@ -9,8 +9,10 @@ from document_ocr.synthesis import paddle_campaign as campaign
 @pytest.fixture
 def harness(tmp_path, monkeypatch):
     class Catalog:
-        def __init__(self, root, pin):
+        def __init__(self, root, pin, *, layout_jitter=None, disable_layout_jitter=False):
             self.root = root
+            self.layout_jitter = layout_jitter
+            self.disable_layout_jitter = disable_layout_jitter
             self.manifest = {"samplingConfig": {}}
 
         def shipment(self, path):

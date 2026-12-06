@@ -24,6 +24,7 @@ from document_ocr.label_schemas.bill_of_lading import (
     SemanticLocation,
     SemanticParty,
 )
+from document_ocr.label_schemas.bill_of_lading_r34 import ServiceModeV7
 from document_ocr.label_schemas.bill_of_lading_v4 import (
     RelationExplicitDangerousGoodsV4,
 )
@@ -643,6 +644,52 @@ def _document_patch(
         details["goodsItemDetails"] = [_goods_item(item) for item in patch.goodsItems]
     if details:
         result["consignmentInformation"] = {"consignmentDetails": details}
+    return result
+
+
+_R34_LOAD_MODE_FULL_OR_EMPTY: dict[str, str | None] = {
+    "FULL_CONTAINER_LOAD": "8",  # Full container holding one FCL consignment (EQD 8169)
+    "LESS_THAN_CONTAINER_LOAD": "7",  # Full container holding mixed LCL consignments
+    "FCL_TO_LCL": "7",  # Consolidated / deconsolidated mixed consignment
+    "LCL_TO_FCL": "7",  # Consolidated / deconsolidated mixed consignment
+    "BREAKBULK": None,  # Non-containerized breakbulk cargo has no container EQD 8169 code
+}
+_R34_LOAD_MODE_SERVICE_REQUIREMENT: dict[str, str | None] = {
+    "FULL_CONTAINER_LOAD": "2",  # UN/EDIFACT 7273: Full-load service
+    "LESS_THAN_CONTAINER_LOAD": "3",  # UN/EDIFACT 7273: Less-than-full-load service
+    "FCL_TO_LCL": None,
+    "LCL_TO_FCL": None,
+    "BREAKBULK": None,
+}
+
+
+def project_booking_number_to_mpci_reference(booking_number: str) -> dict[str, str]:
+    """Project an R34 `bookingNumber` to NAIC MPCI SG13 00620 FTX format (`BOOKING # ...`)."""
+    ascii_booking = _cuscar_ascii_text(booking_number, path="bookingNumber")
+    return {"references": f"BOOKING # {ascii_booking}"}
+
+
+def project_service_mode_to_mpci(service_mode: ServiceModeV7) -> dict[str, Any]:
+    """Deterministically map semantic R34 `serviceMode` categories to MPCI CUSCAR codes.
+
+    Maps `loadMode` to MPCI `fullOrEmptyIndicatorCodes` (`EQD 8169`) and `serviceRequirementCode`
+    (`TSR 7273`) when a supported exact code exists. Preserves handover endpoints (`CY`, `CFS`,
+    `DOOR`, `PORT`, `PIER`, `RAIL_RAMP`, `FREE_IN`, `FREE_OUT`) explicitly as operational metadata
+    without fabricating unsupported UN/EDIFACT `7273` codes.
+    """
+    result: dict[str, Any] = {}
+    if service_mode.loadMode is not None:
+        full_empty = _R34_LOAD_MODE_FULL_OR_EMPTY[service_mode.loadMode]
+        if full_empty is not None:
+            result["fullOrEmptyIndicatorCodes"] = full_empty
+        service_req = _R34_LOAD_MODE_SERVICE_REQUIREMENT[service_mode.loadMode]
+        if service_req is not None:
+            result["serviceRequirementCode"] = service_req
+    if service_mode.originHandover is not None and service_mode.destinationHandover is not None:
+        result["handoverPair"] = {
+            "origin": service_mode.originHandover,
+            "destination": service_mode.destinationHandover,
+        }
     return result
 
 

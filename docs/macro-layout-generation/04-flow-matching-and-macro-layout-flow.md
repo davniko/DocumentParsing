@@ -370,7 +370,7 @@ H_{\text{out}} &= H' + \alpha_2 \odot \operatorname{MLP}_{\text{GELU}}(h_2)
 $$
 
 **Why "AdaLN-*Zero*" matters (and why it beats standard AdaLN):**
-Look at lines `638–639` of [`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L637-L639):
+Look at lines `979–981` of [`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L979-L981):
 ```python
 nn.init.zeros_(self.ada_ln[1].weight)
 nn.init.zeros_(self.ada_ln[1].bias)
@@ -386,7 +386,7 @@ Across `6` heads × `4` layers, every slot token directly queries all `21` peers
 
 ![From Flat MLP (v1) to 21-Slot AdaLN-Zero DiT (v3/v4): Presence Masking, Slot Attention & Gains](figures/fig04_mlp_vs_dit_architecture_and_masking.png)
 
-Look at **Panel A of Figure 4**—this single design detail (`_build_dit_sample_dim_mask` + `_minibatch_ot_pair_masked` in [`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L768-L800)) is essential whenever a layout has optional slots:
+Look at **Panel A of Figure 4**—this single design detail (`_build_dit_sample_dim_mask` + `_minibatch_ot_pair_masked` in [`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L1195-L1229)) is essential whenever a layout has optional slots:
 
 For each target blueprint $x_1^{(i)}$ and each fine slot $s \in \{0,\dots,20\}$, let $p_{i,s} = \mathbb{1}[x_{1,s,0}^{(i)} > 0.5] \in \{0, 1\}$ denote whether slot $s$ is actually present:
 
@@ -416,30 +416,106 @@ Critically, this exact same per-sample mask $M \in \mathbb{R}^{B \times 258}$ is
 
 ---
 
-## 6. What Straight-Line DiT Flow Unlocks: Inpainting, `FlowEdit` & Multi-Page Flow (`v4`)
+## 6. What Straight-Line DiT Flow Unlocks: Flow Inpainting, `FlowEdit` & Multi-Page Flow (`v4`)
 
-Because `MacroLayoutDiTFlow` combines **straight linear OT trajectories** with **cross-slot self-attention**, three capabilities that are awkward or impossible in a CVAE become clean, exact, training-free operations at inference time!
+Because `MacroLayoutDiTFlow` and `ContinuationPageDiTFlow` combine **straight linear OT trajectories** with **cross-slot self-attention**, they support both *training-free* editing out of the box and a lightweight **warm-started mask-conditioned inpainting extension** that gives exact collision-free layout variations of existing real templates!
 
 ![What Straight-Line DiT Flow Unlocks: Exact Inpainting, FlowEdit Augmentation & Two-Stage Multi-Page](figures/fig05_inpainting_flowedit_and_multipage.png)
 
-### 6.1 Exact OT Flow Inpainting (`inpaint_dit_flow_blueprints`, Proposal #2A)
+### 6.1 Flow Inpainting: Training-Free OT-Rail vs. Warm-Started Mask-Conditioned Inpainting (`inpaint_dit_flow_blueprints` & `inpaint_continuation_blueprints`)
 
-Suppose we want to **keep** a specific set of layout slots fixed from a seed blueprint $x_1^{\text{seed}}$ (for example, pinning `shipper, consignee, port_of_loading, place_of_delivery, place_of_issue, issue_sob_date`) while synthesizing fresh, diverse, non-overlapping layouts for the remaining 15 slots.
+Suppose we want to **preserve** a chosen subset of layout slots from a real seed blueprint $x_1^{\text{seed}}$ (for example, keeping a rare carrier's header, B/L box, and shipper/consignee frame fixed while varying the cargo table and footer—or keeping a rare 0-container/DG cargo block fixed while varying the upper carrier header) to diversify high-descendant real templates without breaking their layout structure.
 
-With a binary pin mask $m_{\text{pin}} \in \{0, 1\}^{258}$ (`build_dit_pin_mask`), look at [`_integrate_heun_cfg_range`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L1161-L1185): at **every** Heun step $t \in [0, 1]$, we clamp only the pinned dimensions onto their **exact straight OT rail** while letting unpinned dimensions integrate freely:
+Our codebase supports **two complementary inpainting modes** under one unified inference API (`inpaint_dit_flow_blueprints` in [`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L1892-L1976) and `inpaint_continuation_blueprints` in [`continuation_flow.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/continuation_flow.py#L805-L867)):
+
+#### 6.1.1 Mode A (Training-Free): Exact OT-Rail Replacement (`inpaint_conditioning=False`)
+
+With any pretrained base DiT checkpoint and a binary pin mask $m \in \{0, 1\}^{D}$ (`1` = pinned, `0` = regenerate; built via `build_dit_pin_mask` / `build_continuation_pin_mask`), [`_integrate_heun_cfg_range`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L1714-L1776) clamps only the pinned dimensions onto their **exact straight OT rail** at every Heun step $t \in [0, 1]$ while letting unpinned dimensions integrate freely:
 
 $$
-x_{\text{pin}}(t) = (1 - t)\,x_0 + t\,x_1^{\text{seed}}, \qquad x \leftarrow m_{\text{pin}} \odot x_{\text{pin}}(t) + (1 - m_{\text{pin}}) \odot x
+x_{\text{pin}}(t) = (1 - t)\,x_0 + t\,x_1^{\text{seed}}, \qquad x \leftarrow m \odot x_{\text{pin}}(t) + (1 - m) \odot x
 $$
 
-**Why this works so cleanly (Figure 5A):**
-- Because the network was trained on straight OT interpolants, the pinned tokens at $(x_{\text{pin}}(t), t)$ look **100% in-distribution** at every clock step $t$.
-- Inside every `_DiTBlock`, cross-slot self-attention lets all unpinned tokens *read* the pinned tokens' exact moving coordinates and automatically negotiate non-overlapping positions around them!
-- **Measured live probe on trained `v3` checkpoint:** `pinned_mean_l1_error = 0.000306` vs. `unpinned_mean_l1_variation = 0.093665` (**`306×` separation!**), `31 / 32` (`96.9%`) realized with `100.00%` Gate-B purity.
+- **Why it works out of the box (Figure 5A):** Because the base model was trained on straight OT interpolants, $(x_{\text{pin}}(t), t)$ stays in-distribution at every step $t$, and cross-slot attention lets unpinned slots read the pinned slots' moving positions (`pinned_mean_l1_error = 0.000306` vs. `unpinned_mean_l1_variation = 0.093665`—`306×` separation on our `v3` probe).
+- **Its fundamental limitation:** At early ODE steps ($t \approx 0.0\text{–}0.3$), $x_{\text{pin}}(t)$ is still **mostly random Gaussian noise** $x_0$. The unpinned slots cannot yet see the sharp final walls of $x_1^{\text{seed}}$, so they start flowing toward a global guess and only discover tight pinned boundaries late in the trajectory ($t > 0.6$). On tight forms (e.g., dense 5-column cargo tables or narrow margins), that late negotiation can create boundary friction that deterministic overlap projection has to clean up.
+
+#### 6.1.2 Mode B (Recommended for Production): Warm-Started Mask-Conditioned Flow Inpainting (`inpaint_conditioning=True`)
+
+To eliminate early-step blindness completely, both Stage 1 (`MacroLayoutDiTFlow`) and Stage 2b (`ContinuationPageDiTFlow`) support **native mask-conditioned Flow Inpainting** following the **ControlNet / Flux-Fill zero-initialized input-widening** pattern ([`warm_start_inpaint_dit_from_base`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L1135-L1179)):
+
+```mermaid
+flowchart TD
+    XT["Noisy / Clean-Wall State x_t_eff\n= m * x_1 + (1 - m) * x_t"] --> SPLIT{"Split Token Stream"}
+    M["Binary Pin Mask m\n(1 = pinned, 0 = generate)"] --> SPLIT
+    CTX["Clean Pinned Context\nm * x_1"] --> SPLIT
+
+    SPLIT --> SLOTS["Per-Slot Concat (N x 21-D)\n[slot_x (10), is_pinned (1), clean_slot (10)]"]
+    SPLIT --> GLOB["Global Concat (3G-D)\n[glob_x (G), glob_mask (G), clean_glob (G)]"]
+
+    SLOTS --> SP["Widened slot_in_proj: Linear(21 -> 192)\nCols 0..9 = Base Weights | Cols 10..20 = Zero-Init"]
+    GLOB --> GP["Widened global_in_proj: Linear(3G -> 192)\nCols 0..G-1 = Base Weights | Cols G..3G-1 = Zero-Init"]
+
+    SP --> DIT["Same 4 x _DiTBlock (AdaLN-Zero, 6-Head Cross-Slot Self-Attn)\nAll Pretrained Weights Copied Verbatim"]
+    GP --> DIT
+    DIT --> OUT["Predicted Velocity v_theta(x_t_eff, t, c, m, m*x_1)\nLoss Computed ONLY on Unpinned Dims (1 - m)"]
+```
+
+- **Exact input widening:**
+  - Every slot token concatenates `[slot_x, is_pinned, clean_pinned_slot]`, widening `slot_in_proj` from `10 → 21` (`2 * slot_dim + 1`).
+  - The global page token concatenates `[glob_x, glob_mask, clean_pinned_glob]`, widening `global_in_proj` from `48 → 144` (Stage 1) and `22 → 66` (Stage 2b).
+- **Zero-init warm-start equivalence:** Every existing weight in the `v4` base checkpoint (`trained-v4-xl` Stage 1 `@best_epoch=1295` and `trained-v4-long` Stage 2b `@best_epoch=580`) is copied verbatim, while the newly added mask and clean-context columns of `slot_in_proj.weight` and `global_in_proj.weight` are initialized to exact **`0.0`**.
+  - **Consequence:** At step 0 with `m = 0`, the inpainting model outputs **identical velocities** to the pretrained base checkpoint (verified live: `max_diff = 1.43e-6` on both Stage 1 and Stage 2b), with negligible parameter growth:
+    - Stage 1 (`MacroLayoutDiTFlow`): `2,017,722 → 2,038,266` params (`+1.0%`)
+    - Stage 2b (`ContinuationPageDiTFlow`): `2,175,552 → 2,186,112` params (`+0.5%`)
+
+#### 6.1.3 Why No Separate Inpainting Dataset Is Needed (On-the-Fly Structured Mask Curriculum)
+
+A common question is whether inpainting requires preparing a separate static dataset of masked layouts. **It does not.** Both Stage 1 and Stage 2b train on the exact same leak-free `artifacts/macro-layout-flow-v4/{page0,continuation}-blueprints-v4.jsonl` files (`1,870` Page-0 + `1,724` Continuation blueprints).
+
+Instead of pre-baking static masked copies on disk, [`sample_inpaint_pin_masks`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L789-L881) draws a fresh binary mask $m \in \{0, 1\}^D$ **dynamically on the fly for every blueprint in every minibatch** according to `InpaintMaskConfig`:
+
+| Regime | Default Prob | What Gets Pinned (`m = 1`) | Why It Matters |
+|---|---:|---|---|
+| **Empty mask (`unconditional`)** | `20%` | Nothing (`m = 0`) | Preserves full unconditional/CFG from-scratch generation inside the same weights—zero catastrophic forgetting of base quality! |
+| **Semantic band (`band`)** | `30%` | One semantic layout band from `PAGE0_INPAINT_BAND_GROUPS` (5 groups: upper header+parties, cargo+footer, outer carrier frame, route+cargo, upper+route) or `CONT_INPAINT_BAND_GROUPS` (4 groups: repeat header, header+footer frame, body, left legal column) | Matches real-world template augmentation use cases (e.g., pinning a carrier's header+parties to vary cargo/footer on rare DG / 0-ctr templates, or pinning the cargo block to vary the surrounding form). |
+| **Random Bernoulli slots (`random`)** | `30%` | Each slot independently pinned with ratio $p \sim \mathcal{U}(0.15, 0.75)$ | Generalizes to arbitrary user-specified `--pin-slots` subsets at inference time. |
+| **Local edit (`local`)** | `20%` | All slots pinned **except** `1–3` unpinned slots (Stage 1) or `1–2` unpinned slots (Stage 2b) | Teaches tight surgical edits (e.g., shifting only `booking_export_ref` and `issue_sob_date` without disturbing neighboring cells). |
+| **Global token groups (`pin_global_prob`)** | `35%` *(when masked)* | Randomly pins cargo column spans/flags, page margins/aspect/topology, or the full global token (`_PAGE0_GLOBAL_GROUP_SLICES` / `_CONT_GLOBAL_GROUP_SLICES`) | Supports `--pin-global` / `--pin-cargo-columns` so users can lock aspect ratio or 5-column table boundaries while re-generating slots. |
+
+Every sampled mask is guaranteed to leave **at least one slot unpinned** so velocity supervision never degenerates. Dynamic masking exposes the model to combinatorially diverse masks across epochs (`~2^21` combinations per blueprint), preventing mask overfitting while requiring zero extra disk artifacts.
+
+#### 6.1.4 Exact Inpainting Training Objective (Clean-Wall Input, Unpinned Velocity MSE & Composite LACE)
+
+During training ([`compute_dit_flow_loss`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L1287-L1371) and [`compute_continuation_dit_loss`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/continuation_flow.py#L268-L362)), given a paired `(x_0, x_1)` minibatch, flow time $t \in [0, 1]$, and sampled pin mask $m \in \{0, 1\}^D$:
+
+1. **Clean-wall input state:** Pinned dimensions stay locked at their clean ground-truth coordinates $x_1$ across all $t$, while unpinned dimensions move along the standard linear OT interpolant:
+   $$
+   x_t^{\text{eff}} = m \odot x_1 + (1 - m) \odot \big((1 - t)\,x_0 + t\,x_1\big)
+   $$
+2. **Unpinned-only presence-masked velocity MSE:** The model predicts $v_\theta(x_t^{\text{eff}}, t, c, m, m \odot x_1)$, and velocity MSE is masked by **both** slot presence $M_{i,d}$ and unpinned indicator $(1 - m_{i,d})$:
+   $$
+   \mathcal{L}_{\text{vel}}^{\text{inpaint}} = \frac{\sum_{d=1}^{D} (1 - m_{i,d})\,M_{i,d}\,\big(v_{\theta,d} - (x_{1,d} - x_{0,d})\big)^2}{\max\!\big(\sum_{d=1}^{D} (1 - m_{i,d})\,M_{i,d},\; 1\big)}
+   $$
+   Pinned dimensions contribute **zero** velocity loss (since they are already known and clamped at $x_1$), focusing 100% of gradient capacity on moving the unpinned slots cleanly into place.
+3. **Composite-layout LACE geometric penalties:** From the 1-step clean estimate $\hat{x}_1 = \operatorname{clamp}(x_t^{\text{eff}} + (1 - t)\,v_\theta, 0, 1)$, we assemble the **composite layout** before computing overlap, vertical hierarchy, column-order, and 2-column legal separation penalties:
+   $$
+   \hat{x}_1^{\text{comp}} = m \odot x_1 + (1 - m) \odot \hat{x}_1
+   $$
+   This directly teaches unpinned slots to avoid colliding with the exact pinned walls $m \odot x_1$ and to obey band ordering relative to pinned neighbors!
+
+#### 6.1.5 Native Clean-Wall Inference, Fixed Validation Grid & `ScheduleFreeAdamW`
+
+- **Clean-wall Heun RK2 ODE integration:** When `model.inpaint_conditioning` is `True`, [`_integrate_heun_cfg_range`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L1714-L1776) automatically switches from OT-rail clamping to **clean-wall clamping** at every Heun predictor and corrector substep:
+  $$
+  x \leftarrow m \odot x_1^{\text{seed}} + (1 - m) \odot x, \qquad v_{\text{cfg}} = v_\theta(x, t, \emptyset, m, m \odot x_1^{\text{seed}}) + w\big(v_\theta(x, t, c, m, m \odot x_1^{\text{seed}}) - v_\theta(x, t, \emptyset, m, m \odot x_1^{\text{seed}})\big)
+  $$
+  Unpinned slots see the exact final pinned geometry from step $t = 0$ onward, producing **`0.000000` pin drift** and tight collision-free alignment right out of the ODE solver.
+- **Deterministic fixed 8-point `(x_0, t, pin_mask)` validation grid (`build_fixed_inpaint_val_grid`):** To eliminate epoch-to-epoch validation noise during checkpoint selection, validation evaluates every epoch on a fixed CPU-seeded 8-point time grid (`t = 0.0625 .. 0.9375`) covering all 4 mask regimes (`empty`, `band`, `random`, `local`), logging `val_base_vel_mse` (pure empty-mask generation), `val_inpaint_vel_mse` (masked regimes), `val_vel_mse` (combined selection metric), and `best_epoch`.
+- **`ScheduleFreeAdamW` default optimizer (`optimizers.py`):** All Flow trainers (`MacroLayoutFlow`, `MacroLayoutDiTFlow`, `ContinuationPageDiTFlow`, both base and inpaint) default to `ScheduleFreeAdamW` (Defazio et al., NeurIPS 2024) with explicit `optimizer.train()` before training steps and `optimizer.eval()` before every validation pass and best-checkpoint snapshot—eliminating cosine decay horizon guesswork while retaining `AdamW` as a configurable alternative (`--optimizer adamw`).
 
 ### 6.2 `FlowEdit` Partial-Noise Failure-Mode Augmentation (`augment_around_blueprints`, Proposal #2B)
 
-Suppose our downstream KIE model struggles on a handful of hard real templates $\{x_1^{\text{fail}}\}$ (e.g., dense asymmetric breakbulk B/Ls). Instead of sampling blindly from $t = 0$ (which generates globally random layouts), `augment_around_blueprints` ([`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L1387-L1502)) exploits the invertibility of linear OT paths:
+Suppose our downstream KIE model struggles on a handful of hard real templates $\{x_1^{\text{fail}}\}$ (e.g., dense asymmetric breakbulk B/Ls). Instead of sampling blindly from $t = 0$ (which generates globally random layouts), `augment_around_blueprints` ([`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py#L1978-L2093)) exploits the invertibility of linear OT paths:
 
 1. Draw random noise $x_0 \sim p_0$ and **jump partially backward** along the straight OT line to intermediate time $t_{\text{start}} \in [0.10, 0.90]$ (default **`t_start = 0.45`**):
    $$
@@ -484,10 +560,10 @@ Rather than cramming 5 pages into one bloated `~1,000-D` model (which would suff
 | **Backbone** | ResBlock Encoder/Decoder + 12 heads | 4 × AdaLN ResBlock MLP (`dim=320`) | **4-Layer, 6-Head AdaLN-Zero DiT (`d=192`)** | **4-Layer, 6-Head AdaLN-Zero DiT (`d=192`)** |
 | **State Space / Tokens** | `145-D` flat (10 coarse zones) | `148-D` flat (+ aspect, topo, density) | **`258-D` (`21` fine slots × `10` + `48` global)** | **`162-D` (`14` cont slots × `10` + `22` global)** |
 | **Conditioning** | `19-D` doc regime | `19-D` doc regime | **`20-D`** (+ 3-way `1p/2p/3+p` bucket) | **`57-D`** (`s(L_0)` + `L_{k-1}` + archetype + $k/N$ + regime) |
-| **Parameters** | `818,513` | `1,307,796` | `2,017,722` | `2,175,552` |
+| **Parameters** | `818,513` | `1,307,796` | `2,017,722` (`2,038,266` inpaint) | `2,175,552` (`2,186,112` inpaint) |
 | **Absent-Slot Handling** | Unmasked (zero-bias on optional zones) | Unmasked | **Presence-masked MSE & Hungarian OT** | **Presence-masked MSE, cargo & Hungarian OT** |
 | **Sample Weighting** | Gold `1.5` / Silver `1.0` | Gold `1.5` / Silver `1.0` | **Uniform `1.0`** *(updated for finalized v4)* | **Uniform `1.0`** *(all 1,724 pages)* |
-| **Partial Editing** | Not supported | Not supported | **Exact OT Inpainting & `FlowEdit` native** | **Exact OT Inpainting & `FlowEdit` native** |
+| **Partial Editing** | Not supported | Not supported | **OT-Rail + Native Mask-Conditioned Inpainting & `FlowEdit`** | **OT-Rail + Native Mask-Conditioned Inpainting & `FlowEdit`** |
 | **Active-Dim Std (`mean` / `p50`)** | `0.672` / `0.712` | `0.864` / `0.894` | **`0.904` / `0.987`** (`258-D` p50 = `1.009`) | Tracked per-stage in `train_multipage_flow_v4.py` |
 | **[Gate 1] Realism AUC (↓ better)** | `~0.840` | `0.8243 ± 0.0196` | **`0.7775 ± 0.0544`** (**`-4.7 pp`** jump!) | Validated via 4-Gate multi-page eval |
 | **[Gate B] Forensic Purity** | `99.48%` | `100.00%` | **`100.00%`** (`0.000000` coarse & 21-slot overlap) | **`100.00%`** (`0.000000` 14-slot overlap, zero-GT distractors) |
@@ -505,7 +581,10 @@ Defined in [`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_oc
 | **Width / Depth / Heads** | `320` / `4` blocks / — | `d=192` / `4` layers / `6` heads | `d=192` / `4` layers / `6` heads | `mlp_ratio = 2.5` (`480` FFN dim) in DiT blocks. |
 | `time_embed_dim` / `cond_embed_dim` | `64` / `64` | `64` / `64` (`128-D` mod) | `64` / `96` (`160-D` mod) | Wider `cond_embed_dim` in Stage 2b accommodates `57-D` multi-page context. |
 | `dropout` | `0.05` | `0.05` | `0.05` | Kept light to preserve crisp velocity gradients. |
-| `epochs` / `batch_size` / `lr` | `300` / `64` / `1.2e-3` | `260` (`500` in v4 CLI) / `64` / `1.0e-3` | `450` (`500` in v4 CLI) / `64` / `8.0e-4` | AdamW (`wd=1e-4`), CosineAnnealingLR, grad clip `2.0`; best checkpoint by `val_vel_mse`. |
+| `epochs` / `batch_size` / `lr` | `300` / `64` / `1.2e-3` | `260` (`1500` base / `500` inpaint) / `64` / `1.0e-3` (`3e-4` inpaint) | `450` (`1000` base / `400` inpaint) / `64` / `8.0e-4` (`3e-4` inpaint) | Default `ScheduleFreeAdamW` (`wd=1e-4`, `warmup_fraction=0.05`, grad clip `2.0`; optional `AdamW` + cosine); best checkpoint selected on fixed 8-point `val_vel_mse`. |
+| `val_t_grid_size` | `8` | `8` | `8` | Deterministic stratified `(x_0, t [, pin_mask])` validation grid for variance-free `best_epoch` tracking. |
+| `inpaint_conditioning` / `warm_start_checkpoint` | — | `False` / `None` (`True` + `trained-v4-xl` in YAML) | `False` / `None` (`True` + `trained-v4-long` in YAML) | Enables widened `[x_t, m, m*x_1]` inputs (`slot 10→21`, `global G→3G`) with ControlNet zero-init warm-start. |
+| `inpaint_mask` (`InpaintMaskConfig`) | — | `20/30/30/20` (`local 1–3`, `pin_global 0.35`) | `20/30/30/20` (`local 1–2`, `pin_global 0.35`) | On-the-fly structured mask curriculum (`empty / band / random / local`); reuses existing `v4` blueprints. |
 | `cond_drop_prob` | `0.15` | `0.15` | `0.15` | Condition dropout probability enabling CFG. |
 | `use_minibatch_ot` | `True` | `True` (presence-masked) | `True` (presence-masked) | Exact $B \times B$ Hungarian OT pairing before interpolation. |
 | `overlap` / `hierarchy` / `col_order` / `two_col` | `3.0` / `1.5` / `2.5` / — | `3.5` / `1.5` / `2.5` / — | `3.0` / `1.5` / `2.0` / `2.5` | Weights on $t^2$-scaled LACE penalties on $\hat{x}_1$. |
@@ -527,6 +606,9 @@ Defined in [`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_oc
 7. **Kulikov, V., Kleiner, M., Huberman-Spiegelglas, I., & Michaeli, T. (2024).** *FlowEdit: Inversion-Free Text-Based Editing Using Pre-Trained Flow Models.* arXiv:2412.08629. *(Inspiration for partial-time OT neighborhood jumps preserving seed structure while exploring local variations.)*
 8. **Ho, J., & Salimans, T. (2022).** *Classifier-Free Diffusion Guidance.* NeurIPS 2021 Workshop / arXiv:2207.12598. *(Condition dropout during training and extrapolated velocity guidance at inference.)*
 9. **Chen, R. T. Q., Rubanova, Y., Bettencourt, J., & Duvenaud, D. (2018).** *Neural Ordinary Differential Equations.* NeurIPS 2018. *(Continuous Normalizing Flow formulation and ODE integration.)*
+10. **Zhang, L., Rao, A., & Agrawala, M. (2023).** *Adding Conditional Control to Text-to-Image Diffusion Models (ControlNet).* ICCV 2023. *(Zero-initialized input-widening warm-start preserving pretrained model outputs at step 0 while adding spatial conditioning channels.)*
+11. **Lugmayr, A., Danelljan, M., Romero, A., Yu, F., Timofte, R., & Van Gool, L. (2022).** *RePaint: Inpainting Using Denoising Diffusion Probabilistic Models.* CVPR 2022. *(Training-free replacement-path inpainting baseline contrasted with native mask-conditioned inpainting.)*
+12. **Defazio, A., Yang, X. A., Mehta, H., Mishchenko, K., Khaled, A., & Cutkosky, A. (2024).** *The Road Less Scheduled (Schedule-Free AdamW).* NeurIPS 2024. *(Schedule-free iterate averaging optimizer used across our Flow and Inpainting trainers with explicit `train()` / `eval()` weight-swap lifecycle.)*
 
 ---
 

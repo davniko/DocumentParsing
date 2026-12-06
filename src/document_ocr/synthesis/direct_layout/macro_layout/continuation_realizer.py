@@ -33,7 +33,7 @@ from document_ocr.spatial_inputs.paddle_layout_jitter import (
     pages_to_dicts,
 )
 from document_ocr.synthesis.direct_layout.blueprint import verify_target_grounding
-from document_ocr.synthesis.direct_layout.hybrid_pool import HybridTemplatePool
+from document_ocr.synthesis.direct_layout.hybrid_pool import HybridTemplatePool, PageBucket
 from document_ocr.synthesis.direct_layout.macro_layout.continuation_extractor import (
     classify_continuation_archetype,
 )
@@ -79,6 +79,11 @@ class ZeroGtDistractorPage:
     is_two_column: bool
     brands: frozenset[str]
     page: PaddlePage
+
+    @property
+    def char_count(self) -> int:
+        """Total OCR text characters across all regions on this distractor page."""
+        return sum(len(str(r.text or "")) for r in self.page.regions)
 
 
 def _page_is_zero_gt_safe(
@@ -221,13 +226,15 @@ class ContinuationDistractorPool:
         rng: random.Random,
         distractor_uses: dict[str, int] | None = None,
         max_uses: int | None = None,
+        max_chars_budget: int | None = None,
     ) -> ZeroGtDistractorPage | None:
-        """Select a brand-compatible, usage-balanced zero-GT distractor page."""
+        """Select a brand-compatible, budget-fitting, usage-balanced zero-GT distractor page."""
         cands = [
             e
             for e in self._by_archetype.get(archetype, ())
             if e.source_document_id not in exclude_doc_ids
             and _brands_compatible(host_brands, e.brands)
+            and (max_chars_budget is None or e.char_count <= max_chars_budget)
         ]
         if not cands:
             return None
@@ -342,6 +349,8 @@ def realize_multipage_blueprint(
     used_record_ids: set[str] | None = None,
     distractor_uses: dict[str, int] | None = None,
     max_distractor_uses: int | None = 8,
+    max_legal_distractors: int = 1,
+    max_total_chars: int = 33_000,
 ) -> dict[str, Any] | None:
     """Realize a full multi-page B/L (`Page 0` + `cont_blueprints`) with Gate-0 & Gate-B checks.
 
@@ -354,6 +363,23 @@ def realize_multipage_blueprint(
         (including mid-document `legal_terms` between Page 0 and cargo continuation pages!).
     """
     cfg = config or RealizationConfig()
+    plan = list(cont_blueprints[: MAX_TOTAL_PAGES - 1])
+    use_distractors = distractor_pool is not None and len(distractor_pool) > 0
+    if plan and use_distractors:
+        # Match Donor C's native cargo-rider count to the non-distractor continuation slots so
+        # inserting planned distractor pages (`legal_terms`, `freight_schedule`, `sparse_overflow`)
+        # lands on Stage 2a's planned total page count instead of inflating 2p -> 3p or 3p -> 4p.
+        n_content_slots = sum(
+            1 for cbp in plan if cbp.condition.archetype not in DISTRACTOR_ARCHETYPES
+        )
+        required_donor_c_pb: PageBucket = (
+            "1_page"
+            if n_content_slots == 0
+            else ("2_page" if n_content_slots == 1 else "3plus_page")
+        )
+    else:
+        required_donor_c_pb = p0_blueprint.condition.page_bucket
+
     base_rec = realize_macro_blueprint(
         p0_blueprint,
         pool,
@@ -364,10 +390,11 @@ def realize_multipage_blueprint(
         noise_policy=noise_policy,
         donor_uses=donor_uses,
         used_record_ids=used_record_ids,
+        required_donor_c_page_bucket=required_donor_c_pb,
     )
     if base_rec is None:
         return None
-    if not cont_blueprints:
+    if not plan:
         base_rec["continuationArchetypes"] = []
         base_rec["insertedDistractorIds"] = []
         return base_rec
@@ -385,10 +412,19 @@ def realize_multipage_blueprint(
     exclude_ids = frozenset(str(d) for d in (base_rec.get("donorIds") or ()))
 
     # Partition planned continuation slots into cargo/content slots vs zero-GT distractor slots.
-    plan = list(cont_blueprints[: MAX_TOTAL_PAGES - 1])
+    # Cap dense legal T&C distractors to `max_legal_distractors` (real B/Ls have 0% >=2 dense
+    # legal sheets) and budget remaining characters against `max_total_chars` (real max ~32.2k).
     final_pages: list[PaddlePage] = [p0_page]
     realized_archetypes: list[RiderArchetype] = []
     inserted_distractor_ids: list[str] = []
+    inserted_legal_count = sum(
+        1
+        for pg in native_riders
+        if classify_continuation_archetype(pg, target=target_dict) == "legal_terms"
+    )
+    reserved_chars = sum(len(str(r.text or "")) for r in p0_page.regions) + sum(
+        len(str(r.text or "")) for pg in native_riders for r in pg.regions
+    )
 
     native_cursor = 0
     for cbp in plan:
@@ -399,6 +435,10 @@ def realize_multipage_blueprint(
             and distractor_pool is not None
             and len(distractor_pool) > 0
         ):
+            if arch == "legal_terms" and inserted_legal_count >= max_legal_distractors:
+                # Never stack two separate carriers' 20k+ char legal terms sheets in one doc.
+                continue
+            char_budget = max(0, max_total_chars - reserved_chars)
             picked = distractor_pool.pick_compatible(
                 archetype=arch,
                 prefer_two_column=cbp.is_two_column,
@@ -407,6 +447,7 @@ def realize_multipage_blueprint(
                 rng=rng,
                 distractor_uses=distractor_uses,
                 max_uses=max_distractor_uses,
+                max_chars_budget=char_budget,
             )
             if picked is not None:
                 warped = warp_continuation_page_to_blueprint(
@@ -421,7 +462,14 @@ def realize_multipage_blueprint(
                     final_pages.append(warped)
                     realized_archetypes.append(arch)
                     inserted_distractor_ids.append(picked.distractor_id)
+                    reserved_chars += picked.char_count
+                    if arch == "legal_terms":
+                        inserted_legal_count += 1
                     continue
+            # If no budget-fitting distractor exists for a distractor slot, do not fall through
+            # to hijack a cargo rider unless native riders actually exist for that slot.
+            if arch == "legal_terms" and native_cursor >= len(native_riders):
+                continue
 
         # Otherwise consume the next native Donor-C rider page warped onto `cbp`'s learned frame.
         if native_cursor < len(native_riders):
@@ -450,6 +498,9 @@ def realize_multipage_blueprint(
     if native_cursor < len(native_riders):
         # Exceeded MAX_TOTAL_PAGES while native GT rider pages remained -> fail closed!
         return None
+    if use_distractors and len(final_pages) < 2:
+        # Planned multi-page blueprint failed to insert any continuation/distractor page.
+        return None
 
     try:
         validate(final_pages)
@@ -474,8 +525,13 @@ def realize_multipage_blueprint(
         and not _NON_NEG_FOOTER_RE.search(full_text)
     ):
         return None
+    orig_count = target_dict.get("numberOfOriginals")
+    if isinstance(orig_count, int) and orig_count > 0 and _NON_NEG_FOOTER_RE.search(full_text):
+        return None
 
     joined_raw = serialize(final_pages, geometry="none")
+    if len(joined_raw) > max_total_chars:
+        return None
     if verify_target_grounding(joined_raw, target_dict):
         return None
 

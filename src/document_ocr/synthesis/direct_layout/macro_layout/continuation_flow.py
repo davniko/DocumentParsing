@@ -50,11 +50,17 @@ from document_ocr.synthesis.direct_layout.macro_layout.continuation_schema impor
     RiderArchetype,
 )
 from document_ocr.synthesis.direct_layout.macro_layout.flow_model import (
+    InpaintMaskConfig,
     MacroLayoutDiTFlow,
     _differentiable_fine_overlap_penalty,
     _integrate_heun_cfg_range,
     _minibatch_ot_pair_masked,
+    _resolve_band_index_groups,
+    build_fixed_inpaint_val_grid,
+    build_fixed_val_grid,
     sample_dit_flow_blueprints,
+    sample_inpaint_pin_masks,
+    warm_start_inpaint_dit_from_base,
 )
 from document_ocr.synthesis.direct_layout.macro_layout.model import _cargo_col_order_penalty
 from document_ocr.synthesis.direct_layout.macro_layout.optimizers import (
@@ -70,10 +76,28 @@ from document_ocr.synthesis.direct_layout.macro_layout.schema import (
 
 _CONT_SLOT_FLAT_DIM: int = NUM_CONT_SLOTS * CONT_SLOT_TOKEN_DIM  # 140
 
+# Semantic continuation-page band presets for mask-conditioned Stage 2b inpainting.
+CONT_INPAINT_BAND_GROUPS: tuple[tuple[str, ...], ...] = (
+    # Repeat header band pinned -> vary continuation body & footer
+    CONT_HEADER_SLOTS,
+    # Header + footer frame pinned -> vary interior cargo / container / legal body
+    (*CONT_HEADER_SLOTS, *CONT_FOOTER_SLOTS),
+    # Body pinned -> vary repeat header & footer placement
+    CONT_BODY_SLOTS,
+    # Two-column legal page: pin left column + header -> vary right column & footer
+    (*CONT_HEADER_SLOTS, "legal_clauses_col1"),
+)
+
+_CONT_GLOBAL_GROUP_SLICES: tuple[slice, ...] = (
+    slice(0, 13),  # continuation cargo column spans + rules flags
+    slice(13, 22),  # margins, typography, two-column structure
+    slice(0, CONT_GLOBAL_DIM),  # full 22-D global token
+)
+
 
 @dataclass(frozen=True)
 class ContinuationDiTConfig:
-    """Hyperparameters for Stage 2b `ContinuationPageDiTFlow` OT-CFM training."""
+    """Hyperparameters for Stage 2b `ContinuationPageDiTFlow` OT-CFM & Inpainting training."""
 
     d_model: int = 192
     n_heads: int = 6
@@ -95,6 +119,12 @@ class ContinuationDiTConfig:
     gold_sample_weight: float = 1.0
     silver_sample_weight: float = 1.0
     unlabeled_sample_weight: float = 1.0
+    val_t_grid_size: int = 8
+    inpaint_conditioning: bool = False
+    inpaint_mask: InpaintMaskConfig = field(
+        default_factory=lambda: InpaintMaskConfig(min_local_unpinned=1, max_local_unpinned=2)
+    )
+    warm_start_checkpoint: str | None = None
     optimizer: FlowOptimizerConfig = field(default_factory=FlowOptimizerConfig)
     seed: int = 3811
 
@@ -133,6 +163,7 @@ class ContinuationPageDiTFlow(MacroLayoutDiTFlow):
         time_embed_dim: int = 64,
         cond_embed_dim: int = 96,
         dropout: float = 0.05,
+        inpaint_conditioning: bool = False,
     ) -> None:
         super().__init__(
             n_slots=n_slots,
@@ -146,6 +177,7 @@ class ContinuationPageDiTFlow(MacroLayoutDiTFlow):
             time_embed_dim=time_embed_dim,
             cond_embed_dim=cond_embed_dim,
             dropout=dropout,
+            inpaint_conditioning=inpaint_conditioning,
         )
 
 
@@ -247,30 +279,56 @@ def compute_continuation_dit_loss(
     two_col_weight: float,
     col_order_weight: float,
     training: bool,
+    fixed_x0: torch.Tensor | None = None,
+    fixed_t: torch.Tensor | None = None,
+    pin_mask: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, dict[str, float]]:
-    """Presence-masked OT-CFM velocity MSE + `t^2`-weighted 14-slot continuation LACE penalties."""
+    """Presence-masked OT-CFM velocity MSE + `t^2`-weighted 14-slot continuation LACE penalties.
+
+    When `pin_mask` is supplied (`[B, 162]`), pinned slots stay clean at `x1`, velocity MSE is
+    masked strictly to unpinned active dimensions, and LACE geometric penalties run on the
+    composite layout `pin_mask * x1 + (1 - pin_mask) * x1_hat`.
+    """
     bs = x1.shape[0]
     dev = x1.device
     dim_mask = _build_cont_sample_dim_mask(x1, global_weights)
+    ot_mask = dim_mask * (1.0 - pin_mask) if pin_mask is not None else dim_mask
 
-    x0 = 0.5 + 0.35 * torch.randn_like(x1)
-    if use_minibatch_ot and bs >= 2:
-        x0 = _minibatch_ot_pair_masked(x0, x1, dim_mask)
+    if fixed_x0 is not None:
+        x0 = fixed_x0
+    else:
+        x0 = 0.5 + 0.35 * torch.randn_like(x1)
+        if use_minibatch_ot and bs >= 2:
+            x0 = _minibatch_ot_pair_masked(x0, x1, ot_mask)
 
-    t = torch.rand(bs, device=dev, dtype=x1.dtype)
+    t = fixed_t if fixed_t is not None else torch.rand(bs, device=dev, dtype=x1.dtype)
     t_col = t.unsqueeze(-1)
-    x_t = (1.0 - t_col) * x0 + t_col * x1
+    x_t_ot = (1.0 - t_col) * x0 + t_col * x1
     u_t = x1 - x0
 
     cond_mask: torch.Tensor | None = None
     if training and cond_drop_prob > 0.0:
         cond_mask = (torch.rand(bs, device=dev) >= cond_drop_prob).to(x1.dtype)
 
-    v_pred = model(x_t, t, cond, cond_mask=cond_mask)
-    vel_num = ((v_pred - u_t).pow(2) * dim_mask).sum(dim=-1)
-    vel_mse_per_doc = vel_num / torch.clamp(dim_mask.sum(dim=-1), min=1.0)
+    slot_pin_mask: torch.Tensor | None = None
+    if pin_mask is not None:
+        x_t = pin_mask * x1 + (1.0 - pin_mask) * x_t_ot
+        v_pred = model(x_t, t, cond, cond_mask=cond_mask, pin_mask=pin_mask, x1_context=x1)
+        eff_dim_mask = dim_mask * (1.0 - pin_mask)
+        x1_hat_raw = torch.clamp(x_t_ot + (1.0 - t_col) * v_pred, 0.0, 1.0)
+        x1_hat = pin_mask * x1 + (1.0 - pin_mask) * x1_hat_raw
+        slot_pin_mask = pin_mask[:, :_CONT_SLOT_FLAT_DIM].view(
+            bs, NUM_CONT_SLOTS, CONT_SLOT_TOKEN_DIM
+        )[:, :, 0]
+    else:
+        x_t = x_t_ot
+        v_pred = model(x_t, t, cond, cond_mask=cond_mask)
+        eff_dim_mask = dim_mask
+        x1_hat = torch.clamp(x_t + (1.0 - t_col) * v_pred, 0.0, 1.0)
 
-    x1_hat = torch.clamp(x_t + (1.0 - t_col) * v_pred, 0.0, 1.0)
+    vel_num = ((v_pred - u_t).pow(2) * eff_dim_mask).sum(dim=-1)
+    vel_mse_per_doc = vel_num / torch.clamp(eff_dim_mask.sum(dim=-1), min=1.0)
+
     slots_hat = x1_hat[:, :_CONT_SLOT_FLAT_DIM].view(bs, NUM_CONT_SLOTS, CONT_SLOT_TOKEN_DIM)
     gt_present = (
         x1[:, :_CONT_SLOT_FLAT_DIM].view(bs, NUM_CONT_SLOTS, CONT_SLOT_TOKEN_DIM)[:, :, 0] > 0.5
@@ -283,7 +341,7 @@ def compute_continuation_dit_loss(
     ).to(x1.dtype)
 
     t_weight = t.pow(2)
-    l_ov = _differentiable_fine_overlap_penalty(slots_hat, gt_present)
+    l_ov = _differentiable_fine_overlap_penalty(slots_hat, gt_present, slot_pin_mask=slot_pin_mask)
     l_hier = _continuation_hierarchy_penalty(slots_hat, gt_present)
     l_twocol = _two_column_separation_penalty(slots_hat, gt_present)
     l_col = has_cargo * _cargo_col_order_penalty(cargo_hat)
@@ -315,12 +373,16 @@ def train_continuation_dit_flow(
     config: ContinuationDiTConfig | None = None,
     device: str = "cpu",
 ) -> tuple[ContinuationPageDiTFlow, dict[str, Any]]:
-    """Train `ContinuationPageDiTFlow` with document-grouped train/val split (zero page leakage)."""
+    """Train `ContinuationPageDiTFlow` (base OT-CFM or warm-started mask-conditioned Inpainting)."""
     if len(blueprints) < 8:
         raise ValueError(
             f"Need at least 8 continuation blueprints to train, got {len(blueprints)}"
         )
     cfg = config or ContinuationDiTConfig()
+    if cfg.warm_start_checkpoint and not cfg.inpaint_conditioning:
+        raise ValueError(
+            "warm_start_checkpoint requires inpaint_conditioning=True; set inpaint_conditioning"
+        )
 
     torch.manual_seed(cfg.seed)
     np.random.seed(cfg.seed)
@@ -369,19 +431,26 @@ def train_continuation_dit_flow(
     w_va = torch.from_numpy(w_np[val_idx]).to(dev)
     global_w = _build_cont_global_weights(dev)
 
-    model = ContinuationPageDiTFlow(
-        n_slots=NUM_CONT_SLOTS,
-        slot_dim=CONT_SLOT_TOKEN_DIM,
-        global_dim=CONT_GLOBAL_DIM,
-        cond_dim=CONT_CONDITION_DIM,
-        d_model=cfg.d_model,
-        n_heads=cfg.n_heads,
-        n_layers=cfg.n_layers,
-        mlp_ratio=cfg.mlp_ratio,
-        time_embed_dim=cfg.time_embed_dim,
-        cond_embed_dim=cfg.cond_embed_dim,
-        dropout=cfg.dropout,
-    ).to(dev)
+    if cfg.warm_start_checkpoint:
+        base_model = load_continuation_dit_checkpoint(
+            Path(cfg.warm_start_checkpoint).resolve(), device="cpu"
+        )
+        model = warm_start_inpaint_dit_from_base(base_model, dropout=cfg.dropout).to(dev)
+    else:
+        model = ContinuationPageDiTFlow(
+            n_slots=NUM_CONT_SLOTS,
+            slot_dim=CONT_SLOT_TOKEN_DIM,
+            global_dim=CONT_GLOBAL_DIM,
+            cond_dim=CONT_CONDITION_DIM,
+            d_model=cfg.d_model,
+            n_heads=cfg.n_heads,
+            n_layers=cfg.n_layers,
+            mlp_ratio=cfg.mlp_ratio,
+            time_embed_dim=cfg.time_embed_dim,
+            cond_embed_dim=cfg.cond_embed_dim,
+            dropout=cfg.dropout,
+            inpaint_conditioning=cfg.inpaint_conditioning,
+        ).to(dev)
 
     t0 = time.perf_counter()
     n_tr = x_tr.shape[0]
@@ -398,9 +467,52 @@ def train_continuation_dit_flow(
     optimizer = built_opt.optimizer
     scheduler = built_opt.scheduler
 
+    cont_band_groups = _resolve_band_index_groups(CONT_INPAINT_BAND_GROUPS, CONT_SLOT_INDEX)
+    val_pin_masks: torch.Tensor | None = None
+    val_mask_modes: tuple[str, ...] = ()
+    if cfg.inpaint_conditioning:
+        val_x0_grid, val_t_grid, val_pin_masks, val_mask_modes = build_fixed_inpaint_val_grid(
+            x_va,
+            n_t_steps=cfg.val_t_grid_size,
+            seed=cfg.seed + 9973,
+            n_slots=NUM_CONT_SLOTS,
+            slot_dim=CONT_SLOT_TOKEN_DIM,
+            global_dim=CONT_GLOBAL_DIM,
+            band_index_groups=cont_band_groups,
+            global_group_slices=_CONT_GLOBAL_GROUP_SLICES,
+            mask_cfg=cfg.inpaint_mask,
+        )
+    else:
+        val_x0_grid, val_t_grid = build_fixed_val_grid(
+            x_va,
+            n_t_steps=cfg.val_t_grid_size,
+            seed=cfg.seed + 9973,
+        )
+    val_t_tensors = [
+        torch.full((x_va.shape[0],), tv, device=dev, dtype=x_va.dtype) for tv in val_t_grid
+    ]
+    train_mask_gen = torch.Generator(device="cpu").manual_seed(cfg.seed + 4219)
+
     history: list[dict[str, float]] = []
     best_val_mse = float("inf")
+    best_val_overlap = float("inf")
+    best_val_base_mse = float("inf")
+    best_val_inpaint_mse = float("inf")
+    best_epoch = 0
     best_state: dict[str, torch.Tensor] | None = None
+    warmup_steps_val = int(built_opt.resolved_summary.get("warmup_steps") or 0)
+    warmup_epochs = max(1, (warmup_steps_val + batches_per_epoch - 1) // max(batches_per_epoch, 1))
+    best_start_epoch = (
+        min(cfg.epochs, max(2, warmup_epochs + 5))
+        if cfg.warm_start_checkpoint
+        else min(cfg.epochs, max(5, cfg.epochs // 4))
+    )
+    last_va_m: dict[str, float] = {
+        "vel_mse": float("inf"),
+        "overlap": float("inf"),
+        "base_vel_mse": float("inf"),
+        "inpaint_vel_mse": float("inf"),
+    }
 
     for epoch in range(1, cfg.epochs + 1):
         model.train()
@@ -410,10 +522,23 @@ def train_continuation_dit_flow(
         n_batches = 0
         for start in range(0, n_tr, bs):
             idx = order[start : start + bs]
+            batch_x1 = x_tr[idx]
+            batch_pin_mask: torch.Tensor | None = None
+            if cfg.inpaint_conditioning:
+                batch_pin_mask = sample_inpaint_pin_masks(
+                    batch_x1,
+                    n_slots=NUM_CONT_SLOTS,
+                    slot_dim=CONT_SLOT_TOKEN_DIM,
+                    global_dim=CONT_GLOBAL_DIM,
+                    band_index_groups=cont_band_groups,
+                    global_group_slices=_CONT_GLOBAL_GROUP_SLICES,
+                    mask_cfg=cfg.inpaint_mask,
+                    generator=train_mask_gen,
+                )
             optimizer.zero_grad(set_to_none=True)
             loss, m = compute_continuation_dit_loss(
                 model,
-                x_tr[idx],
+                batch_x1,
                 c_tr[idx],
                 w_tr[idx],
                 global_w,
@@ -424,6 +549,7 @@ def train_continuation_dit_flow(
                 two_col_weight=cfg.two_col_weight,
                 col_order_weight=cfg.col_order_weight,
                 training=True,
+                pin_mask=batch_pin_mask,
             )
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
@@ -436,37 +562,68 @@ def train_continuation_dit_flow(
 
         model.eval()
         set_optimizer_eval_mode(built_opt)
+        va_accum: dict[str, float] = {
+            "loss": 0.0,
+            "vel_mse": 0.0,
+            "overlap": 0.0,
+            "two_col": 0.0,
+            "geom_reg": 0.0,
+        }
+        base_mses: list[float] = []
+        inpaint_mses: list[float] = []
         with torch.inference_mode():
-            _, va_m = compute_continuation_dit_loss(
-                model,
-                x_va,
-                c_va,
-                w_va,
-                global_w,
-                cond_drop_prob=0.0,
-                use_minibatch_ot=False,
-                overlap_weight=cfg.overlap_weight,
-                hierarchy_weight=cfg.hierarchy_weight,
-                two_col_weight=cfg.two_col_weight,
-                col_order_weight=cfg.col_order_weight,
-                training=False,
-            )
+            for k_idx in range(len(val_t_grid)):
+                pm_k = val_pin_masks[k_idx] if val_pin_masks is not None else None
+                _, m_k = compute_continuation_dit_loss(
+                    model,
+                    x_va,
+                    c_va,
+                    w_va,
+                    global_w,
+                    cond_drop_prob=0.0,
+                    use_minibatch_ot=False,
+                    overlap_weight=cfg.overlap_weight,
+                    hierarchy_weight=cfg.hierarchy_weight,
+                    two_col_weight=cfg.two_col_weight,
+                    col_order_weight=cfg.col_order_weight,
+                    training=False,
+                    fixed_x0=val_x0_grid[k_idx],
+                    fixed_t=val_t_tensors[k_idx],
+                    pin_mask=pm_k,
+                )
+                for k in va_accum:
+                    va_accum[k] += m_k[k]
+                if val_mask_modes:
+                    if val_mask_modes[k_idx] == "empty":
+                        base_mses.append(m_k["vel_mse"])
+                    else:
+                        inpaint_mses.append(m_k["vel_mse"])
+        va_m = {k: v / float(len(val_t_grid)) for k, v in va_accum.items()}
+        va_m["base_vel_mse"] = float(np.mean(base_mses)) if base_mses else va_m["vel_mse"]
+        va_m["inpaint_vel_mse"] = float(np.mean(inpaint_mses)) if inpaint_mses else va_m["vel_mse"]
+        last_va_m = va_m
 
-        if epoch >= max(5, cfg.epochs // 4) and va_m["vel_mse"] < best_val_mse:
+        if epoch >= best_start_epoch and va_m["vel_mse"] < best_val_mse:
             best_val_mse = va_m["vel_mse"]
+            best_val_overlap = va_m["overlap"]
+            best_val_base_mse = va_m["base_vel_mse"]
+            best_val_inpaint_mse = va_m["inpaint_vel_mse"]
+            best_epoch = epoch
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
         if epoch in (1, cfg.epochs) or epoch % max(1, cfg.epochs // 10) == 0:
-            history.append(
-                {
-                    "epoch": float(epoch),
-                    "train_loss": round(tr_accum["loss"] / max(n_batches, 1), 5),
-                    "train_vel_mse": round(tr_accum["vel_mse"] / max(n_batches, 1), 5),
-                    "train_overlap": round(tr_accum["overlap"] / max(n_batches, 1), 6),
-                    "val_vel_mse": round(va_m["vel_mse"], 5),
-                    "val_overlap": round(va_m["overlap"], 6),
-                }
-            )
+            row: dict[str, float] = {
+                "epoch": float(epoch),
+                "train_loss": round(tr_accum["loss"] / max(n_batches, 1), 5),
+                "train_vel_mse": round(tr_accum["vel_mse"] / max(n_batches, 1), 5),
+                "train_overlap": round(tr_accum["overlap"] / max(n_batches, 1), 6),
+                "val_vel_mse": round(va_m["vel_mse"], 5),
+                "val_overlap": round(va_m["overlap"], 6),
+            }
+            if cfg.inpaint_conditioning:
+                row["val_base_vel_mse"] = round(va_m["base_vel_mse"], 5)
+                row["val_inpaint_vel_mse"] = round(va_m["inpaint_vel_mse"], 5)
+            history.append(row)
 
     set_optimizer_eval_mode(built_opt)
     if best_state is not None:
@@ -475,8 +632,14 @@ def train_continuation_dit_flow(
 
     elapsed = time.perf_counter() - t0
     n_params = sum(p.numel() for p in model.parameters())
-    report = {
-        "model_family": "ContinuationPageDiTFlow_14Slots_OT_CFM",
+    report: dict[str, Any] = {
+        "model_family": (
+            "ContinuationPageDiTFlow_14Slots_Inpaint_OT_CFM"
+            if cfg.inpaint_conditioning
+            else "ContinuationPageDiTFlow_14Slots_OT_CFM"
+        ),
+        "inpaint_conditioning": cfg.inpaint_conditioning,
+        "warm_start_checkpoint": cfg.warm_start_checkpoint,
         "n_pages_total": len(blueprints),
         "n_unique_documents": len(unique_docs),
         "n_gold": sum(1 for bp in blueprints if bp.label_source == "gold_real"),
@@ -495,11 +658,24 @@ def train_continuation_dit_flow(
         "n_params": int(n_params),
         "device": str(dev),
         "elapsed_seconds": round(elapsed, 2),
+        "best_epoch": int(best_epoch),
         "best_val_vel_mse": round(best_val_mse, 5),
+        "best_val_overlap": round(best_val_overlap, 6),
+        "final_val_vel_mse": round(last_va_m["vel_mse"], 5),
+        "final_val_overlap": round(last_va_m["overlap"], 6),
+        "val_grid": {
+            "n_t_steps": len(val_t_grid),
+            "t_values": [round(tv, 4) for tv in val_t_grid],
+            "mask_modes": list(val_mask_modes),
+            "seed": cfg.seed + 9973,
+        },
         "optimizer": built_opt.resolved_summary,
         "config": asdict(cfg),
         "history": history,
     }
+    if cfg.inpaint_conditioning:
+        report["best_val_base_vel_mse"] = round(best_val_base_mse, 5)
+        report["best_val_inpaint_vel_mse"] = round(best_val_inpaint_mse, 5)
     return model, report
 
 
@@ -525,6 +701,7 @@ def save_continuation_dit_checkpoint(
                 "mlp_ratio": model.mlp_ratio,
                 "time_embed_dim": model.time_embed_dim,
                 "cond_embed_dim": model.cond_embed_dim,
+                "inpaint_conditioning": model.inpaint_conditioning,
             },
         },
         ckpt_path,
@@ -538,7 +715,7 @@ def save_continuation_dit_checkpoint(
 def load_continuation_dit_checkpoint(
     ckpt_path: Path, *, device: str = "cpu"
 ) -> ContinuationPageDiTFlow:
-    """Load a saved `ContinuationPageDiTFlow` checkpoint."""
+    """Load a saved `ContinuationPageDiTFlow` checkpoint (base or mask-conditioned inpaint)."""
     if not ckpt_path.exists():
         raise FileNotFoundError(f"ContinuationPageDiTFlow checkpoint not found: {ckpt_path}")
     payload = torch.load(ckpt_path, map_location=device, weights_only=True)
@@ -554,6 +731,7 @@ def load_continuation_dit_checkpoint(
         mlp_ratio=float(arch["mlp_ratio"]),
         time_embed_dim=int(arch["time_embed_dim"]),
         cond_embed_dim=int(arch["cond_embed_dim"]),
+        inpaint_conditioning=bool(arch.get("inpaint_conditioning", False)),
     )
     model.load_state_dict(payload["state_dict"])
     model.to(device)
@@ -682,13 +860,15 @@ def inpaint_continuation_blueprints(
     )
     vecs = x1_out.detach().cpu().numpy().astype(np.float32)
 
+    pinned_set = frozenset(pinned_slots)
     return [
         ContinuationPageBlueprint.from_dit_flow_vector(
             vec,
             blueprint_id=f"{id_prefix}_{idx:05d}_p{seed_bp.page_index}",
             condition=seed_bp.condition,
             source_document_id=seed_bp.source_document_id,
-            label_source="generated_dit_flow",
+            label_source="inpainted_dit_flow",
+            pinned_slots=pinned_set,
         )
         for idx, (vec, seed_bp) in enumerate(zip(vecs, expanded, strict=True))
     ]

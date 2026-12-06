@@ -182,13 +182,17 @@ class SpatialBBoxEncoder(nn.Module):
             )
             in_dim += self.discrete.out_dim
 
-        # 2. Optional page & token-role embeddings
+        # 2. Optional page & token-role embeddings (small std=0.05 init avoids drowning Fourier
+        # coordinates at step 0 and stays well-conditioned alongside fp32 master weights).
         self.page_embed: nn.Embedding | None = (
             nn.Embedding(config.max_pages + 1, config.page_embed_dim, padding_idx=0)
             if config.page_embed_dim > 0
             else None
         )
         if self.page_embed is not None:
+            nn.init.normal_(self.page_embed.weight, mean=0.0, std=0.05)
+            with torch.no_grad():
+                self.page_embed.weight[0].zero_()
             in_dim += config.page_embed_dim
 
         self.role_embed: nn.Embedding | None = (
@@ -197,6 +201,9 @@ class SpatialBBoxEncoder(nn.Module):
             else None
         )
         if self.role_embed is not None:
+            nn.init.normal_(self.role_embed.weight, mean=0.0, std=0.05)
+            with torch.no_grad():
+                self.role_embed.weight[0].zero_()
             in_dim += config.role_embed_dim
 
         # 3. Configurable MLP body (depth, width, activation, norm, dropout)
@@ -215,7 +222,11 @@ class SpatialBBoxEncoder(nn.Module):
 
         # 4. Output projection + configurable zero/gated initialization
         self.out_proj = nn.Linear(current_dim, hidden_size, bias=True)
-        self.out_norm = _make_norm(config.norm_type, hidden_size)
+        self.out_norm: nn.Module = (
+            _make_norm(config.norm_type, hidden_size)
+            if config.output_init != "zero_linear"
+            else nn.Identity()
+        )
         self.gate: nn.Parameter | None = None
 
         if config.output_init == "zero_linear":
@@ -307,7 +318,7 @@ class SpatialBBoxEncoder(nn.Module):
         directory: Path | str,
         *,
         device: str | torch.device = "cpu",
-        dtype: torch.dtype | None = None,
+        dtype: torch.dtype | None = torch.float32,
     ) -> SpatialBBoxEncoder:
         """Load standalone exported spatial encoder (used by both RLVR & custom vLLM plugin)."""
 
@@ -381,7 +392,6 @@ def install_spatial_encoder(
     encoder = model.model.encoder
     text_encoder = encoder.text_model
     hidden_size = int(text_encoder.config.hidden_size)
-    target_dtype = text_encoder.embed_tokens.weight.dtype
     target_device = text_encoder.embed_tokens.weight.device
 
     spatial_module = (
@@ -394,7 +404,11 @@ def install_spatial_encoder(
             f"spatial_encoder hidden_size ({spatial_module.hidden_size}) disagrees with "
             f"encoder hidden_size ({hidden_size})"
         )
-    spatial_module = spatial_module.to(device=target_device, dtype=target_dtype)
+    # Keep trainable spatial_encoder master weights strictly in float32 (matching PEFT's fp32
+    # LoRA adapters). Casting to bfloat16 freezes RMSNorm & Embedding weights (bf16 ULP at 1.0
+    # is 0.0078 >> lr=5e-4) and quantizes AdamWScheduleFree z / exp_avg_sq states. Forward casts
+    # `delta.to(dtype=inputs_embeds.dtype)` cleanly when adding onto token embeddings.
+    spatial_module = spatial_module.to(device=target_device, dtype=torch.float32)
     setattr(text_encoder, SPATIAL_ENCODER_MODULE_NAME, spatial_module)
 
     orig_text_forward = text_encoder.forward
@@ -465,6 +479,24 @@ def install_spatial_encoder(
         )
 
     encoder.forward = MethodType(_encoder_forward_with_spatial, encoder)
+
+    decoder = getattr(model.model, "decoder", None)
+    if decoder is not None:
+        orig_dec_forward = decoder.forward
+
+        def _decoder_forward_strip_spatial(
+            self: Any,
+            *args: Any,
+            spatial_features: torch.Tensor | None = None,
+            spatial_pages: torch.Tensor | None = None,
+            spatial_roles: torch.Tensor | None = None,
+            **kwargs: Any,
+        ) -> Any:
+            del spatial_features, spatial_pages, spatial_roles
+            return orig_dec_forward(*args, **kwargs)
+
+        decoder.forward = MethodType(_decoder_forward_strip_spatial, decoder)
+
     return spatial_module
 
 

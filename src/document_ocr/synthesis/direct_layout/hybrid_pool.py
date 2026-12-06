@@ -28,16 +28,21 @@ from document_ocr.spatial_inputs.paddle_layout_jitter import PaddleLayoutJitterP
 from document_ocr.synthesis.direct_layout.ocr_noise import PaddleOcrBoxNoisePolicy
 from document_ocr.synthesis.direct_layout.quadrant_mix import (
     QuadrantMixConfig,
+    _party_quadrant,
     _split_upper_quadrants,
     find_clean_quadrant,
     generate_quadrant_mix_sample,
 )
 from document_ocr.synthesis.direct_layout.zone_mix import (
     _EGYPT_CORRIDOR_RE,
+    _UPPER_ORIG_BOX_RE,
+    _WAYBILL_BANNER_RE,
     ZoneMixConfig,
+    _check_party_side,
     _detect_brands,
     _horizontal_frame,
     _median_box_height_norm,
+    _norm_alnum,
     _upper_destination_corridor,
     find_clean_seam,
     generate_zone_mix_sample,
@@ -46,6 +51,57 @@ from document_ocr.synthesis.direct_layout.zone_mix import (
 ContainerBucket = Literal["0_ctr", "1_ctr", "2_4_ctr", "5plus_ctr"]
 PageBucket = Literal["1_page", "2_page", "3plus_page"]
 MixMode = Literal["zone_mix", "quadrant_mix", "boutique_elastic"]
+CarrierTierName = Literal["major_liner", "regional_liner", "forwarder_hbl"]
+
+MAJOR_LINER_BRANDS: frozenset[str] = frozenset(
+    {
+        "MAERSK",
+        "MSC",
+        "CMA_CGM",
+        "HAPAG_LLOYD",
+        "COSCO",
+        "OOCL",
+        "ONE",
+        "EVERGREEN",
+        "YANG_MING",
+        "HMM",
+        "ZIM",
+        "WAN_HAI",
+        "PIL",
+    }
+)
+REGIONAL_LINER_BRANDS: frozenset[str] = frozenset(
+    {
+        "EMIRATES_SHIPPING",
+        "SEA_LEAD",
+        "ARKAS",
+        "TURKON",
+        "GRIMALDI",
+        "MESSINA",
+        "TARROS",
+        "KMTC",
+        "SINOKOR",
+        "SITC",
+        "RCL",
+        "TS_LINES",
+        "SAFEEN",
+        "BORCHARD",
+        "CU_LINES",
+    }
+)
+
+
+def classify_carrier_tier(brands: frozenset[str]) -> tuple[str, CarrierTierName]:
+    """Return `(primary_brand_key, carrier_tier)` matching MacroLayoutBlueprint.condition."""
+    if not brands:
+        return "NON_MAJOR_FWD", "forwarder_hbl"
+    major = sorted(brands & MAJOR_LINER_BRANDS)
+    if major:
+        return major[0], "major_liner"
+    regional = sorted(brands & REGIONAL_LINER_BRANDS)
+    if regional:
+        return regional[0], "regional_liner"
+    return sorted(brands)[0], "forwarder_hbl"
 
 _TO_ORDER_RE = re.compile(r"TO\s+(?:THE\s+)?ORDER", re.I)
 _MARKS_RE = re.compile(r"MARKS\s*(?:&|AND)\s*N|N/M\b|AS\s+ADDRESSED|LOT\s*NO", re.I)
@@ -149,6 +205,31 @@ class DonorTemplateEntry:
     container_bucket: ContainerBucket
     page_bucket: PageBucket
     tags: frozenset[str]
+    upper_a_eligible: bool = True
+    quad_a_eligible: bool = False
+    lower_c_eligible: bool = True
+    number_of_originals: int | None = None
+    upper_has_waybill_banner: bool = False
+    upper_has_explicit_orig_box: bool = False
+    carrier_brand: str = "NON_MAJOR_FWD"
+    carrier_tier: CarrierTierName = "forwarder_hbl"
+
+
+def _transport_grounded_in_text(target: Mapping[str, Any], text: str) -> bool:
+    """Return True if all present transport fields (`vesselName`, `voyageNumber`, `vesselImoNumber`)
+    with >= 3 alphanumeric chars appear in `text`."""
+    transport = target.get("transport")
+    if not isinstance(transport, Mapping):
+        return True
+    haystack = _norm_alnum(text)
+    for key in ("vesselName", "voyageNumber", "vesselImoNumber"):
+        val = transport.get(key)
+        if val is None:
+            continue
+        needle = _norm_alnum(str(val))
+        if len(needle) >= 3 and needle not in haystack:
+            return False
+    return True
 
 
 def _index_template(
@@ -201,16 +282,24 @@ def _index_template(
     r_brands = u_brands
     lf_brands = u_brands
     r_h = u_h
+    upper_a_eligible = _transport_grounded_in_text(t, u_blob) and all(
+        _check_party_side(rep, role, seam_y) != "ambiguous"
+        for role in ("deliveryAgent", "forwardingAgent")
+    )
+    quad_a_eligible = False
     if quad_geom is not None:
         banner, left_a, right_b, route_a = _split_upper_quadrants(pages[0], quad_geom)
         if len(left_a) >= 5 and len(right_b) >= 3 and len(route_a) >= 3:
+            left_route_blob = " ".join(r.text for r in left_a + route_a)
             r_brands = frozenset(
                 _detect_brands(" ".join(r.text for r in banner + right_b), exclude_vessel=vessel)
             )
-            lf_brands = frozenset(
-                _detect_brands(" ".join(r.text for r in left_a + route_a), exclude_vessel=vessel)
-            )
+            lf_brands = frozenset(_detect_brands(left_route_blob, exclude_vessel=vessel))
             r_h = _median_box_height_norm(right_b, ph)
+            quad_a_eligible = _transport_grounded_in_text(t, left_route_blob) and all(
+                _party_quadrant(rep, role, quad_geom) not in ("upper_right", "ambiguous")
+                for role in ("deliveryAgent", "forwardingAgent")
+            )
         else:
             has_quad = False
 
@@ -218,6 +307,8 @@ def _index_template(
     all_tags: set[str] = set()
     for rec, _ in seam_ok:
         all_tags.update(_extract_tags(rec))
+
+    primary_brand, tier_name = classify_carrier_tier(u_brands | l_brands)
 
     return DonorTemplateEntry(
         template_id=template_id,
@@ -242,6 +333,18 @@ def _index_template(
         container_bucket=_container_bucket(t),
         page_bucket=_page_bucket(rep),
         tags=frozenset(all_tags),
+        upper_a_eligible=upper_a_eligible,
+        quad_a_eligible=quad_a_eligible,
+        number_of_originals=(
+            int(t["numberOfOriginals"])
+            if isinstance(t.get("numberOfOriginals"), int)
+            and not isinstance(t.get("numberOfOriginals"), bool)
+            else None
+        ),
+        upper_has_waybill_banner=bool(_WAYBILL_BANNER_RE.search(u_blob)),
+        upper_has_explicit_orig_box=bool(_UPPER_ORIG_BOX_RE.search(u_blob)),
+        carrier_brand=primary_brand,
+        carrier_tier=tier_name,
     )
 
 
@@ -444,7 +547,9 @@ class HybridTemplatePool:
         eligible_uppers = [
             e
             for e in base_uppers
-            if req_u.issubset(e.tags) and (not need_multi or len(e.records) >= 2)
+            if (e.upper_a_eligible if mode == "zone_mix" else e.quad_a_eligible)
+            and req_u.issubset(e.tags)
+            and (not need_multi or len(e.records) >= 2)
         ]
         if not eligible_uppers:
             raise ValueError(

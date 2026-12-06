@@ -2,6 +2,7 @@ import asyncio
 import copy
 import hashlib
 import json
+from pathlib import Path
 
 import pytest
 from jsonschema import Draft202012Validator
@@ -9,6 +10,7 @@ from pydantic import ValidationError
 
 from document_ocr.atomic import atomic_publish_json
 from document_ocr.hashing import sha256_file
+from document_ocr.spatial_inputs.paddle_layout_jitter import PaddleLayoutJitterPolicy
 from document_ocr.synthesis import paddle_templates as native
 from document_ocr.synthesis.paddle_wording import propose, wording_model
 
@@ -202,3 +204,13 @@ def test_wording_schema_and_proposal_do_not_implicitly_certify():
     result = asyncio.run(propose(Runner(), spec))
     assert result["status"] == "PROPOSED_REQUIRES_REVIEW"
     assert result["candidateSha256"] == "sha" and result["values"] == {"name": "ABC"}
+
+
+def test_paddle_template_catalog_rejects_conflicting_jitter_args(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="disable_layout_jitter"):
+        native.PaddleTemplateCatalog(
+            tmp_path,
+            {"path": "unused.json", "sha256": "0" * 64},
+            layout_jitter=PaddleLayoutJitterPolicy(),
+            disable_layout_jitter=True,
+        )

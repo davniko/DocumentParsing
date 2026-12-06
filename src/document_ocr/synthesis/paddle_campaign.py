@@ -19,6 +19,11 @@ from document_ocr.synthesis.paddle_templates import PaddleTemplateCatalog, read_
 from document_ocr.synthesis.paddle_wording import propose
 
 
+def _resolve_under(root: Path, path: str | Path) -> Path:
+    candidate = Path(path)
+    return (candidate if candidate.is_absolute() else (root / candidate)).resolve()
+
+
 async def run(
     root,
     catalog_pin,
@@ -28,11 +33,17 @@ async def run(
     action,
     wording_directory=None,
     layout_jitter: PaddleLayoutJitterPolicy | None = None,
+    disable_layout_jitter: bool = False,
 ):
-    catalog = (
-        PaddleTemplateCatalog(root, catalog_pin, layout_jitter=layout_jitter)
-        if layout_jitter is not None
-        else PaddleTemplateCatalog(root, catalog_pin)
+    root = _resolve_under(Path.cwd(), root)
+    output = _resolve_under(root, output)
+    if wording_directory is not None:
+        wording_directory = _resolve_under(root, wording_directory)
+    catalog = PaddleTemplateCatalog(
+        root,
+        catalog_pin,
+        layout_jitter=layout_jitter,
+        disable_layout_jitter=disable_layout_jitter,
     )
     if not candidates or len(set(candidates)) != len(candidates):
         raise ValueError("select a nonempty distinct set of shipment receipts")

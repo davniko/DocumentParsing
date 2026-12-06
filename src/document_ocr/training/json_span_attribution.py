@@ -8,6 +8,7 @@ metric path, enabling token-level credit assignment on structured extraction rol
 from __future__ import annotations
 
 import json
+import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -22,6 +23,7 @@ from document_ocr.training.metric_matching import (
 )
 
 _WHITESPACE = frozenset(" \t\r\n")
+_JSON_STRUCTURAL_DELIMITERS = frozenset(",:{}[]")
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,6 +36,39 @@ class JsonLeafSpan:
     pair_start: int
     pair_end: int
     value: Any
+    key_start: int | None = None
+    key_end: int | None = None
+
+
+def leaf_value_content_span(span: JsonLeafSpan, text: str) -> tuple[int, int]:
+    """Return the interior character range of a leaf value (excluding outer JSON string quotes).
+
+    Excluding outer quotes prevents wrong-value span penalties from spilling onto T5Gemma2
+    merged delimiter tokens such as `'":"'`, `'","'`, `'"},'`, and `'"],"'`.
+    """
+
+    if (
+        isinstance(span.value, str)
+        and span.value_end - span.value_start >= 2
+        and text[span.value_start] == '"'
+        and text[span.value_end - 1] == '"'
+    ):
+        return (span.value_start + 1, span.value_end - 1)
+    return (span.value_start, span.value_end)
+
+
+def leaf_key_content_span(span: JsonLeafSpan, text: str) -> tuple[int, int] | None:
+    """Return the interior character range of an object key (excluding outer JSON quotes)."""
+
+    if (
+        span.key_start is not None
+        and span.key_end is not None
+        and span.key_end - span.key_start >= 2
+        and text[span.key_start] == '"'
+        and text[span.key_end - 1] == '"'
+    ):
+        return (span.key_start + 1, span.key_end - 1)
+    return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +107,7 @@ class _SpanJsonScanner:
         path: str,
         *,
         pair_start: int | None = None,
+        key_end: int | None = None,
     ) -> tuple[Any, int]:
         idx = self._skip_ws(idx)
         if idx >= self._len:
@@ -89,6 +125,8 @@ class _SpanJsonScanner:
             pair_start=idx if pair_start is None else pair_start,
             pair_end=end_idx,
             value=value,
+            key_start=pair_start,
+            key_end=key_end,
         )
         return value, end_idx
 
@@ -107,6 +145,7 @@ class _SpanJsonScanner:
                 )
             key_start = idx
             key, idx = self._decoder.raw_decode(self._text, idx)
+            key_end = idx
             if not isinstance(key, str):
                 raise json.JSONDecodeError("Object key must be a string", self._text, key_start)
             idx = self._skip_ws(idx)
@@ -114,7 +153,7 @@ class _SpanJsonScanner:
                 raise json.JSONDecodeError("Expecting ':' delimiter", self._text, idx)
             idx += 1
             child_path = f"{path}.{key}"
-            val, idx = self._parse_value(idx, child_path, pair_start=key_start)
+            val, idx = self._parse_value(idx, child_path, pair_start=key_start, key_end=key_end)
             obj[key] = val
             idx = self._skip_ws(idx)
             if idx >= self._len:
@@ -327,20 +366,49 @@ def map_raw_predicted_paths_to_aligned(
     return mapping
 
 
+def _token_bleeds_into_json_delimiter(
+    text: str,
+    t_start: int,
+    t_end: int,
+    s_start: int,
+    s_end: int,
+) -> bool:
+    """Return True if a token straddles a span boundary into JSON structural delimiters."""
+
+    left_bleed = t_start < s_start and any(
+        ch in _JSON_STRUCTURAL_DELIMITERS for ch in text[t_start:s_start]
+    )
+    right_bleed = t_end > s_end and any(
+        ch in _JSON_STRUCTURAL_DELIMITERS for ch in text[s_end:t_end]
+    )
+    return left_bleed or right_bleed
+
+
 def project_char_span_scores_to_tokens(
     *,
     generated_text: str,
     completion_token_count: int,
     tokenizer: Any,
-    char_span_scores: Sequence[tuple[int, int, float]],
+    char_span_scores: Sequence[tuple[int, int, float] | tuple[int, int, float, int]],
     default_score: float = 0.0,
+    length_normalization: str = "none",
+    protect_json_delimiters: bool = False,
 ) -> list[float]:
     """Map character-level span scores onto exact completion token positions.
 
     Any trailing EOS token beyond text offsets receives ``default_score``. When
-    multiple spans overlap a token, their scores are averaged cleanly.
+    multiple spans overlap a token, their scores are averaged cleanly. Optional
+    ``length_normalization`` (``"none"``, ``"sqrt"``, or ``"linear"``) dampens
+    per-token scores by the number of tokens covered by each span (or logical
+    span group when a 4th ``group_id`` element is provided, e.g. a split
+    key-content + value-content pair) so long prose fields do not overwhelm
+    1-token scalar leaves. When ``protect_json_delimiters`` is enabled, tokens
+    straddling a span boundary into JSON structural characters (``,:{}[]``) are
+    never penalized/credited by leaf spans.
     """
 
+    if length_normalization not in ("none", "sqrt", "linear"):
+        raise ValueError(f"unsupported length_normalization: {length_normalization!r}")
     if completion_token_count <= 0:
         return []
     encoding = tokenizer(
@@ -355,12 +423,59 @@ def project_char_span_scores_to_tokens(
     if not char_span_scores or not offsets:
         return token_scores
 
+    # Normalize entries to (start, end, score, group_id) and drop empty ranges.
+    normalized_spans: list[tuple[int, int, float, int]] = []
+    for raw_idx, item in enumerate(char_span_scores):
+        s_start = int(item[0])
+        s_end = int(item[1])
+        if s_end <= s_start:
+            continue
+        score = float(item[2])
+        group_id = int(item[3]) if len(item) == 4 else raw_idx
+        normalized_spans.append((s_start, s_end, score, group_id))
+    if not normalized_spans:
+        return token_scores
+
     # Sort spans by start offset for fast linear scan over sorted token offsets.
-    ordered_spans = sorted(char_span_scores, key=lambda item: (item[0], item[1]))
-    span_ptr = 0
+    ordered_spans = sorted(normalized_spans, key=lambda item: (item[0], item[1]))
     num_spans = len(ordered_spans)
     limit = min(len(offsets), completion_token_count)
 
+    # First pass (only when normalizing): count unique tokens covered by each logical group_id.
+    span_scales: list[float] | None = None
+    if length_normalization != "none":
+        group_tok_counts: dict[int, int] = {}
+        span_ptr = 0
+        for tok_idx in range(limit):
+            t_start, t_end = offsets[tok_idx]
+            if t_start == t_end:
+                continue
+            while span_ptr < num_spans and ordered_spans[span_ptr][1] <= t_start:
+                span_ptr += 1
+            seen_groups: set[int] = set()
+            probe = span_ptr
+            while probe < num_spans and ordered_spans[probe][0] < t_end:
+                s_start, s_end, _, grp_id = ordered_spans[probe]
+                overlaps = s_end > t_start and s_start < t_end
+                blocked = protect_json_delimiters and _token_bleeds_into_json_delimiter(
+                    generated_text, t_start, t_end, s_start, s_end
+                )
+                if overlaps and not blocked and grp_id not in seen_groups:
+                    seen_groups.add(grp_id)
+                    group_tok_counts[grp_id] = group_tok_counts.get(grp_id, 0) + 1
+                probe += 1
+        if length_normalization == "sqrt":
+            span_scales = [
+                1.0 / math.sqrt(max(group_tok_counts.get(grp_id, 0), 1))
+                for _, _, _, grp_id in ordered_spans
+            ]
+        else:
+            span_scales = [
+                1.0 / float(max(group_tok_counts.get(grp_id, 0), 1))
+                for _, _, _, grp_id in ordered_spans
+            ]
+
+    span_ptr = 0
     for tok_idx in range(limit):
         t_start, t_end = offsets[tok_idx]
         if t_start == t_end:
@@ -371,9 +486,13 @@ def project_char_span_scores_to_tokens(
         hits = 0
         probe = span_ptr
         while probe < num_spans and ordered_spans[probe][0] < t_end:
-            s_start, s_end, score = ordered_spans[probe]
-            if s_end > t_start and s_start < t_end:
-                acc += score
+            s_start, s_end, score, _ = ordered_spans[probe]
+            overlaps = s_end > t_start and s_start < t_end
+            blocked = protect_json_delimiters and _token_bleeds_into_json_delimiter(
+                generated_text, t_start, t_end, s_start, s_end
+            )
+            if overlaps and not blocked:
+                acc += score * span_scales[probe] if span_scales is not None else score
                 hits += 1
             probe += 1
         if hits > 0:

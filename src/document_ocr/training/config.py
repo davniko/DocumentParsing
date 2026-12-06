@@ -258,6 +258,7 @@ class RelationConstraintsBuildConfig(_StrictModel):
         "bill_of_lading_extraction_v7_reduced_direct",
         "bill_of_lading_extraction_r32_reduced_direct",
         "bill_of_lading_extraction_r33_reduced_direct",
+        "bill_of_lading_extraction_r34_reduced_direct",
     ]
     sources: list[DatasetFileConfig] = Field(min_length=1)
     target_field: NonEmptyString
@@ -843,6 +844,7 @@ class TrainingConfig(_StrictModel):
             "bill_of_lading_extraction_v7_reduced_direct",
             "bill_of_lading_extraction_r32_reduced_direct",
             "bill_of_lading_extraction_r33_reduced_direct",
+            "bill_of_lading_extraction_r34_reduced_direct",
         }
         if relation_explicit != (self.task_constraints is not None):
             raise ValueError(

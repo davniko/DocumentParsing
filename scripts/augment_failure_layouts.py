@@ -145,12 +145,15 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument(
         "--checkpoint",
         default=str(
-            _PROJECT_ROOT / "artifacts/macro-layout-flow-v3/checkpoint/macro_layout_dit_flow.pt"
+            _PROJECT_ROOT
+            / "artifacts/macro-layout-flow-v4/trained-v4-xl/stage1-page0-dit/"
+            "macro_layout_dit_flow.pt"
         ),
+        help="Stage-1 Page-0 DiT Flow checkpoint (base or mask-conditioned inpainting).",
     )
     p.add_argument(
         "--blueprints-jsonl",
-        default=str(_PROJECT_ROOT / "artifacts/macro-layout-flow-v3/extracted-blueprints.jsonl"),
+        default=str(_PROJECT_ROOT / "artifacts/macro-layout-flow-v4/page0-blueprints-v4.jsonl"),
         help="Source 21-slot blueprints JSONL (mutually exclusive with --records-jsonl).",
     )
     p.add_argument(
@@ -164,7 +167,7 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Optional newline-delimited or JSON list of failure/seed documentIds to target.",
     )
     p.add_argument("--max-seeds", type=int, default=16)
-    p.add_argument("--mode", choices=("augment", "inpaint"), default="augment")
+    p.add_argument("--mode", choices=("augment", "inpaint"), default="inpaint")
     p.add_argument("--t-start", type=float, default=0.45)
     p.add_argument(
         "--pin-slots",
@@ -172,13 +175,16 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Comma-separated fine slot names to pin in `--mode inpaint`.",
     )
     p.add_argument("--pin-cargo-columns", action="store_true")
+    p.add_argument("--pin-global", action="store_true")
     p.add_argument("--n-per-seed", type=int, default=8)
     p.add_argument("--ode-steps", type=int, default=24)
-    p.add_argument("--cfg-scale", type=float, default=1.35)
+    p.add_argument("--cfg-scale", type=float, default=1.45)
     p.add_argument("--min-l1-novelty", type=float, default=0.008)
     p.add_argument("--max-l1-distance", type=float, default=0.16)
     p.add_argument("--realize", action="store_true")
-    p.add_argument("--max-donor-uses", type=int, default=6)
+    p.add_argument("--max-donor-uses", type=int, default=8)
+    p.add_argument("--max-single-record-donor-uses", type=int, default=2)
+    p.add_argument("--max-descendants-per-template", type=int, default=32)
     p.add_argument("--n-renders", type=int, default=6)
     p.add_argument("--device", default="cpu")
     p.add_argument("--seed", type=int, default=3771)
@@ -252,6 +258,7 @@ def main(argv: list[str] | None = None) -> int:
             seeds,
             pin_list,
             n_per_seed=args.n_per_seed,
+            pin_global=args.pin_global,
             pin_cargo_columns=args.pin_cargo_columns,
             n_steps=args.ode_steps,
             cfg_scale=args.cfg_scale,
@@ -274,6 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     report: dict[str, Any] = {
         "mode": args.mode,
         "checkpoint": str(Path(args.checkpoint).resolve()),
+        "inpaint_conditioning": bool(getattr(model, "inpaint_conditioning", False)),
         "n_seeds": len(seeds),
         "seed_doc_ids": [b.source_document_id for b in seeds],
         "n_generated_blueprints": len(gen_bps),
@@ -297,12 +305,17 @@ def main(argv: list[str] | None = None) -> int:
         pool = HybridTemplatePool.from_jsonl_sources(
             synthetic_paths=[PRE_JITTER_B3],
             real_train_path=R34_DIR / "real-train.jsonl",
-            max_descendants_per_template=8,
+            max_descendants_per_template=args.max_descendants_per_template,
             exclude_template_ids=excluded_ids,
         )
         jitter_pol = PaddleLayoutJitterPolicy(seed=args.seed + 33)
         realize_cfg = RealizationConfig(
             max_donor_uses=args.max_donor_uses if args.max_donor_uses > 0 else None,
+            max_single_record_donor_uses=(
+                args.max_single_record_donor_uses
+                if args.max_single_record_donor_uses > 0
+                else None
+            ),
         )
         realized, r_stats = realize_blueprint_batch(
             gen_bps,
@@ -311,9 +324,9 @@ def main(argv: list[str] | None = None) -> int:
             config=realize_cfg,
             jitter_policy=jitter_pol,
         )
-        r33_task = get_training_task("bill_of_lading_extraction_r33_reduced_direct")
+        r34_task = get_training_task("bill_of_lading_extraction_r34_reduced_direct")
         for rec in realized:
-            r33_task.canonicalize(rec["target"])
+            r34_task.canonicalize(rec["target"])
 
         rec_out = out_dir / "realized-augmented-samples.jsonl"
         with rec_out.open("w", encoding="utf-8") as fh:

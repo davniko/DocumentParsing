@@ -337,7 +337,17 @@ def test_merge_canonical_target_preserves_r33_freight_and_dates_from_lower_donor
         "issueDate": "2026-03-14",
         "shippedOnBoardDate": "2026-03-12",
     }
-    merged = _merge_canonical_target(target_a, target_b, target_c, {"deliveryAgent": None})
+    merged = _merge_canonical_target(
+        target_a,
+        target_b,
+        target_c,
+        {"deliveryAgent": None},
+        donor_svc_inputs=[],
+        donor_orig_inputs=[],
+        header_text="BILL OF LADING",
+        kept_c="FREIGHT PREPAID SHANGHAI",
+        full_c="FREIGHT PREPAID SHANGHAI",
+    )
     assert merged is not None
     task = get_training_task("bill_of_lading_extraction_r33_reduced_direct")
     assert task.canonicalize(merged) == merged
@@ -579,7 +589,14 @@ def test_macro_dit_flow_inpainting_and_flowedit_augmentation_smoke(tmp_path: Pat
 def test_balanced_donor_picker_enforces_hard_cap() -> None:
     from types import SimpleNamespace
 
-    cands = [SimpleNamespace(template_id="d1"), SimpleNamespace(template_id="d2")]
+    cands = [
+        SimpleNamespace(
+            template_id="d1", carrier_brand="NON_MAJOR_FWD", carrier_tier="forwarder_hbl"
+        ),
+        SimpleNamespace(
+            template_id="d2", carrier_brand="NON_MAJOR_FWD", carrier_tier="forwarder_hbl"
+        ),
+    ]
     uses = {"d1": 3, "d2": 1}
     picked = _choose_balanced_donor(
         cands,  # type: ignore[arg-type]
@@ -656,6 +673,9 @@ def test_pick_lower_donor_respects_negotiability_and_unlocks_4page_donors() -> N
             page_bucket="3plus_page",
             lower_span_y=0.65,
             negotiability="non_negotiable",
+            lower_c_eligible=True,
+            carrier_brand="NON_MAJOR_FWD",
+            carrier_tier="forwarder_hbl",
         ),
         SimpleNamespace(
             template_id="d_3p_neg",
@@ -663,6 +683,19 @@ def test_pick_lower_donor_respects_negotiability_and_unlocks_4page_donors() -> N
             page_bucket="3plus_page",
             lower_span_y=0.50,
             negotiability="negotiable",
+            lower_c_eligible=True,
+            carrier_brand="NON_MAJOR_FWD",
+            carrier_tier="forwarder_hbl",
+        ),
+        SimpleNamespace(
+            template_id="d_3p_neg_ineligible",
+            container_bucket="1_ctr",
+            page_bucket="3plus_page",
+            lower_span_y=0.45,
+            negotiability="negotiable",
+            lower_c_eligible=False,
+            carrier_brand="NON_MAJOR_FWD",
+            carrier_tier="forwarder_hbl",
         ),
     ]
     picked_neg = _pick_lower_donor(bp_neg, donors, random.Random(11))  # type: ignore[arg-type]
@@ -680,10 +713,14 @@ def test_single_record_donor_cap_and_fresh_descendant_record_cycling() -> None:
     single_donor = SimpleNamespace(
         template_id="real_single",
         records=[{"documentId": "real_0"}],
+        carrier_brand="NON_MAJOR_FWD",
+        carrier_tier="forwarder_hbl",
     )
     multi_donor = SimpleNamespace(
         template_id="synth_multi",
         records=[{"documentId": f"desc_{i}"} for i in range(4)],
+        carrier_brand="NON_MAJOR_FWD",
+        carrier_tier="forwarder_hbl",
     )
     # Single-record donor at cap=2 must be skipped while multi-record donor stays eligible up to 8.
     picked = _choose_balanced_donor(

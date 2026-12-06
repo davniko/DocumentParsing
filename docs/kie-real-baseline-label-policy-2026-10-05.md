@@ -1078,3 +1078,85 @@ ambiguous numbers, or supply a unit for a separate unitless measurement. Do not
 treat `KOS` as mass in unrelated quantity, locality, reference or language contexts.
 For `4d47f5e7`, the user additionally authorizes cubic metres privately for its
 unitless volume; retain that presentation and omit the public volume target.
+
+## R34 target expansion: `bookingNumber`, `numberOfOriginals`, and `serviceMode` (2026-12-02)
+
+R34 (`bill_of_lading_extraction_r34_reduced_direct`, [`bill_of_lading_r34.py`](../src/document_ocr/label_schemas/bill_of_lading_r34.py))
+extends the R33 reduced direct target in-place with three high-signal, low-ambiguity document
+fields while keeping R33 historical contracts immutable:
+
+### 1. `bookingNumber` (verbatim string, optional)
+
+- **Scope:** Explicit carrier or forwarder booking number/reference printed under a dedicated
+  booking heading (`Booking No.`, `Booking Number`, `Booking Ref.`, `BKG No.`, `BKG #`, `B/N`,
+  `Carrier's Booking No.`).
+- **Presentation:** Copy the literal value verbatim in source OCR casing, preserving printed
+  separators and prefixes; exclude the caption/heading itself.
+- **Equality with B/L number:** A booking number explicitly printed under its own Booking heading
+  can legitimately equal `billOfLadingNumber` (e.g., Maersk / MSC / Hapag forms); retain it in
+  `bookingNumber` as well.
+- **Exclusions:** Blank Booking boxes, empty placeholders (`N/A`, `NONE`, `NIL`, `XXXXX`, `---`),
+  Service Contract numbers, Export/Shipper/Forwarder references lacking a Booking heading, and
+  uncaptioned B/L numbers.
+- **Synthesis:** Generate format-preserving fictional alphanumeric/numeric booking codes using the
+  source envelope (matching `billOfLadingNumber` when the parent template shares one value across
+  both captions, or an independent deterministic stream otherwise).
+- **MPCI projection:** Deterministically projects into `consignmentDetails.forwardingAndExportReferences`
+  as `{"references": "BOOKING # <bookingNumber>"}` (matching NAIC MPCI MIG v1.0 p. 78
+  `FTX++++BOOKING # OB-20060334'`).
+
+### 2. `numberOfOriginals` (non-negative integer `0..99`, optional)
+
+- **Scope:** Explicitly printed count of original Bills of Lading or Waybills issued, under an
+  originals heading (`No. of Original B(s)/L`, `Number of Original Bills of Lading`, `No. of
+  Originals`, `Number & Sequence of Original B(s)/L`, `Number of Original Waybills`) or in a
+  concrete witness clause stating a specific count (`IN WITNESS whereof TWO (2) original Bs/L have
+  been signed`).
+- **Normalization:** Parse digits, words, and combined word-and-digit forms to an integer:
+  `THREE (3)` / `3 (THREE)` / `3` / `03` -> `3`; `ZERO (0)` / `0 / ZERO` / `0` / `NIL` / `NONE`
+  under an explicit originals heading -> `0`. For sequence formats (`1 Of THREE`, `1/3`, `ORIGINAL
+  1 OF 3`), extract the **total** number of originals issued (`3`), not the sequence index.
+- **Exclusions:** Blank boxes, generic witness boilerplate referencing another unpopulated box,
+  and non-numeric release wording (`EXPRESS`, `SEAWAYBILL`, `SWB`, `TELEX RELEASE`) without a
+  printed count. Never infer `0` solely from a `SEA WAYBILL` title or `non_negotiable` status.
+- **Synthesis & consistency dependencies:**
+  - `negotiable` (`TO ORDER`) Bills of Lading must never pair with `numberOfOriginals == 0`.
+  - Explicit `SEA WAYBILL` / `NON-NEGOTIABLE WAYBILL` titles must never pair with
+    `numberOfOriginals > 0` (must be `0` or omitted).
+  - Straight (`non_negotiable`) Bills of Lading with a named consignee legitimately appear with
+    either `numberOfOriginals >= 1` (commonly `3`) or `0` (waybills/express release).
+
+### 3. `serviceMode` (semantic categorical object, optional)
+
+Structured as `{"loadMode": ..., "originHandover": ..., "destinationHandover": ...}` so documents
+printing both load consolidation and handover terms (e.g., `FCL/FCL CY/CY`, `FCL/FCL CY-FO`,
+`LCL/LCL CFS/CFS`) are captured losslessly using semantic categories without arbitrary precedence:
+
+- **`loadMode` (optional semantic category):**
+  - `FULL_CONTAINER_LOAD` — explicit `FCL`, `FCL/FCL`, `FCL-FCL`, `FCL CARGO`, `FULL CONTAINER LOAD`.
+  - `LESS_THAN_CONTAINER_LOAD` — explicit `LCL`, `LCL/LCL`, `LCL-LCL`, `LCL CARGO`.
+  - `FCL_TO_LCL` — explicit `FCL/LCL` or `FCL-LCL`.
+  - `LCL_TO_FCL` — explicit `LCL/FCL` or `LCL-FCL`.
+  - `BREAKBULK` — explicit shipment-level `BREAKBULK` / `BREAK BULK` / `BB/BB` declaration.
+  - *Exclusions:* Never infer `FULL_CONTAINER_LOAD` solely from container rows; never extract
+    `BREAKBULK` from generic legal liability boilerplate such as `"(for non-containerized cargo)"`
+    or `"For goods received break bulk, Carrier's limitation..."`.
+- **`originHandover` & `destinationHandover` (always emitted as a pair, optional):**
+  - Explicit origin-to-destination handover movement pairs (`X/Y`, `X-Y`, `X TO Y`) using semantic
+    endpoints: `CONTAINER_YARD` (`CY`), `CONTAINER_FREIGHT_STATION` (`CFS`), `DOOR` (`DOOR`, `DR`,
+    `SD` / Store Door, `HOUSE`/`HSE`), `PORT` (`PORT`), `PIER` (`PIER`), `RAIL_RAMP` (`RAMP`,
+    `RAIL`), `FREE_IN` (`FI`, origin only), `FREE_OUT` (`FO`, destination only).
+  - *Exclusions:* Generic B/L form titles and legal headings such as `"FOR COMBINED TRANSPORT OR
+    PORT TO PORT SHIPMENT"` or `"MULTIMODAL TRANSPORT OR PORT TO PORT"` are form boilerplate, not
+    a selected movement mode. Only an actual shipment movement/service field or explicit operational
+    declaration populates `originHandover`/`destinationHandover`.
+- **Synthesis & consistency dependencies:**
+  - `serviceMode` lives in the transport/equipment-coherence layer: `BREAKBULK` pairs only with
+    zero-container shipments, while `FULL_CONTAINER_LOAD` / `LESS_THAN_CONTAINER_LOAD` /
+    `FCL_TO_LCL` / `LCL_TO_FCL` require containerized shipments (or explicitly inherited parent
+    container context).
+- **MPCI projection:** `loadMode` maps deterministically to MPCI `EQD 8169` (`FULL_CONTAINER_LOAD`
+  -> `"8"`, `LESS_THAN_CONTAINER_LOAD` / `FCL_TO_LCL` / `LCL_TO_FCL` -> `"7"`) and `TSR 7273`
+  (`FULL_CONTAINER_LOAD` -> `"2"`, `LESS_THAN_CONTAINER_LOAD` -> `"3"`), while handover endpoints
+  remain explicit operational categories without fabricating unsupported UN/EDIFACT `7273` codes.
+

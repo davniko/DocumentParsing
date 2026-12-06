@@ -30,8 +30,9 @@ from document_ocr.training.config import (
 
 GrpoAdvantageMode = Literal["dr_grpo", "rloo", "grpo_std"]
 GrpoLossNormalization = Literal["dr_grpo_constant", "group_token_mean", "sequence_mean"]
-GrpoKlEstimator = Literal["k3", "k1"]
+GrpoKlEstimator = Literal["k3", "k1", "full_vocab"]
 GrpoRolloutBackend = Literal["hf_encoder_once", "vllm_server"]
+GrpoSpanLengthNorm = Literal["none", "sqrt", "linear"]
 
 
 class GrpoInitConfig(_StrictModel):
@@ -59,6 +60,10 @@ class GrpoRolloutConfig(_StrictModel):
     vllm_model_name: NonEmptyString | None = None
     vllm_timeout_seconds: PositiveFloat = 120.0
     group_size: Annotated[int, Field(ge=2, le=64)] = 8
+    batch_prompts: PositiveInteger | None = None
+    max_batch_encoder_tokens: PositiveInteger = 24000
+    enable_repetition_loop_stopping: bool = True
+    zero_drift_merged_rollouts: bool = True
     temperature: Annotated[float, Field(gt=0.0, le=2.0)] = 0.7
     top_p: Annotated[float, Field(gt=0.0, le=1.0)] = 0.95
     top_k: PositiveInteger | None = None
@@ -114,6 +119,8 @@ class GrpoSpanCreditConfig(_StrictModel):
     syntax_error_penalty: FiniteFloat = -1.5
     syntax_error_window_tokens: PositiveInteger = 16
     attribute_missing_recall_to_structural_tokens: bool = True
+    leaf_length_normalization: GrpoSpanLengthNorm = "sqrt"
+    zero_mean_group_span_advantages: bool = True
     span_advantage_clip: PositiveFloat | None = 2.0
 
     @model_validator(mode="after")
@@ -149,6 +156,7 @@ class GrpoSamplingConfig(_StrictModel):
 
     difficulty_manifest_path: NonEmptyString | None = None
     min_sft_error_rate: Annotated[float, Field(ge=0.0, lt=1.0)] = 0.0
+    exclude_targets_exceeding_rollout_budget: bool = True
     real_doc_weight: PositiveFloat = 3.0
     synthetic_doc_weight: PositiveFloat = 1.0
     real_document_id_prefix: NonEmptyString = "doc_"
@@ -173,6 +181,7 @@ class GrpoOptimizationConfig(_StrictModel):
     learning_rate: PositiveFloat = 1.5e-5
     warmup_steps: NonNegativeInteger = 20
     lr_scheduler_type: Literal["constant", "cosine", "linear"] = "cosine"
+    min_lr_ratio: Annotated[float, Field(ge=0.0, le=1.0)] = 0.0
     adam_beta1: OpenUnitFloat = 0.9
     adam_beta2: OpenUnitFloat = 0.999
     adam_epsilon: PositiveFloat = 1e-8
@@ -190,6 +199,8 @@ class GrpoEvaluationConfig(_StrictModel):
     save_steps: PositiveInteger = 50
     eval_on_start: bool = True
     per_device_batch_size: PositiveInteger = 2
+    max_batch_tokens: PositiveInteger = 80000
+    save_predictions: bool = True
     generation_max_length: PositiveInteger = 3329
     metric_for_best_model: NonEmptyString = "extraction_composite_f1"
 
@@ -203,6 +214,7 @@ class GrpoTrainingConfig(_StrictModel):
         "bill_of_lading_extraction_v7_reduced_direct",
         "bill_of_lading_extraction_r32_reduced_direct",
         "bill_of_lading_extraction_r33_reduced_direct",
+        "bill_of_lading_extraction_r34_reduced_direct",
     ]
     run: RunConfig
     model: ModelConfig

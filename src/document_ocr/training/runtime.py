@@ -1164,6 +1164,7 @@ def _source_code_identity(project_root: Path) -> list[dict[str, Any]]:
         "document_ocr.hashing",
         "document_ocr.label_schemas.bill_of_lading",
         "document_ocr.label_schemas.bill_of_lading_r33",
+        "document_ocr.label_schemas.bill_of_lading_r34",
         "document_ocr.training.cli",
         "document_ocr.training.checkpoints",
         "document_ocr.training.collator",
@@ -1660,7 +1661,11 @@ def run_training(
                         if not param.requires_grad:
                             continue
                         is_spatial = ".spatial_encoder." in name
-                        is_decay = name in decay_params and not name.endswith(".gate")
+                        is_decay = (
+                            name in decay_params
+                            and param.ndim >= 2
+                            and not name.endswith(".gate")
+                        )
                         if is_spatial:
                             (spatial_decay if is_decay else spatial_nodecay).append(param)
                         else:

@@ -452,6 +452,29 @@ def shifted_public_date(value: str, stream: DeterministicStream) -> str:
     return (date.fromisoformat(value) + shift).isoformat()
 
 
+def sample_vessel_name(
+    candidates: tuple[str, ...],
+    stream: DeterministicStream,
+    *,
+    digit_suffix_probability: float = 0.0,
+) -> str:
+    """Deterministically sample a vessel name with optional real-world digit suffix."""
+
+    chosen = candidates[stream.derive("vessel-name").randbelow(len(candidates))]
+    if (
+        digit_suffix_probability > 0.0
+        and not any(ch.isdigit() for ch in chosen)
+        and not re.search(r"\b(?:I|II|III|IV|V|VI|VII|VIII|IX|X)\b$", chosen)
+        and (
+            stream.derive("vessel-digit-suffix").randbelow(10_000) / 10_000.0
+            < digit_suffix_probability
+        )
+    ):
+        suffix_digit = 2 + stream.derive("vessel-digit-value").randbelow(8)
+        chosen = f"{chosen} {suffix_digit}"
+    return chosen
+
+
 def public_identity_updates(
     target: dict, scenario: ShipmentScenario, stream: DeterministicStream
 ) -> dict:
@@ -2170,9 +2193,11 @@ class Campaign:
         if old_vessel := target["documentPatch"].get("transport", {}).get("vesselName"):
             candidates = tuple(v for v in self.vessels if v != old_vessel)
             stream = DeterministicStream(self.config["seed"], "full-current-v7", sample_id)
-            target["documentPatch"]["transport"]["vesselName"] = candidates[
-                stream.derive("vessel-name").randbelow(len(candidates))
-            ]
+            target["documentPatch"]["transport"]["vesselName"] = sample_vessel_name(
+                candidates,
+                stream,
+                digit_suffix_probability=self.catalog.config.vessel_digit_suffix_probability,
+            )
         return blueprint, scenario, sample_id, target
 
     def source_phone_country_codes(self, blueprint: SamplingBlueprint) -> dict[str, str]:

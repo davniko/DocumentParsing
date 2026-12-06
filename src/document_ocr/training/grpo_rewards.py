@@ -22,6 +22,9 @@ from document_ocr.training.grpo_config import (
     GrpoSpanCreditConfig,
 )
 from document_ocr.training.json_span_attribution import (
+    JsonLeafSpan,
+    leaf_key_content_span,
+    leaf_value_content_span,
     map_raw_predicted_paths_to_aligned,
     parse_json_with_spans,
     project_char_span_scores_to_tokens,
@@ -35,6 +38,7 @@ from document_ocr.training.tasks import TrainingTask
 
 _ALNUM_ONLY_RE = re.compile(r"[^A-Z0-9]")
 _GROUNDED_LEAF_SUFFIXES = (
+    ".bookingNumber",
     ".equipmentIdentifier",
     ".sealNumbers[",
     ".hsCodes[",
@@ -418,11 +422,11 @@ def compute_group_advantages(
 
     # 1. Score every leaf path in each valid rollout, and gather per-aligned-path group means.
     parsed_rollouts = [parse_json_with_spans(text) for text in generated_texts]
-    rollout_leaf_raw_scores: list[dict[str, tuple[int, int, float]]] = []
+    rollout_leaf_raw_scores: list[dict[str, tuple[JsonLeafSpan, float, str]]] = []
     aligned_path_observations: dict[str, list[float]] = {}
 
     for parsed_res, sc in zip(parsed_rollouts, scores, strict=True):
-        leaf_map: dict[str, tuple[int, int, float]] = {}
+        leaf_map: dict[str, tuple[JsonLeafSpan, float, str]] = {}
         if parsed_res.valid and parsed_res.parsed is not None:
             raw_patch = (
                 parsed_res.parsed.get(task.document_field)
@@ -441,13 +445,24 @@ def compute_group_advantages(
                 for raw_path, span in parsed_res.leaf_spans.items():
                     aligned_path = raw_to_aligned.get(raw_path, raw_path)
                     pred_val_str = pred_exact_by_path.get(aligned_path)
+                    is_ref_path = aligned_path in ref_path_set
                     if pred_val_str is not None and (aligned_path, pred_val_str) in ref_exact_set:
                         leaf_r = span_config.correct_leaf_reward
-                    elif raw_path in sc.ungrounded_paths or aligned_path not in ref_path_set:
+                        leaf_kind = "correct"
+                    elif not is_ref_path:
+                        # Extra/hallucinated key absent from GT: penalize key + value content.
                         leaf_r = span_config.hallucinated_leaf_reward
+                        leaf_kind = "extra"
+                    elif raw_path in sc.ungrounded_paths:
+                        # Reference key is present, but its value is ungrounded in source OCR:
+                        # penalize only the value content so RL does not learn to omit valid keys.
+                        leaf_r = span_config.hallucinated_leaf_reward
+                        leaf_kind = "wrong_val"
                     else:
+                        # Reference key is present, value differs: penalize only the value content.
                         leaf_r = span_config.wrong_leaf_reward
-                    leaf_map[aligned_path] = (span.pair_start, span.pair_end, leaf_r)
+                        leaf_kind = "wrong_val"
+                    leaf_map[aligned_path] = (span, leaf_r, leaf_kind)
                     aligned_path_observations.setdefault(aligned_path, []).append(leaf_r)
         rollout_leaf_raw_scores.append(leaf_map)
 
@@ -456,68 +471,95 @@ def compute_group_advantages(
     path_baselines: dict[str, float] = {
         path: sum(obs) / group_size for path, obs in aligned_path_observations.items()
     }
+    path_emit_counts: dict[str, int] = {
+        path: len(obs) for path, obs in aligned_path_observations.items()
+    }
 
-    token_advantages_list: list[list[float]] = []
-    g_w = span_config.global_weight
-    s_w = span_config.span_weight
-    norm_w = g_w + s_w
+    raw_span_advs: list[list[float]] = []
+    recall_vals = [
+        len(s.assessment.predicted_field_values & s.assessment.reference_field_values)
+        / max(len(s.assessment.reference_field_values), 1)
+        for s in scores
+    ]
+    recall_mean = sum(recall_vals) / group_size
 
     for i in range(group_size):
         tok_count = completion_token_counts[i]
-        global_term = (g_w / norm_w) * seq_adv[i]
         parsed_res = parsed_rollouts[i]
 
         if parsed_res.valid:
-            char_spans: list[tuple[int, int, float]] = []
-            for aligned_path, (c_start, c_end, leaf_r) in rollout_leaf_raw_scores[i].items():
+            leaf_char_spans: list[tuple[int, int, float, int]] = []
+            gen_text = generated_texts[i]
+            for grp_id, (aligned_path, (span, leaf_r, leaf_kind)) in enumerate(
+                rollout_leaf_raw_scores[i].items()
+            ):
                 centered_leaf = _clip_scalar(
                     leaf_r - path_baselines.get(aligned_path, 0.0),
                     span_config.span_advantage_clip,
                 )
-                char_spans.append((c_start, c_end, centered_leaf))
-
-            # Optional missing-recall signal placed on closing structural delimiters.
-            if span_config.attribute_missing_recall_to_structural_tokens:
-                ref_count = max(len(scores[i].assessment.reference_field_values), 1)
-                tp = len(
-                    scores[i].assessment.predicted_field_values
-                    & scores[i].assessment.reference_field_values
+                if abs(centered_leaf) <= 1e-12:
+                    continue
+                val_start, val_end = leaf_value_content_span(span, gen_text)
+                # Symmetric targeting: when every rollout emitted this GT key, credit/penalize
+                # ONLY the interior value span so right and wrong leaves have balanced widths.
+                # Include the interior key span only for key-presence contrasts (extra key absent
+                # from GT, or a GT key omitted by at least one other rollout), still skipping `":"`.
+                include_key = leaf_kind == "extra" or (
+                    leaf_kind == "correct" and path_emit_counts.get(aligned_path, 0) < group_size
                 )
-                recall_vals = [
-                    len(s.assessment.predicted_field_values & s.assessment.reference_field_values)
-                    / max(len(s.assessment.reference_field_values), 1)
-                    for s in scores
-                ]
-                recall_adv = _clip_scalar(
-                    (tp / ref_count) - (sum(recall_vals) / group_size),
-                    span_config.span_advantage_clip,
-                )
-                for close_pos in parsed_res.structural_close_positions:
-                    char_spans.append((close_pos, close_pos + 1, recall_adv))
+                if include_key:
+                    key_span = leaf_key_content_span(span, gen_text)
+                    if key_span is not None and key_span[1] > key_span[0]:
+                        leaf_char_spans.append((key_span[0], key_span[1], centered_leaf, grp_id))
+                if val_end > val_start:
+                    leaf_char_spans.append((val_start, val_end, centered_leaf, grp_id))
 
             span_tok_adv = project_char_span_scores_to_tokens(
-                generated_text=generated_texts[i],
+                generated_text=gen_text,
                 completion_token_count=tok_count,
                 tokenizer=tokenizer,
-                char_span_scores=char_spans,
+                char_span_scores=leaf_char_spans,
                 default_score=0.0,
+                length_normalization=span_config.leaf_length_normalization,
+                protect_json_delimiters=True,
             )
-            combined = [
-                _clip_scalar(
-                    global_term + (s_w / norm_w) * s_adv,
-                    advantage_config.advantage_clip,
+
+            # Optional missing-recall signal placed on closing structural delimiters (only where
+            # no leaf span already assigned a score).
+            if span_config.attribute_missing_recall_to_structural_tokens:
+                recall_adv = _clip_scalar(
+                    recall_vals[i] - recall_mean,
+                    span_config.span_advantage_clip,
                 )
-                for s_adv in span_tok_adv
-            ]
+                if abs(recall_adv) > 1e-12 and parsed_res.structural_close_positions:
+                    struct_spans = [
+                        (close_pos, close_pos + 1, recall_adv)
+                        for close_pos in parsed_res.structural_close_positions
+                    ]
+                    struct_tok_adv = project_char_span_scores_to_tokens(
+                        generated_text=gen_text,
+                        completion_token_count=tok_count,
+                        tokenizer=tokenizer,
+                        char_span_scores=struct_spans,
+                        default_score=0.0,
+                        length_normalization=span_config.leaf_length_normalization,
+                        protect_json_delimiters=False,
+                    )
+                    for idx in range(tok_count):
+                        if span_tok_adv[idx] == 0.0 and struct_tok_adv[idx] != 0.0:
+                            span_tok_adv[idx] = struct_tok_adv[idx]
+
+            raw_span_advs.append(span_tok_adv)
         else:
-            # Invalid JSON: localize extra syntax penalty onto the token window around error_pos.
-            combined = [global_term] * tok_count
+            # Invalid JSON: localize extra syntax penalty strictly onto the configured
+            # `syntax_error_window_tokens` around `error_pos` (NOT the entire remaining tail).
+            span_tok_adv = [0.0] * tok_count
             if parsed_res.error_pos is not None and tok_count > 0:
                 err_pos = parsed_res.error_pos
                 err_spans = [
                     (
                         max(0, err_pos - 4),
-                        len(generated_texts[i]),
+                        min(len(generated_texts[i]), max(err_pos + 4, 1)),
                         span_config.syntax_error_penalty,
                     )
                 ]
@@ -528,22 +570,55 @@ def compute_group_advantages(
                     char_span_scores=err_spans,
                     default_score=0.0,
                 )
-                # Ensure syntax_error_window_tokens around the first hit get penalized.
                 first_hit = next(
                     (idx for idx, val in enumerate(err_tok) if val != 0.0),
                     tok_count - 1,
                 )
                 win_start = max(0, first_hit - span_config.syntax_error_window_tokens // 2)
-                for idx in range(win_start, tok_count):
-                    penalty = _clip_scalar(
-                        span_config.syntax_error_penalty,
-                        span_config.span_advantage_clip,
-                    )
-                    combined[idx] = _clip_scalar(
-                        global_term + (s_w / norm_w) * penalty,
-                        advantage_config.advantage_clip,
-                    )
+                win_end = min(tok_count, win_start + span_config.syntax_error_window_tokens)
+                penalty = _clip_scalar(
+                    span_config.syntax_error_penalty,
+                    span_config.span_advantage_clip,
+                )
+                for idx in range(win_start, win_end):
+                    span_tok_adv[idx] = penalty
+            raw_span_advs.append(span_tok_adv)
 
+    # Sign-preserving active-only balancing of span advantages:
+    # Keeps 100% of agreed tokens (`0.0`) strictly at `0.0` (never smearing a negative shift across
+    # agreed JSON prefix tokens, which caused monotonic entropy inflation), while guaranteeing exact
+    # zero net token-advantage mass whenever both positive and negative active spans exist.
+    if span_config.zero_mean_group_span_advantages:
+        pos_sum = sum(val for row in raw_span_advs for val in row if val > 0.0)
+        neg_abs = sum(-val for row in raw_span_advs for val in row if val < 0.0)
+        if pos_sum > 1e-12 and neg_abs > 1e-12:
+            if pos_sum > neg_abs:
+                pos_scale = neg_abs / pos_sum
+                raw_span_advs = [
+                    [val * pos_scale if val > 0.0 else val for val in row]
+                    for row in raw_span_advs
+                ]
+            elif neg_abs > pos_sum:
+                neg_scale = pos_sum / neg_abs
+                raw_span_advs = [
+                    [val * neg_scale if val < 0.0 else val for val in row]
+                    for row in raw_span_advs
+                ]
+
+    token_advantages_list: list[list[float]] = []
+    g_w = span_config.global_weight
+    s_w = span_config.span_weight
+    norm_w = g_w + s_w
+
+    for i in range(group_size):
+        global_term = (g_w / norm_w) * seq_adv[i]
+        combined = [
+            _clip_scalar(
+                global_term + (s_w / norm_w) * s_adv,
+                advantage_config.advantage_clip,
+            )
+            for s_adv in raw_span_advs[i]
+        ]
         token_advantages_list.append(combined)
 
     return GroupAdvantageResult(

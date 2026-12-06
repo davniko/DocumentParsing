@@ -174,6 +174,8 @@ LabelSource = Literal[
     "generated_cvae",
     "generated_flow",
     "generated_dit_flow",
+    "inpainted_dit_flow",
+    "flowedit_dit_flow",
 ]
 UpperTopology = Literal["quadrant_split", "unified_upper"]
 
@@ -1323,6 +1325,52 @@ def project_fine_slots(
             continue
         packed = _pack_slots_into_container(present_children, updated, parent_zone.as_rect())
         updated.update(packed)
+
+    # Cross-group separation: ensure unpinned slots never overlap pinned slots from another band
+    # (e.g., an unpinned `delivery_agent` inside a wide pinned `shipper` box).
+    if pinned_slots:
+        all_pinned_rects = [
+            updated[s].as_rect()
+            for s in FINE_SLOT_NAMES
+            if s in pinned_slots and updated[s].present
+        ]
+        for u in FINE_SLOT_NAMES:
+            if u in pinned_slots or not updated[u].present:
+                continue
+            ux1, uy1, ux2, uy2 = updated[u].as_rect()
+            bh = max(0.014, uy2 - uy1)
+            moved = False
+            for px1, py1, px2, py2 in all_pinned_rects:
+                iw = min(ux2, px2) - max(ux1, px1)
+                ih = min(uy2, py2) - max(uy1, py1)
+                if iw <= 0.0 or ih <= 0.0:
+                    continue
+                moved = True
+                if iw <= ih and (px1 - 0.004 - ux1 >= 0.020 or ux2 - (px2 + 0.004) >= 0.020):
+                    if 0.5 * (ux1 + ux2) < 0.5 * (px1 + px2) and px1 - 0.004 >= 0.035:
+                        ux2 = px1 - 0.004
+                        ux1 = min(ux1, ux2 - 0.020)
+                    elif px2 + 0.004 <= 0.965:
+                        ux1 = px2 + 0.004
+                        ux2 = max(ux2, ux1 + 0.020)
+                elif 0.5 * (uy1 + uy2) < 0.5 * (py1 + py2) and py1 - 0.004 >= 0.024:
+                    uy2 = py1 - 0.004
+                    uy1 = max(0.012, min(uy1, uy2 - bh))
+                elif py2 + 0.004 + bh <= 0.985:
+                    uy1 = py2 + 0.004
+                    uy2 = min(0.985, max(uy2, uy1 + bh))
+                elif py1 - 0.004 - bh >= 0.012:
+                    uy2 = py1 - 0.004
+                    uy1 = max(0.012, uy2 - bh)
+            if moved and ux2 > ux1 + 0.012 and uy2 > uy1 + 0.008:
+                updated[u] = updated[u].model_copy(
+                    update={
+                        "x1": round(_clamp(ux1, 0.015, 0.97), 5),
+                        "y1": round(_clamp(uy1, 0.012, 0.97), 5),
+                        "x2": round(_clamp(ux2, 0.027, 0.985), 5),
+                        "y2": round(_clamp(uy2, 0.020, 0.985), 5),
+                    }
+                )
     return blueprint.model_copy(update={"fine_slots": updated})
 
 

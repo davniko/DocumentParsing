@@ -375,16 +375,65 @@ def _clamp_cont_box(
     )
 
 
+def _active_cont_overlap_area(
+    slots: Mapping[str, MacroZoneBox],
+    pinned_slots: frozenset[str],
+) -> float:
+    """Return total pairwise overlap area across pairs with at least one unpinned slot."""
+    present = [(n, b) for n, b in slots.items() if b.present]
+    total = 0.0
+    for i in range(len(present)):
+        na, a = present[i]
+        for j in range(i + 1, len(present)):
+            nb, b = present[j]
+            if na in pinned_slots and nb in pinned_slots:
+                continue
+            total += _slot_box_overlap(a, b)
+    return total
+
+
 def _resolve_cont_pair_overlap(
     boxes: dict[str, MacroZoneBox],
     name_a: str,
     name_b: str,
     *,
     gap: float = 0.004,
+    pinned_slots: frozenset[str] = frozenset(),
 ) -> None:
-    """Resolve pairwise overlap along the minimal-displacement axis (horizontal or vertical)."""
+    """Resolve pairwise overlap along the minimal-displacement axis without moving pinned slots."""
     a, b = boxes[name_a], boxes[name_b]
     if _slot_box_overlap(a, b) <= 1e-7:
+        return
+
+    a_pin = name_a in pinned_slots
+    b_pin = name_b in pinned_slots
+    if a_pin and b_pin:
+        return
+    if a_pin or b_pin:
+        pin_n, free_n = (name_a, name_b) if a_pin else (name_b, name_a)
+        pb, fb = boxes[pin_n], boxes[free_n]
+        ov_x = min(pb.x2, fb.x2) - max(pb.x1, fb.x1)
+        ov_y = min(pb.y2, fb.y2) - max(pb.y1, fb.y1)
+        if ov_x < ov_y and abs(fb.cx - pb.cx) > 0.04:
+            if fb.cx <= pb.cx and pb.x1 - gap >= 0.024:
+                nx2 = pb.x1 - gap
+                boxes[free_n] = _clamp_cont_box(fb, x1=min(fb.x1, nx2 - 0.020), x2=nx2)
+                return
+            if pb.x2 + gap <= 0.976:
+                nx1 = pb.x2 + gap
+                boxes[free_n] = _clamp_cont_box(fb, x1=nx1, x2=max(fb.x2, nx1 + 0.020))
+                return
+        if fb.cy <= pb.cy and pb.y1 - gap >= 0.018:
+            ny2 = pb.y1 - gap
+            boxes[free_n] = _clamp_cont_box(fb, y1=min(fb.y1, ny2 - 0.014), y2=ny2)
+            return
+        if pb.y2 + gap <= 0.982:
+            ny1 = pb.y2 + gap
+            boxes[free_n] = _clamp_cont_box(fb, y1=ny1, y2=max(fb.y2, ny1 + 0.014))
+            return
+        if pb.y1 - gap >= 0.018:
+            ny2 = pb.y1 - gap
+            boxes[free_n] = _clamp_cont_box(fb, y1=min(fb.y1, ny2 - 0.014), y2=ny2)
         return
 
     ov_x = min(a.x2, b.x2) - max(a.x1, b.x1)
@@ -435,15 +484,29 @@ def _resolve_cont_pair_overlap(
     )
 
 
-def project_continuation_blueprint(bp: ContinuationPageBlueprint) -> ContinuationPageBlueprint:
-    """Deterministically project a continuation blueprint onto valid non-overlapping geometry."""
+def project_continuation_blueprint(
+    bp: ContinuationPageBlueprint,
+    *,
+    pinned_slots: frozenset[str] = frozenset(),
+) -> ContinuationPageBlueprint:
+    """Deterministically project a continuation blueprint onto valid non-overlapping geometry.
+
+    When `pinned_slots` is non-empty (Flow Inpainting), pinned slots keep their exact seed geometry
+    while unpinned slots are separated cleanly around them.
+    """
     boxes: dict[str, MacroZoneBox] = {
-        name: _clamp_cont_box(bp.slots[name]) for name in CONT_SLOT_NAMES
+        name: (bp.slots[name] if name in pinned_slots else _clamp_cont_box(bp.slots[name]))
+        for name in CONT_SLOT_NAMES
     }
     gutter_x = _clamp(bp.gutter_x, 0.38, 0.62)
 
-    # 1. Enforce crisp 2-column legal separation when both legal columns are present.
-    if boxes["legal_clauses_col1"].present and boxes["legal_clauses_col2"].present:
+    # 1. Enforce crisp 2-column legal separation when both legal columns are present & unpinned.
+    if (
+        boxes["legal_clauses_col1"].present
+        and boxes["legal_clauses_col2"].present
+        and "legal_clauses_col1" not in pinned_slots
+        and "legal_clauses_col2" not in pinned_slots
+    ):
         c1, c2 = boxes["legal_clauses_col1"], boxes["legal_clauses_col2"]
         split_x = _clamp(0.5 * (c1.x2 + c2.x1), 0.40, 0.60)
         if c1.x1 + 0.08 < split_x - 0.004 and split_x + 0.004 < c2.x2 - 0.08:
@@ -458,14 +521,21 @@ def project_continuation_blueprint(bp: ContinuationPageBlueprint) -> Continuatio
 
     # Clamp header repeat band strictly above body top (when body exists).
     if header_present and body_present:
-        hdr_max_y = min(0.32, max(boxes[n].y2 for n in header_present))
+        pinned_hdr_max = max(
+            (boxes[n].y2 for n in header_present if n in pinned_slots), default=0.0
+        )
+        hdr_max_y = max(pinned_hdr_max, min(0.32, max(boxes[n].y2 for n in header_present)))
         for n in header_present:
+            if n in pinned_slots:
+                continue
             b = boxes[n]
             if b.y2 > hdr_max_y:
                 new_y1 = min(b.y1, max(0.006, hdr_max_y - max(0.016, b.height)))
                 boxes[n] = _clamp_cont_box(b, y1=new_y1, y2=hdr_max_y)
         min_body_y = hdr_max_y + 0.005
         for n in body_present:
+            if n in pinned_slots:
+                continue
             b = boxes[n]
             if b.y1 < min_body_y:
                 new_y2 = max(b.y2, min(0.95, min_body_y + max(0.020, b.height * 0.7)))
@@ -474,9 +544,14 @@ def project_continuation_blueprint(bp: ContinuationPageBlueprint) -> Continuatio
     # Keep cargo_col_headers strictly above cargo_goods_body / container_list_block.
     if boxes["cargo_col_headers"].present:
         ch = boxes["cargo_col_headers"]
-        ch_y2 = min(ch.y2, ch.y1 + 0.065)
-        boxes["cargo_col_headers"] = _clamp_cont_box(ch, y2=ch_y2)
+        if "cargo_col_headers" not in pinned_slots:
+            ch_y2 = min(ch.y2, ch.y1 + 0.065)
+            boxes["cargo_col_headers"] = _clamp_cont_box(ch, y2=ch_y2)
+        else:
+            ch_y2 = ch.y2
         for below_n in ("cargo_goods_body", "container_list_block"):
+            if below_n in pinned_slots:
+                continue
             if boxes[below_n].present and boxes[below_n].y1 < ch_y2 + 0.004:
                 bb = boxes[below_n]
                 ny1 = min(0.92, ch_y2 + 0.004)
@@ -486,12 +561,16 @@ def project_continuation_blueprint(bp: ContinuationPageBlueprint) -> Continuatio
     if body_present and footer_present:
         foot_min_y = max(0.68, min(boxes[n].y1 for n in footer_present))
         for n in body_present:
+            if n in pinned_slots:
+                continue
             b = boxes[n]
             if b.y2 > foot_min_y - 0.005:
                 ny2 = max(b.y1 + 0.020, foot_min_y - 0.005)
                 boxes[n] = _clamp_cont_box(b, y2=ny2)
         actual_body_max = max(boxes[n].y2 for n in body_present)
         for n in footer_present:
+            if n in pinned_slots:
+                continue
             b = boxes[n]
             if b.y1 < actual_body_max + 0.005:
                 ny1 = min(0.975, actual_body_max + 0.005)
@@ -500,16 +579,18 @@ def project_continuation_blueprint(bp: ContinuationPageBlueprint) -> Continuatio
     # 3. Iteratively resolve any residual pairwise overlaps across all 14 continuation slots.
     names = list(CONT_SLOT_NAMES)
     for _ in range(12):
-        if compute_cont_slot_overlap_area(boxes) <= 1e-6:
+        if _active_cont_overlap_area(boxes, pinned_slots) <= 1e-6:
             break
         for i in range(len(names)):
             if not boxes[names[i]].present:
                 continue
             for j in range(i + 1, len(names)):
                 if boxes[names[j]].present:
-                    _resolve_cont_pair_overlap(boxes, names[i], names[j])
-    # Final guaranteed-feasible band allocation if extreme untrained noise stacked slots at edges.
-    if compute_cont_slot_overlap_area(boxes) > 1e-6:
+                    _resolve_cont_pair_overlap(
+                        boxes, names[i], names[j], pinned_slots=pinned_slots
+                    )
+    # Final guaranteed-feasible band allocation if extreme untrained noise stacked unpinned slots.
+    if not pinned_slots and compute_cont_slot_overlap_area(boxes) > 1e-6:
         active = sorted(
             [n for n in names if boxes[n].present],
             key=lambda n: (boxes[n].cy, boxes[n].cx),
@@ -693,6 +774,7 @@ class ContinuationPageBlueprint(BaseModel):
         source_document_id: str | None = None,
         presence_threshold: float = 0.45,
         apply_projection: bool = True,
+        pinned_slots: frozenset[str] = frozenset(),
     ) -> ContinuationPageBlueprint:
         """Decode a 162-D vector from `ContinuationPageDiTFlow` and project to valid geometry."""
         v = np.asarray(vec, dtype=np.float32).reshape(-1)
@@ -820,7 +902,11 @@ class ContinuationPageBlueprint(BaseModel):
             gutter_x=round(gutter_x, 4),
             visual_cell_count=0,
         )
-        return project_continuation_blueprint(bp) if apply_projection else bp
+        return (
+            project_continuation_blueprint(bp, pinned_slots=pinned_slots)
+            if apply_projection
+            else bp
+        )
 
 
 class PageSequencePrior:

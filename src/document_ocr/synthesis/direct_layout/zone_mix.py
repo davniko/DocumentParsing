@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import copy
 import re
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -35,7 +36,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from document_ocr.hashing import canonical_json_bytes
-from document_ocr.label_schemas.bill_of_lading_r33 import BillOfLadingR33DirectTarget
+from document_ocr.label_schemas.bill_of_lading_r34 import BillOfLadingR34DirectTarget
 from document_ocr.spatial_inputs.paddle import (
     PaddlePage,
     PaddleRegion,
@@ -55,10 +56,19 @@ from document_ocr.synthesis.direct_layout.ocr_noise import (
     apply_paddle_ocr_box_noise,
 )
 from document_ocr.synthesis.paddle_reflow import rectangle_order
+from document_ocr.synthesis.r34_fields import (
+    freight_arrangement_survived,
+    reconcile_surviving_number_of_originals,
+    reconcile_surviving_service_mode,
+)
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[4]
 _ALNUM_RE = re.compile(r"[^a-z0-9]")
 
+_MOVEMENT_TYPE_CAP_RE = re.compile(
+    r"\bTYPE\s+OF\s+MOVEMENT\b|\bIF\s+MIXED,\s*USE\s+DESCRIPTION\b",
+    re.I,
+)
 _CARGO_BANNER_RE = re.compile(
     r"(?:PARTICULARS\s+(?:FURNISHED|DECLARED)\s+BY|"
     r"MARKS\s*(?:&|AND)\s*NO|"
@@ -68,6 +78,21 @@ _CARGO_BANNER_RE = re.compile(
     r"CONTAINER\s+NO\.?\s*(?:AND|&|/)\s*SEAL|"
     r"SAID\s+TO\s+CONTAIN|"
     r"\b\d+\s+CONTAINERS?\s+SAID\s+TO\s+CONTAIN|"
+    r"\bSHIPPED\s+ON\s+BOARD\b)",
+    re.I,
+)
+# Upper-residue banner guard excludes bare legal boilerplate "SAID TO CONTAIN" (which carriers
+# such as MSC print in their top-right receipt clause at y ~ 0.11 alongside vessel IMO numbers)
+# while still failing closed on quantified cargo lines (e.g. "1 CONTAINER SAID TO CONTAIN") and
+# every cargo-table header banner.
+_UPPER_RESIDUE_BANNER_RE = re.compile(
+    r"(?:PARTICULARS\s+(?:FURNISHED|DECLARED)\s+BY|"
+    r"MARKS\s*(?:&|AND)\s*NO|"
+    r"DESCRIPTION\s+OF\s+(?:GOODS|PACKAGES)|"
+    r"KIND\s+OF\s+PACKAGES|"
+    r"NO\.?\s*(?:&|AND)?\s*KIND\s+OF\s+PKGS?|"
+    r"CONTAINER\s+NO\.?\s*(?:AND|&|/)\s*SEAL|"
+    r"\b\d+\s*(?:X\s*\d+|CONTAINERS?|PACKAGES?|CARTONS?|PALLETS?)\b[^.\n]{0,30}SAID\s+TO\s+CONTAIN|"
     r"\bSHIPPED\s+ON\s+BOARD\b)",
     re.I,
 )
@@ -211,15 +236,22 @@ def has_duplicate_cargo_header(page0: PaddlePage) -> bool:
 
 
 def has_rider_bl_conflict(pages: tuple[PaddlePage, ...], host_bl: str) -> bool:
-    """Return True if any rider page (`pages[1:]`) prints a stale `B/L:` mismatching `host_bl`."""
-    if not host_bl or len(pages) < 2:
+    """Return True if any rider page (`pages[1:]`) prints a stale B/L mismatching `host_bl`.
+
+    Fails closed both when a rider prints a different B/L number AND when `host_bl` is empty
+    while a rider page still carries a labeled Donor B/L number.
+    """
+    if len(pages) < 2:
         return False
     host_norm = _norm_alnum(host_bl)
     for rp in pages[1:]:
         for r in rp.regions:
-            m_bl = _STALE_BL_LABEL_RE.search(r.text)
-            if m_bl and _norm_alnum(m_bl.group(1)) != host_norm:
-                return True
+            for m_bl in _STALE_BL_LABEL_RE.finditer(r.text):
+                found = m_bl.group(1)
+                if _ISO_OR_DMY_DATE_RE.fullmatch(found):
+                    continue
+                if not host_norm or _norm_alnum(found) != host_norm:
+                    return True
     return False
 
 
@@ -261,14 +293,33 @@ _NON_NEG_FOOTER_RE = re.compile(
     re.I,
 )
 _EXPLICIT_NEG_FOOTER_RE = re.compile(r"(?<!NON[- ])(?<!NOT\s)\bNEGOTIABLE\s+BILL\b", re.I)
-_STALE_BL_LABEL_RE = re.compile(r"\bB/L\s*(?:NO\.?|#|:)\s*([A-Z0-9][A-Z0-9-]{4,})\b", re.I)
+_STALE_BL_LABEL_RE = re.compile(
+    r"\b(?:B/L|BL|BILL\s+OF\s+LADING|WAYBILL)[\s\-]*(?:NO\.?|NUMBER|#)?\s*[:.]?\s*"
+    r"((?=[A-Z0-9\-]*\d)[A-Z0-9][A-Z0-9\-]{4,})\b",
+    re.I,
+)
+_ISO_OR_DMY_DATE_RE = re.compile(r"(?:\d{4}-\d{2}-\d{2}|\d{1,2}-\d{1,2}-\d{2,4})")
 _EXPORTER_COUNTRY_CODE_RE = re.compile(
     r"((?:(?:FOREI\s*GN\s+)?EXPORTER|SHIPPER)\s+COUNTRY\s+CODE\s*:?\s*|COUNTRY\s+CODE\s*:\s*)([A-Z]{2,3})\b",
     re.I,
 )
 _EXPORTER_COUNTRY_NAME_RE = re.compile(
-    r"((?:(?:FOREI\s*GN\s+)?EXPORTER(?:\s+REGISTRATION)?|SHIPPER)\s+COUNTRY\s*:?\s*)"
+    r"((?:(?:FOREI\s*GN\s+)?EXPORTER(?:\s+REGISTRATION)?|SHIPPER)\s+COU(?:NTRY|[A-Z]{1,4})(?:\s*:\s*|\s+))"
     r"([A-Z][A-Z .'\-&(),]{1,45})$",
+    re.I,
+)
+_EXPORTER_COUNTRY_LABEL_ONLY_RE = re.compile(
+    r"^(?:(?:FOREI\s*GN\s+)?EXPORTER(?:\s+REGISTRATION)?|SHIPPER)\s+COU(?:NTRY|[A-Z]{0,5})\s*:?\s*$",
+    re.I,
+)
+_WAYBILL_BANNER_RE = re.compile(
+    r"\b(?:SEA\s*WAYBILL|SEAWAY\s*BILL|EXPRESS\s+(?:BILL\s+OF\s+LADING|RELEASE|WAYBILL)|"
+    r"NON[-\s]*NEGOTIABLE\s+(?:SEA\s*)?WAYBILL)\b",
+    re.I,
+)
+_UPPER_ORIG_BOX_RE = re.compile(
+    r"(?:NO\.?\s*OF\s*ORIGINAL|NUMBER\s+OF\s+ORIGINAL|ORIGINAL\s+SEA\s*WAYBILL|"
+    r"\b0\s*\(\s*ZERO\s*\)|\bZERO\s*\(\s*0\s*\)|\b1\s+OF\s+THREE\b|\b3\s*/\s*THREE\b)",
     re.I,
 )
 _CONSIGNEE_VAT_COUNTRY_RE = re.compile(
@@ -333,7 +384,7 @@ class ZoneMixConfig(BaseModel):
 
     seed: int = 3411
     min_seam_y_frac: float = Field(default=0.26, ge=0.15, le=0.55)
-    max_seam_y_frac: float = Field(default=0.52, ge=0.25, le=0.70)
+    max_seam_y_frac: float = Field(default=0.60, ge=0.25, le=0.70)
     seam_gap_frac: float = Field(default=0.012, ge=0.002, le=0.05)
     min_y_scale_lower: float = Field(default=0.94, ge=0.75, le=1.0)
     min_font_height_ratio: float = Field(default=0.78, ge=0.5, le=1.0)
@@ -417,6 +468,8 @@ def _locate_semantic_boundaries(rec: dict[str, Any]) -> tuple[float | None, floa
         y1 = float(reg["box"][1]) / ph
         if y1 < 0.24 or y1 > 0.65:
             continue
+        if _MOVEMENT_TYPE_CAP_RE.search(txt):
+            continue
         na = _norm_alnum(txt)
         if _CARGO_BANNER_RE.search(txt) or any(nd in na for nd in cargo_needles):
             cargo_start_y = y1 if cargo_start_y is None else min(cargo_start_y, y1)
@@ -435,18 +488,34 @@ def _locate_semantic_boundaries(rec: dict[str, Any]) -> tuple[float | None, floa
                 cargo_start_y = min(cargo_start_y, y1)
 
     # Second pass: verify all primary upper-half party/route/vessel lines sit ABOVE cargo_start_y.
+    # Needles already grounded above `cargo_start_y` may legitimately repeat inside the cargo body
+    # (e.g., Yang Ming's `LOADED ON M/V` stamp or Hapag-Lloyd's `PORT SAID FREE ZONE` cargo line,
+    # both handled by `_rewrite_stale_literals`); only an ungrounded needle below `cargo_start_y`
+    # pushes `upper_end_y` past the seam.
+    upper_seen_above: set[str] = set()
     upper_end_y: float | None = None
     for reg in p0.get("regions") or []:
         txt = str(reg.get("text", ""))
         y1 = float(reg["box"][1]) / ph
         y2 = float(reg["box"][3]) / ph
-        if y1 >= 0.54:
-            continue  # Ignore footer repeats (placeOfIssue, freight payable at, etc.).
+        if y1 >= cargo_start_y - 0.002:
+            continue
         na = _norm_alnum(txt)
-        if any(nd in na for nd in upper_needles):
-            # Ignore vessel/port inside an inline SHIPPED ON BOARD line at/below cargo start.
-            if y1 >= cargo_start_y - 0.002 and _CARGO_BANNER_RE.search(txt):
-                continue
+        matched = [nd for nd in upper_needles if nd in na]
+        if matched:
+            upper_seen_above.update(matched)
+            upper_end_y = y2 if upper_end_y is None else max(upper_end_y, y2)
+
+    for reg in p0.get("regions") or []:
+        txt = str(reg.get("text", ""))
+        y1 = float(reg["box"][1]) / ph
+        y2 = float(reg["box"][3]) / ph
+        if y1 < cargo_start_y - 0.002 or y1 >= 0.54:
+            continue
+        if _CARGO_BANNER_RE.search(txt):
+            continue
+        na = _norm_alnum(txt)
+        if any(nd in na and nd not in upper_seen_above for nd in upper_needles):
             upper_end_y = y2 if upper_end_y is None else max(upper_end_y, y2)
 
     return upper_end_y, cargo_start_y
@@ -519,6 +588,63 @@ def _check_party_side(rec: dict[str, Any], role: str, seam_y: float) -> str:
     return "ambiguous"
 
 
+_PARTY_WORD_RE = re.compile(r"[A-Za-z0-9]{3,}")
+
+
+def has_amputated_party_details(
+    kept_text: str,
+    full_donor_text: str,
+    parties: Mapping[str, Any] | None,
+    roles: Sequence[str],
+) -> bool:
+    """Fail-closed check: return True if slicing a donor dropped owned address/contact details.
+
+    Catches seam or Page-1 overflows (e.g., Maersk ``+`` continuation addresses, CMA CGM
+    ``EMAIL:***`` cargo-body email lists, or Page-1 notify/delivery-agent phone numbers) where
+    the leaf was grounded in the source donor's full OCR text but vanished from the kept slice.
+    """
+    if not isinstance(parties, Mapping) or not roles:
+        return False
+
+    kept_lower = kept_text.lower()
+    full_lower = full_donor_text.lower()
+    kept_alnum = _norm_alnum(kept_text)
+    full_alnum = _norm_alnum(full_donor_text)
+
+    for role in roles:
+        raw_val = parties.get(role)
+        if raw_val is None:
+            continue
+        party_items: Sequence[Any] = (
+            raw_val if isinstance(raw_val, (list, tuple)) else (raw_val,)
+        )
+        for item in party_items:
+            if not isinstance(item, Mapping):
+                continue
+            addr = item.get("addressLine")
+            if isinstance(addr, str) and addr.strip():
+                for word in set(_PARTY_WORD_RE.findall(addr)):
+                    w_low = word.lower()
+                    if w_low in full_lower and w_low not in kept_lower:
+                        return True
+            cd = item.get("contactDetails")
+            if isinstance(cd, Mapping):
+                for list_key in ("emailAddresses", "phoneNumbers", "websiteUrls"):
+                    for val in cd.get(list_key) or ():
+                        if not isinstance(val, str):
+                            continue
+                        na = _norm_alnum(val)
+                        if len(na) >= 4 and na in full_alnum and na not in kept_alnum:
+                            return True
+                contact_name = cd.get("contactName")
+                if isinstance(contact_name, str) and contact_name.strip():
+                    for word in set(_PARTY_WORD_RE.findall(contact_name)):
+                        w_low = word.lower()
+                        if w_low in full_lower and w_low not in kept_lower:
+                            return True
+    return False
+
+
 def _upper_has_stale_cargo_residue(
     upper_regs: list[PaddleRegion],
     target_a: dict[str, Any],
@@ -526,7 +652,7 @@ def _upper_has_stale_cargo_residue(
     """Fail-closed: zero containers, goods, weights, or cargo banners may remain in Upper A."""
 
     joined = " ".join(r.text for r in upper_regs)
-    if _CARGO_BANNER_RE.search(joined):
+    if _UPPER_RESIDUE_BANNER_RE.search(joined):
         return True
     na_joined = _norm_alnum(joined)
     for ctr in target_a.get("containerInformation") or []:
@@ -547,56 +673,255 @@ def _upper_has_stale_cargo_residue(
     return False
 
 
+def _compile_port_rewrite(
+    donor_port: str | None,
+    host_port: str | None,
+    protected_norms: tuple[str, ...],
+) -> tuple[str, str, re.Pattern[str], re.Pattern[str]] | None:
+    """Compile `(donor_clean, host_clean, dup_pat, single_pat)` for safe port rewriting."""
+    if not donor_port or not host_port:
+        return None
+    old_clean = donor_port.strip()
+    new_clean = host_port.strip()
+    old_norm = _norm_alnum(old_clean)
+    if len(old_clean) < 4 or not new_clean or old_norm == _norm_alnum(new_clean):
+        return None
+    if any(old_norm in pn for pn in protected_norms):
+        return None
+    esc = re.escape(old_clean)
+    dup_pat = re.compile(rf"(?<![A-Za-z0-9])(?:{esc}\s*){{2}}(?![A-Za-z0-9])", re.I)
+    single_pat = re.compile(rf"(?<![A-Za-z0-9]){esc}(?![A-Za-z0-9])", re.I)
+    return old_clean, new_clean, dup_pat, single_pat
+
+
+def _collapse_split_box_literals(
+    regions: list[PaddleRegion],
+    *,
+    page_w: float,
+    page_h: float,
+    split_targets: list[tuple[str, str, bool]],
+) -> list[PaddleRegion]:
+    """Rewrite spatially adjacent 2-box split literals (e.g. `MKKQ` + `060066693043`, `HONG` + `KONG`).
+
+    Each entry in `split_targets` is `(donor_norm, replacement_text, keep_second)`:
+    - `keep_second=True` (split B/L): replaces the second box with `replacement_text` and drops
+      the stale prefix box.
+    - `keep_second=False` (split multi-word port): replaces the first box with `replacement_text`
+      (matching case) and drops the second half box.
+    """
+    if not split_targets or len(regions) < 2:
+        return regions
+
+    order = sorted(range(len(regions)), key=lambda idx: (regions[idx].box[1], regions[idx].box[0]))
+    norms = [_norm_alnum(r.text) for r in regions]
+    drop_indices: set[int] = set()
+    updated_text: dict[int, tuple[str, int]] = {}  # idx -> (new_text, orig_combined_len)
+
+    max_dy = 0.045 * page_h
+    max_col_dx = 0.14 * page_w
+    max_row_dy = 0.015 * page_h
+    max_row_dx = 0.08 * page_w
+
+    for pos_a, i in enumerate(order):
+        if i in drop_indices or len(norms[i]) < 2:
+            continue
+        ri = regions[i]
+        for pos_b in range(pos_a + 1, len(order)):
+            j = order[pos_b]
+            if j in drop_indices or len(norms[j]) < 2:
+                continue
+            rj = regions[j]
+            dy = rj.box[1] - ri.box[1]
+            if dy > max_dy:
+                break
+            vert_adj = 0.0 <= dy <= max_dy and abs(rj.box[0] - ri.box[0]) <= max_col_dx
+            horiz_adj = (
+                abs(dy) <= max_row_dy
+                and 0.0 <= (rj.box[0] - ri.box[2]) <= max_row_dx
+            )
+            if not (vert_adj or horiz_adj):
+                continue
+            combined = norms[i] + norms[j]
+            matched = False
+            for donor_norm, repl_text, keep_second in split_targets:
+                if combined == donor_norm and norms[i] != donor_norm and norms[j] != donor_norm:
+                    if keep_second:
+                        updated_text[j] = (repl_text, len(ri.text.strip()) + len(rj.text.strip()))
+                        drop_indices.add(i)
+                    else:
+                        final_txt = (
+                            repl_text.upper()
+                            if (ri.text.isupper() and rj.text.isupper())
+                            else repl_text
+                        )
+                        updated_text[i] = (final_txt, len(ri.text.strip()) + len(rj.text.strip()))
+                        drop_indices.add(j)
+                    matched = True
+                    break
+            if matched:
+                break
+
+    if not drop_indices and not updated_text:
+        return regions
+
+    out: list[PaddleRegion] = []
+    for idx, reg in enumerate(regions):
+        if idx in drop_indices:
+            continue
+        if idx in updated_text:
+            new_txt, orig_len = updated_text[idx]
+            old_w = max(reg.box[2] - reg.box[0], 2.0)
+            ratio = max(0.55, min(1.65, len(new_txt.strip()) / max(len(reg.text.strip()), 1)))
+            if orig_len > 0 and len(new_txt.strip()) > len(reg.text.strip()):
+                ratio = max(0.60, min(1.50, len(new_txt.strip()) / max(len(reg.text.strip()), 1)))
+            new_x2 = round(min(page_w, max(reg.box[0] + 2.0, reg.box[0] + old_w * ratio)), 3)
+            out.append(PaddleRegion(reg.index, new_txt, (reg.box[0], reg.box[1], new_x2, reg.box[3])))
+        else:
+            out.append(reg)
+    return out
+
+
 def _rewrite_stale_literals(
     pages: list[PaddlePage],
     *,
     replacements: list[tuple[str, str]],
     host_bl: str | None = None,
+    donor_bl: str | None = None,
     host_shipper_country: str | None = None,
     host_shipper_iso2: str | None = None,
     host_consignee_country: str | None = None,
     host_consignee_iso2: str | None = None,
     donor_pol: str | None = None,
     host_pol: str | None = None,
+    donor_pod: str | None = None,
+    host_pod: str | None = None,
+    donor_place_of_delivery: str | None = None,
+    host_place_of_delivery: str | None = None,
     lower_place_of_issue: str | None = None,
+    protected_literals: Sequence[str] = (),
 ) -> list[PaddlePage]:
-    """Rewrite Donor B B/L, vessel, voyage, exporter/consignee countries, and COB POL to Host A."""
+    """Rewrite Donor B/C B/L, vessel, voyage, exporter/consignee countries, and ports to Host A."""
 
     active: list[tuple[re.Pattern[str], str]] = []
     for old, new in replacements:
-        if old and new and old.lower() != new.lower() and len(old) >= 5:
-            active.append((re.compile(re.escape(old), re.I), new))
-            old_compact = _norm_alnum(old)
-            if len(old_compact) >= 6 and old_compact != old.lower():
-                active.append((re.compile(re.escape(old_compact), re.I), new))
-
-    # Optional Donor-B POL rewrite (for COB stamps) when safely distinct from placeOfIssue.
-    pol_pat: re.Pattern[str] | None = None
-    if (
-        donor_pol
-        and host_pol
-        and len(donor_pol.strip()) >= 4
-        and _norm_alnum(donor_pol) != _norm_alnum(host_pol)
-        and (
-            not lower_place_of_issue
-            or _norm_alnum(donor_pol) not in _norm_alnum(lower_place_of_issue)
+        if not old or not new or old.lower() == new.lower():
+            continue
+        old_s = old.strip()
+        is_short_alnum_voyage = (
+            len(old_s) == 4
+            and any(ch.isdigit() for ch in old_s)
+            and any(ch.isalpha() for ch in old_s)
         )
-    ):
-        pol_pat = re.compile(rf"\b{re.escape(donor_pol.strip())}\b", re.I)
+        if len(old_s) < 5 and not is_short_alnum_voyage:
+            continue
+        # Enforce alphanumeric token boundaries so a numeric B/L or Booking ID never
+        # corrupts a longer Egypt ACID, VAT, or registration number substring.
+        active.append(
+            (re.compile(rf"(?<![A-Za-z0-9]){re.escape(old_s)}(?![A-Za-z0-9])", re.I), new)
+        )
+        old_compact = _norm_alnum(old_s)
+        if len(old_compact) >= 6 and old_compact != old_s.lower():
+            active.append(
+                (
+                    re.compile(
+                        rf"(?<![A-Za-z0-9]){re.escape(old_compact)}(?![A-Za-z0-9])", re.I
+                    ),
+                    new,
+                )
+            )
+        # Multi-word vessel names (e.g. `Bahri Jeddah` glued as `81612VBahri Jeddah`) cannot
+        # accidentally substring-match ACID/VAT/English words, so allow voyage-glued prefixes.
+        words = [w for w in old_s.split() if len(w) >= 3]
+        if len(old_s) >= 8 and len(words) >= 2:
+            active.append((re.compile(rf"(?:(?<![A-Za-z0-9])|(?<=\d[A-Z])|(?<=M/V)){re.escape(old_s)}(?![A-Za-z0-9])", re.I), new))
+
+    protected_norms = tuple(
+        n
+        for raw in (lower_place_of_issue, *protected_literals)
+        if raw and len(n := _norm_alnum(str(raw))) >= 4
+    )
+    rider_protected_norms = tuple(
+        n for raw in protected_literals if raw and len(n := _norm_alnum(str(raw))) >= 4
+    )
+    pol_rw = _compile_port_rewrite(donor_pol, host_pol, protected_norms)
+    rider_pol_rw = _compile_port_rewrite(donor_pol, host_pol, rider_protected_norms)
+    rider_pod_rw = _compile_port_rewrite(donor_pod, host_pod, rider_protected_norms)
+    del_target = host_place_of_delivery or host_pod
+    rider_del_rw = _compile_port_rewrite(
+        donor_place_of_delivery, del_target, rider_protected_norms
+    )
+    rider_port_rws = [rw for rw in (rider_pol_rw, rider_pod_rw, rider_del_rw) if rw is not None]
+
+    # Split-box targets: B/L (all lower + rider pages) and multi-word ports (rider pages only).
+    bl_split_targets: list[tuple[str, str, bool]] = []
+    eff_donor_bl = donor_bl if donor_bl is not None else (replacements[0][0] if replacements else "")
+    donor_bl_norm = _norm_alnum(eff_donor_bl)
+    if host_bl and len(donor_bl_norm) >= 8 and donor_bl_norm != _norm_alnum(host_bl):
+        bl_split_targets.append((donor_bl_norm, host_bl, True))
+
+    rider_port_splits: list[tuple[str, str, bool]] = []
+    for old_clean, new_clean, _, _ in rider_port_rws:
+        if " " in old_clean and len(_norm_alnum(old_clean)) >= 6:
+            rider_port_splits.append((_norm_alnum(old_clean), new_clean, False))
 
     out: list[PaddlePage] = []
     for p in pages:
-        has_cob = any(_CLEAN_ON_BOARD_RE.search(r.text) for r in p.regions)
+        split_targets = bl_split_targets + (rider_port_splits if p.index >= 1 else [])
+        page_regs = _collapse_split_box_literals(
+            list(p.regions),
+            page_w=float(p.width),
+            page_h=float(p.height),
+            split_targets=split_targets,
+        )
+        has_cob = any(_CLEAN_ON_BOARD_RE.search(r.text) for r in page_regs)
+        is_rider = p.index >= 1
+        # Identify value boxes directly below standalone "Foreign Exporter Country:" label boxes
+        # (2-box split layout where OCR put the country name on the next line).
+        split_exp_country_indices: set[int] = set()
+        if host_shipper_country and host_shipper_iso2:
+            pw_f, ph_f = float(p.width), float(p.height)
+            for idx_lbl, lbl_r in enumerate(page_regs):
+                if not _EXPORTER_COUNTRY_LABEL_ONLY_RE.match(lbl_r.text.strip()):
+                    continue
+                lx1, _ly1, _, ly2 = lbl_r.box
+                best_j: int | None = None
+                best_dy = 1e9
+                for idx_val, val_r in enumerate(page_regs):
+                    if idx_val == idx_lbl:
+                        continue
+                    vx1, vy1, _, _ = val_r.box
+                    dy = vy1 - ly2
+                    if -0.004 * ph_f <= dy <= 0.032 * ph_f and abs(vx1 - lx1) <= 0.08 * pw_f:
+                        val_txt = val_r.text.strip()
+                        if (
+                            2 <= len(val_txt) <= 35
+                            and re.fullmatch(r"[A-Za-z][A-Za-z .'\-&(),]*", val_txt)
+                            and val_txt.upper() not in ("NOT SPECIFIED", "N/A", "NONE", "UNKNOWN")
+                            and dy < best_dy
+                        ):
+                            best_dy = dy
+                            best_j = idx_val
+                if best_j is not None:
+                    split_exp_country_indices.add(best_j)
+
         new_regs = []
-        for r in p.regions:
+        for idx_r, r in enumerate(page_regs):
             txt = r.text
+            if idx_r in split_exp_country_indices and host_shipper_country and host_shipper_iso2:
+                val_s = txt.strip()
+                if re.fullmatch(r"[A-Z]{2,3}", val_s):
+                    txt = host_shipper_iso2
+                else:
+                    txt = host_shipper_country.upper() if val_s.isupper() else host_shipper_country
             for pat, repl in active:
                 txt = pat.sub(repl, txt)
             if host_bl:
 
                 def _sub_bl(m: re.Match[str]) -> str:
                     found = m.group(1)
-                    if _norm_alnum(found) == _norm_alnum(host_bl):
+                    if _ISO_OR_DMY_DATE_RE.fullmatch(found) or _norm_alnum(found) == _norm_alnum(
+                        host_bl
+                    ):
                         return m.group(0)
                     return m.group(0)[: m.start(1) - m.start(0)] + host_bl
 
@@ -631,20 +956,40 @@ def _rewrite_stale_literals(
                     return f"{m.group(1)}{repl_name}{m.group(3)}{host_consignee_iso2}"
 
                 txt = _CONSIGNEE_VAT_COUNTRY_RE.sub(_sub_cons_vat_country, txt)
-            if (
-                pol_pat is not None
+            if is_rider and rider_port_rws:
+                txt_norm = _norm_alnum(txt)
+                if "issue" not in txt_norm and not any(pn in txt_norm for pn in rider_protected_norms):
+                    for old_port, new_port, dup_pat, single_pat in rider_port_rws:
+                        if len(txt.strip()) <= max(len(old_port) + 120, 260):
+                            repl_port = new_port.upper() if txt.isupper() else new_port
+                            txt = dup_pat.sub(repl_port, txt)
+                            txt = single_pat.sub(repl_port, txt)
+            elif (
+                pol_rw is not None
                 and has_cob
-                and host_pol
-                and len(txt.strip()) <= max(len(donor_pol or "") + 16, 36)
+                and len(txt.strip()) <= max(len(pol_rw[0]) + 16, 36)
             ):
-                repl_pol = host_pol.upper() if txt.isupper() else host_pol
-                txt = pol_pat.sub(repl_pol, txt)
+                repl_pol = pol_rw[1].upper() if txt.isupper() else pol_rw[1]
+                txt = pol_rw[2].sub(repl_pol, txt)
+                txt = pol_rw[3].sub(repl_pol, txt)
             box = r.box
             if txt != r.text and len(r.text.strip()) >= 4 and len(txt.strip()) >= 3:
-                # Adjust x2 proportionally on rewritten literals so box width stays faithful.
+                # Adjust x2 proportionally on rewritten literals while respecting same-row neighbors.
                 old_w = max(box[2] - box[0], 2.0)
                 ratio = max(0.35, min(1.35, len(txt.strip()) / len(r.text.strip())))
-                new_x2 = round(min(float(p.width), max(box[0] + 2.0, box[0] + old_w * ratio)), 3)
+                max_x2 = float(p.width)
+                for other in p.regions:
+                    if other.index == r.index:
+                        continue
+                    ob = other.box
+                    # Same visual row (vertical overlap > 30% of shorter box) strictly to the right.
+                    v_ov = min(box[3], ob[3]) - max(box[1], ob[1])
+                    min_h = max(1.0, min(box[3] - box[1], ob[3] - ob[1]))
+                    if v_ov > 0.30 * min_h and ob[0] >= box[2] - 2.0:
+                        max_x2 = min(max_x2, ob[0] - 2.0)
+                desired_x2 = box[0] + old_w * ratio
+                capped_x2 = min(max_x2, desired_x2) if max_x2 > box[0] + 4.0 else min(float(p.width), desired_x2)
+                new_x2 = round(max(box[0] + 2.0, capped_x2), 3)
                 box = (box[0], box[1], new_x2, box[3])
             new_regs.append(PaddleRegion(r.index, txt, box))
         out.append(PaddlePage(p.index, p.width, p.height, tuple(new_regs)))
@@ -762,53 +1107,6 @@ def generate_zone_mix_sample(
     if "documentPatch" in t_b:
         t_b = t_b["documentPatch"]
 
-    combined_target: dict[str, Any] = {}
-    for k in (
-        "billOfLadingNumber",
-        "originalBillOfLadingNumber",
-        "masterBillOfLadingNumber",
-        "negotiability",
-        "parties",
-        "route",
-        "transport",
-    ):
-        if k in t_a:
-            combined_target[k] = copy.deepcopy(t_a[k])
-
-    parties_out = combined_target.setdefault("parties", {})
-    if da_a == "lower":
-        parties_out.pop("deliveryAgent", None)
-    if da_b == "lower" and isinstance((t_b.get("parties") or {}).get("deliveryAgent"), dict):
-        parties_out["deliveryAgent"] = copy.deepcopy(t_b["parties"]["deliveryAgent"])
-    if fa_a == "lower":
-        parties_out.pop("forwardingAgent", None)
-    if fa_b == "lower" and isinstance((t_b.get("parties") or {}).get("forwardingAgent"), dict):
-        parties_out["forwardingAgent"] = copy.deepcopy(t_b["parties"]["forwardingAgent"])
-
-    for k in (
-        "containerInformation",
-        "goodsItemDetails",
-        "freight",
-        "issueDate",
-        "shippedOnBoardDate",
-        "placeOfIssue",
-        "declaredTotals",
-        "totalNumberOfPackages",
-        "totalGrossWeight",
-        "totalNetWeight",
-        "totalVolume",
-    ):
-        if k in t_b:
-            combined_target[k] = copy.deepcopy(t_b[k])
-
-    try:
-        validated = BillOfLadingR33DirectTarget.model_validate_json(
-            canonical_json_bytes(combined_target), strict=True
-        )
-        canonical_target = validated.canonical_target()
-    except Exception:
-        return None
-
     pages_a = pages_from_record(upper_donor)
     pages_b = pages_from_record(lower_donor)
     pw_a, ph_a = float(pages_a[0].width), float(pages_a[0].height)
@@ -853,6 +1151,26 @@ def generate_zone_mix_sample(
         return None
 
     # Guard 4: Non-vessel carrier-brand coherence (exclude vesselName from brand detection!).
+    kept_a_lines = "\n".join(r.text for r in upper_regs)
+    kept_b_lines = "\n".join(
+        [*(r.text for r in lower_regs_raw), *(r.text for p in pages_b[1:] for r in p.regions)]
+    )
+    full_a_text = str(upper_donor.get("joinedRawText") or serialize(pages_a, geometry="none"))
+    full_b_text = str(lower_donor.get("joinedRawText") or serialize(pages_b, geometry="none"))
+    roles_a: list[str] = ["shipper", "consignee", "notifyParties"]
+    roles_b: list[str] = []
+    if da_a == "upper":
+        roles_a.append("deliveryAgent")
+    elif da_b == "lower":
+        roles_b.append("deliveryAgent")
+    if fa_a == "upper":
+        roles_a.append("forwardingAgent")
+    elif fa_b == "lower":
+        roles_b.append("forwardingAgent")
+    if has_amputated_party_details(kept_a_lines, full_a_text, t_a.get("parties"), roles_a):
+        return None
+    if has_amputated_party_details(kept_b_lines, full_b_text, t_b.get("parties"), roles_b):
+        return None
     upper_text_blob = " ".join(r.text for r in upper_regs)
     if _upper_freight_conflict(upper_text_blob, t_b):
         return None
@@ -861,6 +1179,89 @@ def generate_zone_mix_sample(
         + " "
         + " ".join(r.text for p in pages_b[1:] for r in p.regions)
     )
+
+    combined_target: dict[str, Any] = {}
+    for k in (
+        "billOfLadingNumber",
+        "originalBillOfLadingNumber",
+        "masterBillOfLadingNumber",
+        "bookingNumber",
+        "negotiability",
+        "parties",
+        "route",
+        "transport",
+    ):
+        if k in t_a:
+            combined_target[k] = copy.deepcopy(t_a[k])
+
+    ok_svc, merged_svc = reconcile_surviving_service_mode(
+        [
+            (t_a.get("serviceMode"), kept_a_lines, full_a_text),
+            (t_b.get("serviceMode"), kept_b_lines, full_b_text),
+        ]
+    )
+    if not ok_svc:
+        return None
+    if merged_svc is not None:
+        combined_target["serviceMode"] = merged_svc
+
+    parties_out = combined_target.setdefault("parties", {})
+    if da_a == "lower":
+        parties_out.pop("deliveryAgent", None)
+    if da_b == "lower" and isinstance((t_b.get("parties") or {}).get("deliveryAgent"), dict):
+        parties_out["deliveryAgent"] = copy.deepcopy(t_b["parties"]["deliveryAgent"])
+    if fa_a == "lower":
+        parties_out.pop("forwardingAgent", None)
+    if fa_b == "lower" and isinstance((t_b.get("parties") or {}).get("forwardingAgent"), dict):
+        parties_out["forwardingAgent"] = copy.deepcopy(t_b["parties"]["forwardingAgent"])
+
+    if not freight_arrangement_survived(
+        t_b.get("freight"), kept_text=kept_b_lines, full_text=full_b_text
+    ):
+        return None
+    for k in (
+        "containerInformation",
+        "goodsItemDetails",
+        "freight",
+        "issueDate",
+        "shippedOnBoardDate",
+        "placeOfIssue",
+        "declaredTotals",
+        "totalNumberOfPackages",
+        "totalGrossWeight",
+        "totalNetWeight",
+        "totalVolume",
+    ):
+        if k in t_b:
+            combined_target[k] = copy.deepcopy(t_b[k])
+
+    ok_orig, resolved_orig = reconcile_surviving_number_of_originals(
+        [
+            (t_a.get("numberOfOriginals"), kept_a_lines, full_a_text),
+            (t_b.get("numberOfOriginals"), kept_b_lines, full_b_text),
+        ],
+        negotiability=combined_target.get("negotiability"),
+        header_text=kept_a_lines,
+    )
+    if not ok_orig:
+        return None
+    if resolved_orig is not None:
+        combined_target["numberOfOriginals"] = resolved_orig
+
+    if (
+        isinstance(combined_target.get("serviceMode"), dict)
+        and combined_target["serviceMode"].get("loadMode") == "BREAKBULK"
+        and combined_target.get("containerInformation")
+    ):
+        return None
+
+    try:
+        validated = BillOfLadingR34DirectTarget.model_validate_json(
+            canonical_json_bytes(combined_target), strict=True
+        )
+        canonical_target = validated.canonical_target()
+    except Exception:
+        return None
     vessel_a = str((t_a.get("transport") or {}).get("vesselName") or "")
     vessel_b = str((t_b.get("transport") or {}).get("vesselName") or "")
     brands_upper = _detect_brands(upper_text_blob, exclude_vessel=vessel_a)
@@ -950,31 +1351,52 @@ def generate_zone_mix_sample(
     if _lower_has_donor_party_leak(lower_and_rider_pages, t_b.get("parties") or {}):
         return None
 
-    # Rewrite repeated Donor B B/L, vessel, voyage, exporter country, and COB POL to Host A.
+    # Rewrite repeated Donor B B/L, vessel, voyage, exporter country, and rider/COB ports to Host A.
     tr_a = t_a.get("transport") or {}
     tr_b = t_b.get("transport") or {}
+    route_a = t_a.get("route") or {}
+    route_b = t_b.get("route") or {}
     host_bl = str(t_a.get("billOfLadingNumber") or "")
-    pol_a = str(((t_a.get("route") or {}).get("portOfLoading") or {}).get("name") or "")
-    pol_b = str(((t_b.get("route") or {}).get("portOfLoading") or {}).get("name") or "")
+    donor_bl = str(t_b.get("billOfLadingNumber") or "")
+    pol_a = str((route_a.get("portOfLoading") or {}).get("name") or "")
+    pol_b = str((route_b.get("portOfLoading") or {}).get("name") or "")
+    pod_a = str((route_a.get("portOfDischarge") or {}).get("name") or "")
+    pod_b = str((route_b.get("portOfDischarge") or {}).get("name") or "")
+    del_a = str((route_a.get("placeOfDelivery") or {}).get("name") or "")
+    del_b = str((route_b.get("placeOfDelivery") or {}).get("name") or "")
     poi_b_obj = t_b.get("placeOfIssue")
     poi_b = (
         str(poi_b_obj.get("name") or "") if isinstance(poi_b_obj, dict) else str(poi_b_obj or "")
     )
+    protected_lits: list[str] = []
+    for role in ("deliveryAgent", "forwardingAgent"):
+        p_obj = (combined_target.get("parties") or {}).get(role)
+        if isinstance(p_obj, dict):
+            for fk in ("name", "addressLine"):
+                if p_obj.get(fk):
+                    protected_lits.append(str(p_obj[fk]))
     lower_and_rider_pages = _rewrite_stale_literals(
         lower_and_rider_pages,
         replacements=[
-            (str(t_b.get("billOfLadingNumber") or ""), host_bl),
+            (donor_bl, host_bl),
+            (str(t_b.get("bookingNumber") or ""), str(t_a.get("bookingNumber") or "")),
             (str(tr_b.get("vesselName") or ""), str(tr_a.get("vesselName") or "")),
             (str(tr_b.get("voyageNumber") or ""), str(tr_a.get("voyageNumber") or "")),
         ],
-        host_bl=host_bl,
+        host_bl=host_bl or None,
+        donor_bl=donor_bl or None,
         host_shipper_country=host_shipper_country,
         host_shipper_iso2=host_shipper_iso2,
         host_consignee_country=host_consignee_country,
         host_consignee_iso2=host_consignee_iso2,
         donor_pol=pol_b or None,
         host_pol=pol_a or None,
+        donor_pod=pod_b or None,
+        host_pod=pod_a or None,
+        donor_place_of_delivery=del_b or None,
+        host_place_of_delivery=del_a or None,
         lower_place_of_issue=poi_b or None,
+        protected_literals=protected_lits,
     )
 
     page0_regions = rectangle_order(list(upper_regs) + list(lower_and_rider_pages[0].regions))

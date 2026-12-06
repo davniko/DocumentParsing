@@ -58,6 +58,7 @@ train = [
   "nvidia-ml-py>=13.610.43,<14",
   "peft>=0.19.1,<0.20",
   "schedulefree==1.4.1",
+  "scipy>=1.15,<2",
   "torch>=2.13,<2.14",
 ]
 labeling = [
@@ -98,5 +99,5 @@ packages = ["document_ocr"]
 warn_unused_configs = true
 
 [[tool.mypy.overrides]]
-module = ["boto3.*", "botocore.*", "datasets.*", "mlflow.*", "peft.*", "pypdfium2.*", "pyarrow.*", "schedulefree.*"]
+module = ["boto3.*", "botocore.*", "datasets.*", "mlflow.*", "peft.*", "pypdfium2.*", "pyarrow.*", "schedulefree.*", "scipy.*"]
 ignore_missing_imports = true

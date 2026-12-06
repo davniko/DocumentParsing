@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import yaml
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(_PROJECT_ROOT))
@@ -49,6 +50,7 @@ from document_ocr.synthesis.direct_layout.macro_layout.continuation_schema impor
     compute_cont_slot_overlap_area,
 )
 from document_ocr.synthesis.direct_layout.macro_layout.flow_model import (  # noqa: E402
+    InpaintMaskConfig,
     MacroLayoutDiTConfig,
     load_macro_dit_flow_checkpoint,
     save_macro_dit_flow_checkpoint,
@@ -143,6 +145,11 @@ def _build_parser() -> argparse.ArgumentParser:
         description="Train & evaluate Two-Stage Multi-Page Layout Flow on the v4 complete dataset."
     )
     p.add_argument(
+        "--config",
+        default=None,
+        help="Optional YAML config file supplying default arguments (CLI flags override YAML).",
+    )
+    p.add_argument(
         "--dataset-dir",
         default=str(_PROJECT_ROOT / "artifacts/macro-layout-flow-v4"),
     )
@@ -156,6 +163,22 @@ def _build_parser() -> argparse.ArgumentParser:
         default="all",
     )
     p.add_argument("--device", default="cuda")
+    # Mask-conditioned inpainting mode & warm-start checkpoints
+    p.add_argument(
+        "--inpaint-mode",
+        action="store_true",
+        help="Train mask-conditioned inpainting DiT (widened slot/global input channels).",
+    )
+    p.add_argument(
+        "--warm-start-p0",
+        default=None,
+        help="Base Stage-1 Page-0 checkpoint path for zero-init warm-start inpainting.",
+    )
+    p.add_argument(
+        "--warm-start-cont",
+        default=None,
+        help="Base Stage-2b Continuation checkpoint path for zero-init warm-start inpainting.",
+    )
     # Optimizer configuration (defaults to Schedule-Free AdamW; no external cosine decay).
     p.add_argument(
         "--optimizer",
@@ -176,6 +199,7 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--sf-warmup-fraction", type=float, default=0.05)
     p.add_argument("--sf-r", type=float, default=0.0)
     p.add_argument("--sf-weight-lr-power", type=float, default=2.0)
+    p.add_argument("--val-t-grid-size", type=int, default=8)
     # Stage 1 (Page-0 21-slot DiT)
     p.add_argument("--p0-epochs", type=int, default=500)
     p.add_argument("--p0-d-model", type=int, default=192)
@@ -203,11 +227,61 @@ def _build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _parse_args_with_yaml(argv: list[str] | None) -> tuple[argparse.Namespace, dict[str, Any]]:
+    """Parse CLI args with optional YAML defaults (explicit CLI flags always win)."""
+    parser = _build_parser()
+    pre_args, _ = parser.parse_known_args(argv)
+    yaml_cfg: dict[str, Any] = {}
+    if pre_args.config:
+        cfg_path = Path(pre_args.config)
+        if not cfg_path.is_absolute():
+            cfg_path = (_PROJECT_ROOT / cfg_path).resolve()
+        if not cfg_path.exists():
+            raise FileNotFoundError(f"Flow training config not found: {cfg_path}")
+        loaded = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+        if not isinstance(loaded, dict):
+            raise ValueError(f"Flow training config must be a YAML mapping: {cfg_path}")
+        yaml_cfg = loaded
+        known_dests = {a.dest for a in parser._actions}
+        unknown_keys = sorted(set(yaml_cfg) - known_dests - {"inpaint_mask"})
+        if unknown_keys:
+            raise ValueError(f"Unknown keys in flow training config {cfg_path}: {unknown_keys}")
+        defaults = {k: v for k, v in yaml_cfg.items() if k in known_dests}
+        parser.set_defaults(**defaults)
+    return parser.parse_args(argv), yaml_cfg
+
+
+def _resolve_optional_path(raw: str | None) -> str | None:
+    if not raw:
+        return None
+    path = Path(raw)
+    if not path.is_absolute():
+        path = (_PROJECT_ROOT / path).resolve()
+    return str(path)
+
+
 def main(argv: list[str] | None = None) -> int:
-    args = _build_parser().parse_args(argv)
-    ds_dir = Path(args.dataset_dir).resolve()
-    out_dir = Path(args.out_dir).resolve()
+    args, yaml_cfg = _parse_args_with_yaml(argv)
+    ds_dir = Path(args.dataset_dir)
+    if not ds_dir.is_absolute():
+        ds_dir = (_PROJECT_ROOT / ds_dir).resolve()
+    out_dir = Path(args.out_dir)
+    if not out_dir.is_absolute():
+        out_dir = (_PROJECT_ROOT / out_dir).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    raw_mask_cfg = yaml_cfg.get("inpaint_mask") or {}
+    if not isinstance(raw_mask_cfg, dict):
+        raise ValueError("inpaint_mask in YAML config must be a mapping")
+    p0_mask_cfg = InpaintMaskConfig(**raw_mask_cfg)
+    cont_mask_kwargs = dict(raw_mask_cfg)
+    cont_mask_kwargs["max_local_unpinned"] = min(
+        int(cont_mask_kwargs.get("max_local_unpinned", 2)), 2
+    )
+    cont_mask_cfg = InpaintMaskConfig(**cont_mask_kwargs)
+    warm_p0 = _resolve_optional_path(args.warm_start_p0)
+    warm_cont = _resolve_optional_path(args.warm_start_cont)
+    inpaint_mode = bool(args.inpaint_mode or warm_p0 or warm_cont)
 
     p0_bps = _load_p0_blueprints(ds_dir / "page0-blueprints-v4.jsonl")
     cont_bps = _load_cont_blueprints(ds_dir / "continuation-blueprints-v4.jsonl")
@@ -218,9 +292,10 @@ def main(argv: list[str] | None = None) -> int:
         else PageSequencePrior.fit(p0_bps, cont_bps)
     )
 
+    mode_tag = "Inpaint" if inpaint_mode else "Base"
     print(
-        f"[v4 Two-Stage Flow] Loaded Page-0={len(p0_bps)} | Continuation p2..p5={len(cont_bps)} "
-        f"| Device={args.device} | Stage={args.stage}",
+        f"[v4 Two-Stage {mode_tag} Flow] Loaded Page-0={len(p0_bps)} | "
+        f"Continuation p2..p5={len(cont_bps)} | Device={args.device} | Stage={args.stage}",
         flush=True,
     )
 
@@ -228,6 +303,9 @@ def main(argv: list[str] | None = None) -> int:
         "dataset_dir": str(ds_dir),
         "out_dir": str(out_dir),
         "device": args.device,
+        "inpaint_mode": inpaint_mode,
+        "warm_start_p0": warm_p0,
+        "warm_start_cont": warm_cont,
         "n_page0_blueprints": len(p0_bps),
         "n_continuation_blueprints": len(cont_bps),
     }
@@ -247,9 +325,9 @@ def main(argv: list[str] | None = None) -> int:
             weight_lr_power=args.sf_weight_lr_power,
         )
         print(
-            f"[Stage 1] Training 21-slot MacroLayoutDiTFlow "
+            f"[Stage 1] Training 21-slot MacroLayoutDiTFlow ({mode_tag}) "
             f"(epochs={args.p0_epochs}, d_model={args.p0_d_model}, layers={args.p0_n_layers}, "
-            f"opt={p0_opt_name}, lr={args.p0_lr})...",
+            f"opt={p0_opt_name}, lr={args.p0_lr}, warm_start={bool(warm_p0)})...",
             flush=True,
         )
         p0_cfg = MacroLayoutDiTConfig(
@@ -260,6 +338,10 @@ def main(argv: list[str] | None = None) -> int:
             batch_size=args.p0_batch_size,
             learning_rate=args.p0_lr,
             weight_decay=args.p0_weight_decay,
+            val_t_grid_size=args.val_t_grid_size,
+            inpaint_conditioning=inpaint_mode,
+            inpaint_mask=p0_mask_cfg,
+            warm_start_checkpoint=warm_p0,
             optimizer=p0_opt_cfg,
             seed=args.p0_seed,
         )
@@ -267,14 +349,24 @@ def main(argv: list[str] | None = None) -> int:
         p0_ckpt = save_macro_dit_flow_checkpoint(p0_model, p0_report, p0_ckpt_dir)
         summary["stage1_page0"] = {
             "checkpoint": str(p0_ckpt),
+            "inpaint_conditioning": inpaint_mode,
             "n_params": p0_report["n_params"],
             "elapsed_seconds": p0_report["elapsed_seconds"],
+            "best_epoch": p0_report["best_epoch"],
             "best_val_vel_mse": p0_report["best_val_vel_mse"],
+            "best_val_overlap": p0_report["best_val_overlap"],
+            "val_grid": p0_report["val_grid"],
             "optimizer": p0_report["optimizer"],
             "final_history": p0_report["history"][-1],
         }
+        if inpaint_mode:
+            summary["stage1_page0"]["best_val_base_vel_mse"] = p0_report["best_val_base_vel_mse"]
+            summary["stage1_page0"]["best_val_inpaint_vel_mse"] = p0_report[
+                "best_val_inpaint_vel_mse"
+            ]
         print(
             f"  [Stage 1 DONE] params={p0_report['n_params']:,} | "
+            f"best_epoch={p0_report['best_epoch']}/{args.p0_epochs} | "
             f"best_val_vel_mse={p0_report['best_val_vel_mse']:.5f} | "
             f"opt={p0_report['optimizer']['name']} | "
             f"elapsed={p0_report['elapsed_seconds']:.1f}s -> {p0_ckpt}",
@@ -291,9 +383,10 @@ def main(argv: list[str] | None = None) -> int:
             weight_lr_power=args.sf_weight_lr_power,
         )
         print(
-            f"[Stage 2b] Training 14-slot ContinuationPageDiTFlow "
+            f"[Stage 2b] Training 14-slot ContinuationPageDiTFlow ({mode_tag}) "
             f"(epochs={args.cont_epochs}, d_model={args.cont_d_model}, "
-            f"layers={args.cont_n_layers}, opt={cont_opt_name}, lr={args.cont_lr})...",
+            f"layers={args.cont_n_layers}, opt={cont_opt_name}, lr={args.cont_lr}, "
+            f"warm_start={bool(warm_cont)})...",
             flush=True,
         )
         cont_cfg = ContinuationDiTConfig(
@@ -304,6 +397,10 @@ def main(argv: list[str] | None = None) -> int:
             batch_size=args.cont_batch_size,
             learning_rate=args.cont_lr,
             weight_decay=args.cont_weight_decay,
+            val_t_grid_size=args.val_t_grid_size,
+            inpaint_conditioning=inpaint_mode,
+            inpaint_mask=cont_mask_cfg,
+            warm_start_checkpoint=warm_cont,
             optimizer=cont_opt_cfg,
             seed=args.cont_seed,
         )
@@ -313,14 +410,26 @@ def main(argv: list[str] | None = None) -> int:
         cont_ckpt = save_continuation_dit_checkpoint(cont_model, cont_report, cont_ckpt_dir)
         summary["stage2_continuation"] = {
             "checkpoint": str(cont_ckpt),
+            "inpaint_conditioning": inpaint_mode,
             "n_params": cont_report["n_params"],
             "elapsed_seconds": cont_report["elapsed_seconds"],
+            "best_epoch": cont_report["best_epoch"],
             "best_val_vel_mse": cont_report["best_val_vel_mse"],
+            "best_val_overlap": cont_report["best_val_overlap"],
+            "val_grid": cont_report["val_grid"],
             "optimizer": cont_report["optimizer"],
             "final_history": cont_report["history"][-1],
         }
+        if inpaint_mode:
+            summary["stage2_continuation"]["best_val_base_vel_mse"] = cont_report[
+                "best_val_base_vel_mse"
+            ]
+            summary["stage2_continuation"]["best_val_inpaint_vel_mse"] = cont_report[
+                "best_val_inpaint_vel_mse"
+            ]
         print(
             f"  [Stage 2b DONE] params={cont_report['n_params']:,} | "
+            f"best_epoch={cont_report['best_epoch']}/{args.cont_epochs} | "
             f"best_val_vel_mse={cont_report['best_val_vel_mse']:.5f} | "
             f"opt={cont_report['optimizer']['name']} | "
             f"elapsed={cont_report['elapsed_seconds']:.1f}s -> {cont_ckpt}",
@@ -387,9 +496,9 @@ def main(argv: list[str] | None = None) -> int:
             config=real_cfg,
             jitter_policy=PaddleLayoutJitterPolicy(seed=3942),
         )
-        r33_task = get_training_task("bill_of_lading_extraction_r33_reduced_direct")
+        r34_task = get_training_task("bill_of_lading_extraction_r34_reduced_direct")
         for rec in realized:
-            r33_task.canonicalize(rec["target"])
+            r34_task.canonicalize(rec["target"])
 
         real_path = out_dir / "multipage-realized-v4.jsonl"
         real_path.write_text(

@@ -1,0 +1,62 @@
+# Warm-Started Mask-Conditioned Multi-Page Flow Inpainting Configuration (`v4` Dataset)
+#
+# Extends our winning v4 base checkpoints via ControlNet / Flux-Fill zero-initialized mask &
+# clean-context input channels (`slot_in_proj: 10 -> 21`, `global_in_proj: G -> 3G`).
+# Reuses the exact same `artifacts/macro-layout-flow-v4/` blueprint JSONLs with dynamic on-the-fly
+# structured mask sampling per batch (20% empty / 30% semantic band / 30% random / 20% local edit)
+# and a deterministic 8-point fixed `(x0, t, pin_mask)` validation grid for variance-free selection.
+#
+# Usage (once GPU is idle):
+#   /home/davidn/.local/share/venvs/documentparsing-train/bin/python \
+#     scripts/train_multipage_flow_v4.py \
+#     --config configs/flow/inpaint_multipage_flow_v4_schedulefree.yaml
+
+dataset_dir: artifacts/macro-layout-flow-v4
+out_dir: artifacts/macro-layout-flow-v4/trained-v4-inpaint
+stage: all
+device: cuda
+
+inpaint_mode: true
+warm_start_p0: artifacts/macro-layout-flow-v4/trained-v4-xl/stage1-page0-dit/macro_layout_dit_flow.pt
+warm_start_cont: artifacts/macro-layout-flow-v4/trained-v4-long/stage2-continuation-dit/continuation_page_dit_flow.pt
+
+optimizer: schedule_free_adamw
+sf_warmup_steps: 500
+sf_warmup_fraction: 0.05
+sf_r: 0.0
+sf_weight_lr_power: 2.0
+val_t_grid_size: 8
+
+inpaint_mask:
+  empty_mask_prob: 0.20
+  band_mask_prob: 0.30
+  random_slot_prob: 0.30
+  local_edit_prob: 0.20
+  min_random_pin_ratio: 0.15
+  max_random_pin_ratio: 0.75
+  min_local_unpinned: 1
+  max_local_unpinned: 3
+  pin_global_prob: 0.35
+
+# Stage 1: 21-slot Page-0 Inpainting DiT (warm-started from trained-v4-xl @best_epoch=1295).
+# IMPORTANT: `p0_seed: 3741` matches `trained-v4-xl` so the 10% validation split is 100% unseen
+# by BOTH the base checkpoint and the inpainting fine-tune (zero warm-start val leakage).
+p0_epochs: 1500
+p0_batch_size: 64
+p0_lr: 2.5e-4
+p0_weight_decay: 1.5e-4
+p0_seed: 3741
+
+# Stage 2b: 14-slot Continuation Inpainting DiT (warm-started from trained-v4-long @best_epoch=580).
+# IMPORTANT: `cont_seed: 3811` matches `trained-v4-long` for a 100% leak-free validation split,
+# while lower LR + weight decay keep the converged 2.18M backbone steady as mask channels develop.
+cont_epochs: 1000
+cont_batch_size: 64
+cont_lr: 1.5e-4
+cont_weight_decay: 3.0e-4
+cont_seed: 3811
+
+run_eval: false
+n_ode_steps: 24
+cfg_scale: 1.45
+max_donor_uses: 8

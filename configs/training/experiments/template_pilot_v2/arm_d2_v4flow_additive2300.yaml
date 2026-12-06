@@ -37,7 +37,7 @@ dataset:
       sha256: 4a4592985a1daf056253fd0c5ca2288221f3a0815c639631264101b4494b46f3
       records: 1368
     - path: data/curated/staging/template-pilot-v2/v4flow-synth-500.jsonl
-      sha256: 142ed6b03afa7a6efc20dd19a73e5c22cb4c8ad97607d87ac51e7b93bccea278
+      sha256: eb6dd20a118e03614c753ce896bcbe4a622a7a3aa4a6426153aa5866c1a2d126
       records: 500
     validation:
     - path: data/curated/staging/template-pilot-v1/validation-170.jsonl

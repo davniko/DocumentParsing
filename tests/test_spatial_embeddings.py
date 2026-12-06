@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import re
+import types
 from pathlib import Path
 from typing import Any
 
 import pytest
+import torch
+import torch.nn as nn
 
 from document_ocr.spatial_inputs.paddle import PaddlePage, PaddleRegion, serialize
 from document_ocr.training.config import load_training_config
@@ -19,6 +22,10 @@ from document_ocr.training.spatial_alignment import (
     validate_aligned_spatial_tokens,
 )
 from document_ocr.training.spatial_config import SpatialEmbeddingConfig
+from document_ocr.training.spatial_embeddings import (
+    SpatialBBoxEncoder,
+    install_spatial_encoder,
+)
 
 
 class _OffsetMockTokenizer:
@@ -171,3 +178,257 @@ def test_prompt_document_affixes_and_r34_spatial_config_validation() -> None:
     bad_raw["dataset"]["fields"]["input_text"] = "positionedText6144"
     with pytest.raises(ValueError, match="joinedRawText"):
         type(cfg).model_validate(bad_raw, strict=True)
+
+
+def test_install_spatial_encoder_zero_init_grad_flow_and_decoder_isolation(
+    tmp_path: Path,
+) -> None:
+    class _MockTextEncoder(nn.Module):
+        def __init__(self, hidden: int = 32) -> None:
+            super().__init__()
+            self.config = types.SimpleNamespace(hidden_size=hidden)
+            self.embed_tokens = nn.Embedding(64, hidden)
+            self.last_inputs_embeds: torch.Tensor | None = None
+
+        def forward(
+            self,
+            input_ids: torch.LongTensor | None = None,
+            attention_mask: torch.Tensor | None = None,
+            position_ids: torch.LongTensor | None = None,
+            inputs_embeds: torch.FloatTensor | None = None,
+            token_type_ids: torch.Tensor | None = None,
+            **kwargs: Any,
+        ) -> torch.Tensor:
+            assert "spatial_features" not in kwargs
+            if inputs_embeds is None:
+                assert input_ids is not None
+                inputs_embeds = self.embed_tokens(input_ids)
+            self.last_inputs_embeds = inputs_embeds
+            return inputs_embeds
+
+    class _MockEncoder(nn.Module):
+        def __init__(self, hidden: int = 32) -> None:
+            super().__init__()
+            self.text_model = _MockTextEncoder(hidden)
+
+        def forward(
+            self,
+            input_ids: torch.LongTensor | None = None,
+            attention_mask: torch.Tensor | None = None,
+            position_ids: torch.LongTensor | None = None,
+            inputs_embeds: torch.FloatTensor | None = None,
+            pixel_values: torch.FloatTensor | None = None,
+            token_type_ids: torch.Tensor | None = None,
+            **kwargs: Any,
+        ) -> torch.Tensor:
+            if inputs_embeds is None and input_ids is not None:
+                inputs_embeds = self.text_model.embed_tokens(input_ids)
+            return self.text_model(
+                inputs_embeds=inputs_embeds,
+                attention_mask=attention_mask,
+                position_ids=position_ids,
+                **kwargs,
+            )
+
+    class _MockDecoder(nn.Module):
+        def forward(self, encoder_hidden_states: torch.Tensor, **kwargs: Any) -> torch.Tensor:
+            # Strict check: spatial kwargs must NEVER leak into decoder layers or SDPA!
+            assert "spatial_features" not in kwargs
+            assert "spatial_pages" not in kwargs
+            assert "spatial_roles" not in kwargs
+            return encoder_hidden_states.mean(dim=1)
+
+    class _MockT5Gemma2(nn.Module):
+        def __init__(self, hidden: int = 32) -> None:
+            super().__init__()
+            self.config = types.SimpleNamespace(model_type="t5gemma2")
+            self.model = nn.Module()
+            self.model.encoder = _MockEncoder(hidden)
+            self.model.decoder = _MockDecoder()
+
+        def forward(self, input_ids: torch.Tensor, **kwargs: Any) -> torch.Tensor:
+            enc_out = self.model.encoder(input_ids=input_ids, **kwargs)
+            return self.model.decoder(enc_out, **kwargs)
+
+    torch.manual_seed(7)
+    mock = _MockT5Gemma2(hidden=32)
+    cfg = SpatialEmbeddingConfig(hidden_dim=64, num_layers=2)
+    sp = install_spatial_encoder(mock, cfg)
+
+    input_ids = torch.tensor([[2, 10, 11, 12, 0]], dtype=torch.long)
+    sp_feats = torch.rand(1, 5, SPATIAL_FEATURE_DIM, dtype=torch.float32)
+    sp_pages = torch.tensor([[0, 1, 1, 1, 0]], dtype=torch.long)
+    sp_roles = torch.tensor([[1, 3, 4, 5, 0]], dtype=torch.long)
+
+    # Step 0: zero_linear preserves exact pretrained embeddings while routing gradients!
+    base_embeds = mock.model.encoder.text_model.embed_tokens(input_ids).detach().clone()
+    out0 = mock(
+        input_ids=input_ids,
+        spatial_features=sp_feats,
+        spatial_pages=sp_pages,
+        spatial_roles=sp_roles,
+    )
+    assert mock.model.encoder.text_model.last_inputs_embeds is not None
+    assert torch.allclose(mock.model.encoder.text_model.last_inputs_embeds, base_embeds, atol=1e-6)
+    out0.pow(2).mean().backward()
+    assert sp.out_proj.weight.grad is not None and sp.out_proj.weight.grad.abs().sum().item() > 0.0
+
+    # After 1 optimizer step, spatial delta is non-zero ONLY on active region tokens (roles > 1),
+    # strictly zero on SPECIAL (role=1) and PAD (role=0), and gradients flow into MLP + embeddings!
+    with torch.no_grad():
+        sp.out_proj.weight -= 0.1 * sp.out_proj.weight.grad
+    mock.zero_grad()
+    out1 = mock(
+        input_ids=input_ids,
+        spatial_features=sp_feats,
+        spatial_pages=sp_pages,
+        spatial_roles=sp_roles,
+    )
+    delta1 = mock.model.encoder.text_model.last_inputs_embeds - base_embeds
+    assert torch.allclose(delta1[:, 0], torch.zeros_like(delta1[:, 0]))  # SPECIAL
+    assert torch.allclose(delta1[:, 4], torch.zeros_like(delta1[:, 4]))  # PAD
+    assert delta1[:, 1:4].abs().sum().item() > 0.0  # Active region tokens
+    out1.pow(2).mean().backward()
+    assert sp.page_embed is not None and sp.page_embed.weight.grad is not None
+    assert sp.page_embed.weight.grad[1].abs().sum().item() > 0.0
+
+    # Round-trip save_pretrained / from_pretrained bit-exact verification
+    sp.save_pretrained(tmp_path / "spatial-encoder")
+    reloaded = SpatialBBoxEncoder.from_pretrained(tmp_path / "spatial-encoder")
+    assert all(p.dtype == torch.float32 for p in reloaded.parameters())
+    sp.eval()
+    reloaded.eval()
+    with torch.no_grad():
+        a = sp(sp_feats, spatial_pages=sp_pages, spatial_roles=sp_roles)
+        b = reloaded(sp_feats, spatial_pages=sp_pages, spatial_roles=sp_roles)
+    assert torch.equal(a, b)
+
+
+def test_install_spatial_encoder_bf16_base_keeps_fp32_weights_and_updates_all_params() -> None:
+    """Regression guard: bf16 T5Gemma2 must keep spatial_encoder in fp32 so no tensors freeze."""
+
+    class _Bf16TextEncoder(nn.Module):
+        def __init__(self, hidden: int = 32) -> None:
+            super().__init__()
+            self.config = types.SimpleNamespace(hidden_size=hidden)
+            self.embed_tokens = nn.Embedding(64, hidden)
+            self.last_inputs_embeds: torch.Tensor | None = None
+
+        def forward(
+            self,
+            input_ids: torch.LongTensor | None = None,
+            attention_mask: torch.Tensor | None = None,
+            position_ids: torch.LongTensor | None = None,
+            inputs_embeds: torch.FloatTensor | None = None,
+            token_type_ids: torch.Tensor | None = None,
+            **kwargs: Any,
+        ) -> torch.Tensor:
+            if inputs_embeds is None:
+                assert input_ids is not None
+                inputs_embeds = self.embed_tokens(input_ids)
+            self.last_inputs_embeds = inputs_embeds
+            return inputs_embeds
+
+    class _Bf16Encoder(nn.Module):
+        def __init__(self, hidden: int = 32) -> None:
+            super().__init__()
+            self.text_model = _Bf16TextEncoder(hidden)
+
+        def forward(
+            self,
+            input_ids: torch.LongTensor | None = None,
+            attention_mask: torch.Tensor | None = None,
+            position_ids: torch.LongTensor | None = None,
+            inputs_embeds: torch.FloatTensor | None = None,
+            pixel_values: torch.FloatTensor | None = None,
+            token_type_ids: torch.Tensor | None = None,
+            **kwargs: Any,
+        ) -> torch.Tensor:
+            if inputs_embeds is None and input_ids is not None:
+                inputs_embeds = self.text_model.embed_tokens(input_ids)
+            return self.text_model(
+                inputs_embeds=inputs_embeds,
+                attention_mask=attention_mask,
+                position_ids=position_ids,
+                **kwargs,
+            )
+
+    class _Bf16MockT5Gemma2(nn.Module):
+        def __init__(self, hidden: int = 32) -> None:
+            super().__init__()
+            self.config = types.SimpleNamespace(model_type="t5gemma2")
+            self.model = nn.Module()
+            self.model.encoder = _Bf16Encoder(hidden)
+            self.head = nn.Linear(hidden, 8)
+
+        def forward(self, input_ids: torch.Tensor, **kwargs: Any) -> torch.Tensor:
+            enc = self.model.encoder(input_ids=input_ids, **kwargs)
+            return self.head(enc).mean(dim=1)
+
+    torch.manual_seed(11)
+    mock = _Bf16MockT5Gemma2(hidden=32).to(dtype=torch.bfloat16)
+    for param in mock.parameters():
+        param.requires_grad_(False)
+
+    cfg = SpatialEmbeddingConfig(
+        hidden_dim=64,
+        num_layers=2,
+        norm_type="rmsnorm",
+        output_init="zero_linear",
+        page_embed_dim=32,
+        role_embed_dim=16,
+    )
+    sp = install_spatial_encoder(mock, cfg)
+
+    # 1. Master weights MUST stay fp32 even though the base model is bfloat16.
+    assert all(p.dtype == torch.float32 for p in sp.parameters())
+    assert isinstance(sp.out_norm, nn.Identity)
+    assert not any("out_norm" in name for name, _ in sp.named_parameters())
+
+    # 2. page_embed and role_embed use small std=0.05 init with exact zero padding_idx=0 row.
+    assert sp.page_embed is not None and sp.role_embed is not None
+    assert torch.equal(sp.page_embed.weight[0], torch.zeros(32))
+    assert torch.equal(sp.role_embed.weight[0], torch.zeros(16))
+    assert 0.01 < float(sp.page_embed.weight[1:].std().item()) < 0.15
+    assert 0.01 < float(sp.role_embed.weight[1:].std().item()) < 0.15
+
+    # 3. Forward cleanly adds spatial delta onto bfloat16 embeddings without dtype error, and
+    #    3 AdamW steps at lr=5e-4 update EVERY spatial parameter (including 1D RMSNorm & embeds).
+    input_ids = torch.tensor([[2, 10, 11, 12, 0]], dtype=torch.long)
+    sp_feats = torch.rand(1, 5, SPATIAL_FEATURE_DIM, dtype=torch.float32)
+    sp_pages = torch.tensor([[0, 1, 1, 2, 0]], dtype=torch.long)
+    sp_roles = torch.tensor([[1, 3, 4, 5, 0]], dtype=torch.long)
+    target = torch.ones((1, 8), dtype=torch.float32)
+
+    initial_weights = {
+        name: param.detach().clone() for name, param in sp.named_parameters()
+    }
+    decay_params = [p for n, p in sp.named_parameters() if p.ndim >= 2]
+    nodecay_params = [p for n, p in sp.named_parameters() if p.ndim < 2]
+    optimizer = torch.optim.AdamW(
+        [
+            {"params": decay_params, "lr": 5e-4, "weight_decay": 0.01},
+            {"params": nodecay_params, "lr": 5e-4, "weight_decay": 0.0},
+        ]
+    )
+
+    for _ in range(3):
+        optimizer.zero_grad(set_to_none=True)
+        out = mock(
+            input_ids=input_ids,
+            spatial_features=sp_feats,
+            spatial_pages=sp_pages,
+            spatial_roles=sp_roles,
+        )
+        assert mock.model.encoder.text_model.last_inputs_embeds is not None
+        assert mock.model.encoder.text_model.last_inputs_embeds.dtype == torch.bfloat16
+        loss = (out.float() - target).pow(2).mean()
+        loss.backward()
+        optimizer.step()
+
+    for name, param in sp.named_parameters():
+        diff = (param.detach() - initial_weights[name]).abs().max().item()
+        assert diff > 0.0, f"spatial parameter {name!r} stayed frozen under bf16 base + AdamW"
+    # Padding rows (index 0) must stay strictly zero.
+    assert torch.equal(sp.page_embed.weight[0], torch.zeros(32))
+    assert torch.equal(sp.role_embed.weight[0], torch.zeros(16))

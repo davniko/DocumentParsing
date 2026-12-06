@@ -167,7 +167,8 @@ def _print_scoreboard(report: dict[str, Any]) -> None:
     )
     print(
         f"Model                : {tr['model_family']} | {tr['n_params']:,} params | "
-        f"epochs={tr['config']['epochs']} | best_val_vel_mse={tr['best_val_vel_mse']:.5f} | "
+        f"epochs={tr['config']['epochs']} | best_epoch={tr.get('best_epoch')} | "
+        f"best_val_vel_mse={tr['best_val_vel_mse']:.5f} | "
         f"time={tr['elapsed_seconds']:.1f}s ({tr['device']})"
     )
     print(

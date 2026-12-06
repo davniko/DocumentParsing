@@ -1,8 +1,9 @@
-# Pillar 1 ready-to-run config: Learned Full-BBox 2D Spatial Embeddings on immutable R33 dataset.
+# Pillar 1 ready-to-run config: Learned Full-BBox 2D Spatial Embeddings on R34 expanded schema
+# (`bookingNumber`, `numberOfOriginals`, `serviceMode` semantic categories).
 # Drops `|| cx,cy` coordinate text tokens (-43.2% encoder tokens, 0 page clips, +76% sliding window)
 # and injects continuous multi-scale Fourier full-bbox + local-gap + page + role embeddings.
 schema_version: 1
-task: bill_of_lading_extraction_r33_reduced_direct
+task: bill_of_lading_extraction_r34_reduced_direct
 objective: seq2seq_teacher_forcing
 run:
   run_id: r34-r64-local-e12-spatial2d-fourier-swiglu-ipf9500-v1
@@ -27,7 +28,7 @@ model:
     projection_type: fourier_mlp
     activation: swiglu
     norm_type: rmsnorm
-    hidden_dim: 512
+    hidden_dim: 640
     num_layers: 2
     dropout: 0.05
     num_fourier_bands: 8
@@ -36,8 +37,8 @@ model:
     discrete_bins: 1001
     discrete_dim_per_coord: 64
     max_pages: 16
-    page_embed_dim: 32
-    role_embed_dim: 16
+    page_embed_dim: 64
+    role_embed_dim: 32
     subtoken_x_interpolation: true
     include_local_deltas: true
     include_log_size: true
@@ -51,20 +52,20 @@ prompt:
   schema_placeholder: null
 task_constraints:
   path: data/curated/mpci-bl-r34-paddle-spatial-v1/task-constraints.json
-  sha256: dd2d4f89f57345906048b268c92bb4e9e70838da247072e3416fe9d184c7a78f
+  sha256: fbe9f0fc3ad42d98f536bb99b1e83d2cc4edf98624874c439e18bdb875d68404
 dataset:
   format: jsonl
   splits:
     train:
     - path: data/curated/mpci-bl-r34-paddle-spatial-v1/synthetic-train.jsonl
-      sha256: a343ad109163e83d0139d9b352bf936fae9c05c088b170eeefccbaf9d99620fd
+      sha256: 83a784147345556b714305babe08d53febdcfbbf788a343fdcd94fdca527322b
       records: 11052
     - path: data/curated/mpci-bl-r34-paddle-spatial-v1/real-train.jsonl
-      sha256: d37d7fb1a2fd2ceebd3d1a0b2c542858815db31b12f20004da714f190a21e2c3
+      sha256: ad917e7b5fbbe3e30be5dd7eae580a187d57d3df26620c2be115bc43cf23f07e
       records: 600
     validation:
     - path: data/curated/mpci-bl-r34-paddle-spatial-v1/validation.jsonl
-      sha256: d62bf7b99575f9944b8d0e80f53b40474bf5c68f40e1989d11b2b26f23ad5f62
+      sha256: cac72ba4d570195ef2347362f79f6dfad3e1db59aeba1159a46e68277afca737
       records: 60
     test: []
   fields:
@@ -185,7 +186,7 @@ evaluation:
   on_start: false
   predict_with_generate: true
   generation_do_sample: false
-  generation_max_length: 3329
+  generation_max_length: 3400
   generation_num_beams: 1
   generation_repetition_penalty: 1.0
   generation_no_repeat_ngram_size: 0
@@ -230,11 +231,11 @@ logging:
       training_objective: detached-confidence-gamma1-uniform-smoothing-0.01
       spatial_architecture: fourier-mlp-swiglu-full-bbox-local-deltas-v1
       pipeline: document-ocr-kie
-      task: bill_of_lading_extraction_r33_reduced_direct
-      dataset: r33-paddle-centroids-v1
+      task: bill_of_lading_extraction_r34_reduced_direct
+      dataset: mpci-bl-r34-paddle-spatial-v1
       input_format: paddle-raw-plus-learned-2d-full-bbox-embeddings
       hardware: local-rtx-4090
-      dataset_manifest_sha256: 22166f06ead87b47b85420c17fdb09bcbd9a8dadcedcae5876adf1a80e49019b
+      dataset_manifest_sha256: 01f140aadaa9b1a5fbcc42a5836cef8da787759bb66eaa5255e0d41e4287873c
   structured_log: logs/events.jsonl
   disable_tqdm: false
   log_level: info

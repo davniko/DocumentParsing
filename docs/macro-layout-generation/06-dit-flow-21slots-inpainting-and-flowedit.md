@@ -5,10 +5,13 @@ This guide documents the **v3 Macro-Layout upgrade** implementing **Proposals #1
 **Primary Code & Artifacts:**
 - Schema (21 fine slots + `DIT_FLOW_DIM = 258` + 20-D condition): [`schema.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/schema.py)
 - Multithreaded 21-slot visual-cell extractor & gold-raster join: [`extractor.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/extractor.py)
-- Set-Transformer/DiT OT-CFM + Flow Inpainting + `FlowEdit`: [`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py)
-- Dual-Topology Realizer (fine-slot footer seam + balanced donor cap): [`realizer.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/realizer.py)
-- Train & 4-Gate Benchmark CLI: [`train_and_eval_macro_flow.py`](file:///d:/Projects/DocumentParsing/scripts/train_and_eval_macro_flow.py), [`run_macro_flow_upgrade.sh`](file:///d:/Projects/DocumentParsing/scripts/run_macro_flow_upgrade.sh)
+- Stage 1 Page-0 DiT OT-CFM + Warm-Started Mask-Conditioned Inpainting + `FlowEdit`: [`flow_model.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/flow_model.py)
+- Stage 2b Continuation DiT OT-CFM + Warm-Started Mask-Conditioned Inpainting: [`continuation_flow.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/continuation_flow.py)
+- Configurable Flow Optimizers (`ScheduleFreeAdamW` default + `AdamW`): [`optimizers.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/optimizers.py)
+- Dual-Topology Realizer (fine-slot footer seam + balanced donor cap + R34 canonicalization): [`realizer.py`](file:///d:/Projects/DocumentParsing/src/document_ocr/synthesis/direct_layout/macro_layout/realizer.py)
+- Two-Stage Base & Inpaint Training CLI + YAML Config: [`train_multipage_flow_v4.py`](file:///d:/Projects/DocumentParsing/scripts/train_multipage_flow_v4.py), [`inpaint_multipage_flow_v4_schedulefree.yaml`](file:///d:/Projects/DocumentParsing/configs/flow/inpaint_multipage_flow_v4_schedulefree.yaml)
 - Proposal #2 Inpainting & Failure-Mode Augmentation CLI: [`augment_failure_layouts.py`](file:///d:/Projects/DocumentParsing/scripts/augment_failure_layouts.py)
+- Inpainting Unit & Warm-Start Equivalence Suite: [`test_inpaint_flow_v4.py`](file:///d:/Projects/DocumentParsing/tests/test_inpaint_flow_v4.py)
 - Trained v3 Checkpoint & 4-Gate Benchmark Report: [`macro-layout-flow-summary.json`](file:///d:/Projects/DocumentParsing/artifacts/macro-layout-flow-v3/macro-layout-flow-summary.json)
 
 ---
@@ -99,31 +102,93 @@ Both models were trained for `240` epochs on CPU with identical Heun RK2 `24`-st
 
 ---
 
-## 4. Production Commands (Training, Inpainting & Failure-Mode Augmentation)
+## 4. v4 Upgrade: Warm-Started Mask-Conditioned Flow Inpainting (Stage 1 + Stage 2b)
+
+While training-free OT-rail replacement (`inpaint_conditioning=False`) works out of the box on any base checkpoint, unpinned slots at early timesteps ($t \approx 0$) only see noisy interpolants of the pinned slots rather than their sharp final walls. For production layout diversification—especially generating clean structural variations of **high-descendant or rare real parents** (dangerous goods, 0-container breakbulk/LCL, Master B/Ls, multi-page forms) alongside brand-new synthesized templates—both Stage 1 (`MacroLayoutDiTFlow`) and Stage 2b (`ContinuationPageDiTFlow`) now support **native warm-started mask-conditioned Flow Inpainting** (`inpaint_conditioning=True`).
+
+### How It Works at a Glance
+
+> **Full mathematical derivation & diagram:** See **[04 — Flow Matching Foundations, Section 6.1](file:///d:/Projects/DocumentParsing/docs/macro-layout-generation/04-flow-matching-and-macro-layout-flow.md)** for the exact equations, architecture diagram, and band definitions.
+
+1. **Zero-Init Warm-Start from Winning `v4` Base Checkpoints (`warm_start_inpaint_dit_from_base`):**
+   - Widens `slot_in_proj` (`10 → 21`: `[slot_x, is_pinned, clean_slot]`) and `global_in_proj` (`G → 3G`: `[glob_x, glob_mask, clean_glob]`).
+   - Copies all pretrained weights verbatim from our winning `v4` base checkpoints and zero-initializes only the newly added mask/context projection columns (ControlNet / Flux-Fill pattern):
+     - **Stage 1 Page-0 (`trained-v4-xl`, `@best_epoch=1295`):** `2,017,722 → 2,038,266` params (`+1.0%`), verified live `max_diff(mask=0) = 1.43e-6`.
+     - **Stage 2b Continuation (`trained-v4-long`, `@best_epoch=580`):** `2,175,552 → 2,186,112` params (`+0.5%`), verified live `max_diff(mask=0) = 1.43e-6`.
+2. **No Separate Dataset Required (Dynamic On-the-Fly Structured Mask Curriculum):**
+   - Reuses the exact same `artifacts/macro-layout-flow-v4/{page0,continuation}-blueprints-v4.jsonl` files (`1,870` Page-0 + `1,724` Continuation blueprints) with **zero static mask duplication on disk**.
+   - Every minibatch samples fresh binary masks via `sample_inpaint_pin_masks` (`InpaintMaskConfig`): **20%** empty mask (preserves pure unconditional/CFG generation), **30%** semantic band mask (`5` Page-0 band groups / `4` Continuation band groups), **30%** random Bernoulli slot pinning (`0.15–0.75`), and **20%** surgical local edits (`1–3` unpinned slots on Page 0; `1–2` on Continuation), plus `35%` global-token group pinning.
+3. **Clean-Wall Conditioning, Unpinned Velocity Loss & Composite LACE:**
+   - Pinned slots remain locked at their exact clean coordinates $x_1$ across all $t \in [0, 1]$ (`x_t_eff = pin_mask * x_1 + (1 - pin_mask) * x_t`).
+   - Presence-masked velocity MSE is evaluated **only on unpinned dimensions** `(1 - pin_mask)`, while LACE overlap, hierarchy, cargo column-order, and 2-column legal separation penalties evaluate on the **composite layout** `pin_mask * x_1 + (1 - pin_mask) * x_1_hat` so newly generated slots explicitly respect pinned boundaries.
+4. **Clean-Wall Heun RK2 Inference, Fixed Validation Grid & `ScheduleFreeAdamW`:**
+   - `_integrate_heun_cfg_range` auto-detects `model.inpaint_conditioning=True` and holds pinned slots cleanly at `x1_pin` across every RK2 substep (`0.000000` pin drift).
+   - Trains with `ScheduleFreeAdamW` (`lr=3e-4`, `wd=1e-4`, `warmup_fraction=0.05`, explicit `optimizer.train()` / `optimizer.eval()` weight swap) and selects `best_epoch` on a deterministic fixed 8-point `(x0, t, pin_mask)` validation grid reporting both `val_base_vel_mse` and `val_inpaint_vel_mse`.
+
+### Continuation Page Inpainting (Python API)
+
+```python
+from pathlib import Path
+from document_ocr.synthesis.direct_layout.macro_layout.continuation_flow import (
+    inpaint_continuation_blueprints,
+    load_continuation_dit_checkpoint,
+)
+from document_ocr.synthesis.direct_layout.macro_layout.continuation_schema import (
+    ContinuationPageBlueprint,
+)
+
+cont_inpaint = load_continuation_dit_checkpoint(
+    Path("artifacts/macro-layout-flow-v4/trained-v4-inpaint/stage2-continuation-dit/continuation_page_dit_flow.pt"),
+    device="cuda",
+)
+seed_conts = [
+    ContinuationPageBlueprint.model_validate_json(line)
+    for line in Path("artifacts/macro-layout-flow-v4/continuation-blueprints-v4.jsonl")
+    .read_text(encoding="utf-8")
+    .splitlines()[:8]
+    if line.strip()
+]
+
+# Pin repeat header & left legal column; regenerate remaining continuation body/footer slots
+varied_conts = inpaint_continuation_blueprints(
+    cont_inpaint,
+    seed_conts,
+    pinned_slots=["repeat_header_banner", "repeat_bl_number", "repeat_page_number", "legal_clauses_col1"],
+    n_per_seed=4,
+    pin_global=False,
+    n_steps=24,
+    cfg_scale=1.45,
+    seed=4201,
+    device="cuda",
+)
+```
+
+---
+
+## 5. Production Commands (Training, Inpainting & Failure-Mode Augmentation)
 
 ```bash
-# 1. Retrain v3 MacroLayoutDiTFlow (reusing cached 1,369-doc 21-slot blueprints)
-python scripts/train_and_eval_macro_flow.py \
-  --backbone dit \
-  --out-dir artifacts/macro-layout-flow-v3 \
-  --reuse-blueprints artifacts/macro-layout-flow-v3/extracted-blueprints.jsonl \
-  --epochs 300 --n-sample-blueprints 650 --ode-steps 24 --cfg-scale 1.35 \
-  --max-donor-uses 8 --device cuda
+# 1. Train v4 Warm-Started Mask-Conditioned Flow Inpainting (Stage 1 Page-0 + Stage 2b Continuation)
+#    Reuses artifacts/macro-layout-flow-v4/ blueprints with ScheduleFreeAdamW + fixed 8-point val grid.
+/home/davidn/.local/share/venvs/documentparsing-train/bin/python \
+  scripts/train_multipage_flow_v4.py \
+  --config configs/flow/inpaint_multipage_flow_v4_schedulefree.yaml
 
-# 2. Proposal #2B: FlowEdit Failure-Mode Targeted Augmentation around hard/failed doc IDs
-python scripts/augment_failure_layouts.py \
-  --mode augment \
-  --checkpoint artifacts/macro-layout-flow-v3/checkpoint/macro_layout_dit_flow.pt \
-  --blueprints-jsonl artifacts/macro-layout-flow-v3/extracted-blueprints.jsonl \
-  --doc-ids-file path/to/hard_train_doc_ids.txt \
-  --t-start 0.45 --n-per-seed 8 --realize --max-donor-uses 6 \
-  --out-dir artifacts/macro-layout-flow-v3/targeted-aug-r34
-
-# 3. Proposal #2A: Exact OT Flow Inpainting pinning chosen fine slots
+# 2. Native Mask-Conditioned Page-0 Flow Inpainting (varying cargo/footer around pinned carrier header/parties)
 python scripts/augment_failure_layouts.py \
   --mode inpaint \
-  --checkpoint artifacts/macro-layout-flow-v3/checkpoint/macro_layout_dit_flow.pt \
-  --blueprints-jsonl artifacts/macro-layout-flow-v3/extracted-blueprints.jsonl \
-  --pin-slots shipper,consignee,port_of_loading,place_of_delivery,place_of_issue,issue_sob_date \
-  --n-per-seed 4 --realize --out-dir artifacts/macro-layout-flow-v3/inpaint-batch
+  --checkpoint artifacts/macro-layout-flow-v4/trained-v4-inpaint/stage1-page0-dit/macro_layout_dit_flow.pt \
+  --blueprints-jsonl artifacts/macro-layout-flow-v4/page0-blueprints-v4.jsonl \
+  --pin-slots header_banner,bl_number,booking_export_ref,shipper,consignee,notify \
+  --n-per-seed 4 --realize --max-donor-uses 8 --max-single-record-donor-uses 2 \
+  --out-dir artifacts/macro-layout-flow-v4/inpaint-batch
+
+# 3. Proposal #2B: FlowEdit Failure-Mode Targeted Augmentation around hard/rare doc IDs
+python scripts/augment_failure_layouts.py \
+  --mode augment \
+  --checkpoint artifacts/macro-layout-flow-v4/trained-v4-inpaint/stage1-page0-dit/macro_layout_dit_flow.pt \
+  --blueprints-jsonl artifacts/macro-layout-flow-v4/page0-blueprints-v4.jsonl \
+  --doc-ids-file path/to/hard_train_doc_ids.txt \
+  --t-start 0.45 --n-per-seed 8 --realize --max-donor-uses 8 --max-single-record-donor-uses 2 \
+  --out-dir artifacts/macro-layout-flow-v4/targeted-aug-r34
 ```

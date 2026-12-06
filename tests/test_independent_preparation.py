@@ -58,7 +58,7 @@ def setup_preparation(tmp_path, monkeypatch):
             self.config = {"provider": {"model": "offline-test"}}
             self.spent = Decimal("0")
 
-        async def call(self, stage, key, model, system, prompt):
+        async def call(self, stage, key, model, system, prompt, *, output_retries=0):
             state.retry_modes.append((self.retry_rate_limited, self.retry_invalid_output))
             state.retry_receipts.append(self.retry_failed_receipt_sha256s)
             state.calls.append((stage, key, model, system, prompt))

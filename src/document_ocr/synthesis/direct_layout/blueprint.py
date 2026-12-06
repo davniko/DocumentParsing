@@ -15,7 +15,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from document_ocr.hashing import canonical_json_bytes
-from document_ocr.label_schemas.bill_of_lading_r33 import BillOfLadingR33DirectTarget
+from document_ocr.label_schemas.bill_of_lading_r34 import BillOfLadingR34DirectTarget
 from document_ocr.spatial_inputs.paddle import PaddlePage, PaddleRegion, serialize, validate
 from document_ocr.spatial_inputs.paddle_layout_jitter import (
     PaddleLayoutJitterPolicy,
@@ -187,6 +187,9 @@ def verify_target_grounding(raw_text: str, target: dict[str, Any]) -> list[str]:
             missing.append(f"{path}:{val}")
 
     _req("billOfLadingNumber", target.get("billOfLadingNumber"))
+    _req("originalBillOfLadingNumber", target.get("originalBillOfLadingNumber"))
+    _req("masterBillOfLadingNumber", target.get("masterBillOfLadingNumber"))
+    _req("bookingNumber", target.get("bookingNumber"))
     parties = target.get("parties") or {}
     for role in ("shipper", "consignee", "deliveryAgent", "forwardingAgent"):
         party = parties.get(role)
@@ -200,6 +203,16 @@ def verify_target_grounding(raw_text: str, target: dict[str, Any]) -> list[str]:
         loc = route.get(k)
         if isinstance(loc, dict):
             _req(f"route.{k}.name", loc.get("name"))
+    transport = target.get("transport") or {}
+    if isinstance(transport, dict):
+        _req("transport.vesselName", transport.get("vesselName"))
+        _req("transport.voyageNumber", transport.get("voyageNumber"))
+        _req("transport.vesselImoNumber", transport.get("vesselImoNumber"))
+    place_of_issue = target.get("placeOfIssue")
+    if isinstance(place_of_issue, dict):
+        _req("placeOfIssue.name", place_of_issue.get("name"))
+    elif isinstance(place_of_issue, str):
+        _req("placeOfIssue", place_of_issue)
     for idx, ctr in enumerate(target.get("containerInformation") or []):
         _req(f"container[{idx}].equipmentIdentifier", ctr.get("equipmentIdentifier"))
         for s_idx, seal in enumerate(ctr.get("sealNumbers") or []):
@@ -222,7 +235,7 @@ def realize_blueprint(
     """Compile an OcrLayoutBlueprint into a validated PaddlePage document + Gate 0 receipt."""
 
     if validate_target_schema:
-        BillOfLadingR33DirectTarget.model_validate_json(canonical_json_bytes(target), strict=True)
+        BillOfLadingR34DirectTarget.model_validate_json(canonical_json_bytes(target), strict=True)
 
     built_pages: list[PaddlePage] = []
     for pspec in blueprint.pages:

@@ -86,17 +86,24 @@ class PaddleTemplateCatalog:
         manifest: dict,
         *,
         layout_jitter: PaddleLayoutJitterPolicy | None = None,
+        disable_layout_jitter: bool = False,
     ):
+        if disable_layout_jitter and layout_jitter is not None:
+            raise ValueError("cannot specify both layout_jitter and disable_layout_jitter=True")
         self.root = root.resolve()
         self.manifest = read_pin(self.root, manifest)
         manifest_jitter = self.manifest.get("layoutJitter")
         self.layout_jitter = (
-            layout_jitter
-            if layout_jitter is not None
+            None
+            if disable_layout_jitter
             else (
-                PaddleLayoutJitterPolicy.model_validate(manifest_jitter)
-                if manifest_jitter is not None
-                else None
+                layout_jitter
+                if layout_jitter is not None
+                else (
+                    PaddleLayoutJitterPolicy.model_validate(manifest_jitter)
+                    if manifest_jitter is not None
+                    else None
+                )
             )
         )
         self.target_casing = self.manifest.get("targetCasing")

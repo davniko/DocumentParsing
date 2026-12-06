@@ -28,7 +28,7 @@ import numpy as np
 from pydantic import BaseModel, ConfigDict, Field
 
 from document_ocr.hashing import canonical_json_bytes
-from document_ocr.label_schemas.bill_of_lading_r33 import BillOfLadingR33DirectTarget
+from document_ocr.label_schemas.bill_of_lading_r34 import BillOfLadingR34DirectTarget
 from document_ocr.spatial_inputs.paddle import (
     PaddlePage,
     PaddleRegion,
@@ -66,11 +66,17 @@ from document_ocr.synthesis.direct_layout.zone_mix import (
     _upper_freight_conflict,
     _upper_has_stale_cargo_residue,
     find_clean_seam,
+    has_amputated_party_details,
     has_duplicate_cargo_header,
     has_rider_bl_conflict,
     has_severe_box_collision,
 )
 from document_ocr.synthesis.paddle_reflow import rectangle_order
+from document_ocr.synthesis.r34_fields import (
+    freight_arrangement_survived,
+    reconcile_surviving_number_of_originals,
+    reconcile_surviving_service_mode,
+)
 
 _ROUTE_CAPTION_RE = re.compile(
     r"\b(?:VESSEL|PRE[- ]?CARRIAGE|PORT\s+OF\s+LOAD|OCEAN\s+VESSEL)\b",
@@ -85,7 +91,7 @@ class QuadrantMixConfig(BaseModel):
 
     seed: int = 3421
     min_seam_y_frac: float = Field(default=0.26, ge=0.15, le=0.55)
-    max_seam_y_frac: float = Field(default=0.52, ge=0.25, le=0.70)
+    max_seam_y_frac: float = Field(default=0.60, ge=0.25, le=0.70)
     min_route_y_frac: float = Field(default=0.19, ge=0.12, le=0.40)
     min_gutter_x_frac: float = Field(default=0.42, ge=0.35, le=0.55)
     max_gutter_x_frac: float = Field(default=0.56, ge=0.45, le=0.65)
@@ -362,6 +368,7 @@ def generate_quadrant_mix_sample(
         seam_y=seam_c, route_y1=seam_c * 0.7, x_gutter=0.5, banner_cutoff_y=0.065
     )
     opt_owners: dict[str, dict[str, Any] | None] = {}
+    opt_owner_sources: dict[str, str] = {}
     for role in ("deliveryAgent", "forwardingAgent"):
         qa = _party_quadrant(left_route_donor, role, geom_a)
         qb = _party_quadrant(right_header_donor, role, geom_b)
@@ -372,25 +379,29 @@ def generate_quadrant_mix_sample(
         # Route-Band A beneath Donor B's own upper_right agent block.
         if qa == "upper_right":
             return None
-        kept: list[dict[str, Any]] = []
+        kept: list[tuple[str, dict[str, Any]]] = []
         if qa in ("upper_left", "route_band"):
             t_a_raw = left_route_donor["target"]
             if "documentPatch" in t_a_raw:
                 t_a_raw = t_a_raw["documentPatch"]
-            kept.append(copy.deepcopy((t_a_raw.get("parties") or {})[role]))
+            kept.append(("a", copy.deepcopy((t_a_raw.get("parties") or {})[role])))
         if qb == "upper_right":
             t_b_raw = right_header_donor["target"]
             if "documentPatch" in t_b_raw:
                 t_b_raw = t_b_raw["documentPatch"]
-            kept.append(copy.deepcopy((t_b_raw.get("parties") or {})[role]))
+            kept.append(("b", copy.deepcopy((t_b_raw.get("parties") or {})[role])))
         if qc == "lower":
             t_c_raw = lower_donor["target"]
             if "documentPatch" in t_c_raw:
                 t_c_raw = t_c_raw["documentPatch"]
-            kept.append(copy.deepcopy((t_c_raw.get("parties") or {})[role]))
+            kept.append(("c", copy.deepcopy((t_c_raw.get("parties") or {})[role])))
         if len(kept) > 1:
             return None
-        opt_owners[role] = kept[0] if kept else None
+        if kept:
+            opt_owner_sources[role] = kept[0][0]
+            opt_owners[role] = kept[0][1]
+        else:
+            opt_owners[role] = None
 
     t_a = copy.deepcopy(left_route_donor["target"])
     if "documentPatch" in t_a:
@@ -406,46 +417,6 @@ def generate_quadrant_mix_sample(
     if config.enforce_negotiability_coherence and t_a.get("negotiability") != t_b.get(
         "negotiability"
     ):
-        return None
-
-    combined_target: dict[str, Any] = {}
-    # B/L numbers come strictly from Upper-Right Donor B.
-    for k in ("billOfLadingNumber", "originalBillOfLadingNumber", "masterBillOfLadingNumber"):
-        if k in t_b:
-            combined_target[k] = copy.deepcopy(t_b[k])
-    # Negotiability, Shipper/Consignee/Notify, Route, Vessel come from Donor A.
-    for k in ("negotiability", "parties", "route", "transport"):
-        if k in t_a:
-            combined_target[k] = copy.deepcopy(t_a[k])
-    parties_out = combined_target.setdefault("parties", {})
-    for role in ("deliveryAgent", "forwardingAgent"):
-        if opt_owners[role] is None:
-            parties_out.pop(role, None)
-        else:
-            parties_out[role] = opt_owners[role]
-    # Cargo, containers, weights, freight, dates, placeOfIssue come from Lower Donor C.
-    for k in (
-        "containerInformation",
-        "goodsItemDetails",
-        "freight",
-        "issueDate",
-        "shippedOnBoardDate",
-        "placeOfIssue",
-        "declaredTotals",
-        "totalNumberOfPackages",
-        "totalGrossWeight",
-        "totalNetWeight",
-        "totalVolume",
-    ):
-        if k in t_c:
-            combined_target[k] = copy.deepcopy(t_c[k])
-
-    try:
-        validated = BillOfLadingR33DirectTarget.model_validate_json(
-            canonical_json_bytes(combined_target), strict=True
-        )
-        canonical_target = validated.canonical_target()
-    except Exception:
         return None
 
     pages_a = pages_from_record(left_route_donor)
@@ -482,6 +453,32 @@ def generate_quadrant_mix_sample(
     vessel_a = str((t_a.get("transport") or {}).get("vesselName") or "")
     vessel_b = str((t_b.get("transport") or {}).get("vesselName") or "")
     vessel_c = str((t_c.get("transport") or {}).get("vesselName") or "")
+    kept_a_lines = "\n".join(r.text for r in left_a + route_a)
+    kept_b_lines = "\n".join(r.text for r in banner_b + right_b)
+    kept_c_lines = "\n".join(
+        [*(r.text for r in lower_c_raw), *(r.text for p in pages_c[1:] for r in p.regions)]
+    )
+    full_a_text = str(left_route_donor.get("joinedRawText") or serialize(pages_a, geometry="none"))
+    full_b_text = str(
+        right_header_donor.get("joinedRawText") or serialize(pages_b, geometry="none")
+    )
+    full_c_text = str(lower_donor.get("joinedRawText") or serialize(pages_c, geometry="none"))
+    roles_a: list[str] = ["shipper", "consignee", "notifyParties"]
+    roles_b: list[str] = []
+    roles_c: list[str] = []
+    for role, src in opt_owner_sources.items():
+        if src == "a":
+            roles_a.append(role)
+        elif src == "b":
+            roles_b.append(role)
+        elif src == "c":
+            roles_c.append(role)
+    if has_amputated_party_details(kept_a_lines, full_a_text, t_a.get("parties"), roles_a):
+        return None
+    if has_amputated_party_details(kept_b_lines, full_b_text, t_b.get("parties"), roles_b):
+        return None
+    if has_amputated_party_details(kept_c_lines, full_c_text, t_c.get("parties"), roles_c):
+        return None
     blob_a = " ".join(r.text for r in left_a + route_a)
     blob_b = " ".join(r.text for r in banner_b + right_b)
     if _upper_freight_conflict(blob_a + " " + blob_b, t_c):
@@ -491,6 +488,89 @@ def generate_quadrant_mix_sample(
         + " "
         + " ".join(r.text for p in pages_c[1:] for r in p.regions)
     )
+
+    combined_target: dict[str, Any] = {}
+    # B/L & Booking numbers come strictly from Upper-Right Donor B.
+    for k in (
+        "billOfLadingNumber",
+        "originalBillOfLadingNumber",
+        "masterBillOfLadingNumber",
+        "bookingNumber",
+    ):
+        if k in t_b:
+            combined_target[k] = copy.deepcopy(t_b[k])
+    # Negotiability, Shipper/Consignee/Notify, Route, Vessel come from Donor A.
+    for k in ("negotiability", "parties", "route", "transport"):
+        if k in t_a:
+            combined_target[k] = copy.deepcopy(t_a[k])
+
+    ok_svc, merged_svc = reconcile_surviving_service_mode(
+        [
+            (t_a.get("serviceMode"), kept_a_lines, full_a_text),
+            (t_b.get("serviceMode"), kept_b_lines, full_b_text),
+            (t_c.get("serviceMode"), kept_c_lines, full_c_text),
+        ]
+    )
+    if not ok_svc:
+        return None
+    if merged_svc is not None:
+        combined_target["serviceMode"] = merged_svc
+
+    parties_out = combined_target.setdefault("parties", {})
+    for role in ("deliveryAgent", "forwardingAgent"):
+        if opt_owners[role] is None:
+            parties_out.pop(role, None)
+        else:
+            parties_out[role] = opt_owners[role]
+    if not freight_arrangement_survived(
+        t_c.get("freight"), kept_text=kept_c_lines, full_text=full_c_text
+    ):
+        return None
+    # Cargo, containers, weights, freight, dates, placeOfIssue come from Lower Donor C.
+    for k in (
+        "containerInformation",
+        "goodsItemDetails",
+        "freight",
+        "issueDate",
+        "shippedOnBoardDate",
+        "placeOfIssue",
+        "declaredTotals",
+        "totalNumberOfPackages",
+        "totalGrossWeight",
+        "totalNetWeight",
+        "totalVolume",
+    ):
+        if k in t_c:
+            combined_target[k] = copy.deepcopy(t_c[k])
+
+    ok_orig, resolved_orig = reconcile_surviving_number_of_originals(
+        [
+            (t_a.get("numberOfOriginals"), kept_a_lines, full_a_text),
+            (t_b.get("numberOfOriginals"), kept_b_lines, full_b_text),
+            (t_c.get("numberOfOriginals"), kept_c_lines, full_c_text),
+        ],
+        negotiability=combined_target.get("negotiability"),
+        header_text=kept_b_lines + "\n" + kept_a_lines,
+    )
+    if not ok_orig:
+        return None
+    if resolved_orig is not None:
+        combined_target["numberOfOriginals"] = resolved_orig
+
+    if (
+        isinstance(combined_target.get("serviceMode"), dict)
+        and combined_target["serviceMode"].get("loadMode") == "BREAKBULK"
+        and combined_target.get("containerInformation")
+    ):
+        return None
+
+    try:
+        validated = BillOfLadingR34DirectTarget.model_validate_json(
+            canonical_json_bytes(combined_target), strict=True
+        )
+        canonical_target = validated.canonical_target()
+    except Exception:
+        return None
     brands_a = _detect_brands(blob_a, exclude_vessel=vessel_a)
     brands_b = _detect_brands(blob_b, exclude_vessel=vessel_b)
     brands_c = _detect_brands(blob_c, exclude_vessel=vessel_c)
@@ -723,6 +803,7 @@ def generate_quadrant_mix_sample(
         lower_and_rider_pages,
         replacements=[
             (str(t_c.get("billOfLadingNumber") or ""), host_bl),
+            (str(t_c.get("bookingNumber") or ""), str(t_b.get("bookingNumber") or "")),
             (str(tr_c.get("vesselName") or ""), str(tr_a.get("vesselName") or "")),
             (str(tr_c.get("voyageNumber") or ""), str(tr_a.get("voyageNumber") or "")),
         ],

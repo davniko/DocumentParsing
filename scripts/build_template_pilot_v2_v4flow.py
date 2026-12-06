@@ -203,6 +203,7 @@ def _make_pilot_v2_yaml(
     flow_docs_count: int,
     base_docs_count: int,
     real_docs_count: int,
+    base_templates_covered: int = 364,
 ) -> dict[str, Any]:
     cfg = json.loads(json.dumps(base_cfg))
     cfg["run"]["run_id"] = run_id
@@ -244,7 +245,7 @@ def _make_pilot_v2_yaml(
     tags["real_train_records"] = str(real_docs_count)
     tags["synthetic_train_records"] = str(base_docs_count + flow_docs_count)
     tags["training_pool_records"] = str(total_train_records)
-    tags["represented_synthetic_parents"] = str(364 + flow_docs_count)
+    tags["represented_synthetic_parents"] = str(base_templates_covered + flow_docs_count)
     tags["v4_flow_templates"] = str(flow_docs_count)
     tags["validation"] = "template-pilot-v1-validation-170-cluster-disjoint"
     tags["sampling_strategy"] = "bucketed-shuffled-matched-pilot-v2"
@@ -296,13 +297,30 @@ def _build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         description="Build Pilot-v2 (v4 Two-Stage DiT Flow) dataset and validated YAML configs."
     )
-    p.add_argument("--n-flow-docs", type=int, default=500)
+    p.add_argument(
+        "--trained-dir",
+        default=str(FLOW_V4_TRAINED_DIR),
+        help="Default directory containing stage1-page0-dit/ and stage2-continuation-dit/.",
+    )
+    p.add_argument(
+        "--p0-trained-dir",
+        default=None,
+        help="Optional override directory for Stage 1 Page-0 DiT checkpoint.",
+    )
+    p.add_argument(
+        "--cont-trained-dir",
+        default=None,
+        help="Optional override directory for Stage 2b Continuation DiT checkpoint.",
+    )
+    p.add_argument("--n-flow-docs", type=int, default=1360)
+    p.add_argument("--n-mix-flow-docs", type=int, default=500)
     p.add_argument("--device", default="cuda")
     p.add_argument("--n-ode-steps", type=int, default=24)
     p.add_argument("--cfg-scale", type=float, default=1.45)
-    p.add_argument("--max-donor-uses", type=int, default=10)
-    p.add_argument("--max-single-record-donor-uses", type=int, default=2)
-    p.add_argument("--max-distractor-uses", type=int, default=12)
+    p.add_argument("--max-donor-uses", type=int, default=22)
+    p.add_argument("--max-single-record-donor-uses", type=int, default=4)
+    p.add_argument("--max-distractor-uses", type=int, default=32)
+    p.add_argument("--max-descendants-per-template", type=int, default=64)
     p.add_argument("--seed", type=int, default=4201)
     return p
 
@@ -362,13 +380,19 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     # 2. Load trained v4 Stage 1 & Stage 2b Schedule-Free DiT checkpoints + PageSequencePrior.
-    p0_ckpt = FLOW_V4_TRAINED_DIR / "stage1-page0-dit/macro_layout_dit_flow.pt"
-    cont_ckpt = FLOW_V4_TRAINED_DIR / "stage2-continuation-dit/continuation_page_dit_flow.pt"
+    p0_base_dir = Path(args.p0_trained_dir or args.trained_dir).resolve()
+    cont_base_dir = Path(args.cont_trained_dir or args.trained_dir).resolve()
+    p0_ckpt = p0_base_dir / "stage1-page0-dit/macro_layout_dit_flow.pt"
+    cont_ckpt = cont_base_dir / "stage2-continuation-dit/continuation_page_dit_flow.pt"
     p0_bps_path = FLOW_V4_DIR / "page0-blueprints-v4.jsonl"
     prior_path = FLOW_V4_DIR / "page-sequence-prior-v4.json"
     for req_path in (p0_ckpt, cont_ckpt, p0_bps_path, prior_path):
         if not req_path.exists():
             raise FileNotFoundError(f"Trained v4 Flow artifact missing: {req_path}")
+    print(
+        f"[Pilot-v2] Checkpoints:\n  Stage 1:  {p0_ckpt}\n  Stage 2b: {cont_ckpt}",
+        flush=True,
+    )
 
     ref_p0_bps = [
         MacroLayoutBlueprint.model_validate_json(line)
@@ -379,12 +403,12 @@ def main(argv: list[str] | None = None) -> int:
     p0_model = load_macro_dit_flow_checkpoint(p0_ckpt, device=args.device)
     cont_model = load_continuation_dit_checkpoint(cont_ckpt, device=args.device)
 
-    # 3. Build entity-rich leak-free donor pool (max 32 descendants/template -> ~5,130 records)
+    # 3. Build entity-rich leak-free donor pool (max 64 descendants/template -> ~5,419 records)
     #    and deduplicated, artifact-free privacy-safe zero-GT distractor pool.
     donor_pool = HybridTemplatePool.from_jsonl_sources(
         synthetic_paths=[PRE_JITTER_B3],
         real_train_path=R34_DIR / "real-train.jsonl",
-        max_descendants_per_template=32,
+        max_descendants_per_template=args.max_descendants_per_template,
         exclude_template_ids=excluded_ids,
     )
 
@@ -560,9 +584,21 @@ def main(argv: list[str] | None = None) -> int:
         if a == "legal_terms" and idx < len(d.get("continuationArchetypes") or ()) - 1
     )
 
-    # 7. Slice Arm D1's balanced Base R34 complement (860 docs = first 860 of round-robin Arm B,
-    #    which guarantees ALL 364 safe Base R34 templates are represented 2-3x each!).
-    arm_d1_base_count = 1792 - len(safe_real_train) - len(v4_flow_docs)
+    # 7. Slice mix-arm Flow subset (500 docs) & Arm D1's balanced Base R34 complement (860 docs =
+    #    first 860 of round-robin Arm B, covering all 364/364 safe Base R34 templates!).
+    n_mix = args.n_mix_flow_docs
+    if n_mix > len(v4_flow_docs):
+        raise ValueError(f"n_mix_flow_docs={n_mix} exceeds generated {len(v4_flow_docs)}")
+    v4_flow_mix_docs = v4_flow_docs[:n_mix]
+    entity_stats_mix = _audit_entity_uniqueness(v4_flow_mix_docs)
+    gate1_mix = run_gate1_discriminator_and_novelty(
+        real_records=all_real_train,
+        candidate_records=v4_flow_mix_docs,
+        existing_template_fps=base_unique_fps,
+        seed=args.seed + 778,
+    )
+
+    arm_d1_base_count = 1792 - len(safe_real_train) - len(v4_flow_mix_docs)
     if arm_d1_base_count <= 0 or arm_d1_base_count > len(arm_b_base_synth):
         raise ValueError(f"Invalid arm_d1_base_count={arm_d1_base_count}")
     arm_d1_base_synth = arm_b_base_synth[:arm_d1_base_count]
@@ -573,9 +609,11 @@ def main(argv: list[str] | None = None) -> int:
     PILOT_V2_DATA_DIR.mkdir(parents=True, exist_ok=True)
     PILOT_V2_CFG_DIR.mkdir(parents=True, exist_ok=True)
 
-    flow_path = PILOT_V2_DATA_DIR / "v4flow-synth-500.jsonl"
-    d1_base_path = PILOT_V2_DATA_DIR / "arm-d1-base-synth-860.jsonl"
-    flow_sha, flow_n = _write_jsonl(flow_path, v4_flow_docs)
+    flow_full_path = PILOT_V2_DATA_DIR / f"v4flow-synth-{len(v4_flow_docs)}.jsonl"
+    flow_mix_path = PILOT_V2_DATA_DIR / f"v4flow-synth-{n_mix}.jsonl"
+    d1_base_path = PILOT_V2_DATA_DIR / f"arm-d1-base-synth-{arm_d1_base_count}.jsonl"
+    flow_full_sha, flow_full_n = _write_jsonl(flow_full_path, v4_flow_docs)
+    flow_mix_sha, flow_mix_n = _write_jsonl(flow_mix_path, v4_flow_mix_docs)
     d1_base_sha, d1_base_n = _write_jsonl(d1_base_path, arm_d1_base_synth)
 
     val_sha = sha256_file(val_v1_path)
@@ -592,16 +630,22 @@ def main(argv: list[str] | None = None) -> int:
         "sha256": real_sha,
         "records": len(safe_real_train),
     }
-    flow_spec = {
-        "path": "data/curated/staging/template-pilot-v2/v4flow-synth-500.jsonl",
-        "sha256": flow_sha,
-        "records": flow_n,
+    flow_mix_spec = {
+        "path": f"data/curated/staging/template-pilot-v2/v4flow-synth-{n_mix}.jsonl",
+        "sha256": flow_mix_sha,
+        "records": flow_mix_n,
+    }
+    flow_full_spec = {
+        "path": f"data/curated/staging/template-pilot-v2/v4flow-synth-{flow_full_n}.jsonl",
+        "sha256": flow_full_sha,
+        "records": flow_full_n,
     }
 
     base_yaml = yaml.safe_load(BASE_R33_YAML.read_text(encoding="utf-8"))
 
     # Arm D1: 1,792 docs (432 real + 860 Base R34 [all 364 tpl] + 500 v4 Flow), 5.0 ep = 280 steps
     # Exact 56 full micro-batches/epoch -> 280 exact steps -> eval_steps=140 hits step-140 & 280!
+    d1_base_rel = f"data/curated/staging/template-pilot-v2/arm-d1-base-synth-{d1_base_n}.jsonl"
     cfg_d1 = _make_pilot_v2_yaml(
         base_yaml,
         run_id="pilot-v2-arm-d1-v4flow-matched1792-e5",
@@ -609,11 +653,11 @@ def main(argv: list[str] | None = None) -> int:
         train_specs=[
             real_spec,
             {
-                "path": "data/curated/staging/template-pilot-v2/arm-d1-base-synth-860.jsonl",
+                "path": d1_base_rel,
                 "sha256": d1_base_sha,
                 "records": d1_base_n,
             },
-            flow_spec,
+            flow_mix_spec,
         ],
         val_spec=val_spec,
         epochs=5.0,
@@ -621,9 +665,10 @@ def main(argv: list[str] | None = None) -> int:
         eval_steps=140,
         warmup_steps=40,
         arm_tag="arm_d1_v4flow_matched1792",
-        flow_docs_count=flow_n,
+        flow_docs_count=flow_mix_n,
         base_docs_count=d1_base_n,
         real_docs_count=len(safe_real_train),
+        base_templates_covered=arm_d1_base_tpl_coverage,
     )
 
     # Arm D2: 2,300 docs (432 real + 1,368 Base R34 [100% of Arm B] + 500 v4 Flow), 4.0 ep = 288
@@ -639,7 +684,7 @@ def main(argv: list[str] | None = None) -> int:
                 "sha256": arm_b_base_sha,
                 "records": len(arm_b_base_synth),
             },
-            flow_spec,
+            flow_mix_spec,
         ],
         val_spec=val_spec,
         epochs=4.0,
@@ -647,21 +692,67 @@ def main(argv: list[str] | None = None) -> int:
         eval_steps=144,
         warmup_steps=40,
         arm_tag="arm_d2_v4flow_additive2300",
-        flow_docs_count=flow_n,
+        flow_docs_count=flow_mix_n,
         base_docs_count=len(arm_b_base_synth),
         real_docs_count=len(safe_real_train),
+        base_templates_covered=len(safe_base_tpl_ids),
+    )
+
+    # Arm D3: 1,792 docs (432 real + 0 Base R34 + 1,360 pure v4 Flow), 5.0 ep = 280 exact steps
+    # Pure v4 Flow templates only (ZERO Base R34 templates) head-to-head vs Arm B (432 + 1,368)!
+    cfg_d3 = _make_pilot_v2_yaml(
+        base_yaml,
+        run_id="pilot-v2-arm-d3-v4flow-only-with-real1792-e5",
+        adapter_name="t5gemma2_270m_pilot_v2_arm_d3_v4flow_only",
+        train_specs=[real_spec, flow_full_spec],
+        val_spec=val_spec,
+        epochs=5.0,
+        grad_accum=32,
+        eval_steps=140,
+        warmup_steps=40,
+        arm_tag="arm_d3_v4flow_only_with_real1792",
+        flow_docs_count=flow_full_n,
+        base_docs_count=0,
+        real_docs_count=len(safe_real_train),
+        base_templates_covered=0,
+    )
+
+    # Arm D4: 1,360 docs (0 real + 0 Base R34 + 1,360 pure v4 Flow), 6.0 ep = 258 exact steps
+    # Pure standalone zero-real TSTR transfer test (eval_steps=129 hits step-129 & step-258)!
+    cfg_d4 = _make_pilot_v2_yaml(
+        base_yaml,
+        run_id="pilot-v2-arm-d4-v4flow-zero-real1360-e6",
+        adapter_name="t5gemma2_270m_pilot_v2_arm_d4_v4flow_zero_real",
+        train_specs=[flow_full_spec],
+        val_spec=val_spec,
+        epochs=6.0,
+        grad_accum=32,
+        eval_steps=129,
+        warmup_steps=35,
+        arm_tag="arm_d4_v4flow_zero_real1360",
+        flow_docs_count=flow_full_n,
+        base_docs_count=0,
+        real_docs_count=0,
+        base_templates_covered=0,
     )
 
     for fname, cfg_obj in (
         ("arm_d1_v4flow_matched1792.yaml", cfg_d1),
         ("arm_d2_v4flow_additive2300.yaml", cfg_d2),
+        ("arm_d3_v4flow_only_with_real1792.yaml", cfg_d3),
+        ("arm_d4_v4flow_zero_real1360.yaml", cfg_d4),
     ):
         (PILOT_V2_CFG_DIR / fname).write_text(
             yaml.safe_dump(cfg_obj, sort_keys=False), encoding="utf-8"
         )
 
+    cfg_root = Path("configs/training/experiments/template_pilot_v2")
     manifest = {
         "elapsed_seconds": round(time.perf_counter() - t0, 2),
+        "checkpoints_used": {
+            "stage1_page0": str(p0_ckpt),
+            "stage2_continuation": str(cont_ckpt),
+        },
         "frozen_pilot_v1_reused": {
             "validation_170": str(val_v1_path),
             "real_train_safe": len(safe_real_train),
@@ -670,7 +761,8 @@ def main(argv: list[str] | None = None) -> int:
         },
         "v4_flow_generation": {
             "target_docs": args.n_flow_docs,
-            "generated_docs": flow_n,
+            "generated_docs": flow_full_n,
+            "mix_slice_docs": flow_mix_n,
             "rounds": round_idx,
             "blueprints_sampled": total_blueprints_sampled,
             "realized_raw": total_realized_raw,
@@ -689,12 +781,13 @@ def main(argv: list[str] | None = None) -> int:
             "upper_topology_dist": dict(topo_hist),
             "continuation_archetype_dist": dict(arch_hist.most_common()),
             "docs_with_legal_terms": docs_with_legal,
-            "docs_with_legal_terms_pct": round(100.0 * docs_with_legal / max(flow_n, 1), 1),
+            "docs_with_legal_terms_pct": round(100.0 * docs_with_legal / max(flow_full_n, 1), 1),
             "mid_doc_legal_inserts": mid_doc_legal,
         },
-        "entity_uniqueness": entity_stats,
+        "entity_uniqueness_full_1360": entity_stats,
+        "entity_uniqueness_mix_500": entity_stats_mix,
         "gate_b_purity": gate_b,
-        "gate1_realism_and_novelty": {
+        "gate1_realism_and_novelty_full_1360": {
             "auc_mean": gate1["discriminator_cv_auc_mean"],
             "auc_std": gate1["discriminator_cv_auc_std"],
             "within_diversity": gate1["within_layout_diversity"],
@@ -703,34 +796,57 @@ def main(argv: list[str] | None = None) -> int:
             "pct_below_085": gate1["pct_distinct_from_ref_sim_lt_085"],
             "top8_giveaways": gate1["top8_giveaways"],
         },
+        "gate1_realism_and_novelty_mix_500": {
+            "auc_mean": gate1_mix["discriminator_cv_auc_mean"],
+            "auc_std": gate1_mix["discriminator_cv_auc_std"],
+            "within_diversity": gate1_mix["within_layout_diversity"],
+            "nn_novelty": gate1_mix["nn_novelty_vs_ref_mean"],
+            "pct_below_085": gate1_mix["pct_distinct_from_ref_sim_lt_085"],
+        },
         "arms": {
             "arm_d1_matched1792": {
-                "config": str(
-                    Path("configs/training/experiments/template_pilot_v2")
-                    / "arm_d1_v4flow_matched1792.yaml"
-                ),
-                "total_docs": len(safe_real_train) + d1_base_n + flow_n,
+                "config": str(cfg_root / "arm_d1_v4flow_matched1792.yaml"),
+                "total_docs": len(safe_real_train) + d1_base_n + flow_mix_n,
                 "real_docs": len(safe_real_train),
                 "base_synth_docs": d1_base_n,
                 "base_templates_covered": arm_d1_base_tpl_coverage,
-                "v4_flow_docs": flow_n,
+                "v4_flow_docs": flow_mix_n,
                 "epochs": 5.0,
                 "total_steps": 280,
                 "eval_steps": 140,
             },
             "arm_d2_additive2300": {
-                "config": str(
-                    Path("configs/training/experiments/template_pilot_v2")
-                    / "arm_d2_v4flow_additive2300.yaml"
-                ),
-                "total_docs": len(safe_real_train) + len(arm_b_base_synth) + flow_n,
+                "config": str(cfg_root / "arm_d2_v4flow_additive2300.yaml"),
+                "total_docs": len(safe_real_train) + len(arm_b_base_synth) + flow_mix_n,
                 "real_docs": len(safe_real_train),
                 "base_synth_docs": len(arm_b_base_synth),
                 "base_templates_covered": len(safe_base_tpl_ids),
-                "v4_flow_docs": flow_n,
+                "v4_flow_docs": flow_mix_n,
                 "epochs": 4.0,
                 "total_steps": 288,
                 "eval_steps": 144,
+            },
+            "arm_d3_v4flow_only_with_real1792": {
+                "config": str(cfg_root / "arm_d3_v4flow_only_with_real1792.yaml"),
+                "total_docs": len(safe_real_train) + flow_full_n,
+                "real_docs": len(safe_real_train),
+                "base_synth_docs": 0,
+                "base_templates_covered": 0,
+                "v4_flow_docs": flow_full_n,
+                "epochs": 5.0,
+                "total_steps": 280,
+                "eval_steps": 140,
+            },
+            "arm_d4_v4flow_zero_real1360": {
+                "config": str(cfg_root / "arm_d4_v4flow_zero_real1360.yaml"),
+                "total_docs": flow_full_n,
+                "real_docs": 0,
+                "base_synth_docs": 0,
+                "base_templates_covered": 0,
+                "v4_flow_docs": flow_full_n,
+                "epochs": 6.0,
+                "total_steps": 258,
+                "eval_steps": 129,
             },
         },
     }

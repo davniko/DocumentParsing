@@ -25,7 +25,11 @@ from document_ocr.synthesis.direct_layout.macro_layout.extractor import extract_
 from document_ocr.synthesis.direct_layout.macro_layout.flow_model import (
     MacroLayoutDiTConfig,
     MacroLayoutFlowConfig,
+    _build_dit_global_weights,
+    build_fixed_val_grid,
+    compute_dit_flow_loss,
     train_macro_dit_flow,
+    train_macro_layout_flow,
 )
 from document_ocr.synthesis.direct_layout.macro_layout.optimizers import (
     FlowOptimizerConfig,
@@ -356,3 +360,122 @@ def test_flow_cli_parsers_expose_optimizer_flags_with_schedule_free_defaults() -
     v3_defaults = build_v3_parser().parse_args([])
     assert v3_defaults.optimizer == "schedule_free_adamw"
     assert v3_defaults.lr is None
+
+
+def test_fixed_val_grid_determinism_and_best_epoch_checkpoint_selection() -> None:
+    x_dummy = torch.zeros((4, 16), dtype=torch.float32)
+    with pytest.raises(ValueError, match="val_t_grid_size"):
+        build_fixed_val_grid(x_dummy, n_t_steps=0, seed=42)
+
+    # Stratified midpoints, deterministic across calls, and isolated from global torch RNG.
+    torch.manual_seed(1234)
+    before_state = torch.get_rng_state()
+    x0_a, t_a = build_fixed_val_grid(x_dummy, n_t_steps=4, seed=99)
+    after_state = torch.get_rng_state()
+    assert torch.equal(before_state, after_state)
+    assert t_a == (0.125, 0.375, 0.625, 0.875)
+    assert x0_a.shape == (4, 4, 16)
+
+    x0_b, t_b = build_fixed_val_grid(x_dummy, n_t_steps=4, seed=99)
+    assert t_b == t_a
+    torch.testing.assert_close(x0_a, x0_b)
+
+    # Verify all 3 trainers report valid best_epoch & val_grid and restore exact best checkpoint.
+    base_rec = _sample_multipage_record("val_grid_doc")
+    base_p0 = extract_macro_blueprint(base_rec, label_source="gold_real")
+    base_conts = extract_document_continuation_blueprints(
+        base_rec, base_p0, label_source="gold_real"
+    )
+    rng = random.Random(303)
+    p0_bps = []
+    cont_bps = []
+    for i in range(10):
+        v0 = np.clip(base_p0.to_dit_flow_vector() + rng.uniform(-0.015, 0.015), 0.01, 0.99)
+        p0_bps.append(
+            type(base_p0).from_dit_flow_vector(
+                v0,
+                blueprint_id=f"vg_p0_{i}",
+                source_document_id=f"vg_doc_{i}",
+                condition=base_p0.condition,
+                label_source="gold_real",
+            )
+        )
+        for c in base_conts:
+            vc = np.clip(c.to_dit_flow_vector() + rng.uniform(-0.015, 0.015), 0.01, 0.99)
+            cont_bps.append(
+                ContinuationPageBlueprint.from_dit_flow_vector(
+                    vc,
+                    blueprint_id=f"vg_c_{i}_p{c.page_index}",
+                    source_document_id=f"vg_doc_{i}",
+                    condition=c.condition,
+                    label_source="gold_real",
+                )
+            )
+
+    _, mlp_rep = train_macro_layout_flow(
+        p0_bps,
+        config=MacroLayoutFlowConfig(
+            hidden_dim=64, n_blocks=2, epochs=6, batch_size=6, val_t_grid_size=4, seed=31
+        ),
+        device="cpu",
+    )
+    assert 5 <= mlp_rep["best_epoch"] <= 6
+    assert mlp_rep["val_grid"]["n_t_steps"] == 4
+    assert mlp_rep["best_val_vel_mse"] <= mlp_rep["final_val_vel_mse"] + 1e-5
+
+    dit_model, dit_rep = train_macro_dit_flow(
+        p0_bps,
+        config=MacroLayoutDiTConfig(
+            d_model=48, n_heads=4, n_layers=2, epochs=6, batch_size=6, val_t_grid_size=4, seed=37
+        ),
+        device="cpu",
+    )
+    assert 5 <= dit_rep["best_epoch"] <= 6
+    assert dit_rep["val_grid"]["n_t_steps"] == 4
+    assert dit_rep["val_grid"]["seed"] == 37 + 9973
+    assert dit_rep["best_val_vel_mse"] <= dit_rep["final_val_vel_mse"] + 1e-5
+
+    # Re-evaluating the returned best model on the exact fixed validation grid must match reported!
+    x_np = np.stack([bp.to_dit_flow_vector() for bp in p0_bps], axis=0)
+    c_np = np.stack([bp.condition.to_vector() for bp in p0_bps], axis=0)
+    n_val = max(2, round(0.10 * len(p0_bps)))
+    val_idx = np.random.default_rng(37).permutation(len(p0_bps))[:n_val]
+    x_va = torch.from_numpy(x_np[val_idx])
+    c_va = torch.from_numpy(c_np[val_idx])
+    w_va = torch.ones((len(val_idx),), dtype=torch.float32)
+    x0_g, t_g = build_fixed_val_grid(x_va, n_t_steps=4, seed=37 + 9973)
+    global_w = _build_dit_global_weights(torch.device("cpu"))
+    with torch.inference_mode():
+        mses = [
+            compute_dit_flow_loss(
+                dit_model,
+                x_va,
+                c_va,
+                w_va,
+                global_w,
+                cond_drop_prob=0.0,
+                use_minibatch_ot=False,
+                overlap_weight=3.5,
+                hierarchy_weight=1.5,
+                col_order_weight=2.5,
+                training=False,
+                fixed_x0=x0_g[k],
+                fixed_t=torch.full((x_va.shape[0],), tv, dtype=x_va.dtype),
+            )[1]["vel_mse"]
+            for k, tv in enumerate(t_g)
+        ]
+    assert abs(float(np.mean(mses)) - dit_rep["best_val_vel_mse"]) < 2e-5
+
+    _, cont_rep = train_continuation_dit_flow(
+        cont_bps,
+        config=ContinuationDiTConfig(
+            d_model=48, n_heads=4, n_layers=2, epochs=6, batch_size=8, val_t_grid_size=4, seed=41
+        ),
+        device="cpu",
+    )
+    assert 5 <= cont_rep["best_epoch"] <= 6
+    assert cont_rep["val_grid"]["n_t_steps"] == 4
+    assert cont_rep["best_val_vel_mse"] <= cont_rep["final_val_vel_mse"] + 1e-5
+
+    v4_args = build_v4_parser().parse_args(["--val-t-grid-size", "12"])
+    assert v4_args.val_t_grid_size == 12

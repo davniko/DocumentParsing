@@ -217,6 +217,15 @@ class ScenarioSamplingConfig(BaseModel):
     equipment_inventory: EquipmentInventorySampling | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    port_suffix_probability: float = Field(
+        default=0.0, ge=0.0, le=1.0, exclude_if=lambda value: value == 0.0
+    )
+    icd_prefix_probability: float = Field(
+        default=0.0, ge=0.0, le=1.0, exclude_if=lambda value: value == 0.0
+    )
+    vessel_digit_suffix_probability: float = Field(
+        default=0.0, ge=0.0, le=1.0, exclude_if=lambda value: value == 0.0
+    )
     # Earlier pipeline's ambient registry scope. Potentially hazardous chemical,
     # petroleum and perishable-food chapters require their dedicated profiles.
     ambient_hs_chapters: tuple[str, ...] = (
@@ -1296,6 +1305,86 @@ class ScenarioCatalog:
                 if not candidates:
                     raise ValueError(f"route node has no distinct registry support: {name}")
                 nodes[name] = _pick(candidates, stream.derive(f"route-node:{name}"))
+        # Optional real-world route surface parity (`<NAME> PORT` and `ICD <NAME>`).
+        # Only applied to route-only nodes (never shared with placeOfIssue or paymentPlace)
+        # and skipped if the source template's static text already carries an adjacent PORT/ICD.
+        if self.config.port_suffix_probability > 0.0 or self.config.icd_prefix_probability > 0.0:
+            issue_node_key = topology.issue_node if topology is not None else "origin"
+            blocked_nodes: set[str] = set()
+            if "placeOfIssue" in patch:
+                blocked_nodes.add(issue_node_key)
+            freight_cfg = patch.get("freight", {})
+            if "paymentPlace" in freight_cfg:
+                pay_path = "documentPatch.freight.paymentPlace"
+                pay_side = (
+                    topology.location_nodes.get(pay_path) if topology is not None else None
+                ) or capabilities.location_sides.get(pay_path)
+                if pay_side is None:
+                    pay_side = {"prepaid": "origin", "collect": "destination"}.get(
+                        freight_cfg.get("paymentArrangement")
+                    )
+                if pay_side is not None:
+                    blocked_nodes.add(pay_side)
+            raw_src_upper = str(row.get("joinedRawText") or "").upper()
+            node_source_names: dict[str, set[str]] = defaultdict(set)
+            for field, old in patch.get("route", {}).items():
+                if not old.get("name"):
+                    continue
+                nk = (
+                    topology.fields[field]
+                    if topology is not None
+                    else (
+                        "origin"
+                        if field in {"placeOfReceipt", "portOfLoading"}
+                        else "destination"
+                    )
+                )
+                node_source_names[nk].add(str(old["name"]).strip().upper())
+            for nk, loc in list(nodes.items()):
+                if nk in blocked_nodes or nk not in node_source_names:
+                    continue
+                nk_kind = (
+                    "port"
+                    if nk in {"origin", "destination"}
+                    else topology.nodes[nk].kind  # type: ignore[union-attr]
+                )
+                upper_loc = loc.name.upper()
+                upper_words = set(upper_loc.split())
+                if upper_words & {"PORT", "ICD", "TERMINAL", "HARBOUR", "HARBOR"}:
+                    continue
+                src_names = node_source_names[nk]
+                if nk_kind == "port" and self.config.port_suffix_probability > 0.0:
+                    if any(
+                        re.search(rf"(?<![A-Z0-9]){re.escape(sn)}\s*PORT\b", raw_src_upper)
+                        for sn in src_names
+                    ):
+                        continue
+                    draw = stream.derive(f"port-suffix:{nk}").randbelow(10_000) / 10_000.0
+                    if draw < self.config.port_suffix_probability:
+                        nodes[nk] = ScenarioLocation(
+                            name=f"{loc.name} PORT",
+                            country_code=loc.country_code,
+                            country=loc.country,
+                            registry=loc.registry,
+                            registry_id=loc.registry_id,
+                        )
+                elif nk_kind == "locality" and self.config.icd_prefix_probability > 0.0:
+                    if any(
+                        re.search(rf"\bICD\s+{re.escape(sn)}(?![A-Z0-9])", raw_src_upper)
+                        for sn in src_names
+                    ):
+                        continue
+                    draw = stream.derive(f"icd-prefix:{nk}").randbelow(10_000) / 10_000.0
+                    if draw < self.config.icd_prefix_probability:
+                        nodes[nk] = ScenarioLocation(
+                            name=f"ICD {loc.name}",
+                            country_code=loc.country_code,
+                            country=loc.country,
+                            registry=loc.registry,
+                            registry_id=loc.registry_id,
+                        )
+            origin = nodes["origin"]
+            destination = nodes["destination"]
         replacements: dict[str, Any] = {}
         for field, old in patch.get("route", {}).items():
             location = (

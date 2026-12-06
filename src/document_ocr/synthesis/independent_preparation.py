@@ -500,7 +500,13 @@ async def _native_batch(
         started, output, error = time.perf_counter(), None, None
         try:
             if (
-                stage in {dg_context.HS_STAGE, thermal_context.STAGE}
+                stage
+                in {
+                    dg_context.HS_STAGE,
+                    thermal_context.STAGE,
+                    "independent-package-choice",
+                    "independent-private-packing",
+                }
                 and runner.retry_invalid_output
             ):
                 value = await runner.call(stage, key, model, system, prompt, output_retries=1)

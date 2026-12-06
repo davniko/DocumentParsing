@@ -18,6 +18,11 @@ from document_ocr.label_schemas.bill_of_lading_r33 import (
     order_r33_prompt_schema,
     order_r33_target,
 )
+from document_ocr.label_schemas.bill_of_lading_r34 import (
+    BillOfLadingR34DirectTarget,
+    order_r34_prompt_schema,
+    order_r34_target,
+)
 from document_ocr.label_schemas.bill_of_lading_v3 import (
     BillOfLadingRelationExplicitLabel,
     CategoryToken,
@@ -36,11 +41,13 @@ Sha256 = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 _V7_DIRECT_TASK = "bill_of_lading_extraction_v7_reduced_direct"
 _R32_DIRECT_TASK = "bill_of_lading_extraction_r32_reduced_direct"
 _R33_DIRECT_TASK = "bill_of_lading_extraction_r33_reduced_direct"
+_R34_DIRECT_TASK = "bill_of_lading_extraction_r34_reduced_direct"
 _V7_REDUCED_TASKS = {
     "bill_of_lading_extraction_v7_reduced",
     _V7_DIRECT_TASK,
     _R32_DIRECT_TASK,
     _R33_DIRECT_TASK,
+    _R34_DIRECT_TASK,
 }
 _V7_TASKS = {"bill_of_lading_extraction_v7", *_V7_REDUCED_TASKS}
 _MPCI_ALIGNED_TASKS = {"bill_of_lading_mpci_aligned_v6", *_V7_TASKS}
@@ -68,6 +75,7 @@ class RelationExplicitTaskConstraints(BaseModel):
         "bill_of_lading_extraction_v7_reduced_direct",
         "bill_of_lading_extraction_r32_reduced_direct",
         "bill_of_lading_extraction_r33_reduced_direct",
+        "bill_of_lading_extraction_r34_reduced_direct",
     ]
     basePromptSchemaSha256: Sha256
     targetSchemaSha256: Sha256
@@ -189,6 +197,8 @@ class TrainingTask:
                     del properties["typeCategory"]
         if self.name == _R33_DIRECT_TASK:
             ordered = order_r33_prompt_schema(schema)
+        elif self.name == _R34_DIRECT_TASK:
+            ordered = order_r34_prompt_schema(schema)
         else:
             ordered = _sorted_json_value(schema)
             if self.name == "bill_of_lading_relation_explicit_v5":
@@ -349,6 +359,8 @@ def canonical_json(
 
     if task == _R33_DIRECT_TASK:
         ordered = order_r33_target(value)
+    elif task == _R34_DIRECT_TASK:
+        ordered = order_r34_target(value)
     else:
         ordered = _sorted_json_value(value)
         if value.get("schemaVersion") == "5.0.0-experimental":
@@ -524,6 +536,14 @@ _TASKS = {
             value, BillOfLadingR33DirectTarget
         ),
         target_model=BillOfLadingR33DirectTarget,
+        document_field=None,
+    ),
+    _R34_DIRECT_TASK: TrainingTask(
+        name=_R34_DIRECT_TASK,
+        canonicalizer=lambda value: _canonicalize_bill_of_lading_extraction_v7_reduced_direct(
+            value, BillOfLadingR34DirectTarget
+        ),
+        target_model=BillOfLadingR34DirectTarget,
         document_field=None,
     ),
 }

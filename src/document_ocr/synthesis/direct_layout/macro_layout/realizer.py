@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import copy
 import random
+import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -34,7 +36,7 @@ from typing import Any
 import numpy as np
 
 from document_ocr.hashing import canonical_json_bytes
-from document_ocr.label_schemas.bill_of_lading_r33 import BillOfLadingR33DirectTarget
+from document_ocr.label_schemas.bill_of_lading_r34 import BillOfLadingR34DirectTarget
 from document_ocr.spatial_inputs.paddle import (
     PaddlePage,
     PaddleRegion,
@@ -51,6 +53,7 @@ from document_ocr.synthesis.direct_layout.blueprint import verify_target_groundi
 from document_ocr.synthesis.direct_layout.hybrid_pool import (
     DonorTemplateEntry,
     HybridTemplatePool,
+    PageBucket,
     _brands_compatible,
 )
 from document_ocr.synthesis.direct_layout.macro_layout.extractor import _unwrap_target
@@ -78,26 +81,43 @@ from document_ocr.synthesis.direct_layout.zone_mix import (
     _EXPORTER_COUNTRY_NAME_RE,
     _NON_NEG_FOOTER_RE,
     _UAE_CORRIDOR_RE,
+    _UPPER_ORIG_BOX_RE,
+    _WAYBILL_BANNER_RE,
     ZoneMixConfig,
     _check_party_side,
     _detect_brands,
+    _load_country_registry,
     _lower_has_donor_party_leak,
     _median_box_height_norm,
+    _norm_alnum,
     _resolve_party_country,
     _rewrite_stale_literals,
     _upper_destination_corridor,
     _upper_freight_conflict,
     _upper_has_stale_cargo_residue,
     find_clean_seam,
+    has_amputated_party_details,
     has_duplicate_cargo_header,
     has_exporter_country_conflict,
     has_rider_bl_conflict,
     has_severe_box_collision,
 )
 from document_ocr.synthesis.paddle_reflow import rectangle_order
+from document_ocr.synthesis.r34_fields import (
+    freight_arrangement_survived,
+    reconcile_surviving_number_of_originals,
+    reconcile_surviving_service_mode,
+)
 
 _DEFAULT_ZONE_CFG = ZoneMixConfig()
 _DEFAULT_QUAD_CFG = QuadrantMixConfig()
+_TAX_OR_ACID_LINE_RE = re.compile(
+    r"\b(?:ACID|TAX\s*ID|VAT|REGISTRATION\s+NUMBER|IMPORTER\s+ID|EXPORTER\s+ID)\b",
+    re.I,
+)
+_GENERIC_VESSEL_WORDS: frozenset[str] = frozenset(
+    {"VALUE", "TOTAL", "CARGO", "FREIGHT", "VESSEL", "OCEAN", "SHIPPING", "EXPORT", "IMPORT"}
+)
 
 
 @dataclass(frozen=True)
@@ -106,7 +126,7 @@ class RealizationConfig:
 
     min_font_scale: float = 0.95
     max_font_scale: float = 1.05
-    min_x_scale: float = 0.78
+    min_x_scale: float = 0.85
     max_x_scale: float = 1.00
     min_spacing_y_scale: float = 0.84
     max_spacing_y_scale: float = 1.00
@@ -119,6 +139,8 @@ class RealizationConfig:
     avoid_logo_stamp_overlap: bool = True
     align_cargo_columns: bool = True
     enable_unified_upper_topology: bool = True
+    enforce_carrier_tier_alignment: bool = True
+    balance_carriers: bool = True
     max_donor_uses: int | None = None
     max_single_record_donor_uses: int | None = None
 
@@ -128,15 +150,32 @@ def _merge_canonical_target(
     target_b: dict[str, Any],
     target_c: dict[str, Any],
     opt_owners: dict[str, dict[str, Any] | None],
+    *,
+    donor_svc_inputs: Sequence[tuple[dict[str, Any] | None, str, str]],
+    donor_orig_inputs: Sequence[tuple[int | None, str, str]],
+    header_text: str,
+    kept_c: str,
+    full_c: str,
 ) -> dict[str, Any] | None:
-    """Assemble and validate canonical R33 ground truth from Donors A, B, and C."""
+    """Assemble and validate canonical R33/R34 ground truth strictly from surviving donor zones."""
     combined: dict[str, Any] = {}
-    for k in ("billOfLadingNumber", "originalBillOfLadingNumber", "masterBillOfLadingNumber"):
+    for k in (
+        "billOfLadingNumber",
+        "originalBillOfLadingNumber",
+        "masterBillOfLadingNumber",
+        "bookingNumber",
+    ):
         if k in target_b:
             combined[k] = copy.deepcopy(target_b[k])
     for k in ("negotiability", "parties", "route", "transport"):
         if k in target_a:
             combined[k] = copy.deepcopy(target_a[k])
+
+    ok_svc, merged_svc = reconcile_surviving_service_mode(donor_svc_inputs)
+    if not ok_svc:
+        return None
+    if merged_svc is not None:
+        combined["serviceMode"] = merged_svc
 
     parties_out = combined.setdefault("parties", {})
     for role in ("deliveryAgent", "forwardingAgent"):
@@ -144,6 +183,11 @@ def _merge_canonical_target(
             parties_out.pop(role, None)
         else:
             parties_out[role] = copy.deepcopy(opt_owners[role])
+
+    if not freight_arrangement_survived(
+        target_c.get("freight"), kept_text=kept_c, full_text=full_c
+    ):
+        return None
 
     for k in (
         "containerInformation",
@@ -161,8 +205,26 @@ def _merge_canonical_target(
         if k in target_c:
             combined[k] = copy.deepcopy(target_c[k])
 
+    ok_orig, resolved_orig = reconcile_surviving_number_of_originals(
+        donor_orig_inputs,
+        negotiability=combined.get("negotiability"),
+        header_text=header_text,
+    )
+    if not ok_orig:
+        return None
+    if resolved_orig is not None:
+        combined["numberOfOriginals"] = resolved_orig
+
+    # Fail-closed guard: breakbulk serviceMode cannot pair with containerized cargo.
+    if (
+        isinstance(combined.get("serviceMode"), dict)
+        and combined["serviceMode"].get("loadMode") == "BREAKBULK"
+        and combined.get("containerInformation")
+    ):
+        return None
+
     try:
-        validated = BillOfLadingR33DirectTarget.model_validate_json(
+        validated = BillOfLadingR34DirectTarget.model_validate_json(
             canonical_json_bytes(combined), strict=True
         )
         return validated.canonical_target()
@@ -494,22 +556,93 @@ def _choose_balanced_donor(
     donor_uses: dict[str, int] | None,
     max_donor_uses: int | None,
     max_single_record_donor_uses: int | None = None,
+    *,
+    balance_carriers: bool = True,
 ) -> DonorTemplateEntry | None:
-    """Select a donor inversely weighted by prior batch uses, respecting optional reuse caps."""
+    """Select a donor inversely weighted by prior uses and tempered carrier-brand frequency."""
     if not cands:
         return None
     if donor_uses is None:
-        return rng.choice(cands)
-    eligible = [
-        d
-        for d in cands
-        if (cap := _effective_donor_cap(d, max_donor_uses, max_single_record_donor_uses)) is None
-        or donor_uses.get(d.template_id, 0) < cap
-    ]
+        eligible = list(cands)
+    else:
+        eligible = [
+            d
+            for d in cands
+            if (cap := _effective_donor_cap(d, max_donor_uses, max_single_record_donor_uses))
+            is None
+            or donor_uses.get(d.template_id, 0) < cap
+        ]
     if not eligible:
         return None
-    weights = [1.0 / (1.0 + float(donor_uses.get(d.template_id, 0))) for d in eligible]
+    carrier_counts = Counter(d.carrier_brand for d in eligible) if balance_carriers else None
+    weights: list[float] = []
+    for d in eligible:
+        w = 1.0 / (1.0 + float(donor_uses.get(d.template_id, 0))) if donor_uses is not None else 1.0
+        if carrier_counts is not None:
+            # Tempered inverse-sqrt carrier weighting keeps major liners prominent while preventing
+            # 90-template carriers (e.g. Maersk) from crowding out 6-25 template carriers.
+            # Unbranded boutique forwarders (`NON_MAJOR_FWD`) span dozens of distinct local
+            # forwarders rather than a single monolithic brand, so scale their group count gently.
+            raw_count = float(carrier_counts[d.carrier_brand])
+            eff_count = (
+                max(1.0, raw_count / 10.0) if d.carrier_brand == "NON_MAJOR_FWD" else raw_count
+            )
+            w /= eff_count**0.5
+        weights.append(w)
     return rng.choices(eligible, weights=weights, k=1)[0]
+
+
+def _has_ungrounded_place_of_issue_country(
+    lower_and_rider_pages: Sequence[PaddlePage],
+    merged_target: dict[str, Any],
+) -> bool:
+    """Return True if `target.placeOfIssue.country` is not grounded in lower/footer OCR text.
+
+    Excludes exporter/consignee country metadata lines so Donor C's `placeOfIssue.country`
+    cannot pass via an unrelated shipper/consignee country stamp after literal rewriting.
+    """
+    poi = merged_target.get("placeOfIssue")
+    if not isinstance(poi, dict):
+        return False
+    raw_country = poi.get("country")
+    if not isinstance(raw_country, str) or not raw_country.strip():
+        return False
+    country = raw_country.strip()
+    country_norm = _norm_alnum(country)
+    if len(country_norm) < 2:
+        return False
+
+    eligible_lines = [
+        r.text
+        for page in lower_and_rider_pages
+        for r in page.regions
+        if not (
+            _EXPORTER_COUNTRY_NAME_RE.search(r.text)
+            or _EXPORTER_COUNTRY_CODE_RE.search(r.text)
+            or _CONSIGNEE_VAT_COUNTRY_RE.search(r.text)
+        )
+    ]
+    lower_text = " ".join(eligible_lines)
+    if country_norm in _norm_alnum(lower_text):
+        return False
+
+    registry = _load_country_registry()
+    try:
+        iso2 = registry.resolve(country)
+    except ValueError:
+        return True
+    return not bool(registry.find_spans(lower_text, iso2))
+
+
+def _filter_by_carrier_tier(
+    cands: Sequence[DonorTemplateEntry],
+    target_tier: str,
+) -> list[DonorTemplateEntry]:
+    """Filter candidate donors to match `target_tier` when available (non-empty)."""
+    if target_tier not in ("major_liner", "regional_liner", "forwarder_hbl"):
+        return list(cands)
+    matched = [d for d in cands if d.carrier_tier == target_tier]
+    return matched if matched else list(cands)
 
 
 def _pick_lower_donor(
@@ -520,8 +653,20 @@ def _pick_lower_donor(
     donor_uses: dict[str, int] | None = None,
     max_donor_uses: int | None = None,
     max_single_record_donor_uses: int | None = None,
+    required_page_bucket: PageBucket | None = None,
+    enforce_carrier_tier_alignment: bool = True,
+    balance_carriers: bool = True,
 ) -> DonorTemplateEntry | None:
+    donors = [d for d in donors if d.lower_c_eligible]
+    if not donors:
+        return None
     cond = blueprint.condition
+    tier_donors = (
+        _filter_by_carrier_tier(donors, cond.carrier_tier)
+        if enforce_carrier_tier_alignment
+        else list(donors)
+    )
+    target_pb: PageBucket = required_page_bucket or cond.page_bucket
     avail_lower = max(0.36, 0.975 - min(blueprint.row_hints.seam_y, 0.48))
     max_span = avail_lower / 0.84
 
@@ -532,49 +677,84 @@ def _pick_lower_donor(
             or d.negotiability == cond.negotiability
         )
 
-    c_fit = [
-        d
-        for d in donors
-        if _neg_ok(d)
-        and d.container_bucket == cond.container_bucket
-        and d.page_bucket == cond.page_bucket
-        and d.lower_span_y <= max_span
-    ]
-    if not c_fit and cond.page_bucket == "3plus_page":
-        # Allow slightly taller lower frames on 3-4p multi-page donors before falling back to 2p.
-        c_fit = [
+    def _find_fit(pool_cands: Sequence[DonorTemplateEntry]) -> list[DonorTemplateEntry]:
+        fit = [
             d
-            for d in donors
+            for d in pool_cands
             if _neg_ok(d)
             and d.container_bucket == cond.container_bucket
-            and d.page_bucket == "3plus_page"
-            and d.lower_span_y <= 0.72
-        ]
-    if not c_fit and cond.page_bucket == "3plus_page":
-        # Prefer another multi-page donor (`2_page`) before relaxing page bucket to `1_page`.
-        c_fit = [
-            d
-            for d in donors
-            if _neg_ok(d)
-            and d.container_bucket == cond.container_bucket
-            and d.page_bucket == "2_page"
+            and d.page_bucket == target_pb
             and d.lower_span_y <= max_span
         ]
+        if not fit and target_pb == "3plus_page":
+            fit = [
+                d
+                for d in pool_cands
+                if _neg_ok(d)
+                and d.container_bucket == cond.container_bucket
+                and d.page_bucket == "3plus_page"
+                and d.lower_span_y <= 0.72
+            ]
+        if not fit and target_pb == "3plus_page":
+            fit = [
+                d
+                for d in pool_cands
+                if _neg_ok(d)
+                and d.container_bucket == cond.container_bucket
+                and d.page_bucket == "2_page"
+                and d.lower_span_y <= max_span
+            ]
+        if not fit and target_pb == "1_page":
+            fit = [
+                d
+                for d in pool_cands
+                if _neg_ok(d)
+                and d.container_bucket == cond.container_bucket
+                and d.page_bucket == "1_page"
+                and d.lower_span_y <= 0.72
+            ]
+        if not fit:
+            fit = [
+                d
+                for d in pool_cands
+                if _neg_ok(d)
+                and d.container_bucket == cond.container_bucket
+                and d.lower_span_y <= max_span
+            ]
+        return fit
+
+    c_fit = _find_fit(tier_donors)
+    if not c_fit and len(tier_donors) < len(donors):
+        c_fit = _find_fit(donors)
     if not c_fit:
-        c_fit = [
-            d
-            for d in donors
-            if _neg_ok(d)
-            and d.container_bucket == cond.container_bucket
-            and d.lower_span_y <= max_span
-        ]
-    if not c_fit:
-        c_fit = [d for d in donors if _neg_ok(d) and d.lower_span_y <= max_span] or [
-            d for d in donors if _neg_ok(d)
-        ] or list(donors)
+        c_fit = (
+            [d for d in tier_donors if _neg_ok(d) and d.lower_span_y <= max_span]
+            or [d for d in donors if _neg_ok(d) and d.lower_span_y <= max_span]
+            or [d for d in donors if _neg_ok(d)]
+            or list(donors)
+        )
     return _choose_balanced_donor(
-        c_fit, rng, donor_uses, max_donor_uses, max_single_record_donor_uses
+        c_fit,
+        rng,
+        donor_uses,
+        max_donor_uses,
+        max_single_record_donor_uses,
+        balance_carriers=balance_carriers,
     )
+
+
+def _originals_compatible(
+    d_upper: DonorTemplateEntry,
+    d_lower: DonorTemplateEntry,
+) -> bool:
+    """Return True if upper donor's waybill/originals metadata agrees with lower donor."""
+    u_orig = d_upper.number_of_originals
+    l_orig = d_lower.number_of_originals
+    if u_orig is not None and l_orig is not None and u_orig != l_orig:
+        return False
+    if d_upper.upper_has_waybill_banner and l_orig is not None and l_orig > 0:
+        return False
+    return not (d_upper.upper_has_explicit_orig_box and l_orig is None)
 
 
 def _pick_compatible_quadrant_donors(
@@ -585,12 +765,16 @@ def _pick_compatible_quadrant_donors(
     donor_uses: dict[str, int] | None = None,
     max_donor_uses: int | None = None,
     max_single_record_donor_uses: int | None = None,
+    required_donor_c_page_bucket: PageBucket | None = None,
+    enforce_carrier_tier_alignment: bool = True,
+    balance_carriers: bool = True,
 ) -> tuple[DonorTemplateEntry, DonorTemplateEntry, DonorTemplateEntry] | None:
     """Sample a quadrant-clean, coherent, bucket-compatible `(A, B, C)` donor triple."""
     cond = blueprint.condition
     donors = pool.entries
     quad_donors = [d for d in donors if d.has_clean_quadrant]
-    if not donors or not quad_donors:
+    quad_a_donors = [d for d in quad_donors if d.quad_a_eligible]
+    if not donors or not quad_donors or not quad_a_donors:
         return None
 
     donor_c = _pick_lower_donor(
@@ -600,15 +784,19 @@ def _pick_compatible_quadrant_donors(
         donor_uses=donor_uses,
         max_donor_uses=max_donor_uses,
         max_single_record_donor_uses=max_single_record_donor_uses,
+        required_page_bucket=required_donor_c_page_bucket,
+        enforce_carrier_tier_alignment=enforce_carrier_tier_alignment,
+        balance_carriers=balance_carriers,
     )
     if donor_c is None:
         return None
 
     a_cands = [
         d
-        for d in quad_donors
+        for d in quad_a_donors
         if d.template_id != donor_c.template_id
         and _brands_compatible(d.left_brands, donor_c.lower_brands)
+        and _originals_compatible(d, donor_c)
         and (
             cond.negotiability == "unknown"
             or not d.negotiability
@@ -622,8 +810,15 @@ def _pick_compatible_quadrant_donors(
         and (not (donor_c.lower_has_egypt and d.upper_corridor != "egypt"))
         and 0.82 <= (donor_c.lower_h / max(d.upper_h, 1e-4)) <= 1.22
     ]
+    if enforce_carrier_tier_alignment and cond.carrier_tier == "forwarder_hbl":
+        a_cands = _filter_by_carrier_tier(a_cands, "forwarder_hbl")
     donor_a = _choose_balanced_donor(
-        a_cands, rng, donor_uses, max_donor_uses, max_single_record_donor_uses
+        a_cands,
+        rng,
+        donor_uses,
+        max_donor_uses,
+        max_single_record_donor_uses,
+        balance_carriers=balance_carriers,
     )
     if donor_a is None:
         return None
@@ -633,6 +828,12 @@ def _pick_compatible_quadrant_donors(
         for d in quad_donors
         if d.template_id not in (donor_a.template_id, donor_c.template_id)
         and _brands_compatible(donor_a.left_brands, d.right_brands, donor_c.lower_brands)
+        and _originals_compatible(d, donor_c)
+        and (
+            d.number_of_originals is None
+            or donor_a.number_of_originals is None
+            or d.number_of_originals == donor_a.number_of_originals
+        )
         and (
             not d.negotiability
             or not donor_a.negotiability
@@ -640,9 +841,16 @@ def _pick_compatible_quadrant_donors(
         )
         and 0.82 <= (d.right_h / max(donor_a.upper_h, 1e-4)) <= 1.22
     ]
+    if enforce_carrier_tier_alignment and cond.carrier_tier == "forwarder_hbl":
+        b_cands = _filter_by_carrier_tier(b_cands, "forwarder_hbl")
     donor_b = (
         _choose_balanced_donor(
-            b_cands, rng, donor_uses, max_donor_uses, max_single_record_donor_uses
+            b_cands,
+            rng,
+            donor_uses,
+            max_donor_uses,
+            max_single_record_donor_uses,
+            balance_carriers=balance_carriers,
         )
         or donor_a
     )
@@ -657,8 +865,11 @@ def _pick_compatible_unified_pair(
     donor_uses: dict[str, int] | None = None,
     max_donor_uses: int | None = None,
     max_single_record_donor_uses: int | None = None,
+    required_donor_c_page_bucket: PageBucket | None = None,
+    enforce_carrier_tier_alignment: bool = True,
+    balance_carriers: bool = True,
 ) -> tuple[DonorTemplateEntry, DonorTemplateEntry] | None:
-    """Sample a coherent `(Full-Upper A, Lower C)` pair, preferring non-quadrant real donors."""
+    """Sample a coherent `(Full-Upper A, Lower C)` pair, balancing unified-only donors."""
     cond = blueprint.condition
     donors = pool.entries
     if not donors:
@@ -671,14 +882,19 @@ def _pick_compatible_unified_pair(
         donor_uses=donor_uses,
         max_donor_uses=max_donor_uses,
         max_single_record_donor_uses=max_single_record_donor_uses,
+        required_page_bucket=required_donor_c_page_bucket,
+        enforce_carrier_tier_alignment=enforce_carrier_tier_alignment,
+        balance_carriers=balance_carriers,
     )
     if donor_c is None:
         return None
     a_cands = [
         d
         for d in donors
-        if d.template_id != donor_c.template_id
+        if d.upper_a_eligible
+        and d.template_id != donor_c.template_id
         and _brands_compatible(d.upper_brands, donor_c.lower_brands)
+        and _originals_compatible(d, donor_c)
         and (
             cond.negotiability == "unknown"
             or not d.negotiability
@@ -694,16 +910,30 @@ def _pick_compatible_unified_pair(
     ]
     if not a_cands:
         return None
+    if enforce_carrier_tier_alignment and cond.carrier_tier == "forwarder_hbl":
+        a_cands = _filter_by_carrier_tier(a_cands, "forwarder_hbl")
 
-    # Actively leverage the ~23% non-quadrant clean-seam donors (wide banners, top-left B/Ls).
-    non_quad = [d for d in a_cands if not d.has_clean_quadrant]
-    chosen_pool = non_quad if non_quad and rng.random() < 0.70 else a_cands
+    # Prefer donors that cannot serve as Donor A in quadrant_split: both non-quadrant
+    # wide-banner/boutique layouts AND quadrant layouts whose deliveryAgent, forwardingAgent,
+    # vesselImoNumber, or voyageNumber sits in upper_right (kept intact under unified_upper).
+    unified_only = [d for d in a_cands if not d.quad_a_eligible]
+    chosen_pool = unified_only if unified_only and rng.random() < 0.65 else a_cands
     donor_a = _choose_balanced_donor(
-        chosen_pool, rng, donor_uses, max_donor_uses, max_single_record_donor_uses
+        chosen_pool,
+        rng,
+        donor_uses,
+        max_donor_uses,
+        max_single_record_donor_uses,
+        balance_carriers=balance_carriers,
     )
     if donor_a is None:
         donor_a = _choose_balanced_donor(
-            a_cands, rng, donor_uses, max_donor_uses, max_single_record_donor_uses
+            a_cands,
+            rng,
+            donor_uses,
+            max_donor_uses,
+            max_single_record_donor_uses,
+            balance_carriers=balance_carriers,
         )
     if donor_a is None:
         return None
@@ -841,30 +1071,112 @@ def _finalize_realized_pages(
 
     tr_a = target_a.get("transport") or {}
     tr_c = target_c.get("transport") or {}
+    route_a = target_a.get("route") or {}
+    route_c = target_c.get("route") or {}
     host_bl = str(merged_target.get("billOfLadingNumber") or "")
-    pol_a = str(((target_a.get("route") or {}).get("portOfLoading") or {}).get("name") or "")
-    pol_c = str(((target_c.get("route") or {}).get("portOfLoading") or {}).get("name") or "")
+    donor_bl = str(target_c.get("billOfLadingNumber") or "")
+    host_booking = str(merged_target.get("bookingNumber") or "")
+    pol_a = str((route_a.get("portOfLoading") or {}).get("name") or "")
+    pol_c = str((route_c.get("portOfLoading") or {}).get("name") or "")
+    pod_a = str((route_a.get("portOfDischarge") or {}).get("name") or "")
+    pod_c = str((route_c.get("portOfDischarge") or {}).get("name") or "")
+    del_a = str((route_a.get("placeOfDelivery") or {}).get("name") or "")
+    del_c = str((route_c.get("placeOfDelivery") or {}).get("name") or "")
     poi_c_obj = target_c.get("placeOfIssue")
     poi_c = (
         str(poi_c_obj.get("name") or "") if isinstance(poi_c_obj, dict) else str(poi_c_obj or "")
     )
+    protected_lits: list[str] = []
+    for role in ("deliveryAgent", "forwardingAgent"):
+        p_obj = (merged_target.get("parties") or {}).get(role)
+        if isinstance(p_obj, dict):
+            for fk in ("name", "addressLine"):
+                if p_obj.get(fk):
+                    protected_lits.append(str(p_obj[fk]))
 
     lower_and_rider_pages = _rewrite_stale_literals(
         lower_and_rider_pages,
         replacements=[
-            (str(target_c.get("billOfLadingNumber") or ""), host_bl),
+            (donor_bl, host_bl),
+            (str(target_c.get("bookingNumber") or ""), host_booking),
             (str(tr_c.get("vesselName") or ""), str(tr_a.get("vesselName") or "")),
             (str(tr_c.get("voyageNumber") or ""), str(tr_a.get("voyageNumber") or "")),
         ],
         host_bl=host_bl or None,
+        donor_bl=donor_bl or None,
         host_shipper_country=host_shipper_country,
         host_shipper_iso2=host_shipper_iso2,
         host_consignee_country=host_consignee_country,
         host_consignee_iso2=host_consignee_iso2,
         donor_pol=pol_c or None,
         host_pol=pol_a or None,
+        donor_pod=pod_c or None,
+        host_pod=pod_a or None,
+        donor_place_of_delivery=del_c or None,
+        host_place_of_delivery=del_a or None,
         lower_place_of_issue=poi_c or None,
+        protected_literals=protected_lits,
     )
+    # Fail closed if Host A omits billOfLadingNumber or vesselName while Donor C's literal remains
+    # unrewritable on lower/rider pages (prevents hallucinated B/L or vessel against empty GT).
+    donor_bl_s = donor_bl.strip()
+    if not host_bl and len(_norm_alnum(donor_bl_s)) >= 6:
+        bl_pat = re.compile(rf"(?<![A-Za-z0-9]){re.escape(donor_bl_s)}(?![A-Za-z0-9])", re.I)
+        if any(
+            bl_pat.search(r.text)
+            and not _TAX_OR_ACID_LINE_RE.search(r.text)
+            for pg in lower_and_rider_pages
+            for r in pg.regions
+        ):
+            return None
+    vessel_c_s = str(tr_c.get("vesselName") or "").strip()
+    if (
+        not vessel_a
+        and len(vessel_c_s) >= 5
+        and vessel_c_s.upper() not in _GENERIC_VESSEL_WORDS
+    ):
+        ves_pat = re.compile(rf"(?<![A-Za-z0-9]){re.escape(vessel_c_s)}(?![A-Za-z0-9])", re.I)
+        if any(ves_pat.search(r.text) for pg in lower_and_rider_pages for r in pg.regions):
+            return None
+    voy_a_s = str(tr_a.get("voyageNumber") or "").strip()
+    voy_c_s = str(tr_c.get("voyageNumber") or "").strip()
+    if not voy_a_s and (
+        len(voy_c_s) >= 5
+        or (
+            len(voy_c_s) == 4
+            and any(ch.isdigit() for ch in voy_c_s)
+            and any(ch.isalpha() for ch in voy_c_s)
+        )
+    ):
+        voy_pat = re.compile(rf"(?<![A-Za-z0-9]){re.escape(voy_c_s)}(?![A-Za-z0-9])", re.I)
+        if any(voy_pat.search(r.text) for pg in lower_and_rider_pages[1:] for r in pg.regions):
+            return None
+    pod_c_s = pod_c.strip()
+    if not pod_a and len(pod_c_s) >= 4:
+        pod_pat = re.compile(rf"(?<![A-Za-z0-9]){re.escape(pod_c_s)}(?![A-Za-z0-9])", re.I)
+        if any(pod_pat.search(r.text) for pg in lower_and_rider_pages[1:] for r in pg.regions):
+            return None
+    if _has_ungrounded_place_of_issue_country(lower_and_rider_pages, merged_target):
+        return None
+
+    # Fail-closed realized upper-OCR guards for R34 `numberOfOriginals` & unrewritable exporter country.
+    upper_blob = " ".join(r.text for r in p0_upper)
+    merged_orig = merged_target.get("numberOfOriginals")
+    if _WAYBILL_BANNER_RE.search(upper_blob) and merged_orig not in (None, 0):
+        return None
+    if _UPPER_ORIG_BOX_RE.search(upper_blob) and merged_orig is None:
+        return None
+    if not host_shipper_iso2:
+        upper_norm = _norm_alnum(upper_blob)
+        for pg in lower_and_rider_pages:
+            for r in pg.regions:
+                m_exp = _EXPORTER_COUNTRY_NAME_RE.search(r.text)
+                if m_exp:
+                    val = m_exp.group(2).strip()
+                    if val.upper() not in ("NOT SPECIFIED", "N/A", "NONE", "UNKNOWN"):
+                        val_norm = _norm_alnum(val)
+                        if len(val_norm) >= 3 and val_norm not in upper_norm:
+                            return None
 
     p0_all = rectangle_order(p0_upper + list(lower_and_rider_pages[0].regions))
     rider_pages = [
@@ -916,6 +1228,10 @@ def _finalize_realized_pages(
         and not _NON_NEG_FOOTER_RE.search(full_text)
     ):
         return None
+    # Fail-closed guard: explicit Sea Waybill title cannot pair with positive numberOfOriginals.
+    orig_count = merged_target.get("numberOfOriginals")
+    if isinstance(orig_count, int) and orig_count > 0 and _NON_NEG_FOOTER_RE.search(full_text):
+        return None
 
     raw_text = serialize(pages_tuple, geometry="none")
     if verify_target_grounding(raw_text, merged_target):
@@ -923,6 +1239,10 @@ def _finalize_realized_pages(
 
     if blueprint.label_source == "generated_dit_flow":
         gen_tag = "macro_layout_dit_flow"
+    elif blueprint.label_source == "inpainted_dit_flow":
+        gen_tag = "macro_layout_inpaint_flow"
+    elif blueprint.label_source == "flowedit_dit_flow":
+        gen_tag = "macro_layout_flowedit_flow"
     elif blueprint.label_source == "generated_flow":
         gen_tag = "macro_layout_flow"
     else:
@@ -959,6 +1279,7 @@ def _realize_unified_upper_attempt(
     noise_policy: PaddleOcrBoxNoisePolicy | None,
     donor_uses: dict[str, int] | None = None,
     used_record_ids: set[str] | None = None,
+    required_donor_c_page_bucket: PageBucket | None = None,
 ) -> dict[str, Any] | None:
     """2-donor `(Full Upper A, Lower C)` realization for wide/left-B/L non-quadrant topologies."""
     picked = _pick_compatible_unified_pair(
@@ -968,6 +1289,9 @@ def _realize_unified_upper_attempt(
         donor_uses=donor_uses,
         max_donor_uses=cfg.max_donor_uses,
         max_single_record_donor_uses=cfg.max_single_record_donor_uses,
+        required_donor_c_page_bucket=required_donor_c_page_bucket,
+        enforce_carrier_tier_alignment=cfg.enforce_carrier_tier_alignment,
+        balance_carriers=cfg.balance_carriers,
     )
     if picked is None:
         return None
@@ -985,6 +1309,8 @@ def _realize_unified_upper_attempt(
 
     # Exact optional-party ownership across upper A vs lower C.
     opt_owners: dict[str, dict[str, Any] | None] = {}
+    roles_a: list[str] = ["shipper", "consignee", "notifyParties"]
+    roles_c: list[str] = []
     for role in ("deliveryAgent", "forwardingAgent"):
         sa = _check_party_side(rec_a, role, seam_a)
         sc = _check_party_side(rec_c, role, seam_c)
@@ -992,14 +1318,12 @@ def _realize_unified_upper_attempt(
             return None
         if sa == "upper":
             opt_owners[role] = copy.deepcopy((target_a.get("parties") or {}).get(role))
+            roles_a.append(role)
         elif sc == "lower":
             opt_owners[role] = copy.deepcopy((target_c.get("parties") or {}).get(role))
+            roles_c.append(role)
         else:
             opt_owners[role] = None
-
-    merged_target = _merge_canonical_target(target_a, target_a, target_c, opt_owners)
-    if merged_target is None:
-        return None
 
     pages_a = pages_from_record(rec_a)
     pages_c = pages_from_record(rec_c)
@@ -1020,6 +1344,16 @@ def _realize_unified_upper_attempt(
 
     vessel_a = str((target_a.get("transport") or {}).get("vesselName") or "")
     vessel_c = str((target_c.get("transport") or {}).get("vesselName") or "")
+    kept_a_lines = "\n".join(r.text for r in upper_a_raw)
+    kept_c_lines = "\n".join(
+        [*(r.text for r in lower_c_raw), *(r.text for p in pages_c[1:] for r in p.regions)]
+    )
+    full_a_text = str(rec_a.get("joinedRawText") or serialize(pages_a, geometry="none"))
+    full_c_text = str(rec_c.get("joinedRawText") or serialize(pages_c, geometry="none"))
+    if has_amputated_party_details(kept_a_lines, full_a_text, target_a.get("parties"), roles_a):
+        return None
+    if has_amputated_party_details(kept_c_lines, full_c_text, target_c.get("parties"), roles_c):
+        return None
     blob_a = " ".join(r.text for r in upper_a_raw)
     blob_c = (
         " ".join(r.text for r in lower_c_raw)
@@ -1027,6 +1361,26 @@ def _realize_unified_upper_attempt(
         + " ".join(r.text for p in pages_c[1:] for r in p.regions)
     )
     if _upper_freight_conflict(blob_a, target_c):
+        return None
+
+    merged_target = _merge_canonical_target(
+        target_a,
+        target_a,
+        target_c,
+        opt_owners,
+        donor_svc_inputs=[
+            (target_a.get("serviceMode"), kept_a_lines, full_a_text),
+            (target_c.get("serviceMode"), kept_c_lines, full_c_text),
+        ],
+        donor_orig_inputs=[
+            (target_a.get("numberOfOriginals"), kept_a_lines, full_a_text),
+            (target_c.get("numberOfOriginals"), kept_c_lines, full_c_text),
+        ],
+        header_text=kept_a_lines,
+        kept_c=kept_c_lines,
+        full_c=full_c_text,
+    )
+    if merged_target is None:
         return None
 
     brands_a = _detect_brands(blob_a, exclude_vessel=vessel_a)
@@ -1151,6 +1505,7 @@ def _realize_quadrant_split_attempt(
     noise_policy: PaddleOcrBoxNoisePolicy | None,
     donor_uses: dict[str, int] | None = None,
     used_record_ids: set[str] | None = None,
+    required_donor_c_page_bucket: PageBucket | None = None,
 ) -> dict[str, Any] | None:
     """3-donor `(Left+Route A, Banner+Right/BL B, Lower C)` realization with shared baselines."""
     picked = _pick_compatible_quadrant_donors(
@@ -1160,6 +1515,9 @@ def _realize_quadrant_split_attempt(
         donor_uses=donor_uses,
         max_donor_uses=cfg.max_donor_uses,
         max_single_record_donor_uses=cfg.max_single_record_donor_uses,
+        required_donor_c_page_bucket=required_donor_c_page_bucket,
+        enforce_carrier_tier_alignment=cfg.enforce_carrier_tier_alignment,
+        balance_carriers=cfg.balance_carriers,
     )
     if picked is None:
         return None
@@ -1178,6 +1536,9 @@ def _realize_quadrant_split_attempt(
         seam_y=seam_c, route_y1=seam_c * 0.7, x_gutter=0.5, banner_cutoff_y=0.065
     )
     opt_owners: dict[str, dict[str, Any] | None] = {}
+    roles_a: list[str] = ["shipper", "consignee", "notifyParties"]
+    roles_b: list[str] = []
+    roles_c: list[str] = []
     target_a = _unwrap_target(rec_a)
     target_b = _unwrap_target(rec_b)
     target_c = _unwrap_target(rec_c)
@@ -1187,22 +1548,28 @@ def _realize_quadrant_split_attempt(
         qc = _party_quadrant(rec_c, role, geom_c_proxy)
         if "ambiguous" in (qa, qb, qc) or qa == "upper_right":
             return None
-        kept: list[dict[str, Any]] = []
+        kept: list[tuple[str, dict[str, Any]]] = []
         if qa in ("upper_left", "route_band"):
-            kept.append(copy.deepcopy((target_a.get("parties") or {})[role]))
+            kept.append(("a", copy.deepcopy((target_a.get("parties") or {})[role])))
         if qb == "upper_right":
-            kept.append(copy.deepcopy((target_b.get("parties") or {})[role]))
+            kept.append(("b", copy.deepcopy((target_b.get("parties") or {})[role])))
         if qc == "lower":
-            kept.append(copy.deepcopy((target_c.get("parties") or {})[role]))
+            kept.append(("c", copy.deepcopy((target_c.get("parties") or {})[role])))
         if len(kept) > 1:
             return None
-        opt_owners[role] = kept[0] if kept else None
+        if kept:
+            src, val = kept[0]
+            opt_owners[role] = val
+            if src == "a":
+                roles_a.append(role)
+            elif src == "b":
+                roles_b.append(role)
+            else:
+                roles_c.append(role)
+        else:
+            opt_owners[role] = None
 
     if target_a.get("negotiability") != target_b.get("negotiability"):
-        return None
-
-    merged_target = _merge_canonical_target(target_a, target_b, target_c, opt_owners)
-    if merged_target is None:
         return None
 
     pages_a = pages_from_record(rec_a)
@@ -1234,6 +1601,20 @@ def _realize_quadrant_split_attempt(
     vessel_a = str((target_a.get("transport") or {}).get("vesselName") or "")
     vessel_b = str((target_b.get("transport") or {}).get("vesselName") or "")
     vessel_c = str((target_c.get("transport") or {}).get("vesselName") or "")
+    kept_a_lines = "\n".join(r.text for r in left_a_raw + route_a_raw)
+    kept_b_lines = "\n".join(r.text for r in banner_b_raw + right_b_raw)
+    kept_c_lines = "\n".join(
+        [*(r.text for r in lower_c_raw), *(r.text for p in pages_c[1:] for r in p.regions)]
+    )
+    full_a_text = str(rec_a.get("joinedRawText") or serialize(pages_a, geometry="none"))
+    full_b_text = str(rec_b.get("joinedRawText") or serialize(pages_b, geometry="none"))
+    full_c_text = str(rec_c.get("joinedRawText") or serialize(pages_c, geometry="none"))
+    if has_amputated_party_details(kept_a_lines, full_a_text, target_a.get("parties"), roles_a):
+        return None
+    if has_amputated_party_details(kept_b_lines, full_b_text, target_b.get("parties"), roles_b):
+        return None
+    if has_amputated_party_details(kept_c_lines, full_c_text, target_c.get("parties"), roles_c):
+        return None
     blob_a = " ".join(r.text for r in left_a_raw + route_a_raw)
     blob_b = " ".join(r.text for r in banner_b_raw + right_b_raw)
     blob_c = (
@@ -1242,6 +1623,28 @@ def _realize_quadrant_split_attempt(
         + " ".join(r.text for p in pages_c[1:] for r in p.regions)
     )
     if _upper_freight_conflict(blob_a + " " + blob_b, target_c):
+        return None
+
+    merged_target = _merge_canonical_target(
+        target_a,
+        target_b,
+        target_c,
+        opt_owners,
+        donor_svc_inputs=[
+            (target_a.get("serviceMode"), kept_a_lines, full_a_text),
+            (target_b.get("serviceMode"), kept_b_lines, full_b_text),
+            (target_c.get("serviceMode"), kept_c_lines, full_c_text),
+        ],
+        donor_orig_inputs=[
+            (target_a.get("numberOfOriginals"), kept_a_lines, full_a_text),
+            (target_b.get("numberOfOriginals"), kept_b_lines, full_b_text),
+            (target_c.get("numberOfOriginals"), kept_c_lines, full_c_text),
+        ],
+        header_text=kept_b_lines + "\n" + kept_a_lines,
+        kept_c=kept_c_lines,
+        full_c=full_c_text,
+    )
+    if merged_target is None:
         return None
 
     brand_sets = [
@@ -1485,6 +1888,7 @@ def realize_macro_blueprint(
     noise_policy: PaddleOcrBoxNoisePolicy | None = None,
     donor_uses: dict[str, int] | None = None,
     used_record_ids: set[str] | None = None,
+    required_donor_c_page_bucket: PageBucket | None = None,
 ) -> dict[str, Any] | None:
     """Realize a `MacroLayoutBlueprint` into a Gate-0 & Gate-B verified synthetic OCR record."""
     cfg = config or RealizationConfig()
@@ -1503,6 +1907,7 @@ def realize_macro_blueprint(
                 noise_policy=noise_policy,
                 donor_uses=donor_uses,
                 used_record_ids=used_record_ids,
+                required_donor_c_page_bucket=required_donor_c_page_bucket,
             )
         else:
             rec = _realize_quadrant_split_attempt(
@@ -1515,6 +1920,7 @@ def realize_macro_blueprint(
                 noise_policy=noise_policy,
                 donor_uses=donor_uses,
                 used_record_ids=used_record_ids,
+                required_donor_c_page_bucket=required_donor_c_page_bucket,
             )
         if rec is not None:
             return rec

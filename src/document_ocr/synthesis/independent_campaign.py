@@ -22,6 +22,7 @@ from document_ocr.synthesis.curated_campaign import (
     apply_replacements,
     postal_wording_errors,
     public_identity_updates,
+    sample_vessel_name,
 )
 from document_ocr.synthesis.curated_equipment_inventory import (
     compile_equipment_inventory,
@@ -1177,11 +1178,13 @@ class IndependentCampaign(Campaign):
                     candidates = tuple(v for v in self.vessels if v != old_vessel)
                     if not candidates:
                         raise ValueError("no distinct certified vessel name available")
-                    result[3]["documentPatch"]["transport"]["vesselName"] = candidates[
-                        DeterministicStream(self.config["seed"], "full-current-v7", sample_id)
-                        .derive("vessel-name")
-                        .randbelow(len(candidates))
-                    ]
+                    result[3]["documentPatch"]["transport"]["vesselName"] = sample_vessel_name(
+                        candidates,
+                        DeterministicStream(self.config["seed"], "full-current-v7", sample_id),
+                        digit_suffix_probability=(
+                            self.catalog.config.vessel_digit_suffix_probability
+                        ),
+                    )
                 scenario = result[1].model_copy(
                     update={
                         "provenance": {

@@ -40,7 +40,7 @@ class SpatialEmbeddingConfig(BaseModel):
     projection_type: SpatialProjectionType = "fourier_mlp"
     activation: SpatialActivation = "swiglu"
     norm_type: SpatialNormType = "rmsnorm"
-    hidden_dim: Annotated[int, Field(gt=0)] = 512
+    hidden_dim: Annotated[int, Field(gt=0)] = 640
     num_layers: Annotated[int, Field(ge=1, le=4)] = 2
     dropout: Annotated[float, Field(ge=0.0, lt=0.5)] = 0.05
     num_fourier_bands: Annotated[int, Field(ge=2, le=16)] = 8
@@ -49,8 +49,8 @@ class SpatialEmbeddingConfig(BaseModel):
     discrete_bins: Annotated[int, Field(ge=32, le=2048)] = 1001
     discrete_dim_per_coord: Annotated[int, Field(ge=8, le=256)] = 64
     max_pages: Annotated[int, Field(ge=2, le=64)] = 16
-    page_embed_dim: Annotated[int, Field(ge=0, le=256)] = 32
-    role_embed_dim: Annotated[int, Field(ge=0, le=128)] = 16
+    page_embed_dim: Annotated[int, Field(ge=0, le=256)] = 64
+    role_embed_dim: Annotated[int, Field(ge=0, le=128)] = 32
     subtoken_x_interpolation: bool = True
     include_local_deltas: bool = True
     include_log_size: bool = True

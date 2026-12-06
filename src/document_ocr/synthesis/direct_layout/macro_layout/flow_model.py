@@ -659,10 +659,274 @@ def sample_flow_blueprints(
 _DIT_SLOT_FLAT_DIM: int = NUM_FINE_SLOTS * FINE_SLOT_TOKEN_DIM  # 210
 _DIT_GLOBAL_SL = slice(_DIT_SLOT_FLAT_DIM, DIT_FLOW_DIM)  # 48 dims
 
+# Semantic Page-0 band presets for structured mask-conditioned inpainting training.
+# Each tuple is a set of fine slots pinned together so the model learns realistic B/L layout edits
+# (keeping header/parties fixed while varying cargo/footer, keeping carrier frame fixed, etc.).
+PAGE0_INPAINT_BAND_GROUPS: tuple[tuple[str, ...], ...] = (
+    # Upper header + party block pinned -> vary route, cargo table, and footer
+    (
+        "header_banner",
+        "bl_number",
+        "booking_export_ref",
+        "shipper",
+        "consignee",
+        "notify",
+        "delivery_agent",
+        "forwarding_agent",
+    ),
+    # Cargo + footer pinned -> vary upper parties and route layout
+    (
+        "cargo_header",
+        "cargo_body",
+        "freight_terms",
+        "declared_totals",
+        "place_of_issue",
+        "issue_sob_date",
+        "signature_stamp",
+    ),
+    # Outer carrier frame (header + footer) pinned -> vary interior parties, route, and cargo
+    (
+        "header_banner",
+        "bl_number",
+        "booking_export_ref",
+        "freight_terms",
+        "declared_totals",
+        "place_of_issue",
+        "issue_sob_date",
+        "signature_stamp",
+    ),
+    # Route + cargo pinned -> vary party block and footer placement
+    (
+        "pre_carriage",
+        "place_of_receipt",
+        "vessel_voyage",
+        "port_of_loading",
+        "port_of_discharge",
+        "place_of_delivery",
+        "cargo_header",
+        "cargo_body",
+    ),
+    # Upper parties + route pinned -> vary cargo density and footer (rare DG / 0-ctr variations)
+    (
+        "header_banner",
+        "bl_number",
+        "booking_export_ref",
+        "shipper",
+        "consignee",
+        "notify",
+        "pre_carriage",
+        "place_of_receipt",
+        "vessel_voyage",
+        "port_of_loading",
+        "port_of_discharge",
+        "place_of_delivery",
+    ),
+)
+
+_PAGE0_GLOBAL_GROUP_SLICES: tuple[slice, ...] = (
+    slice(0, 13),  # cargo_spans + cargo_flags
+    slice(36, 48),  # structural boundaries, aspect_ratio, upper_topology, density
+    slice(0, GLOBAL_TOKEN_DIM),  # full global page token
+)
+
+
+@dataclass(frozen=True)
+class InpaintMaskConfig:
+    """Dynamic structured mask curriculum for warm-started mask-conditioned Flow Inpainting."""
+
+    empty_mask_prob: float = 0.20
+    band_mask_prob: float = 0.30
+    random_slot_prob: float = 0.30
+    local_edit_prob: float = 0.20
+    min_random_pin_ratio: float = 0.15
+    max_random_pin_ratio: float = 0.75
+    min_local_unpinned: int = 1
+    max_local_unpinned: int = 3
+    pin_global_prob: float = 0.35
+
+    def __post_init__(self) -> None:
+        probs = (
+            self.empty_mask_prob,
+            self.band_mask_prob,
+            self.random_slot_prob,
+            self.local_edit_prob,
+        )
+        if any(p < 0.0 for p in probs):
+            raise ValueError(f"InpaintMaskConfig probabilities must be >= 0, got {probs}")
+        if abs(sum(probs) - 1.0) > 1e-6:
+            raise ValueError(
+                f"InpaintMaskConfig probabilities must sum to 1.0, got {sum(probs):.6f}"
+            )
+        if not (0.0 < self.min_random_pin_ratio <= self.max_random_pin_ratio < 1.0):
+            raise ValueError(
+                "random pin ratios must satisfy 0 < min <= max < 1, "
+                f"got ({self.min_random_pin_ratio}, {self.max_random_pin_ratio})"
+            )
+        if self.min_local_unpinned < 1 or self.max_local_unpinned < self.min_local_unpinned:
+            raise ValueError(
+                "local unpinned bounds must satisfy 1 <= min <= max, "
+                f"got ({self.min_local_unpinned}, {self.max_local_unpinned})"
+            )
+        if not (0.0 <= self.pin_global_prob <= 1.0):
+            raise ValueError(f"pin_global_prob must be in [0, 1], got {self.pin_global_prob}")
+
+
+def _resolve_band_index_groups(
+    band_slot_groups: Sequence[Sequence[str]],
+    slot_index: dict[str, int],
+) -> tuple[tuple[int, ...], ...]:
+    resolved: list[tuple[int, ...]] = []
+    for grp in band_slot_groups:
+        idxs = tuple(slot_index[name] for name in grp)
+        if not idxs:
+            raise ValueError("band_slot_groups must not contain an empty group")
+        resolved.append(idxs)
+    if not resolved:
+        raise ValueError("band_slot_groups must be non-empty")
+    return tuple(resolved)
+
+
+def sample_inpaint_pin_masks(
+    x1: torch.Tensor,
+    *,
+    n_slots: int,
+    slot_dim: int,
+    global_dim: int,
+    band_index_groups: Sequence[Sequence[int]],
+    global_group_slices: Sequence[slice],
+    mask_cfg: InpaintMaskConfig,
+    forced_mode: str | None = None,
+    generator: torch.Generator | None = None,
+) -> torch.Tensor:
+    """Sample `[B, flow_dim]` binary pin masks (`1.0` = pinned clean, `0.0` = flow target).
+
+    Always leaves at least one slot unpinned on every sample so velocity MSE never degenerates.
+    When `generator` is supplied (CPU `torch.Generator`), sampling is 100% deterministic across
+    CPU and CUDA devices.
+    """
+    bs = x1.shape[0]
+    slot_flat = n_slots * slot_dim
+    flow_dim = slot_flat + global_dim
+    slot_pres = (x1[:, :slot_flat].detach().cpu().view(bs, n_slots, slot_dim)[:, :, 0] > 0.5)
+
+    mask_cpu = torch.zeros((bs, flow_dim), dtype=x1.dtype)
+    p_empty = mask_cfg.empty_mask_prob
+    p_band = p_empty + mask_cfg.band_mask_prob
+    p_rand = p_band + mask_cfg.random_slot_prob
+
+    def _u() -> float:
+        return float(torch.rand((), generator=generator).item())
+
+    def _randint(lo: int, hi_exclusive: int) -> int:
+        return int(torch.randint(lo, hi_exclusive, (1,), generator=generator).item())
+
+    for b in range(bs):
+        if forced_mode is not None:
+            mode = forced_mode
+        else:
+            u = _u()
+            if u < p_empty:
+                mode = "empty"
+            elif u < p_band:
+                mode = "band"
+            elif u < p_rand:
+                mode = "random"
+            else:
+                mode = "local"
+
+        if mode == "empty":
+            continue
+
+        pinned = torch.zeros(n_slots, dtype=torch.bool)
+        if mode == "band":
+            grp = band_index_groups[_randint(0, len(band_index_groups))]
+            for s_idx in grp:
+                pinned[s_idx] = True
+            # 50% chance to invert the band mask so the model learns both directions.
+            if _u() < 0.5:
+                pinned = ~pinned
+        elif mode == "random":
+            pin_p = mask_cfg.min_random_pin_ratio + _u() * (
+                mask_cfg.max_random_pin_ratio - mask_cfg.min_random_pin_ratio
+            )
+            draws = torch.rand(n_slots, generator=generator)
+            pinned = draws < pin_p
+        elif mode == "local":
+            pinned[:] = True
+            present_idxs = torch.nonzero(slot_pres[b], as_tuple=False).flatten().tolist()
+            pool = present_idxs if present_idxs else list(range(n_slots))
+            max_k = min(mask_cfg.max_local_unpinned, len(pool))
+            min_k = min(mask_cfg.min_local_unpinned, max_k)
+            k_unpin = min_k if min_k == max_k else _randint(min_k, max_k + 1)
+            perm = torch.randperm(len(pool), generator=generator).tolist()
+            for idx_pos in perm[:k_unpin]:
+                pinned[pool[idx_pos]] = False
+        else:
+            raise ValueError(f"Unsupported forced_mode: {mode!r}")
+
+        # Guarantee at least one slot remains unpinned so unpinned velocity MSE is well-defined.
+        if bool(pinned.all()):
+            pinned[_randint(0, n_slots)] = False
+
+        slot_mask = pinned.to(x1.dtype).unsqueeze(-1).expand(n_slots, slot_dim)
+        mask_cpu[b, :slot_flat] = slot_mask.reshape(slot_flat)
+
+        if global_group_slices and _u() < mask_cfg.pin_global_prob:
+            g_sl = global_group_slices[_randint(0, len(global_group_slices))]
+            mask_cpu[b, slot_flat + (g_sl.start or 0) : slot_flat + (g_sl.stop or global_dim)] = (
+                1.0
+            )
+
+    return mask_cpu.to(device=x1.device, dtype=x1.dtype)
+
+
+def build_fixed_inpaint_val_grid(
+    x_val: torch.Tensor,
+    *,
+    n_t_steps: int,
+    seed: int,
+    n_slots: int,
+    slot_dim: int,
+    global_dim: int,
+    band_index_groups: Sequence[Sequence[int]],
+    global_group_slices: Sequence[slice],
+    mask_cfg: InpaintMaskConfig,
+) -> tuple[torch.Tensor, tuple[float, ...], torch.Tensor, tuple[str, ...]]:
+    """Build deterministic `(x0, t, pin_mask, mode)` validation grid covering all 4 mask regimes.
+
+    Uses palindromic mode ordering across symmetric pairs of `t` (e.g., for `n_t_steps=8`:
+    `empty, band, random, local, local, random, band, empty`) so every mask mode has exact
+    mean timestep `0.5` and `val_base_vel_mse` vs `val_inpaint_vel_mse` stay apples-to-apples.
+    """
+    val_x0, val_t = build_fixed_val_grid(x_val, n_t_steps=n_t_steps, seed=seed)
+    gen = torch.Generator(device="cpu").manual_seed(int(seed) + 131)
+    cycle = ("empty", "band", "random", "local")
+    half = n_t_steps // 2
+    if n_t_steps >= 8 and n_t_steps % 2 == 0:
+        first_half = tuple(cycle[k % len(cycle)] for k in range(half))
+        modes = first_half + tuple(reversed(first_half))
+    else:
+        modes = tuple(cycle[k % len(cycle)] for k in range(n_t_steps))
+    masks = [
+        sample_inpaint_pin_masks(
+            x_val,
+            n_slots=n_slots,
+            slot_dim=slot_dim,
+            global_dim=global_dim,
+            band_index_groups=band_index_groups,
+            global_group_slices=global_group_slices,
+            mask_cfg=mask_cfg,
+            forced_mode=mode,
+            generator=gen,
+        )
+        for mode in modes
+    ]
+    return val_x0, val_t, torch.stack(masks, dim=0), modes
+
 
 @dataclass(frozen=True)
 class MacroLayoutDiTConfig:
-    """Hyperparameters for `MacroLayoutDiTFlow` (Set-Transformer / DiT OT-CFM)."""
+    """Hyperparameters for `MacroLayoutDiTFlow` (Set-Transformer / DiT OT-CFM & Inpainting)."""
 
     d_model: int = 192
     n_heads: int = 6
@@ -684,6 +948,9 @@ class MacroLayoutDiTConfig:
     silver_sample_weight: float = 1.0
     unlabeled_sample_weight: float = 1.0
     val_t_grid_size: int = 8
+    inpaint_conditioning: bool = False
+    inpaint_mask: InpaintMaskConfig = field(default_factory=InpaintMaskConfig)
+    warm_start_checkpoint: str | None = None
     optimizer: FlowOptimizerConfig = field(default_factory=FlowOptimizerConfig)
     seed: int = 3741
 
@@ -736,7 +1003,13 @@ class _DiTBlock(nn.Module):
 
 
 class MacroLayoutDiTFlow(nn.Module):
-    """Set-Transformer / DiT OT-CFM velocity network over 21 fine slots + 1 global page token."""
+    """Set-Transformer / DiT OT-CFM velocity network over 21 fine slots + 1 global page token.
+
+    When `inpaint_conditioning=True`, widens `slot_in_proj` (`[x_t, is_pinned, clean_pinned]`)
+    and `global_in_proj` (`[x_t_glob, glob_mask, clean_pinned_glob]`) for native mask-conditioned
+    Flow Inpainting while remaining exact bit-for-bit equivalent to the base model when `mask=0`
+    under zero-initialized warm-start (`warm_start_inpaint_dit_from_base`).
+    """
 
     def __init__(
         self,
@@ -752,6 +1025,7 @@ class MacroLayoutDiTFlow(nn.Module):
         time_embed_dim: int = 64,
         cond_embed_dim: int = 64,
         dropout: float = 0.05,
+        inpaint_conditioning: bool = False,
     ) -> None:
         super().__init__()
         self.n_slots = n_slots
@@ -765,6 +1039,7 @@ class MacroLayoutDiTFlow(nn.Module):
         self.mlp_ratio = mlp_ratio
         self.time_embed_dim = time_embed_dim
         self.cond_embed_dim = cond_embed_dim
+        self.inpaint_conditioning = bool(inpaint_conditioning)
 
         self.time_embed = _SinusoidalTimeEmbedding(time_embed_dim)
         self.cond_encoder = nn.Sequential(
@@ -775,8 +1050,10 @@ class MacroLayoutDiTFlow(nn.Module):
         )
         mod_dim = time_embed_dim + cond_embed_dim
 
-        self.slot_in_proj = nn.Linear(slot_dim, d_model)
-        self.global_in_proj = nn.Linear(global_dim, d_model)
+        slot_in_dim = (2 * slot_dim + 1) if self.inpaint_conditioning else slot_dim
+        global_in_dim = (3 * global_dim) if self.inpaint_conditioning else global_dim
+        self.slot_in_proj = nn.Linear(slot_in_dim, d_model)
+        self.global_in_proj = nn.Linear(global_in_dim, d_model)
         self.slot_id_embed = nn.Parameter(torch.randn(1, n_slots, d_model) * 0.02)
         self.global_id_embed = nn.Parameter(torch.randn(1, 1, d_model) * 0.02)
 
@@ -809,8 +1086,10 @@ class MacroLayoutDiTFlow(nn.Module):
         cond: torch.Tensor,
         *,
         cond_mask: torch.Tensor | None = None,
+        pin_mask: torch.Tensor | None = None,
+        x1_context: torch.Tensor | None = None,
     ) -> torch.Tensor:
-        """Predict velocity `v_theta(x_t, t, c)` of shape `[B, 258]` via cross-slot attention."""
+        """Predict velocity `v_theta(x_t, t, c [, m, m*x_1])` via cross-slot attention."""
         bs = x_t.shape[0]
         t_emb = self.time_embed(t)
         c_emb = self.cond_encoder(cond)
@@ -822,9 +1101,35 @@ class MacroLayoutDiTFlow(nn.Module):
         slot_x = x_t[:, :slot_flat_dim].view(bs, self.n_slots, self.slot_dim)
         glob_x = x_t[:, slot_flat_dim:]
 
-        slot_toks = self.slot_in_proj(slot_x) + self.slot_id_embed
-        glob_tok = self.global_in_proj(glob_x).unsqueeze(1) + self.global_id_embed
-        tokens = torch.cat([slot_toks, glob_tok], dim=1)  # [B, 22, d_model]
+        if self.inpaint_conditioning:
+            if pin_mask is None:
+                slot_m = torch.zeros(
+                    (bs, self.n_slots, 1), device=x_t.device, dtype=x_t.dtype
+                )
+                slot_ctx = torch.zeros_like(slot_x)
+                glob_m = torch.zeros_like(glob_x)
+                glob_ctx = torch.zeros_like(glob_x)
+            else:
+                if x1_context is None:
+                    raise ValueError(
+                        "x1_context is required when pin_mask is passed to an inpaint DiT"
+                    )
+                pm = pin_mask.expand(bs, self.flow_dim) if pin_mask.shape[0] == 1 else pin_mask
+                slot_m = pm[:, :slot_flat_dim].view(bs, self.n_slots, self.slot_dim)[:, :, :1]
+                slot_ctx = slot_m * x1_context[:, :slot_flat_dim].view(
+                    bs, self.n_slots, self.slot_dim
+                )
+                glob_m = pm[:, slot_flat_dim:]
+                glob_ctx = glob_m * x1_context[:, slot_flat_dim:]
+            slot_in = torch.cat([slot_x, slot_m, slot_ctx], dim=-1)
+            glob_in = torch.cat([glob_x, glob_m, glob_ctx], dim=-1)
+        else:
+            slot_in = slot_x
+            glob_in = glob_x
+
+        slot_toks = self.slot_in_proj(slot_in) + self.slot_id_embed
+        glob_tok = self.global_in_proj(glob_in).unsqueeze(1) + self.global_id_embed
+        tokens = torch.cat([slot_toks, glob_tok], dim=1)
 
         for block in self.blocks:
             tokens = block(tokens, mod_emb)
@@ -835,6 +1140,53 @@ class MacroLayoutDiTFlow(nn.Module):
         v_slots = self.slot_out_proj(tokens[:, : self.n_slots, :]).reshape(bs, slot_flat_dim)
         v_glob = self.global_out_proj(tokens[:, self.n_slots, :])
         return torch.cat([v_slots, v_glob], dim=-1)
+
+
+def warm_start_inpaint_dit_from_base[DiTModelT: MacroLayoutDiTFlow](
+    base_model: DiTModelT,
+    *,
+    dropout: float | None = None,
+) -> DiTModelT:
+    """Create a mask-conditioned inpainting DiT warm-started from a pretrained base DiT.
+
+    Copies all pretrained weights verbatim and zero-initializes the newly added mask & clean-
+    context input projection columns (ControlNet / Flux-Fill zero-init pattern). When `pin_mask`
+    is all zeros, the resulting model produces bit-for-bit identical velocities to `base_model`.
+    """
+    eff_dropout = 0.05 if dropout is None else float(dropout)
+    inpaint_model = type(base_model)(
+        n_slots=base_model.n_slots,
+        slot_dim=base_model.slot_dim,
+        global_dim=base_model.global_dim,
+        cond_dim=base_model.cond_dim,
+        d_model=base_model.d_model,
+        n_heads=base_model.n_heads,
+        n_layers=base_model.n_layers,
+        mlp_ratio=base_model.mlp_ratio,
+        time_embed_dim=base_model.time_embed_dim,
+        cond_embed_dim=base_model.cond_embed_dim,
+        dropout=eff_dropout,
+        inpaint_conditioning=True,
+    )
+    base_sd = base_model.state_dict()
+    if base_model.inpaint_conditioning:
+        inpaint_model.load_state_dict(base_sd)
+        return inpaint_model
+
+    new_sd = inpaint_model.state_dict()
+    for key, tensor in base_sd.items():
+        if key == "slot_in_proj.weight":
+            w = torch.zeros_like(new_sd[key])
+            w[:, : base_model.slot_dim] = tensor
+            new_sd[key] = w
+        elif key == "global_in_proj.weight":
+            w = torch.zeros_like(new_sd[key])
+            w[:, : base_model.global_dim] = tensor
+            new_sd[key] = w
+        else:
+            new_sd[key] = tensor.clone()
+    inpaint_model.load_state_dict(new_sd)
+    return inpaint_model
 
 
 def _build_dit_global_weights(device: torch.device) -> torch.Tensor:
@@ -888,8 +1240,15 @@ def _minibatch_ot_pair_masked(
 def _differentiable_fine_overlap_penalty(
     slot_tokens_hat: torch.Tensor,
     gt_present: torch.Tensor,
+    *,
+    slot_pin_mask: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Vectorized pairwise intersection penalty across all 21 present fine-grained slots."""
+    """Vectorized pairwise intersection penalty across present fine-grained slots.
+
+    When `slot_pin_mask` (`[B, N]`, `1` = pinned, `0` = unpinned) is provided, excludes constant
+    pinned-vs-pinned pairs so logged overlap and loss reflect only active unpinned geometry while
+    preserving all unpinned-vs-unpinned and unpinned-vs-pinned wall gradients.
+    """
     cx = slot_tokens_hat[:, :, 1]
     cy = slot_tokens_hat[:, :, 2]
     w = torch.clamp(slot_tokens_hat[:, :, 3], min=0.01)
@@ -908,6 +1267,9 @@ def _differentiable_fine_overlap_penalty(
     n = slot_tokens_hat.shape[1]
     triu = torch.triu(torch.ones((n, n), device=x1.device, dtype=x1.dtype), diagonal=1)
     pair_mask = (gt_present.unsqueeze(2) * gt_present.unsqueeze(1)) * triu.unsqueeze(0)
+    if slot_pin_mask is not None:
+        both_pinned = slot_pin_mask.unsqueeze(2) * slot_pin_mask.unsqueeze(1)
+        pair_mask = pair_mask * (1.0 - both_pinned)
     return (inter * pair_mask).sum(dim=(1, 2))
 
 
@@ -957,33 +1319,55 @@ def compute_dit_flow_loss(
     training: bool,
     fixed_x0: torch.Tensor | None = None,
     fixed_t: torch.Tensor | None = None,
+    pin_mask: torch.Tensor | None = None,
 ) -> tuple[torch.Tensor, dict[str, float]]:
-    """Presence-masked OT-CFM velocity MSE + time-weighted (`t^2`) 21-slot LACE regularization."""
+    """Presence-masked OT-CFM velocity MSE + `t^2`-weighted 21-slot LACE penalties.
+
+    When `pin_mask` is supplied (`[B, 258]`, `1` = clean pinned slot, `0` = flow target), pinned
+    coordinates stay clean at `x1` across all `t`, velocity MSE is restricted strictly to unpinned
+    active coordinates, and LACE geometric penalties run on the composite layout
+    `pin_mask * x1 + (1 - pin_mask) * x1_hat` so unpinned slots never collide with pinned walls.
+    """
     bs = x1.shape[0]
     dev = x1.device
     dim_mask = _build_dit_sample_dim_mask(x1, global_weights)
+    ot_mask = dim_mask * (1.0 - pin_mask) if pin_mask is not None else dim_mask
 
     if fixed_x0 is not None:
         x0 = fixed_x0
     else:
         x0 = 0.5 + 0.35 * torch.randn_like(x1)
         if use_minibatch_ot and bs >= 2:
-            x0 = _minibatch_ot_pair_masked(x0, x1, dim_mask)
+            x0 = _minibatch_ot_pair_masked(x0, x1, ot_mask)
 
     t = fixed_t if fixed_t is not None else torch.rand(bs, device=dev, dtype=x1.dtype)
     t_col = t.unsqueeze(-1)
-    x_t = (1.0 - t_col) * x0 + t_col * x1
+    x_t_ot = (1.0 - t_col) * x0 + t_col * x1
     u_t = x1 - x0
 
     cond_mask: torch.Tensor | None = None
     if training and cond_drop_prob > 0.0:
         cond_mask = (torch.rand(bs, device=dev) >= cond_drop_prob).to(x1.dtype)
 
-    v_pred = model(x_t, t, cond, cond_mask=cond_mask)
-    vel_num = ((v_pred - u_t).pow(2) * dim_mask).sum(dim=-1)
-    vel_mse_per_doc = vel_num / torch.clamp(dim_mask.sum(dim=-1), min=1.0)
+    slot_pin_mask: torch.Tensor | None = None
+    if pin_mask is not None:
+        x_t = pin_mask * x1 + (1.0 - pin_mask) * x_t_ot
+        v_pred = model(x_t, t, cond, cond_mask=cond_mask, pin_mask=pin_mask, x1_context=x1)
+        eff_dim_mask = dim_mask * (1.0 - pin_mask)
+        x1_hat_raw = torch.clamp(x_t_ot + (1.0 - t_col) * v_pred, 0.0, 1.0)
+        x1_hat = pin_mask * x1 + (1.0 - pin_mask) * x1_hat_raw
+        slot_pin_mask = pin_mask[:, :_DIT_SLOT_FLAT_DIM].view(
+            bs, NUM_FINE_SLOTS, FINE_SLOT_TOKEN_DIM
+        )[:, :, 0]
+    else:
+        x_t = x_t_ot
+        v_pred = model(x_t, t, cond, cond_mask=cond_mask)
+        eff_dim_mask = dim_mask
+        x1_hat = torch.clamp(x_t + (1.0 - t_col) * v_pred, 0.0, 1.0)
 
-    x1_hat = torch.clamp(x_t + (1.0 - t_col) * v_pred, 0.0, 1.0)
+    vel_num = ((v_pred - u_t).pow(2) * eff_dim_mask).sum(dim=-1)
+    vel_mse_per_doc = vel_num / torch.clamp(eff_dim_mask.sum(dim=-1), min=1.0)
+
     slots_hat = x1_hat[:, :_DIT_SLOT_FLAT_DIM].view(bs, NUM_FINE_SLOTS, FINE_SLOT_TOKEN_DIM)
     gt_present = (
         x1[:, :_DIT_SLOT_FLAT_DIM].view(bs, NUM_FINE_SLOTS, FINE_SLOT_TOKEN_DIM)[:, :, 0] > 0.5
@@ -991,7 +1375,7 @@ def compute_dit_flow_loss(
     cargo_hat = x1_hat[:, _DIT_SLOT_FLAT_DIM : _DIT_SLOT_FLAT_DIM + 10]
 
     t_weight = t.pow(2)
-    l_ov = _differentiable_fine_overlap_penalty(slots_hat, gt_present)
+    l_ov = _differentiable_fine_overlap_penalty(slots_hat, gt_present, slot_pin_mask=slot_pin_mask)
     l_hier = _fine_hierarchy_penalty(slots_hat, gt_present)
     l_col = _cargo_col_order_penalty(cargo_hat)
     geom_reg = t_weight * (
@@ -1017,10 +1401,14 @@ def train_macro_dit_flow(
     config: MacroLayoutDiTConfig | None = None,
     device: str = "cpu",
 ) -> tuple[MacroLayoutDiTFlow, dict[str, Any]]:
-    """Train `MacroLayoutDiTFlow` on 21-fine-slot gold + silver + recovered real blueprints."""
+    """Train `MacroLayoutDiTFlow` (base OT-CFM or warm-started mask-conditioned Inpainting)."""
     if len(blueprints) < 8:
         raise ValueError(f"Need at least 8 blueprints to train DiT Flow, got {len(blueprints)}")
     cfg = config or MacroLayoutDiTConfig()
+    if cfg.warm_start_checkpoint and not cfg.inpaint_conditioning:
+        raise ValueError(
+            "warm_start_checkpoint requires inpaint_conditioning=True; set inpaint_conditioning"
+        )
 
     torch.manual_seed(cfg.seed)
     np.random.seed(cfg.seed)
@@ -1054,19 +1442,27 @@ def train_macro_dit_flow(
     w_va = torch.from_numpy(w_np[val_idx]).to(dev)
     global_w = _build_dit_global_weights(dev)
 
-    model = MacroLayoutDiTFlow(
-        n_slots=NUM_FINE_SLOTS,
-        slot_dim=FINE_SLOT_TOKEN_DIM,
-        global_dim=GLOBAL_TOKEN_DIM,
-        cond_dim=CONDITION_DIM,
-        d_model=cfg.d_model,
-        n_heads=cfg.n_heads,
-        n_layers=cfg.n_layers,
-        mlp_ratio=cfg.mlp_ratio,
-        time_embed_dim=cfg.time_embed_dim,
-        cond_embed_dim=cfg.cond_embed_dim,
-        dropout=cfg.dropout,
-    ).to(dev)
+    if cfg.warm_start_checkpoint:
+        base_model = load_macro_dit_flow_checkpoint(
+            Path(cfg.warm_start_checkpoint).resolve(), device="cpu"
+        )
+        model = warm_start_inpaint_dit_from_base(base_model, dropout=cfg.dropout).to(dev)
+    else:
+        model = MacroLayoutDiTFlow(
+            n_slots=NUM_FINE_SLOTS,
+            slot_dim=FINE_SLOT_TOKEN_DIM,
+            global_dim=GLOBAL_TOKEN_DIM,
+            cond_dim=CONDITION_DIM,
+            d_model=cfg.d_model,
+            n_heads=cfg.n_heads,
+            n_layers=cfg.n_layers,
+            mlp_ratio=cfg.mlp_ratio,
+            time_embed_dim=cfg.time_embed_dim,
+            cond_embed_dim=cfg.cond_embed_dim,
+            dropout=cfg.dropout,
+            inpaint_conditioning=cfg.inpaint_conditioning,
+        ).to(dev)
+
     t0 = time.perf_counter()
     n_tr = x_tr.shape[0]
     bs = min(cfg.batch_size, n_tr)
@@ -1082,22 +1478,52 @@ def train_macro_dit_flow(
     optimizer = built_opt.optimizer
     scheduler = built_opt.scheduler
 
-    val_x0_grid, val_t_grid = build_fixed_val_grid(
-        x_va,
-        n_t_steps=cfg.val_t_grid_size,
-        seed=cfg.seed + 9973,
-    )
+    p0_band_groups = _resolve_band_index_groups(PAGE0_INPAINT_BAND_GROUPS, FINE_SLOT_INDEX)
+    val_pin_masks: torch.Tensor | None = None
+    val_mask_modes: tuple[str, ...] = ()
+    if cfg.inpaint_conditioning:
+        val_x0_grid, val_t_grid, val_pin_masks, val_mask_modes = build_fixed_inpaint_val_grid(
+            x_va,
+            n_t_steps=cfg.val_t_grid_size,
+            seed=cfg.seed + 9973,
+            n_slots=NUM_FINE_SLOTS,
+            slot_dim=FINE_SLOT_TOKEN_DIM,
+            global_dim=GLOBAL_TOKEN_DIM,
+            band_index_groups=p0_band_groups,
+            global_group_slices=_PAGE0_GLOBAL_GROUP_SLICES,
+            mask_cfg=cfg.inpaint_mask,
+        )
+    else:
+        val_x0_grid, val_t_grid = build_fixed_val_grid(
+            x_va,
+            n_t_steps=cfg.val_t_grid_size,
+            seed=cfg.seed + 9973,
+        )
     val_t_tensors = [
         torch.full((x_va.shape[0],), tv, device=dev, dtype=x_va.dtype) for tv in val_t_grid
     ]
+    train_mask_gen = torch.Generator(device="cpu").manual_seed(cfg.seed + 4219)
 
     history: list[dict[str, float]] = []
     best_val_mse = float("inf")
     best_val_overlap = float("inf")
+    best_val_base_mse = float("inf")
+    best_val_inpaint_mse = float("inf")
     best_epoch = 0
     best_state: dict[str, torch.Tensor] | None = None
-    best_start_epoch = min(cfg.epochs, max(5, cfg.epochs // 4))
-    last_va_m: dict[str, float] = {"vel_mse": float("inf"), "overlap": float("inf")}
+    warmup_steps_val = int(built_opt.resolved_summary.get("warmup_steps") or 0)
+    warmup_epochs = max(1, (warmup_steps_val + batches_per_epoch - 1) // max(batches_per_epoch, 1))
+    best_start_epoch = (
+        min(cfg.epochs, max(2, warmup_epochs + 5))
+        if cfg.warm_start_checkpoint
+        else min(cfg.epochs, max(5, cfg.epochs // 4))
+    )
+    last_va_m: dict[str, float] = {
+        "vel_mse": float("inf"),
+        "overlap": float("inf"),
+        "base_vel_mse": float("inf"),
+        "inpaint_vel_mse": float("inf"),
+    }
 
     for epoch in range(1, cfg.epochs + 1):
         model.train()
@@ -1107,10 +1533,23 @@ def train_macro_dit_flow(
         n_batches = 0
         for start in range(0, n_tr, bs):
             idx = order[start : start + bs]
+            batch_x1 = x_tr[idx]
+            batch_pin_mask: torch.Tensor | None = None
+            if cfg.inpaint_conditioning:
+                batch_pin_mask = sample_inpaint_pin_masks(
+                    batch_x1,
+                    n_slots=NUM_FINE_SLOTS,
+                    slot_dim=FINE_SLOT_TOKEN_DIM,
+                    global_dim=GLOBAL_TOKEN_DIM,
+                    band_index_groups=p0_band_groups,
+                    global_group_slices=_PAGE0_GLOBAL_GROUP_SLICES,
+                    mask_cfg=cfg.inpaint_mask,
+                    generator=train_mask_gen,
+                )
             optimizer.zero_grad(set_to_none=True)
             loss, m = compute_dit_flow_loss(
                 model,
-                x_tr[idx],
+                batch_x1,
                 c_tr[idx],
                 w_tr[idx],
                 global_w,
@@ -1120,6 +1559,7 @@ def train_macro_dit_flow(
                 hierarchy_weight=cfg.hierarchy_weight,
                 col_order_weight=cfg.col_order_weight,
                 training=True,
+                pin_mask=batch_pin_mask,
             )
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
@@ -1133,8 +1573,11 @@ def train_macro_dit_flow(
         model.eval()
         set_optimizer_eval_mode(built_opt)
         va_accum: dict[str, float] = {"loss": 0.0, "vel_mse": 0.0, "overlap": 0.0, "geom_reg": 0.0}
+        base_mses: list[float] = []
+        inpaint_mses: list[float] = []
         with torch.inference_mode():
             for k_idx in range(len(val_t_grid)):
+                pm_k = val_pin_masks[k_idx] if val_pin_masks is not None else None
                 _, m_k = compute_dit_flow_loss(
                     model,
                     x_va,
@@ -1149,29 +1592,41 @@ def train_macro_dit_flow(
                     training=False,
                     fixed_x0=val_x0_grid[k_idx],
                     fixed_t=val_t_tensors[k_idx],
+                    pin_mask=pm_k,
                 )
                 for k in va_accum:
                     va_accum[k] += m_k[k]
+                if val_mask_modes:
+                    if val_mask_modes[k_idx] == "empty":
+                        base_mses.append(m_k["vel_mse"])
+                    else:
+                        inpaint_mses.append(m_k["vel_mse"])
         va_m = {k: v / float(len(val_t_grid)) for k, v in va_accum.items()}
+        va_m["base_vel_mse"] = float(np.mean(base_mses)) if base_mses else va_m["vel_mse"]
+        va_m["inpaint_vel_mse"] = float(np.mean(inpaint_mses)) if inpaint_mses else va_m["vel_mse"]
         last_va_m = va_m
 
         if epoch >= best_start_epoch and va_m["vel_mse"] < best_val_mse:
             best_val_mse = va_m["vel_mse"]
             best_val_overlap = va_m["overlap"]
+            best_val_base_mse = va_m["base_vel_mse"]
+            best_val_inpaint_mse = va_m["inpaint_vel_mse"]
             best_epoch = epoch
             best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
         if epoch in (1, cfg.epochs) or epoch % max(1, cfg.epochs // 10) == 0:
-            history.append(
-                {
-                    "epoch": float(epoch),
-                    "train_loss": round(tr_accum["loss"] / max(n_batches, 1), 5),
-                    "train_vel_mse": round(tr_accum["vel_mse"] / max(n_batches, 1), 5),
-                    "train_overlap": round(tr_accum["overlap"] / max(n_batches, 1), 6),
-                    "val_vel_mse": round(va_m["vel_mse"], 5),
-                    "val_overlap": round(va_m["overlap"], 6),
-                }
-            )
+            row: dict[str, float] = {
+                "epoch": float(epoch),
+                "train_loss": round(tr_accum["loss"] / max(n_batches, 1), 5),
+                "train_vel_mse": round(tr_accum["vel_mse"] / max(n_batches, 1), 5),
+                "train_overlap": round(tr_accum["overlap"] / max(n_batches, 1), 6),
+                "val_vel_mse": round(va_m["vel_mse"], 5),
+                "val_overlap": round(va_m["overlap"], 6),
+            }
+            if cfg.inpaint_conditioning:
+                row["val_base_vel_mse"] = round(va_m["base_vel_mse"], 5)
+                row["val_inpaint_vel_mse"] = round(va_m["inpaint_vel_mse"], 5)
+            history.append(row)
 
     set_optimizer_eval_mode(built_opt)
     if best_state is not None:
@@ -1180,8 +1635,14 @@ def train_macro_dit_flow(
 
     elapsed = time.perf_counter() - t0
     n_params = sum(p.numel() for p in model.parameters())
-    report = {
-        "model_family": "MacroLayoutDiTFlow_21Slot_OT_CFM",
+    report: dict[str, Any] = {
+        "model_family": (
+            "MacroLayoutDiTFlow_21Slot_Inpaint_OT_CFM"
+            if cfg.inpaint_conditioning
+            else "MacroLayoutDiTFlow_21Slot_OT_CFM"
+        ),
+        "inpaint_conditioning": cfg.inpaint_conditioning,
+        "warm_start_checkpoint": cfg.warm_start_checkpoint,
         "n_blueprints_total": len(blueprints),
         "n_gold": sum(1 for bp in blueprints if bp.label_source == "gold_real"),
         "n_silver": sum(1 for bp in blueprints if bp.label_source == "silver_r33"),
@@ -1207,12 +1668,16 @@ def train_macro_dit_flow(
         "val_grid": {
             "n_t_steps": len(val_t_grid),
             "t_values": [round(tv, 4) for tv in val_t_grid],
+            "mask_modes": list(val_mask_modes),
             "seed": cfg.seed + 9973,
         },
         "optimizer": built_opt.resolved_summary,
         "config": asdict(cfg),
         "history": history,
     }
+    if cfg.inpaint_conditioning:
+        report["best_val_base_vel_mse"] = round(best_val_base_mse, 5)
+        report["best_val_inpaint_vel_mse"] = round(best_val_inpaint_mse, 5)
     return model, report
 
 
@@ -1239,6 +1704,7 @@ def save_macro_dit_flow_checkpoint(
                 "mlp_ratio": model.mlp_ratio,
                 "time_embed_dim": model.time_embed_dim,
                 "cond_embed_dim": model.cond_embed_dim,
+                "inpaint_conditioning": model.inpaint_conditioning,
             },
         },
         ckpt_path,
@@ -1248,7 +1714,7 @@ def save_macro_dit_flow_checkpoint(
 
 
 def load_macro_dit_flow_checkpoint(ckpt_path: Path, *, device: str = "cpu") -> MacroLayoutDiTFlow:
-    """Load a saved `MacroLayoutDiTFlow` checkpoint."""
+    """Load a saved `MacroLayoutDiTFlow` checkpoint (base or mask-conditioned inpaint)."""
     if not ckpt_path.exists():
         raise FileNotFoundError(f"MacroLayoutDiTFlow checkpoint not found: {ckpt_path}")
     payload = torch.load(ckpt_path, map_location=device, weights_only=True)
@@ -1264,6 +1730,7 @@ def load_macro_dit_flow_checkpoint(ckpt_path: Path, *, device: str = "cpu") -> M
         mlp_ratio=float(arch["mlp_ratio"]),
         time_embed_dim=int(arch["time_embed_dim"]),
         cond_embed_dim=int(arch["cond_embed_dim"]),
+        inpaint_conditioning=bool(arch.get("inpaint_conditioning", False)),
     ).to(device)
     model.load_state_dict(payload["state_dict"])
     model.eval()
@@ -1284,26 +1751,43 @@ def _integrate_heun_cfg_range(
     x0_pin: torch.Tensor | None = None,
     x1_pin: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Heun RK2 CFG ODE integration on `[t_start, t_end]` with optional exact OT path pinning."""
+    """Heun RK2 CFG ODE integration on `[t_start, t_end]` with native or OT-path pinning.
+
+    When `model.inpaint_conditioning` is True and `pin_mask`/`x1_pin` are provided, pinned slots
+    stay clean at `x1_pin` across all `t in [0, 1]` and are passed directly into the model's mask
+    and clean-context channels (exact zero pin drift and learned collision avoidance).
+    """
     bs = x_init.shape[0]
     dev = x_init.device
     dt = (t_end - t_start) / float(n_steps)
     x = x_init.clone()
     ones = torch.ones(bs, device=dev, dtype=x_init.dtype)
     zeros = torch.zeros(bs, device=dev, dtype=x_init.dtype)
+    use_native_inpaint = (
+        bool(getattr(model, "inpaint_conditioning", False))
+        and pin_mask is not None
+        and x1_pin is not None
+    )
 
     def _apply_pin(cur_x: torch.Tensor, t_val: float) -> torch.Tensor:
-        if pin_mask is None or x0_pin is None or x1_pin is None:
+        if pin_mask is None or x1_pin is None:
+            return cur_x
+        if use_native_inpaint:
+            return pin_mask * x1_pin + (1.0 - pin_mask) * cur_x
+        if x0_pin is None:
             return cur_x
         pinned_state = (1.0 - t_val) * x0_pin + t_val * x1_pin
         return pin_mask * pinned_state + (1.0 - pin_mask) * cur_x
 
     def _guided_v(cur_x: torch.Tensor, t_scalar: float) -> torch.Tensor:
         t_vec = torch.full((bs,), t_scalar, device=dev, dtype=cur_x.dtype)
-        v_cond = model(cur_x, t_vec, cond, cond_mask=ones)
+        extra_kwargs: dict[str, Any] = (
+            {"pin_mask": pin_mask, "x1_context": x1_pin} if use_native_inpaint else {}
+        )
+        v_cond = model(cur_x, t_vec, cond, cond_mask=ones, **extra_kwargs)
         if abs(cfg_scale - 1.0) < 1e-4:
             return v_cond
-        v_uncond = model(cur_x, t_vec, cond, cond_mask=zeros)
+        v_uncond = model(cur_x, t_vec, cond, cond_mask=zeros, **extra_kwargs)
         return v_uncond + cfg_scale * (v_cond - v_uncond)
 
     for step in range(n_steps):
@@ -1509,7 +1993,7 @@ def inpaint_dit_flow_blueprints(
             blueprint_id=f"{id_prefix}_{i:05d}",
             condition=cond,
             source_document_id=seed_bp.source_document_id,
-            label_source="generated_dit_flow",
+            label_source="inpainted_dit_flow",
             project=project,
             pinned_slots=pinned_set,
         )
@@ -1613,7 +2097,7 @@ def augment_around_blueprints(
                 blueprint_id=f"{id_prefix}_{orig_i:05d}",
                 condition=expanded_conds[orig_i],
                 source_document_id=seed_bp.source_document_id,
-                label_source="generated_dit_flow",
+                label_source="flowedit_dit_flow",
             )
             out.append((orig_i, bp, dist))
         needed = next_needed
