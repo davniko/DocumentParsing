@@ -466,3 +466,143 @@ def test_hybrid_template_pool_preindexes_and_samples_controllably() -> None:
     )
     assert len(qm_docs) == 3
     assert qm_stats["templates_built"] == 3
+
+
+def test_flow_v4_guards_catch_lower_route_leak_and_rewrite_p0_ports() -> None:
+    """Page-0 lower-C duplicate route boxes, stale `AT: BUSAN`, and 5-field route rewrites."""
+
+    from document_ocr.spatial_inputs.paddle import PaddlePage, PaddleRegion
+    from document_ocr.synthesis.direct_layout.zone_mix import (
+        _rewrite_stale_literals,
+        has_lower_route_leak,
+    )
+
+    host_route = {
+        "portOfLoading": {"name": "LIEPAJA"},
+        "portOfDischarge": {"name": "TARTUS"},
+        "placeOfReceipt": {"name": "RIGA"},
+        "finalDestination": {"name": "DAMASCUS"},
+    }
+    donor_route = {
+        "portOfLoading": {"name": "OLBIA"},
+        "portOfDischarge": {"name": "BRIDGETOWN"},
+        "placeOfReceipt": {"name": "CAGLIARI"},
+        "finalDestination": {"name": "KINGSTON"},
+    }
+    # 1. Duplicate standalone `Port of Loading` label below seam_y (y_norm=0.45) -> REJECT!
+    dup_hdr = [PaddleRegion(0, "Port of Loading", (100.0, 900.0, 260.0, 930.0))]
+    assert has_lower_route_leak(
+        dup_hdr, page_h=2000.0, donor_route=donor_route, host_route=host_route
+    )
+
+    # 2. Inline `AT: BUSAN, KOREA` contradicting Host A `LIEPAJA` -> REJECT!
+    stale_at = [PaddleRegion(0, "AT: BUSAN, KOREA", (1200.0, 1100.0, 1450.0, 1130.0))]
+    assert has_lower_route_leak(
+        stale_at, page_h=2000.0, donor_route=donor_route, host_route=host_route
+    )
+
+    # 3. Legitimate Place of Issue in footer (y_norm=0.82) -> ALLOW!
+    footer_poi = [PaddleRegion(0, "OLBIA", (500.0, 1640.0, 620.0, 1670.0))]
+    assert not has_lower_route_leak(
+        footer_poi,
+        page_h=2000.0,
+        donor_route=donor_route,
+        host_route=host_route,
+        lower_place_of_issue="OLBIA",
+    )
+
+    # 4. Page-0 non-footer `_rewrite_stale_literals` rewrites POD/POR/FD, keeps footer POI!
+    pg0 = PaddlePage(
+        0,
+        1600.0,
+        2000.0,
+        (
+            PaddleRegion(0, "DISCHARGE AT BRIDGETOWN", (100.0, 1000.0, 420.0, 1030.0)),
+            PaddleRegion(1, "RECEIPT CAGLIARI", (100.0, 1060.0, 420.0, 1090.0)),
+            PaddleRegion(2, "FINAL KINGSTON", (100.0, 1120.0, 420.0, 1150.0)),
+            PaddleRegion(3, "OLBIA", (500.0, 1680.0, 620.0, 1710.0)),
+        ),
+    )
+    rewritten = _rewrite_stale_literals(
+        [pg0],
+        replacements=[],
+        donor_pol="OLBIA",
+        host_pol="LIEPAJA",
+        donor_pod="BRIDGETOWN",
+        host_pod="TARTUS",
+        donor_place_of_receipt="CAGLIARI",
+        host_place_of_receipt="RIGA",
+        donor_final_destination="KINGSTON",
+        host_final_destination="DAMASCUS",
+        lower_place_of_issue="OLBIA",
+    )[0]
+    texts = [r.text for r in rewritten.regions]
+    assert texts[0] == "DISCHARGE AT TARTUS"
+    assert texts[1] == "RECEIPT RIGA"
+    assert texts[2] == "FINAL DAMASCUS"
+    assert texts[3] == "OLBIA"  # Footer Place of Issue untouched!
+
+
+def test_flow_v4_guards_catch_unanchored_da_carrier_leak_and_ungrounded_countries() -> None:
+    """Verify DA header anchor, right-column carrier leak, and grounded-country guards."""
+
+    from document_ocr.spatial_inputs.paddle import PaddleRegion
+    from document_ocr.synthesis.direct_layout.zone_mix import (
+        has_unanchored_optional_party,
+        has_ungrounded_target_countries,
+        has_unowned_right_column_address_leak,
+    )
+
+    da = {"name": "Compagnia Sicula Di Spedizioni", "country": "ITALY"}
+    # Unanchored DA interleaved with route fields -> REJECT!
+    unanchored = [
+        PaddleRegion(0, "PLACE OF RECEIPT", (100.0, 400.0, 300.0, 420.0)),
+        PaddleRegion(1, "Compagnia Sicula Di Spedizioni", (800.0, 400.0, 1100.0, 420.0)),
+    ]
+    assert has_unanchored_optional_party(unanchored, da, role="deliveryAgent")
+
+    # Properly anchored DA -> ALLOW!
+    anchored = [
+        PaddleRegion(0, "For delivery of goods please apply to:", (800.0, 360.0, 1150.0, 385.0)),
+        PaddleRegion(1, "Compagnia Sicula Di Spedizioni", (800.0, 400.0, 1100.0, 420.0)),
+    ]
+    assert not has_unanchored_optional_party(anchored, da, role="deliveryAgent")
+
+    # Right-column stale carrier address (`JBahriLine | Riyadh`) not owned by opt_owners -> REJECT!
+    right_leak = [
+        PaddleRegion(0, "3074 Prince Muhammad Ibn Abdulaziz Rd", (900.0, 200.0, 1400.0, 225.0)),
+        PaddleRegion(
+            1, "Al Ulaya, Riyadh 12213 - 8022, Saudi Arabia", (900.0, 230.0, 1400.0, 255.0)
+        ),
+    ]
+    assert has_unowned_right_column_address_leak(right_leak, {"deliveryAgent": None})
+    # Owned delivery agent address in right column -> ALLOW!
+    assert not has_unowned_right_column_address_leak(
+        right_leak,
+        {
+            "deliveryAgent": {
+                "name": "BAHRI AGENT",
+                "addressLine": (
+                    "3074 Prince Muhammad Ibn Abdulaziz Rd, "
+                    "Al Ulaya, Riyadh 12213 - 8022, Saudi Arabia"
+                ),
+            }
+        },
+    )
+
+    # Exotic ungrounded country behind `F.R.O.` / `S.B` -> REJECT!
+    assert has_ungrounded_target_countries(
+        "NORDSKIP MODULAR FABRIK 100 TORSHAVN F.R.O.",
+        {"parties": {"shipper": {"name": "NORDSKIP", "country": "FAROE ISLANDS"}}},
+    )
+    # Maritime aliases (`ALEXANDRIA` -> `EGYPT`, `U.A.E.` -> `UNITED ARAB EMIRATES`) -> ALLOW!
+    assert not has_ungrounded_target_countries(
+        "CONSIGNEE CAIRO ALEXANDRIA PORT | SHIPPER DUBAI U.A.E.",
+        {
+            "parties": {
+                "shipper": {"name": "A", "country": "UNITED ARAB EMIRATES"},
+                "consignee": {"name": "B", "country": "EGYPT"},
+            }
+        },
+    )
+

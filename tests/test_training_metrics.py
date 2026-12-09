@@ -351,8 +351,16 @@ def test_relation_and_category_accuracy_are_one_when_both_fact_sets_are_empty() 
 
     assert metrics["cargo_relation_accuracy"] == 1.0
     assert metrics["category_value_accuracy"] == 1.0
+    assert metrics["cargo_relation_exact_match"] == 1.0
+    assert metrics["category_value_exact_match"] == 1.0
     assert metrics["cargo_relation_support_fraction"] == 0.0
     assert metrics["category_value_support_fraction"] == 0.0
+
+    # Invalid JSON on a 0-container/0-category document must NEVER receive exact_match = 1.0!
+    invalid_metrics, _ = structured_metrics(["not valid json"], [target], task)
+    assert invalid_metrics["json_valid"] == 0.0
+    assert invalid_metrics["cargo_relation_exact_match"] == 0.0
+    assert invalid_metrics["category_value_exact_match"] == 0.0
 
 
 def _v7_target() -> dict[str, Any]:

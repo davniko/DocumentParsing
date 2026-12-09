@@ -35,6 +35,27 @@ class DrGrpoLossOutput:
     approx_kl: float
 
 
+@dataclass(frozen=True, slots=True)
+class LuffyOffPolicyLossOutput:
+    """LUFFY regularized importance-sampling off-policy loss and diagnostics."""
+
+    loss: torch.Tensor
+    active_tokens: int
+    mean_target_prob: float
+    mean_shaped_ratio: float
+
+
+@dataclass(frozen=True, slots=True)
+class SpanDpoLossOutput:
+    """Minimal-Edit Token-Diff Span-DPO (+ optional RPO anchor & KL) loss and diagnostics."""
+
+    loss: torch.Tensor
+    dpo_loss: float
+    margin: float
+    kl_div: float
+    rpo_nll: float
+
+
 def _chunk_token_logprobs(
     chunk_logits: torch.Tensor,
     chunk_labels: torch.Tensor,
@@ -388,4 +409,256 @@ def compute_dr_grpo_loss(
         clip_frac_high=clip_high,
         mean_ratio=mean_ratio,
         approx_kl=approx_kl,
+    )
+
+
+def compute_luffy_off_policy_loss(
+    *,
+    log_probs: torch.Tensor,
+    token_weights: torch.Tensor,
+    completion_mask: torch.Tensor,
+    config: GrpoLossConfig,
+    shaping_gamma: float = 0.1,
+    max_completion_tokens: int | None = None,
+) -> LuffyOffPolicyLossOutput:
+    """Compute LUFFY policy-shaped off-policy loss strictly on missed GT leaf tokens.
+
+    Implements Yan et al. (NeurIPS 2025, LUFFY) regularized importance-sampling shaping:
+        f(p) = p / (p + gamma),  p = exp(log_probs),
+        L = -sum_t (w_t * f(p_t) * mask_t) / denominator
+    using the exact same length-normalization denominator as `compute_dr_grpo_loss`.
+    """
+
+    if log_probs.ndim != 2:
+        raise ValueError(f"expected 2D [B, T] log_probs, got shape {tuple(log_probs.shape)}")
+    if token_weights.shape != log_probs.shape:
+        raise ValueError(
+            f"token_weights shape {tuple(token_weights.shape)} disagrees with "
+            f"log_probs {tuple(log_probs.shape)}"
+        )
+    if shaping_gamma <= 0.0:
+        raise ValueError(f"shaping_gamma must be positive, got {shaping_gamma}")
+
+    mask = completion_mask.to(dtype=torch.float32)
+    valid_tokens = mask.sum()
+    if float(valid_tokens.item()) <= 0.0:
+        raise ValueError("LUFFY off-policy loss received zero valid completion tokens")
+
+    weights = token_weights.detach().float() * mask
+    active_mask = weights.gt(0.0)
+    active_count = int(active_mask.sum().item())
+
+    # Exact probability p = exp(log_p) in [0, 1]; clamp log_p <= 0 for numerical safety.
+    probs = torch.exp(log_probs.float().clamp(max=0.0))
+    shaped = probs / (probs + float(shaping_gamma))
+    per_token_loss = -weights * shaped
+
+    batch_size = log_probs.shape[0]
+    if config.normalization == "dr_grpo_constant":
+        c_norm = (
+            config.constant_normalizer_tokens
+            if config.constant_normalizer_tokens is not None
+            else (
+                max_completion_tokens
+                if max_completion_tokens is not None
+                else log_probs.shape[1]
+            )
+        )
+        denominator = float(max(batch_size * c_norm, 1))
+        loss = per_token_loss.sum() / denominator
+    elif config.normalization == "group_token_mean":
+        loss = per_token_loss.sum() / valid_tokens
+    elif config.normalization == "sequence_mean":
+        seq_lens = mask.sum(dim=-1).clamp(min=1.0)
+        loss = (per_token_loss.sum(dim=-1) / seq_lens).mean()
+    else:
+        raise ValueError(f"unsupported loss normalization: {config.normalization!r}")
+
+    with torch.no_grad():
+        if active_count > 0:
+            active_f = active_mask.to(dtype=torch.float32)
+            mean_prob = float(((probs.detach() * active_f).sum() / active_count).item())
+            mean_shaped = float(((shaped.detach() * active_f).sum() / active_count).item())
+        else:
+            mean_prob = 0.0
+            mean_shaped = 0.0
+
+    return LuffyOffPolicyLossOutput(
+        loss=loss,
+        active_tokens=active_count,
+        mean_target_prob=mean_prob,
+        mean_shaped_ratio=mean_shaped,
+    )
+
+
+def compute_span_dpo_loss(
+    *,
+    win_log_probs: torch.Tensor,
+    lose_log_probs: torch.Tensor,
+    ref_win_log_probs: torch.Tensor,
+    ref_lose_log_probs: torch.Tensor,
+    win_weights: torch.Tensor,
+    lose_weights: torch.Tensor,
+    win_mask: torch.Tensor,
+    lose_mask: torch.Tensor,
+    beta_dpo: float,
+    rpo_nll_weight: float,
+    loss_config: GrpoLossConfig,
+    dpop_lambda: float = 0.0,
+    rpo_damping_gamma: float | None = None,
+    win_rpo_weights: torch.Tensor | None = None,
+    precomputed_lose_kl: torch.Tensor | None = None,
+    max_completion_tokens: int | None = None,
+) -> SpanDpoLossOutput:
+    """Compute Minimal-Edit Token-Diff Span-DPO + optional DPOP/damped RPO + exact sequence KL.
+
+    Uses the exact same token-budget normalizer (`c_norm`) as `compute_dr_grpo_loss` so
+    `kl_beta * kl_sum / c_norm` matches Dr. GRPO's trust-region scale and gradient norms stay
+    well-conditioned (avoiding per-step clipping distortion).
+
+    Optional stability extensions:
+    - `dpop_lambda > 0`: Pal et al. (2024) DPOP positive-margin penalty subtracting
+      `dpop_lambda * max(0, -log_ratio_win)` inside the sigmoid margin to prevent likelihood
+      displacement on near-identical JSON pairs.
+    - `rpo_damping_gamma > 0`: LUFFY-style detached probability damping `p / (p + gamma)`
+      applied to per-token RPO weights while preserving the un-damped mass denominator
+      `raw_win_mass.clamp(min=1.0)`, capping outlier low-probability GT cross-entropy shocks.
+    """
+
+    if win_log_probs.ndim != 2 or lose_log_probs.ndim != 2:
+        raise ValueError(
+            f"expected 2D [B, T] win/lose log_probs, got {tuple(win_log_probs.shape)} "
+            f"and {tuple(lose_log_probs.shape)}"
+        )
+    if win_log_probs.shape[0] != lose_log_probs.shape[0]:
+        raise ValueError(
+            f"win/lose batch sizes disagree: {win_log_probs.shape[0]} != {lose_log_probs.shape[0]}"
+        )
+    if win_weights.shape != win_log_probs.shape or ref_win_log_probs.shape != win_log_probs.shape:
+        raise ValueError("win_weights and ref_win_log_probs must match win_log_probs shape")
+    if (
+        lose_weights.shape != lose_log_probs.shape
+        or ref_lose_log_probs.shape != lose_log_probs.shape
+    ):
+        raise ValueError("lose_weights and ref_lose_log_probs must match lose_log_probs shape")
+    if beta_dpo <= 0.0:
+        raise ValueError(f"beta_dpo must be positive, got {beta_dpo}")
+    if dpop_lambda < 0.0:
+        raise ValueError(f"dpop_lambda must be non-negative, got {dpop_lambda}")
+    if rpo_nll_weight < 0.0:
+        raise ValueError(f"rpo_nll_weight must be non-negative, got {rpo_nll_weight}")
+    if rpo_damping_gamma is not None and rpo_damping_gamma <= 0.0:
+        raise ValueError(f"rpo_damping_gamma must be positive when set, got {rpo_damping_gamma}")
+
+    w_mask = win_mask.to(dtype=torch.float32)
+    l_mask = lose_mask.to(dtype=torch.float32)
+    valid_lose_tokens = l_mask.sum()
+    if float(w_mask.sum().item()) <= 0.0 or float(valid_lose_tokens.item()) <= 0.0:
+        raise ValueError("Span-DPO loss received zero valid completion tokens")
+
+    eff_w_win = win_weights.detach().float() * w_mask
+    eff_w_lose = lose_weights.detach().float() * l_mask
+
+    log_ratio_win = (
+        (win_log_probs.float() - ref_win_log_probs.detach().float())
+        .clamp(-_LOG_RATIO_CLAMP, _LOG_RATIO_CLAMP)
+        * eff_w_win
+    ).sum(dim=-1)
+    log_ratio_lose = (
+        (lose_log_probs.float() - ref_lose_log_probs.detach().float())
+        .clamp(-_LOG_RATIO_CLAMP, _LOG_RATIO_CLAMP)
+        * eff_w_lose
+    ).sum(dim=-1)
+    if dpop_lambda > 0.0:
+        dpop_penalty = float(dpop_lambda) * torch.clamp(-log_ratio_win, min=0.0)
+        margin = float(beta_dpo) * (log_ratio_win - log_ratio_lose - dpop_penalty)
+    else:
+        margin = float(beta_dpo) * (log_ratio_win - log_ratio_lose)
+    dpo_per_ex = -F.logsigmoid(margin)
+
+    if rpo_nll_weight > 0.0:
+        if win_rpo_weights is not None and win_rpo_weights.shape != win_log_probs.shape:
+            raise ValueError("win_rpo_weights must match win_log_probs shape")
+        eff_rpo_win = (
+            win_rpo_weights.detach().float() * w_mask
+            if win_rpo_weights is not None
+            else eff_w_win
+        )
+        raw_win_mass = eff_rpo_win.sum(dim=-1)
+        # Floor denominator at 1.0 using un-damped mass so small-mass hunks are never amplified
+        # and probability damping strictly attenuates low-probability outlier GT tokens.
+        safe_win_mass = raw_win_mass.clamp(min=1.0)
+        if rpo_damping_gamma is not None:
+            p_win = torch.exp(win_log_probs.detach().float().clamp(max=0.0))
+            damped_rpo_win = eff_rpo_win * (p_win / (p_win + float(rpo_damping_gamma)))
+        else:
+            damped_rpo_win = eff_rpo_win
+        raw_nll = (-win_log_probs.float() * damped_rpo_win).sum(dim=-1) / safe_win_mass
+        rpo_per_ex = torch.where(raw_win_mass > 1e-12, raw_nll, torch.zeros_like(raw_nll))
+    else:
+        rpo_per_ex = torch.zeros_like(dpo_per_ex)
+
+    if loss_config.kl_estimator == "full_vocab":
+        if precomputed_lose_kl is None:
+            raise ValueError(
+                "kl_estimator='full_vocab' requires precomputed_lose_kl for Span-DPO"
+            )
+        if precomputed_lose_kl.shape != lose_log_probs.shape:
+            raise ValueError(
+                f"precomputed_lose_kl shape {tuple(precomputed_lose_kl.shape)} disagrees with "
+                f"lose_log_probs {tuple(lose_log_probs.shape)}"
+            )
+        per_token_kl = precomputed_lose_kl.float() * l_mask
+    else:
+        ref_diff = (ref_lose_log_probs.detach().float() - lose_log_probs.float()).clamp(
+            -_LOG_RATIO_CLAMP, _LOG_RATIO_CLAMP
+        )
+        if loss_config.kl_estimator == "k3":
+            per_token_kl = (torch.exp(ref_diff) - ref_diff - 1.0) * l_mask
+        elif loss_config.kl_estimator == "k1":
+            per_token_kl = (-ref_diff) * l_mask
+        else:
+            raise ValueError(f"unsupported kl_estimator: {loss_config.kl_estimator!r}")
+
+    kl_sum_per_ex = per_token_kl.sum(dim=-1)
+
+    if loss_config.normalization == "dr_grpo_constant":
+        c_norm = float(
+            max(
+                loss_config.constant_normalizer_tokens
+                if loss_config.constant_normalizer_tokens is not None
+                else (
+                    max_completion_tokens
+                    if max_completion_tokens is not None
+                    else lose_log_probs.shape[1]
+                ),
+                1,
+            )
+        )
+        total_per_ex = (
+            dpo_per_ex + float(rpo_nll_weight) * rpo_per_ex + loss_config.kl_beta * kl_sum_per_ex
+        ) / c_norm
+    elif loss_config.normalization in ("group_token_mean", "sequence_mean"):
+        seq_lens = l_mask.sum(dim=-1).clamp(min=1.0)
+        total_per_ex = (
+            dpo_per_ex + float(rpo_nll_weight) * rpo_per_ex + loss_config.kl_beta * kl_sum_per_ex
+        ) / seq_lens
+    else:
+        raise ValueError(f"unsupported loss normalization: {loss_config.normalization!r}")
+
+    loss = total_per_ex.mean()
+    with torch.no_grad():
+        raw_kl_mean = float((per_token_kl.sum() / valid_lose_tokens).item())
+        kl_mean = (
+            max(0.0, raw_kl_mean)
+            if loss_config.kl_estimator in ("full_vocab", "k3")
+            else raw_kl_mean
+        )
+
+    return SpanDpoLossOutput(
+        loss=loss,
+        dpo_loss=float(dpo_per_ex.detach().mean().item()),
+        margin=float(margin.detach().mean().item()),
+        kl_div=kl_mean,
+        rpo_nll=float(rpo_per_ex.detach().mean().item()),
     )

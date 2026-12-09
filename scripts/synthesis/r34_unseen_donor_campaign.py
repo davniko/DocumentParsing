@@ -33,6 +33,7 @@ from document_ocr.spatial_inputs.paddle import pages_from_record, serialize, val
 from document_ocr.synthesis.curated import CuratedSynthesisConfig, Runner  # noqa: E402
 from document_ocr.synthesis.curated_campaign import create_campaign  # noqa: E402
 from document_ocr.synthesis.direct_layout.zone_mix import _detect_brands  # noqa: E402
+from document_ocr.synthesis.independent_packages import PACKAGE_TYPES  # noqa: E402
 from document_ocr.synthesis.independent_preparation import (  # noqa: E402
     inventory_sources,
     prepare_campaign,
@@ -85,13 +86,56 @@ KNOWN_BROKEN_WORDING_OVERLAY_SOURCES: frozenset[str] = frozenset(
     {"doc_7f8fafe78ae25013135d1a1a187235c9d038134a43f38352aa6f39cf72e5b8fe"}
 )
 
-# Default val-error-targeted packageCategory ratios (for SFT Ep 6 category error remediation)
+# Legacy val-error-targeted packageCategory ratios (waves 1-5)
 VAL_ERR_PACKAGE_WEIGHTS: dict[str, float] = {
     "PACKAGE_RACK": 0.05,
     "PACKAGE_BAG": 0.09,
     "PACKAGE_INTERMEDIATE_BULK_CONTAINER": 0.07,
     "PACKAGE_DRUM_STEEL": 0.07,
     "PACKAGE_DRUM": 0.05,
+}
+
+# Real-world maritime parity packageCategory ratios with controlled tail coverage
+# (fixes 19x PACKAGE_PACKAGE, 7x PACKAGE_PALLET, 4x PACKAGE_CARTON deficit in waves 1-5)
+REAL_PARITY_PACKAGE_WEIGHTS: dict[str, float] = {
+    "PACKAGE_PACKAGE": 0.25,
+    "PACKAGE_PALLET": 0.18,
+    "PACKAGE_CARTON": 0.14,
+    "PACKAGE_BAG": 0.08,
+    "PACKAGE_BOX": 0.05,
+    "PACKAGE_DRUM_STEEL": 0.04,
+    "PACKAGE_DRUM": 0.04,
+    "PACKAGE_CASE_WOODEN": 0.03,
+    "PACKAGE_CRATE_WOODEN": 0.03,
+    "PACKAGE_BUNDLE": 0.03,
+    "PACKAGE_RACK": 0.03,
+    "PACKAGE_INTERMEDIATE_BULK_CONTAINER": 0.02,
+}
+
+# Real-world maritime country presentation parity: suppresses synthetic 2/3-letter & dotted
+# microstate codes (`G.R.L.`, `S.L.E.`, `G.U.`, `VU`) that caused 19.3% ungrounded countries.
+REAL_PARITY_COUNTRY_PRESENTATIONS: dict[str, Any] = {
+    "alias_probability": 0.08,
+    "family_weights": {
+        "name": 1.0,
+        "abbreviation": 1.0,
+        "localized_name": 0.25,
+        "iso2": 0.0,
+        "iso3": 0.0,
+        "dotted_code": 0.0,
+    },
+    "language_allowlist": ["en", "it", "fr", "es"],
+    "unavailable_family_policy": "renormalize_eligible",
+}
+
+# Real-world maritime GP container size priors with controlled tail floor
+# (fixes flat 20% uniform GP sizeCategory skew vs real 57-70% 40HC + 27-33% 20STD)
+REAL_PARITY_EQUIPMENT_SIZE_WEIGHTS: dict[str, float] = {
+    "FORTY_FOOT_HIGH_CUBE": 0.58,
+    "TWENTY_FOOT_STANDARD_HEIGHT": 0.28,
+    "FORTY_FIVE_FOOT_HIGH_CUBE": 0.06,
+    "FORTY_FOOT_STANDARD_HEIGHT": 0.05,
+    "TWENTY_FOOT_HIGH_CUBE": 0.03,
 }
 
 
@@ -149,6 +193,9 @@ def plan_wave(
     port_suffix_prob: float = 0.0,
     icd_prefix_prob: float = 0.0,
     vessel_digit_prob: float = 0.0,
+    package_profile: str = "real_parity",
+    equipment_size_profile: str = "real_parity",
+    country_alias_profile: str = "real_parity",
 ) -> dict[str, Any]:
     """Plan one 1-variant-per-source wave across ready sources (zero group-atomicity waste)."""
     _check_historical_seed_collision(seed, work)
@@ -180,9 +227,28 @@ def plan_wave(
     selected = ready_sources[:max_sources] if max_sources > 0 else ready_sources
     counts = {sid: 1 for sid in selected}
     n_slots = len(selected)
-    pkg_targets = {
-        cat: max(1, round(n_slots * frac)) for cat, frac in VAL_ERR_PACKAGE_WEIGHTS.items()
-    }
+    if package_profile == "real_parity":
+        pkg_weight_map = REAL_PARITY_PACKAGE_WEIGHTS
+    elif package_profile == "val_err":
+        pkg_weight_map = VAL_ERR_PACKAGE_WEIGHTS
+    else:
+        raise ValueError(f"unsupported package_profile: {package_profile!r}")
+    unknown_pkgs = sorted(set(pkg_weight_map) - set(PACKAGE_TYPES))
+    if unknown_pkgs:
+        raise ValueError(
+            f"package_profile {package_profile!r} has unknown categories: {unknown_pkgs}"
+        )
+    pkg_targets = {cat: max(1, round(n_slots * frac)) for cat, frac in pkg_weight_map.items()}
+    if equipment_size_profile == "real_parity":
+        equip_size_weights: dict[str, float] | None = dict(REAL_PARITY_EQUIPMENT_SIZE_WEIGHTS)
+    elif equipment_size_profile == "uniform":
+        equip_size_weights = None
+    else:
+        raise ValueError(f"unsupported equipment_size_profile: {equipment_size_profile!r}")
+    if country_alias_profile == "real_parity":
+        cfg["country_presentations"] = dict(REAL_PARITY_COUNTRY_PRESENTATIONS)
+    elif country_alias_profile != "legacy_uniform":
+        raise ValueError(f"unsupported country_alias_profile: {country_alias_profile!r}")
 
     cfg.update(
         seed=seed,
@@ -206,6 +272,8 @@ def plan_wave(
         sampling_cfg["icd_prefix_probability"] = float(icd_prefix_prob)
     if vessel_digit_prob > 0.0:
         sampling_cfg["vessel_digit_suffix_probability"] = float(vessel_digit_prob)
+    if equip_size_weights is not None:
+        sampling_cfg["equipment_size_weights"] = equip_size_weights
     cfg["sampling"] = sampling_cfg
     cfg["declared_packages"]["source_group_counts"] = {sid: [1] for sid in selected}
 
@@ -217,7 +285,11 @@ def plan_wave(
         "variantsPerSource": 1,
         "concurrency": concurrency,
         "budgetUsd": budget_usd,
+        "packageProfile": package_profile,
+        "equipmentSizeProfile": equipment_size_profile,
+        "countryAliasProfile": country_alias_profile,
         "packageTargets": pkg_targets,
+        "equipmentSizeWeights": equip_size_weights,
         "portSuffixProbability": port_suffix_prob,
         "icdPrefixProbability": icd_prefix_prob,
         "vesselDigitSuffixProbability": vessel_digit_prob,
@@ -470,6 +542,7 @@ def export_r34_donors(
     max_target_tokens: int = 1700,
     include_quarantined: bool = False,
     exclude_jsonls: list[Path] | None = None,
+    require_grounded_countries: bool = True,
 ) -> dict[str, Any]:
     """Apply deterministic Pass A1+A2+A3+R34 parity + Trust Gate over rendered native JSONs."""
     t0 = time.perf_counter()
@@ -552,6 +625,7 @@ def export_r34_donors(
     flag_counts: Counter[str] = Counter()
     carrier_counts: Counter[str] = Counter()
     pkg_counts: Counter[str] = Counter()
+    size_counts: Counter[str] = Counter()
 
     for ndir in native_dirs:
         cand_dir = ndir.parent / "sampling/candidates"
@@ -672,6 +746,7 @@ def export_r34_donors(
                     raw_text=raw_text,
                     pages=rendered.get("pages"),
                     physical_blocks=phys_blocks,
+                    require_grounded_countries=require_grounded_countries,
                 )
                 flags.extend(truth_verdict.flags)
 
@@ -746,6 +821,9 @@ def export_r34_donors(
                 for p in g.get("numberAndTypeOfPackages") or []:
                     if p.get("typeCategory"):
                         pkg_counts[str(p["typeCategory"])] += 1
+            for ctr in r34_tgt.get("containerInformation") or []:
+                if ctr.get("sizeCategory"):
+                    size_counts[str(ctr["sizeCategory"])] += 1
 
     out_jsonl.parent.mkdir(parents=True, exist_ok=True)
     payload = "\n".join(
@@ -765,6 +843,7 @@ def export_r34_donors(
         "flagCounts": dict(flag_counts.most_common()),
         "carrierCounts": dict(carrier_counts.most_common(20)),
         "topPackageCategories": dict(pkg_counts.most_common(15)),
+        "containerSizeCategories": dict(size_counts.most_common()),
     }
     atomic_publish_json(report_json, report)
     print(
@@ -788,6 +867,17 @@ def main() -> None:
     p_plan.add_argument("--port-suffix-prob", type=float, default=0.0)
     p_plan.add_argument("--icd-prefix-prob", type=float, default=0.0)
     p_plan.add_argument("--vessel-digit-prob", type=float, default=0.0)
+    p_plan.add_argument(
+        "--package-profile", choices=("real_parity", "val_err"), default="real_parity"
+    )
+    p_plan.add_argument(
+        "--equipment-size-profile", choices=("real_parity", "uniform"), default="real_parity"
+    )
+    p_plan.add_argument(
+        "--country-alias-profile",
+        choices=("real_parity", "legacy_uniform"),
+        default="real_parity",
+    )
 
     p_gen = sub.add_parser("generate")
     p_gen.add_argument("--work-dir", type=Path, required=True)
@@ -805,6 +895,11 @@ def main() -> None:
     p_exp.add_argument("--report-json", type=Path, required=True)
     p_exp.add_argument("--max-target-tokens", type=int, default=1700)
     p_exp.add_argument("--exclude-jsonl", type=Path, action="append", default=[])
+    p_exp.add_argument(
+        "--require-grounded-countries",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+    )
 
     args = parser.parse_args()
     if args.cmd == "plan":
@@ -817,6 +912,9 @@ def main() -> None:
             port_suffix_prob=args.port_suffix_prob,
             icd_prefix_prob=args.icd_prefix_prob,
             vessel_digit_prob=args.vessel_digit_prob,
+            package_profile=args.package_profile,
+            equipment_size_profile=args.equipment_size_profile,
+            country_alias_profile=args.country_alias_profile,
         )
     elif args.cmd == "generate":
         asyncio.run(generate_wave(args.work_dir.resolve()))
@@ -832,6 +930,7 @@ def main() -> None:
             report_json=args.report_json.resolve(),
             max_target_tokens=args.max_target_tokens,
             exclude_jsonls=[p.resolve() for p in args.exclude_jsonl],
+            require_grounded_countries=args.require_grounded_countries,
         )
 
 

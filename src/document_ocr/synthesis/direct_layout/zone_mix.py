@@ -797,10 +797,14 @@ def _rewrite_stale_literals(
     host_pod: str | None = None,
     donor_place_of_delivery: str | None = None,
     host_place_of_delivery: str | None = None,
+    donor_place_of_receipt: str | None = None,
+    host_place_of_receipt: str | None = None,
+    donor_final_destination: str | None = None,
+    host_final_destination: str | None = None,
     lower_place_of_issue: str | None = None,
     protected_literals: Sequence[str] = (),
 ) -> list[PaddlePage]:
-    """Rewrite Donor B/C B/L, vessel, voyage, exporter/consignee countries, and ports to Host A."""
+    """Rewrite Donor B/C B/L, vessel, voyage, countries, and all 5 route ports to Host A."""
 
     active: list[tuple[re.Pattern[str], str]] = []
     for old, new in replacements:
@@ -844,13 +848,33 @@ def _rewrite_stale_literals(
         n for raw in protected_literals if raw and len(n := _norm_alnum(str(raw))) >= 4
     )
     pol_rw = _compile_port_rewrite(donor_pol, host_pol, protected_norms)
+    pod_rw = _compile_port_rewrite(donor_pod, host_pod, protected_norms)
+    del_target = host_place_of_delivery or host_pod
+    del_rw = _compile_port_rewrite(donor_place_of_delivery, del_target, protected_norms)
+    por_target = host_place_of_receipt or host_pol
+    por_rw = _compile_port_rewrite(donor_place_of_receipt, por_target, protected_norms)
+    fd_target = host_final_destination or del_target
+    fd_rw = _compile_port_rewrite(donor_final_destination, fd_target, protected_norms)
+    p0_nonfooter_port_rws = [
+        rw for rw in (pol_rw, pod_rw, del_rw, por_rw, fd_rw) if rw is not None
+    ]
+
     rider_pol_rw = _compile_port_rewrite(donor_pol, host_pol, rider_protected_norms)
     rider_pod_rw = _compile_port_rewrite(donor_pod, host_pod, rider_protected_norms)
-    del_target = host_place_of_delivery or host_pod
     rider_del_rw = _compile_port_rewrite(
         donor_place_of_delivery, del_target, rider_protected_norms
     )
-    rider_port_rws = [rw for rw in (rider_pol_rw, rider_pod_rw, rider_del_rw) if rw is not None]
+    rider_por_rw = _compile_port_rewrite(
+        donor_place_of_receipt, por_target, rider_protected_norms
+    )
+    rider_fd_rw = _compile_port_rewrite(
+        donor_final_destination, fd_target, rider_protected_norms
+    )
+    rider_port_rws = [
+        rw
+        for rw in (rider_pol_rw, rider_pod_rw, rider_del_rw, rider_por_rw, rider_fd_rw)
+        if rw is not None
+    ]
 
     # Split-box targets: B/L (all lower + rider pages) and multi-word ports (rider pages only).
     bl_split_targets: list[tuple[str, str, bool]] = []
@@ -964,14 +988,27 @@ def _rewrite_stale_literals(
                             repl_port = new_port.upper() if txt.isupper() else new_port
                             txt = dup_pat.sub(repl_port, txt)
                             txt = single_pat.sub(repl_port, txt)
-            elif (
-                pol_rw is not None
-                and has_cob
-                and len(txt.strip()) <= max(len(pol_rw[0]) + 16, 36)
-            ):
-                repl_pol = pol_rw[1].upper() if txt.isupper() else pol_rw[1]
-                txt = pol_rw[2].sub(repl_pol, txt)
-                txt = pol_rw[3].sub(repl_pol, txt)
+            elif not is_rider and p0_nonfooter_port_rws:
+                y_norm = ((r.box[1] + r.box[3]) * 0.5) / max(float(p.height), 1.0)
+                txt_norm = _norm_alnum(txt)
+                if (
+                    y_norm < 0.72
+                    and "issue" not in txt_norm
+                    and not any(pn in txt_norm for pn in protected_norms)
+                ):
+                    for old_port, new_port, dup_pat, single_pat in p0_nonfooter_port_rws:
+                        if len(txt.strip()) <= max(len(old_port) + 48, 96):
+                            repl_port = new_port.upper() if txt.isupper() else new_port
+                            txt = dup_pat.sub(repl_port, txt)
+                            txt = single_pat.sub(repl_port, txt)
+                elif (
+                    pol_rw is not None
+                    and has_cob
+                    and len(txt.strip()) <= max(len(pol_rw[0]) + 16, 36)
+                ):
+                    repl_pol = pol_rw[1].upper() if txt.isupper() else pol_rw[1]
+                    txt = pol_rw[2].sub(repl_pol, txt)
+                    txt = pol_rw[3].sub(repl_pol, txt)
             box = r.box
             if txt != r.text and len(r.text.strip()) >= 4 and len(txt.strip()) >= 3:
                 # Adjust x2 proportionally on rewritten literals while respecting same-row neighbors.
@@ -994,6 +1031,218 @@ def _rewrite_stale_literals(
             new_regs.append(PaddleRegion(r.index, txt, box))
         out.append(PaddlePage(p.index, p.width, p.height, tuple(new_regs)))
     return out
+
+
+_LOWER_ROUTE_LABEL_RE = re.compile(
+    r"^\s*(?:PORT\s+OF\s+(?:LOADING|DISCHARGE)|PLACE\s+OF\s+(?:RECEIPT|DELIVERY|ACCEPTANCE)|"
+    r"FINAL\s+DESTINATION|PRE[-\s]*CARRIAGE\s+BY)\s*[:.]?\s*$",
+    re.I,
+)
+_LOADED_AT_PORT_RE = re.compile(
+    r"\bAT\s*:\s*([A-Z][A-Z ,.\-]{2,28})\b",
+    re.I,
+)
+_DELIVERY_AGENT_ANCHOR_RE = re.compile(
+    r"\b(?:DELIVERY\s+AGENT|FOR\s+DELIVERY(?:\s+OF\s+GOODS)?|APPLY\s+(?:TO|FOR\s+DELIVERY)|"
+    r"AGENT\s+AT\s+DESTINATION|DESTINATION\s+AGENT|CONTACT\s+AGENT|RELEASING\s+AGENT|"
+    r"DISCHARGE\s+(?:PORT\s+)?AGENT|IMPORT\s+AGENT|DELIVERY\s+ORDER)\b",
+    re.I,
+)
+_FORWARDING_AGENT_ANCHOR_RE = re.compile(
+    r"\b(?:FORWARDING\s+AGENT|FREIGHT\s+FORWARDER|EXPORT\s+AGENT|FMC\s*(?:NO|LIC|#)?)\b",
+    re.I,
+)
+_CARRIER_ADDR_LEAK_RE = re.compile(
+    r"\b(?:AVENUE|AVE\.?|STREET|STR\.?|ROAD|RD\.?|BLVD\.?|BOULEVARD|BLDG\.?|BUILDING|"
+    r"FLOOR|SUITE|DIJK|SUCHET|PLAZA|TOWER|CENTRE|CENTER|SINGAPORE|ROTTERDAM|RIYADH|"
+    r"LIMASSOL|LYON|ANTWERP|HAMBURG|GENOA|PIRAEUS|MARSEILLE)\b",
+    re.I,
+)
+_COUNTRY_ALIASES: dict[str, tuple[str, ...]] = {
+    "UNITED STATES": ("USA", "U.S.A", "U.S.", "UNITED STATES OF AMERICA"),
+    "UNITED KINGDOM": ("UK", "U.K.", "GREAT BRITAIN", "ENGLAND"),
+    "UNITED ARAB EMIRATES": ("UAE", "U.A.E", "DUBAI", "ABU DHABI", "SHARJAH", "JEBEL ALI"),
+    "CHINA": (
+        "PRC",
+        "P.R.C",
+        "P.R. CHINA",
+        "SHANGHAI",
+        "NINGBO",
+        "SHENZHEN",
+        "QINGDAO",
+        "XIAMEN",
+        "TIANJIN",
+    ),
+    "SOUTH KOREA": ("KOREA", "REPUBLIC OF KOREA", "BUSAN", "INCHEON"),
+    "TURKEY": ("TURKIYE", "TÜRKIYE", "ISTANBUL", "IZMIR", "MERSIN"),
+    "NETHERLANDS": ("HOLLAND", "THE NETHERLANDS", "ROTTERDAM"),
+    "ITALY": ("ITALIAN REPUBLIC", "GENOA", "GENOVA", "LA SPEZIA", "TRIESTE", "NAPLES"),
+    "EGYPT": ("ALEXANDRIA", "SOKHNA", "DAMIETTA", "PORT SAID", "CAIRO"),
+    "GERMANY": ("DEUTSCHLAND", "HAMBURG", "BREMERHAVEN"),
+    "SPAIN": ("ESPANA", "ESPAÑA", "VALENCIA", "BARCELONA", "ALGECIRAS"),
+    "FRANCE": ("LE HAVRE", "MARSEILLE", "FOS"),
+    "INDIA": ("NHAVA SHEVA", "MUMBAI", "MUNDRA", "CHENNAI"),
+    "JAPAN": ("TOKYO", "YOKOHAMA", "KOBE", "OSAKA", "NAGOYA"),
+    "SAUDI ARABIA": ("KSA", "K.S.A", "JEDDAH", "DAMMAM", "RIYADH"),
+    "VIETNAM": ("VIET NAM", "HO CHI MINH", "HAIPHONG"),
+    "TAIWAN": ("KAOHSIUNG", "KEELUNG", "TAICHUNG"),
+    "MALAYSIA": ("PORT KLANG", "TANJUNG PELEPAS"),
+    "SINGAPORE": ("SINGAPORE",),
+    "BRAZIL": ("BRASIL", "SANTOS", "PARANAGUA"),
+    "BELGIUM": ("ANTWERP", "ANTWERPEN", "ZEEBRUGGE"),
+    "GREECE": ("PIRAEUS", "THESSALONIKI"),
+    "RUSSIA": ("RUSSIAN FEDERATION",),
+    "CZECH REPUBLIC": ("CZECHIA",),
+}
+
+
+def has_lower_route_leak(
+    p0_lower_regions: Sequence[PaddleRegion],
+    *,
+    page_h: float,
+    donor_route: Mapping[str, Any] | None,
+    host_route: Mapping[str, Any] | None,
+    lower_place_of_issue: str | None = None,
+) -> bool:
+    """Fail closed when Page-0 lower C retains a duplicate route box or conflicting Donor C port."""
+
+    ph = max(float(page_h), 1.0)
+    host_norms: set[str] = set()
+    if isinstance(host_route, Mapping):
+        for rk in (
+            "portOfLoading",
+            "portOfDischarge",
+            "placeOfReceipt",
+            "placeOfDelivery",
+            "finalDestination",
+            "transshipmentPort",
+        ):
+            loc = host_route.get(rk)
+            if isinstance(loc, Mapping) and loc.get("name"):
+                na = _norm_alnum(str(loc["name"]))
+                if len(na) >= 4:
+                    host_norms.add(na)
+    poi_norm = _norm_alnum(str(lower_place_of_issue or ""))
+
+    donor_conflict_norms: list[str] = []
+    if isinstance(donor_route, Mapping):
+        for rk in (
+            "portOfLoading",
+            "portOfDischarge",
+            "placeOfReceipt",
+            "placeOfDelivery",
+            "finalDestination",
+        ):
+            loc = donor_route.get(rk)
+            if isinstance(loc, Mapping) and loc.get("name"):
+                na = _norm_alnum(str(loc["name"]))
+                if len(na) >= 5 and na not in host_norms:
+                    donor_conflict_norms.append(na)
+
+    for reg in p0_lower_regions:
+        y_norm = ((reg.box[1] + reg.box[3]) * 0.5) / ph
+        if y_norm >= 0.72:
+            # Footer band legitimately carries Place of Issue and standard legal clauses.
+            continue
+        txt = reg.text.strip()
+        if not txt:
+            continue
+        # 1. Standalone route field label directly below seam_y -> duplicate route band!
+        if _LOWER_ROUTE_LABEL_RE.match(txt):
+            return True
+        # 2. Inline `AT: <STALE_PORT>` inside a cargo/COB stamp contradicting Host A's route.
+        m_at = _LOADED_AT_PORT_RE.search(txt)
+        if m_at and host_norms:
+            at_norm = _norm_alnum(m_at.group(1))
+            if len(at_norm) >= 5 and not any(
+                hn in at_norm or at_norm in hn for hn in host_norms
+            ):
+                return True
+        # 3. Unrewritten Donor C port sitting in Page-0 upper-cargo / post-seam band.
+        if donor_conflict_norms and len(txt) <= 80:
+            t_norm = _norm_alnum(txt)
+            if "issue" not in t_norm:
+                for cn in donor_conflict_norms:
+                    if cn in t_norm and (not poi_norm or cn != poi_norm or y_norm < 0.62):
+                        return True
+    return False
+
+
+def has_unanchored_optional_party(
+    kept_regions: Sequence[PaddleRegion],
+    party_obj: Mapping[str, Any] | None,
+    *,
+    role: str,
+) -> bool:
+    """Fail closed if a kept `deliveryAgent` or `forwardingAgent` lost its explicit role header."""
+
+    if not isinstance(party_obj, Mapping) or not party_obj.get("name"):
+        return False
+    anchor_re = (
+        _DELIVERY_AGENT_ANCHOR_RE if role == "deliveryAgent" else _FORWARDING_AGENT_ANCHOR_RE
+    )
+    joined = " ".join(r.text for r in kept_regions)
+    return not bool(anchor_re.search(joined))
+
+
+def has_unowned_right_column_address_leak(
+    right_b_regions: Sequence[PaddleRegion],
+    opt_owners: Mapping[str, Mapping[str, Any] | None],
+) -> bool:
+    """Fail closed if `right_b_raw` carries a stale carrier/third-party address next to Donor A."""
+
+    owned_norms: set[str] = set()
+    for role in ("deliveryAgent", "forwardingAgent"):
+        p_obj = opt_owners.get(role)
+        if isinstance(p_obj, Mapping):
+            for fk in ("name", "addressLine", "country"):
+                val = p_obj.get(fk)
+                if isinstance(val, str) and len(val.strip()) >= 4:
+                    owned_norms.add(_norm_alnum(val))
+
+    addr_hits = 0
+    for reg in right_b_regions:
+        txt = reg.text.strip()
+        if len(txt) < 6 or len(txt) > 95:
+            continue
+        t_norm = _norm_alnum(txt)
+        if any(t_norm in own or own in t_norm for own in owned_norms if len(own) >= 6):
+            continue
+        if _CARRIER_ADDR_LEAK_RE.search(txt):
+            addr_hits += 1
+    return addr_hits >= 2
+
+
+def has_ungrounded_target_countries(
+    joined_raw_text: str,
+    target: Mapping[str, Any],
+) -> bool:
+    """Fail closed if any target `.country` string lacks verbatim or standard-alias OCR evidence."""
+
+    raw_upper = joined_raw_text.upper()
+    raw_alnum = _norm_alnum(joined_raw_text)
+    countries: list[str] = []
+
+    def _collect(obj: Any) -> None:
+        if isinstance(obj, Mapping):
+            c = obj.get("country")
+            if isinstance(c, str) and c.strip():
+                countries.append(c.strip().upper())
+            for v in obj.values():
+                _collect(v)
+        elif isinstance(obj, list):
+            for item in obj:
+                _collect(item)
+
+    _collect(target)
+    for country in countries:
+        if country in raw_upper or _norm_alnum(country) in raw_alnum:
+            continue
+        aliases = _COUNTRY_ALIASES.get(country, ())
+        if any(alias in raw_upper for alias in aliases):
+            continue
+        return True
+    return False
 
 
 def _lower_has_donor_party_leak(

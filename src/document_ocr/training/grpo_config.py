@@ -33,6 +33,8 @@ GrpoLossNormalization = Literal["dr_grpo_constant", "group_token_mean", "sequenc
 GrpoKlEstimator = Literal["k3", "k1", "full_vocab"]
 GrpoRolloutBackend = Literal["hf_encoder_once", "vllm_server"]
 GrpoSpanLengthNorm = Literal["none", "sqrt", "linear"]
+GrpoSetMetricMode = Literal["tuple_set", "key_aligned"]
+GrpoSpanDpoPairSource = Literal["on_policy", "minimal_gt", "hybrid"]
 
 
 class GrpoInitConfig(_StrictModel):
@@ -53,7 +55,7 @@ class GrpoInitConfig(_StrictModel):
 
 
 class GrpoRolloutConfig(_StrictModel):
-    """On-policy rollout sampling parameters (unconstrained by design during RL)."""
+    """On-policy rollout sampling parameters (supports `llguidance` constrained decoding)."""
 
     backend: GrpoRolloutBackend = "hf_encoder_once"
     vllm_base_url: NonEmptyString | None = None
@@ -64,6 +66,8 @@ class GrpoRolloutConfig(_StrictModel):
     max_batch_encoder_tokens: PositiveInteger = 24000
     enable_repetition_loop_stopping: bool = True
     zero_drift_merged_rollouts: bool = True
+    constrained_decoding: bool = False
+    include_greedy_rollout: bool = False
     temperature: Annotated[float, Field(gt=0.0, le=2.0)] = 0.7
     top_p: Annotated[float, Field(gt=0.0, le=1.0)] = 0.95
     top_k: PositiveInteger | None = None
@@ -71,9 +75,19 @@ class GrpoRolloutConfig(_StrictModel):
     repetition_penalty: Annotated[float, Field(ge=1.0, le=2.0)] = 1.0
 
     @model_validator(mode="after")
-    def vllm_backend_requires_endpoint(self) -> GrpoRolloutConfig:
+    def validate_backend_invariants(self) -> GrpoRolloutConfig:
         if self.backend == "vllm_server" and self.vllm_base_url is None:
             raise ValueError("rollout.backend='vllm_server' requires rollout.vllm_base_url")
+        if self.backend == "vllm_server" and self.constrained_decoding:
+            raise ValueError(
+                "rollout.constrained_decoding=true is only supported with "
+                "rollout.backend='hf_encoder_once'"
+            )
+        if self.backend == "vllm_server" and self.include_greedy_rollout:
+            raise ValueError(
+                "rollout.include_greedy_rollout=true is only supported with "
+                "rollout.backend='hf_encoder_once'"
+            )
         return self
 
 
@@ -91,6 +105,9 @@ class GrpoRewardWeightsConfig(_StrictModel):
     length_penalty_ratio_threshold: Annotated[float, Field(gt=1.0, le=5.0)] = 1.5
     case_sensitive: bool = False
     active_support_renormalization: bool = True
+    set_metric_mode: GrpoSetMetricMode = "tuple_set"
+    soft_string_match_threshold: Annotated[float, Field(gt=0.0, lt=1.0)] | None = None
+    soft_string_max_partial_credit: Annotated[float, Field(gt=0.0, lt=1.0)] = 0.85
 
     @model_validator(mode="after")
     def at_least_one_positive_signal(self) -> GrpoRewardWeightsConfig:
@@ -104,6 +121,14 @@ class GrpoRewardWeightsConfig(_StrictModel):
         )
         if positive_total <= 0.0:
             raise ValueError("at least one positive GRPO reward signal must have weight > 0")
+        if (
+            self.soft_string_match_threshold is not None
+            and self.soft_string_max_partial_credit <= self.soft_string_match_threshold
+        ):
+            raise ValueError(
+                "rewards.soft_string_max_partial_credit must exceed "
+                "rewards.soft_string_match_threshold"
+            )
         return self
 
 
@@ -116,9 +141,21 @@ class GrpoSpanCreditConfig(_StrictModel):
     correct_leaf_reward: FiniteFloat = 1.0
     wrong_leaf_reward: FiniteFloat = -1.0
     hallucinated_leaf_reward: FiniteFloat = -1.25
+    extra_key_leaf_reward: FiniteFloat | None = None
+    enable_soft_partial_spans: bool = True
+    soft_partial_leaf_max_reward: Annotated[float, Field(ge=0.0, le=1.0)] = 0.65
     syntax_error_penalty: FiniteFloat = -1.5
     syntax_error_window_tokens: PositiveInteger = 16
     attribute_missing_recall_to_structural_tokens: bool = True
+    factored_presence_value_credit: bool = False
+    stage1_presence_weight: Annotated[float, Field(ge=0.0, le=2.0)] = 1.0
+    symmetric_extra_presence_credit: bool = False
+    greedy_error_focus: bool = False
+    span_positive_weight: Annotated[float, Field(ge=0.0, le=2.0)] = 1.0
+    localize_schema_errors: bool = False
+    mask_shared_leaf_tokens: bool = False
+    route_composite_metrics_to_spans: bool = False
+    composite_metric_max_multiplier: PositiveFloat | None = None
     leaf_length_normalization: GrpoSpanLengthNorm = "sqrt"
     zero_mean_group_span_advantages: bool = True
     span_advantage_clip: PositiveFloat | None = 2.0
@@ -127,7 +164,64 @@ class GrpoSpanCreditConfig(_StrictModel):
     def weights_are_nonzero_when_enabled(self) -> GrpoSpanCreditConfig:
         if self.enabled and (self.global_weight + self.span_weight) <= 0.0:
             raise ValueError("span_credit.global_weight + span_weight must be positive")
+        if (
+            self.composite_metric_max_multiplier is not None
+            and self.composite_metric_max_multiplier < 1.0
+        ):
+            raise ValueError("span_credit.composite_metric_max_multiplier must be >= 1.0")
+        if (
+            self.factored_presence_value_credit
+            and self.attribute_missing_recall_to_structural_tokens
+        ):
+            raise ValueError(
+                "span_credit.factored_presence_value_credit cannot be combined with "
+                "attribute_missing_recall_to_structural_tokens (Stage-1 presence credit "
+                "replaces coarse structural recall attribution)"
+            )
+        if self.symmetric_extra_presence_credit and not self.factored_presence_value_credit:
+            raise ValueError(
+                "span_credit.symmetric_extra_presence_credit=true requires "
+                "span_credit.factored_presence_value_credit=true"
+            )
         return self
+
+
+class GrpoSpanDpoConfig(_StrictModel):
+    """Online Minimal-Edit Token-Diff Span-DPO (+ optional RPO anchor) configuration.
+
+    Contrasts a winning sequence against the model's live greedy prediction strictly on the
+    differing token hunks (assigning exact 0.0 weight to every unchanged token) with exact
+    KL regularization over the full losing trajectory.
+    """
+
+    enabled: bool = False
+    pair_source: GrpoSpanDpoPairSource = "hybrid"
+    beta_dpo: PositiveFloat = 0.5
+    dpop_lambda: NonNegativeFloat = 0.0
+    rpo_nll_weight: NonNegativeFloat = 0.15
+    rpo_damping_gamma: PositiveFloat | None = None
+    boundary_weight: Annotated[float, Field(ge=0.0, le=1.0)] = 0.25
+    max_diff_hunks: PositiveInteger = 10
+    normalize_by_hunks: bool = True
+    min_on_policy_reward_margin: NonNegativeFloat = 1e-4
+    require_valid_greedy_json: bool = True
+
+
+class GrpoOffPolicyGuidanceConfig(_StrictModel):
+    """LUFFY-style mixed-policy off-policy leaf guidance on zero/low-discovery GT leaves.
+
+    When all (or nearly all) on-policy rollouts fail to recover a ground-truth leaf, applies
+    bounded regularized importance-sampling policy shaping `f(p) = p / (p + gamma)` strictly
+    onto the missed GT leaf tokens, breaking past the on-policy Pass@K capability ceiling
+    without full-sequence SFT calibration drift.
+    """
+
+    enabled: bool = False
+    max_discovery_rate: Annotated[float, Field(ge=0.0, lt=1.0)] = 0.0
+    shaping_gamma: PositiveFloat = 0.1
+    weight: PositiveFloat = 1.0
+    include_key_tokens_on_omitted: bool = True
+    include_metric_multipliers: bool = True
 
 
 class GrpoAdvantageConfig(_StrictModel):
@@ -186,6 +280,7 @@ class GrpoOptimizationConfig(_StrictModel):
     adam_beta2: OpenUnitFloat = 0.999
     adam_epsilon: PositiveFloat = 1e-8
     weight_decay: NonNegativeFloat = 0.01
+    sft_anchor_l2_weight: NonNegativeFloat = 0.0
     max_grad_norm: PositiveFloat = 1.0
     seed: NonNegativeInteger = 424
 
@@ -201,6 +296,7 @@ class GrpoEvaluationConfig(_StrictModel):
     per_device_batch_size: PositiveInteger = 2
     max_batch_tokens: PositiveInteger = 80000
     save_predictions: bool = True
+    constrained_decoding: bool = False
     generation_max_length: PositiveInteger = 3329
     metric_for_best_model: NonEmptyString = "extraction_composite_f1"
 
@@ -226,6 +322,10 @@ class GrpoTrainingConfig(_StrictModel):
     rollout: GrpoRolloutConfig = Field(default_factory=GrpoRolloutConfig)
     rewards: GrpoRewardWeightsConfig = Field(default_factory=GrpoRewardWeightsConfig)
     span_credit: GrpoSpanCreditConfig = Field(default_factory=GrpoSpanCreditConfig)
+    span_dpo: GrpoSpanDpoConfig = Field(default_factory=GrpoSpanDpoConfig)
+    off_policy_guidance: GrpoOffPolicyGuidanceConfig = Field(
+        default_factory=GrpoOffPolicyGuidanceConfig
+    )
     advantage: GrpoAdvantageConfig = Field(default_factory=GrpoAdvantageConfig)
     loss: GrpoLossConfig = Field(default_factory=GrpoLossConfig)
     sampling: GrpoSamplingConfig = Field(default_factory=GrpoSamplingConfig)
@@ -240,6 +340,18 @@ class GrpoTrainingConfig(_StrictModel):
             raise ValueError(
                 "GRPO RL LoRA should use standard zero-B initialization (init_lora_weights=true), "
                 "not EVA calibration, so step 0 matches the exact SFT reference policy"
+            )
+        if self.span_credit.greedy_error_focus and not self.rollout.include_greedy_rollout:
+            raise ValueError(
+                "span_credit.greedy_error_focus=true requires rollout.include_greedy_rollout=true"
+            )
+        if self.span_dpo.enabled and self.off_policy_guidance.enabled:
+            raise ValueError(
+                "span_dpo.enabled=true cannot be combined with off_policy_guidance.enabled=true"
+            )
+        if self.span_dpo.enabled and self.rollout.backend != "hf_encoder_once":
+            raise ValueError(
+                "span_dpo.enabled=true requires rollout.backend='hf_encoder_once'"
             )
         if self.model.spatial_embeddings is not None:
             if self.init.spatial_encoder_path is None:

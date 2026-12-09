@@ -514,7 +514,8 @@ def structured_metrics(
                 "cargo_relation_f1": relation_f1,
                 "cargo_relation_accuracy": relation_accuracy,
                 "cargo_relation_exact_match": sum(
-                    row.predicted_cargo_relation_facts == row.reference_cargo_relation_facts
+                    row.json_valid
+                    and row.predicted_cargo_relation_facts == row.reference_cargo_relation_facts
                     for row in assessments
                 )
                 / count,
@@ -530,7 +531,8 @@ def structured_metrics(
                 ) / 3,
                 "category_value_accuracy": category_accuracy,
                 "category_value_exact_match": sum(
-                    row.predicted_category_values == row.reference_category_values
+                    row.json_valid
+                    and row.predicted_category_values == row.reference_category_values
                     for row in assessments
                 )
                 / count,

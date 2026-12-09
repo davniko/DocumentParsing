@@ -226,6 +226,9 @@ class ScenarioSamplingConfig(BaseModel):
     vessel_digit_suffix_probability: float = Field(
         default=0.0, ge=0.0, le=1.0, exclude_if=lambda value: value == 0.0
     )
+    equipment_size_weights: dict[str, float] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     # Earlier pipeline's ambient registry scope. Potentially hazardous chemical,
     # petroleum and perishable-food chapters require their dedicated profiles.
     ambient_hs_chapters: tuple[str, ...] = (

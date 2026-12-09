@@ -1039,6 +1039,7 @@ class IndependentCampaign(Campaign):
                 self.rows[sid], capability, stream.derive("geography")
             )
             failures: Counter[str] = Counter()
+            size_weights = (self.config.get("sampling") or {}).get("equipment_size_weights")
             for attempt in range(self.catalog.config.maximum_candidates):
                 row_capacities = None
                 if (
@@ -1056,6 +1057,7 @@ class IndependentCampaign(Campaign):
                         ),
                         equipment_domain=equipment_domain,
                         equipment_slots=equipment_slots,
+                        size_weights=size_weights,
                     )
                     row_capacities = unit_profile_capacities(equipment, self.catalog.limits)
                 draw = self.sampler.draw(
@@ -1076,6 +1078,7 @@ class IndependentCampaign(Campaign):
                     equipment_domain=equipment_domain,
                     equipment_slots=equipment_slots,
                     row_capacities=row_capacities,
+                    size_weights=size_weights,
                     unit_profile_precision=(
                         self.numeric.certificate(sid).get(
                             "unitProfilePrecision", request.get("unitProfilePrecision")

@@ -489,3 +489,140 @@ def test_audit_catches_unlabeled_spatial_delivery_agent_box_without_column_fp() 
     raw_clean = "ICD HYDERABAD\nHYDERABAD, 27-FEB-2025\n"
     v_clean = audit_target_label_truth(tgt_clean, raw_text=raw_clean, pages=clean_pages)
     assert v_clean.status == "AUTO_TRUST", v_clean.flags
+
+
+def test_trust_gate_source_fidelity_hs_transport_dates_and_collisions() -> None:
+    """Hardened trust gate accepts comma-separated HS lists & wrapped vessel boxes while
+    fail-closed rejecting missing HS/vessel/voyage/dates and box-overlap collisions."""
+
+    # 1. Valid comma-separated HS list + wrapped 2-line vessel box passes AUTO_TRUST
+    wrapped_pages = [
+        {
+            "width": 1000.0,
+            "height": 1400.0,
+            "regions": [
+                {"text": "GOOD", "box": [100, 300, 180, 318]},
+                {"text": "PROSPECT", "box": [100, 322, 220, 340]},
+                {"text": "VOY 124W", "box": [300, 300, 420, 318]},
+                {"text": "HS CODE:7506.10-1089,8708.22-6210", "box": [100, 600, 480, 618]},
+                {"text": "DATE OF ISSUE: 15-MAY-2025", "box": [100, 900, 380, 918]},
+            ],
+        }
+    ]
+    raw_ok = "GOOD\nOTHER COL\nPROSPECT\nVOY 124W\nHS CODE:7506.10-1089,8708.22-6210\n15-MAY-2025\n"
+    tgt_ok = {
+        "transport": {"vesselName": "GOOD PROSPECT", "voyageNumber": "124W"},
+        "goodsItemDetails": [
+            {"description": "METAL PARTS", "hsCodes": ["7506101089", "8708226210"]}
+        ],
+        "issueDate": "2025-05-15",
+    }
+    v_ok = audit_target_label_truth(tgt_ok, raw_text=raw_ok, pages=wrapped_pages)
+    assert v_ok.status == "AUTO_TRUST", v_ok.flags
+
+    # 2. Collided HS code (`1008211607Hehalf of`) and fused transport (`APL BOSTON395AL`) fail!
+    raw_collided = (
+        "APL BOSTON395AL 'AQABAH\n"
+        "HS CODE:1008211607Hehalf of\n"
+        "DATE OF ISSUE: 15-MAY-2025\n"
+    )
+    tgt_collided = {
+        "transport": {"vesselName": "APL BOSTON", "voyageNumber": "395"},
+        "goodsItemDetails": [{"description": "GRAIN", "hsCodes": ["1008211607"]}],
+        "issueDate": "2025-05-15",
+    }
+    v_col = audit_target_label_truth(tgt_collided, raw_text=raw_collided)
+    assert v_col.status == "REJECT"
+    rcodes = {f.code for f in v_col.reject_flags}
+    assert "hs_code_missing_or_collided_in_ocr" in rcodes
+    assert "transport_missing_or_collided_in_ocr" in rcodes
+
+    # 3. Missing date fails closed!
+    tgt_bad_date = {
+        "transport": {"vesselName": "MAERSK DENVER", "voyageNumber": "502W"},
+        "issueDate": "2025-11-30",
+    }
+    v_date = audit_target_label_truth(
+        tgt_bad_date, raw_text="VESSEL: MAERSK DENVER VOY 502W\nDATE: 15-MAY-2025\n"
+    )
+    assert v_date.status == "REJECT"
+    assert any(f.code == "date_missing_ocr_witness" for f in v_date.reject_flags)
+
+
+def test_audit_target_label_truth_require_grounded_countries() -> None:
+    tgt = {
+        "parties": {
+            "shipper": {"name": "NORDIC EXPORT CO", "country": "GREENLAND"},
+            "consignee": {"name": "ALEXANDRIA IMPORTS", "country": "EGYPT"},
+        }
+    }
+    raw_exotic_dotted = "SHIPPER NORDIC EXPORT CO NUUK G.R.L.\nCONSIGNEE ALEXANDRIA IMPORTS EGYPT\n"
+    # Disabled by default for backward compatibility
+    v_off = audit_target_label_truth(tgt, raw_text=raw_exotic_dotted)
+    assert v_off.status == "AUTO_TRUST", v_off.flags
+
+    # Enabled: rejects ungrounded microstate dotted code `G.R.L.` -> `GREENLAND`
+    v_on_fail = audit_target_label_truth(
+        tgt, raw_text=raw_exotic_dotted, require_grounded_countries=True
+    )
+    assert v_on_fail.status == "REJECT"
+    assert any(f.code == "ungrounded_target_country" for f in v_on_fail.reject_flags)
+
+    # Verbatim printed country passes cleanly
+    raw_verbatim = "SHIPPER NORDIC EXPORT CO NUUK GREENLAND\nCONSIGNEE ALEXANDRIA IMPORTS EGYPT\n"
+    v_on_ok = audit_target_label_truth(
+        tgt, raw_text=raw_verbatim, require_grounded_countries=True
+    )
+    assert v_on_ok.status == "AUTO_TRUST", v_on_ok.flags
+
+
+def test_audit_target_label_truth_catches_ocr_corrupted_unlabeled_containers() -> None:
+    # 1. OCR check-digit B->8 (`STVU 738291B` repairs to valid ISO-6346 `STVU7382918`) dropped
+    raw_repaired = (
+        "STVU 738291B/HC40\n"
+        "WXYU 5263848/HC40\n"
+        "02 X 40'HC FCL CONTRS SAID TO CONTAIN 5681 PACKAGES\n"
+    )
+    tgt_missing_one = {
+        "containerInformation": [{"equipmentIdentifier": "WXYU5263848"}],
+    }
+    v_rep = audit_target_label_truth(tgt_missing_one, raw_text=raw_repaired)
+    assert v_rep.status == "REJECT"
+    assert any(f.code == "unlabeled_ocr_corrupted_container" for f in v_rep.reject_flags)
+
+    # 2. OCR check-digit S->5 paired with `/HC40` equipment tag when GT dropped containerInformation
+    raw_equip = "JMTU936128S/HC40\n01 X 40'HC FCL CONTR SAID TO CONTAIN 2971 PACKAGES\n"
+    v_eq = audit_target_label_truth({}, raw_text=raw_equip)
+    assert v_eq.status == "REJECT"
+    assert any(f.code == "unlabeled_ocr_corrupted_container" for f in v_eq.reject_flags)
+
+    # 3. Clean labeled container passes (and valid split-B/L prose remark does NOT false-positive)
+    raw_clean = (
+        "STVU 7382918/HC40\n"
+        "WXYU 5263848/HC40\n"
+        "02 X 40'HC FCL CONTRS SAID TO CONTAIN 5681 PACKAGES\n"
+    )
+    tgt_labeled = {
+        "containerInformation": [
+            {"equipmentIdentifier": "STVU7382918"},
+            {"equipmentIdentifier": "WXYU5263848"},
+        ]
+    }
+    v_ok = audit_target_label_truth(tgt_labeled, raw_text=raw_clean)
+    assert v_ok.status == "AUTO_TRUST", v_ok.flags
+
+    # Also verify our new flag does not double-fire when GT already repaired `STVU738291B->8`.
+    v_rep_labeled = audit_target_label_truth(tgt_labeled, raw_text=raw_repaired)
+    assert not any(
+        f.code == "unlabeled_ocr_corrupted_container" for f in v_rep_labeled.reject_flags
+    )
+
+    raw_split_remark = (
+        "ESDU6381740 HC40\n"
+        "We received booking of 2X40HC containers (ESDU9274160 & ESDU6381740) on vessel YOKOHAMA\n"
+    )
+    v_split = audit_target_label_truth(
+        {"containerInformation": [{"equipmentIdentifier": "ESDU6381740"}]},
+        raw_text=raw_split_remark,
+    )
+    assert v_split.status == "AUTO_TRUST", v_split.flags

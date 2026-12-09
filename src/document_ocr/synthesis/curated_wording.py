@@ -279,7 +279,11 @@ Intrinsic product specifications may include dimensions, grades and operating ra
 Incidental per-unit packing capacity/fill may enrich compatible product specifications; do not
 turn it into a new whole-shipment count or weight declaration. Complete each product phrase.
 Each shipment is an independent variant: vary its product wording and fictional identifiers.
-Use uppercase human-readable text. Separate physical lines with newlines when useful."""
+Use uppercase human-readable text. Separate physical lines with newlines when useful.
+Write concise commercial Bill of Lading wording: never copy legalistic customs-tariff schedule
+clauses, em-dashes, parenthetical HS codes, generic storage-grade filler, or internal
+dry-cargo words like 'AMBIENT' / 'AMBIENT CONDITIONS' when a brief commercial commodity name
+matches the source."""
 )
 
 
@@ -287,6 +291,15 @@ def goods_wording_requirement(source_word_count: int) -> str:
     """Apply the tested soft-length/detail policy to model-owned product regions."""
     if type(source_word_count) is not int or source_word_count <= 0:
         raise ValueError("source description word count must be a positive integer")
+    concise_guard = (
+        " Keep the wording strictly concise (1 to 5 words), outputting a brief commercial "
+        "commodity name without copying tariff-schedule clauses, em-dashes, parenthetical HS "
+        "codes, generic storage/grade filler, or internal dry-cargo words like 'AMBIENT'."
+        if source_word_count <= 4
+        else " Write concise commercial Bill of Lading phrasing rather than copying legalistic "
+        "tariff-schedule clauses, em-dashes, parenthetical HS codes, generic storage/grade "
+        "filler, or internal dry-cargo words like 'AMBIENT'."
+    )
     return (
         "Complete commercial product wording, matching the source's level of detail "
         "and list structure. Express the required commodity facts and physical form. "
@@ -310,6 +323,7 @@ def goods_wording_requirement(source_word_count: int) -> str:
         "description: do not add HS/tariff declarations, container/equipment or routing "
         "details, or shipment totals. Follow the source's product information instead, "
         "retaining analogous attached specifications and per-unit packing where shown."
+        + concise_guard
     )
 
 

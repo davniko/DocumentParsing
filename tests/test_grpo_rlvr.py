@@ -13,37 +13,55 @@ import pytest
 import torch
 import torch.nn as nn
 
+from document_ocr.hashing import canonical_json_bytes, sha256_bytes
 from document_ocr.training.grpo_config import (
     GrpoAdvantageConfig,
     GrpoLossConfig,
+    GrpoOffPolicyGuidanceConfig,
+    GrpoOptimizationConfig,
     GrpoRewardWeightsConfig,
     GrpoRolloutConfig,
     GrpoSamplingConfig,
     GrpoSpanCreditConfig,
+    GrpoSpanDpoConfig,
     load_grpo_training_config,
 )
 from document_ocr.training.grpo_loss import (
     compute_dr_grpo_loss,
+    compute_luffy_off_policy_loss,
+    compute_span_dpo_loss,
     decoder_token_logprobs_and_entropy,
     decoder_token_logprobs_entropy_and_full_kl,
 )
-from document_ocr.training.grpo_rewards import compute_group_advantages, score_rollout
+from document_ocr.training.grpo_rewards import (
+    compute_group_advantages,
+    compute_token_diff_dpo_weights,
+    score_rollout,
+)
 from document_ocr.training.grpo_trainer import (
     _SFT_REF_ADAPTER_NAME,
+    GeneratedGroupRollouts,
     GrpoPromptExample,
     _apply_continued_adapter_trainability,
+    _apply_sft_l2_anchor_step,
     _backward_grpo_group_encoder_once,
+    _backward_span_dpo_pair_encoder_once,
     _build_grpo_optimizer,
+    _capture_sft_anchor_refs,
+    _compute_sft_weight_drift_l2,
     _emit_terminal_log,
     _encoder_has_trainable_parameters,
     _format_grpo_eval_log,
     _format_grpo_step_log,
+    _format_span_dpo_step_log,
     _forward_decoder_hidden_states,
     _forward_decoder_logprobs,
+    _is_better_grpo_eval_checkpoint,
     _make_lr_scheduler,
     _order_epoch_prompts_with_local_length_bucketing,
     _reference_policy_context,
     _resolve_decoder_lm_head_projector,
+    _resolve_sft_reference_param_name,
     _save_grpo_policy_checkpoint,
     _take_next_rollout_batch,
     _validate_continued_sft_adapter_config,
@@ -53,9 +71,11 @@ from document_ocr.training.grpo_trainer import (
     generate_batched_group_rollouts_encoder_once,
     generate_group_rollouts_vllm,
     sample_epoch_prompt_order,
+    select_span_dpo_pair,
     zero_drift_merged_inference,
 )
 from document_ocr.training.json_span_attribution import (
+    build_offsets_from_token_ids,
     map_raw_predicted_paths_to_aligned,
     parse_json_with_spans,
     project_char_span_scores_to_tokens,
@@ -63,7 +83,10 @@ from document_ocr.training.json_span_attribution import (
 from document_ocr.training.spatial_alignment import SPATIAL_FEATURE_DIM
 from document_ocr.training.spatial_config import SpatialEmbeddingConfig
 from document_ocr.training.spatial_embeddings import SpatialBBoxEncoder
-from document_ocr.training.tasks import get_training_task
+from document_ocr.training.tasks import (
+    RelationExplicitTaskConstraints,
+    get_training_task,
+)
 
 R33_TASK = "bill_of_lading_extraction_r33_reduced_direct"
 R34_TASK = "bill_of_lading_extraction_r34_reduced_direct"
@@ -1286,14 +1309,19 @@ def test_span_dr_grpo_does_not_penalize_key_tokens_on_present_ref_wrong_value() 
     assert res.token_advantages[2][addr_val_tok] < expected_ek_global - 0.4
 
 
-def test_span_dr_grpo_bounds_syntax_error_window_and_centers_group_span_advantages() -> None:
-    """Syntax penalty must stay within syntax_error_window_tokens and group span sum must be zero."""
+def test_span_dr_grpo_bounds_and_normalizes_syntax_window_without_polluting_valid_siblings() -> (
+    None
+):
+    """Invalid JSON stays strictly in its normalized error window with zero sibling pollution."""
 
     task = get_training_task(R33_TASK)
     tok = _JsonMockTokenizer()
-    ref_text = task.serialize_target(task.canonicalize(_reference_r33_target(with_containers=False)))
-    # Break JSON early near billOfLadingNumber while leaving dozens of valid trailing tokens.
-    broken_text = ref_text.replace('"MAEU123456789"', '"MAEU"123456789"', 1)
+    ref_text = task.serialize_target(
+        task.canonicalize(_reference_r33_target(with_containers=False))
+    )
+    # Break JSON in the middle so valid prefix tokens precede the syntax error window
+    # AND valid trailing tokens follow it.
+    broken_text = ref_text.replace('"Deccan Exports Ltd"', '"Deccan"Exports Ltd"', 1)
     ocr = (
         "MAEU123456789 Deccan Exports Ltd INDIA Cairo Trading Co EGYPT "
         "Mundra Sokhna Port 100 BAGS COTTON YARN 12000 KG"
@@ -1301,34 +1329,46 @@ def test_span_dr_grpo_bounds_syntax_error_window_and_centers_group_span_advantag
     texts = [ref_text, ref_text, ref_text, broken_text]
     counts = [len(tok(t)["input_ids"]) + 1 for t in texts]
 
-    # 1. Pure span-only (global_weight=0) without group centering: verify exact window bound!
-    res_uncentered = compute_group_advantages(
-        generated_texts=texts,
-        completion_token_counts=counts,
-        reference_text=ref_text,
-        raw_source_text=ocr,
-        task=task,
-        tokenizer=tok,
-        reward_config=GrpoRewardWeightsConfig(),
-        span_config=GrpoSpanCreditConfig(
-            enabled=True,
-            global_weight=0.0,
-            span_weight=1.0,
-            syntax_error_penalty=-1.5,
-            syntax_error_window_tokens=6,
-            zero_mean_group_span_advantages=False,
-        ),
-        advantage_config=GrpoAdvantageConfig(mode="dr_grpo", advantage_clip=5.0),
-    )
-    broken_adv = res_uncentered.token_advantages[3]
-    penalized_indices = [idx for idx, val in enumerate(broken_adv) if val < -0.5]
-    assert 1 <= len(penalized_indices) <= 6
-    # Trailing tokens far past the 6-token syntax error window must remain unpenalized (0.0).
-    assert broken_adv[-1] == pytest.approx(0.0)
-    assert broken_adv[-5] == pytest.approx(0.0)
+    # 1. Verify exact window bound and consistent length normalization (none / sqrt / linear).
+    for norm_mode, expected_total in (
+        ("none", -1.5 * 6),
+        ("sqrt", -1.5 * (6**0.5)),
+        ("linear", -1.5),
+    ):
+        res = compute_group_advantages(
+            generated_texts=texts,
+            completion_token_counts=counts,
+            reference_text=ref_text,
+            raw_source_text=ocr,
+            task=task,
+            tokenizer=tok,
+            reward_config=GrpoRewardWeightsConfig(),
+            span_config=GrpoSpanCreditConfig(
+                enabled=True,
+                global_weight=0.0,
+                span_weight=1.0,
+                syntax_error_penalty=-1.5,
+                syntax_error_window_tokens=6,
+                leaf_length_normalization=norm_mode,
+                zero_mean_group_span_advantages=True,
+            ),
+            advantage_config=GrpoAdvantageConfig(mode="dr_grpo", advantage_clip=5.0),
+        )
+        broken_adv = res.token_advantages[3]
+        penalized_indices = [idx for idx, val in enumerate(broken_adv) if val < -1e-6]
+        assert len(penalized_indices) == 6
+        assert sum(broken_adv) == pytest.approx(expected_total, abs=1e-5)
+        # Valid prefix tokens before the window AND trailing tokens after it remain exact 0.0.
+        assert broken_adv[0] == pytest.approx(0.0)
+        assert broken_adv[1] == pytest.approx(0.0)
+        assert broken_adv[-1] == pytest.approx(0.0)
+        assert broken_adv[-5] == pytest.approx(0.0)
+        # All 3 identical valid siblings must remain at exact 0.0 (zero agreed-leaf pollution).
+        for valid_idx in range(3):
+            assert all(abs(v) < 1e-9 for v in res.token_advantages[valid_idx])
 
-    # 2. With zero_mean_group_span_advantages=True (default): total group span sum == 0.0!
-    res_centered = compute_group_advantages(
+    # 2. With global_weight > 0, valid prefix tokens of the invalid rollout STILL stay exact 0.0.
+    res_mixed = compute_group_advantages(
         generated_texts=texts,
         completion_token_counts=counts,
         reference_text=ref_text,
@@ -1338,19 +1378,178 @@ def test_span_dr_grpo_bounds_syntax_error_window_and_centers_group_span_advantag
         reward_config=GrpoRewardWeightsConfig(),
         span_config=GrpoSpanCreditConfig(
             enabled=True,
-            global_weight=0.0,
-            span_weight=1.0,
+            global_weight=0.4,
+            span_weight=0.6,
             syntax_error_penalty=-1.5,
             syntax_error_window_tokens=6,
+            leaf_length_normalization="linear",
             zero_mean_group_span_advantages=True,
         ),
         advantage_config=GrpoAdvantageConfig(mode="dr_grpo", advantage_clip=5.0),
     )
-    total_span_sum = sum(sum(row) for row in res_centered.token_advantages)
-    assert total_span_sum == pytest.approx(0.0, abs=1e-5)
-    # Syntax-error tokens stay sharply negative while clean rollouts absorb positive mass.
-    assert min(res_centered.token_advantages[3]) < -1.0
-    assert sum(res_centered.token_advantages[0]) > 0.0
+    broken_adv_mixed = res_mixed.token_advantages[3]
+    penalized_mixed = [idx for idx, val in enumerate(broken_adv_mixed) if val < -1e-6]
+    assert len(penalized_mixed) == 6
+    assert broken_adv_mixed[0] == pytest.approx(0.0)
+    assert broken_adv_mixed[-1] == pytest.approx(0.0)
+    # Identical valid siblings have 0.0 within-valid contrast -> zero spurious windfall.
+    for valid_idx in range(3):
+        assert all(abs(v) < 1e-9 for v in res_mixed.token_advantages[valid_idx])
+
+
+def test_span_dr_grpo_invalid_json_and_extra_keys_never_distort_valid_leaf_credits() -> None:
+    """Issues 2, 3, and 4 regression guard: valid leaf contrast is invariant to invalid siblings
+    and unrelated extra keys, with zero cross-leaf crushing and zero wrong-rollout windfall."""
+
+    task = get_training_task(R33_TASK)
+    tok = _JsonMockTokenizer()
+    ref_text = task.serialize_target(
+        task.canonicalize(_reference_r33_target(with_containers=False))
+    )
+    wrong_port_obj = json.loads(ref_text)
+    wrong_port_obj["route"]["portOfDischarge"]["name"] = "Sokhna"
+    wrong_port_text = json.dumps(wrong_port_obj, separators=(",", ":"))
+
+    extra_obj = json.loads(ref_text)
+    extra_obj["parties"]["shipper"]["addressLine"] = "EXTRA STREET 123"
+    extra_obj["parties"]["deliveryAgent"] = {
+        "name": "SPURIOUS AGENT LTD",
+        "addressLine": "99 FAKE RD",
+        "country": "EGYPT",
+    }
+    extra_text = json.dumps(extra_obj, separators=(",", ":"))
+    broken_text = ref_text.replace('"Sokhna Port"', '"Sokhna"Port"', 1)
+    ocr = (
+        "MAEU123456789 Deccan Exports Ltd INDIA Cairo Trading Co EGYPT "
+        "Mundra Sokhna Port 100 BAGS COTTON YARN 12000 KG"
+    )
+
+    def _port_tok_idx(txt: str, needle: str) -> int:
+        offs = tok(txt, return_offsets_mapping=True)["offset_mapping"]
+        pos = txt.index(needle)
+        return next(i for i, (s, e) in enumerate(offs) if s <= pos < e)
+
+    ref_port_tok = _port_tok_idx(ref_text, '"Sokhna Port"')
+    wrong_port_tok = _port_tok_idx(wrong_port_text, '"Sokhna"')
+    ref_bl_tok = _port_tok_idx(ref_text, '"MAEU123456789"')
+
+    # 1. Compare 7-valid-only [4 exact, 3 wrong] vs 8-rollout [1 invalid, 4 exact, 3 wrong].
+    valid_only = [ref_text] * 4 + [wrong_port_text] * 3
+    with_invalid = [broken_text, *valid_only]
+    cfg_span = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.4,
+        span_weight=0.6,
+        attribute_missing_recall_to_structural_tokens=False,
+        leaf_length_normalization="sqrt",
+        zero_mean_group_span_advantages=True,
+    )
+    res_clean = compute_group_advantages(
+        generated_texts=valid_only,
+        completion_token_counts=[len(tok(t)["input_ids"]) + 1 for t in valid_only],
+        reference_text=ref_text,
+        raw_source_text=ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=GrpoRewardWeightsConfig(),
+        span_config=cfg_span,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo"),
+    )
+    res_with_inv = compute_group_advantages(
+        generated_texts=with_invalid,
+        completion_token_counts=[len(tok(t)["input_ids"]) + 1 for t in with_invalid],
+        reference_text=ref_text,
+        raw_source_text=ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=GrpoRewardWeightsConfig(),
+        span_config=cfg_span,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo"),
+    )
+    # Every valid rollout's token advantages must be BIT-IDENTICAL despite the invalid sibling!
+    for idx in range(len(valid_only)):
+        assert res_with_inv.token_advantages[idx + 1] == pytest.approx(
+            res_clean.token_advantages[idx], abs=1e-9
+        )
+    # Wrong-port rollout stays strictly negative overall (never turned positive by invalid sibling).
+    assert sum(res_with_inv.token_advantages[5]) < 0.0
+    # Agreed leaves have pure global_term only (0.0 span credit).
+    assert (
+        res_with_inv.token_advantages[1][ref_bl_tok]
+        < res_with_inv.token_advantages[1][ref_port_tok]
+    )
+
+    # 2. Cross-leaf isolation (Issue 4): adding unrelated multi-field extra keys in rollout 0 must
+    #    NOT crush or alter token span credits on the differing `portOfDischarge.name` leaf!
+    span_only_cfg = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.0,
+        span_weight=1.0,
+        attribute_missing_recall_to_structural_tokens=False,
+        leaf_length_normalization="sqrt",
+        zero_mean_group_span_advantages=True,
+    )
+    grp_plain = [ref_text, ref_text, wrong_port_text, wrong_port_text]
+    grp_with_extra = [extra_text, ref_text, wrong_port_text, wrong_port_text]
+    res_plain = compute_group_advantages(
+        generated_texts=grp_plain,
+        completion_token_counts=[len(tok(t)["input_ids"]) + 1 for t in grp_plain],
+        reference_text=ref_text,
+        raw_source_text=ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=GrpoRewardWeightsConfig(),
+        span_config=span_only_cfg,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo"),
+    )
+    res_extra = compute_group_advantages(
+        generated_texts=grp_with_extra,
+        completion_token_counts=[len(tok(t)["input_ids"]) + 1 for t in grp_with_extra],
+        reference_text=ref_text,
+        raw_source_text=ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=GrpoRewardWeightsConfig(),
+        span_config=span_only_cfg,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo"),
+    )
+    # `portOfDischarge.name` token advantages on ref (idx 1) and wrong (idx 2, 3) are identical.
+    assert res_extra.token_advantages[1][ref_port_tok] == pytest.approx(
+        res_plain.token_advantages[1][ref_port_tok], abs=1e-9
+    )
+    assert res_extra.token_advantages[2][wrong_port_tok] == pytest.approx(
+        res_plain.token_advantages[2][wrong_port_tok], abs=1e-9
+    )
+    # Agreed leaves remain exact 0.0 on all rollouts.
+    assert res_extra.token_advantages[1][ref_bl_tok] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_grpo_best_checkpoint_selection_rejects_json_valid_regression() -> None:
+    """Issue 7b regression guard: higher CompF1 with worse json_valid must not win *NEW BEST*."""
+
+    step0 = {"extraction_composite_f1": 0.9472, "json_valid": 59 / 60}
+    step25 = {"extraction_composite_f1": 0.9480, "json_valid": 59 / 60}
+    step50_broken_json = {"extraction_composite_f1": 0.9503, "json_valid": 58 / 60}
+    step75_valid_better = {"extraction_composite_f1": 0.9510, "json_valid": 60 / 60}
+
+    assert _is_better_grpo_eval_checkpoint(
+        step25,
+        metric_name="extraction_composite_f1",
+        best_metric=step0["extraction_composite_f1"],
+        best_json_valid=step0["json_valid"],
+    )
+    assert not _is_better_grpo_eval_checkpoint(
+        step50_broken_json,
+        metric_name="extraction_composite_f1",
+        best_metric=step25["extraction_composite_f1"],
+        best_json_valid=step25["json_valid"],
+    )
+    assert _is_better_grpo_eval_checkpoint(
+        step75_valid_better,
+        metric_name="extraction_composite_f1",
+        best_metric=step25["extraction_composite_f1"],
+        best_json_valid=step25["json_valid"],
+    )
 
 
 def test_project_char_span_scores_length_normalization_modes() -> None:
@@ -2179,3 +2378,2916 @@ def test_continued_adapter_spatial_trainability_and_deterministic_dropout(
             lora_dropout=0.0,
             spatial_dropout=0.0,
         )
+
+
+class _SubtokenMockTokenizer:
+    """Splits text into word, digit-run, space-prefixed word, and punctuation tokens."""
+
+    _TOK_RE = re.compile(
+        r'":"|","|":\{"|":\["|"\},|"\]\}|"\]|"\}|\{"|\[\{"|\}\]|\}\}|'
+        r' [A-Za-z]+| [0-9]+| ,|[A-Za-z]+|[0-9]+|\S'
+    )
+
+    def __call__(
+        self,
+        text: str,
+        *,
+        add_special_tokens: bool = False,
+        padding: bool = False,
+        truncation: bool = False,
+        return_offsets_mapping: bool = False,
+    ) -> dict[str, Any]:
+        del add_special_tokens, padding, truncation
+        offsets = [(m.start(), m.end()) for m in self._TOK_RE.finditer(text)]
+        out: dict[str, Any] = {"input_ids": list(range(200, 200 + len(offsets)))}
+        if return_offsets_mapping:
+            out["offset_mapping"] = offsets
+        return out
+
+
+def _reference_r34_with_delivery_agent() -> dict[str, Any]:
+    target = _reference_r33_target(with_containers=True)
+    target["bookingNumber"] = "ST216672"
+    target["parties"]["deliveryAgent"] = {
+        "name": "NILE LOGISTICS SERVICES",
+        "addressLine": "PLOT 12, INDUSTRIAL ZONE, CAIRO, EGYPT",
+        "country": "EGYPT",
+        "contactDetails": {
+            "phoneNumbers": ["+20 2 22681234"],
+            "emailAddresses": ["OPS@NILELOGISTICS.COM"],
+        },
+    }
+    return target
+
+
+def test_v2d_soft_ned_field_f1_and_span_credit_ordering_and_atomic_strictness() -> None:
+    """Soft NED eliminates omission drift on free-text OCR strings while keeping atomics binary."""
+
+    with pytest.raises(ValueError, match="soft_string_max_partial_credit"):
+        GrpoRewardWeightsConfig(
+            soft_string_match_threshold=0.7,
+            soft_string_max_partial_credit=0.7,
+        )
+
+    task = get_training_task(R34_TASK)
+    tok = _SubtokenMockTokenizer()
+    ref_obj = task.canonicalize(_reference_r34_with_delivery_agent())
+    ref_text = task.serialize_target(ref_obj)
+
+    v2d_rewards = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.04,
+        field_f1=0.32,
+        cargo_relation_f1=0.32,
+        category_f1=0.32,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        soft_string_match_threshold=0.5,
+        soft_string_max_partial_credit=0.85,
+    )
+    v2d_span = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.15,
+        span_weight=0.85,
+        correct_leaf_reward=1.0,
+        wrong_leaf_reward=-1.0,
+        hallucinated_leaf_reward=-1.0,
+        extra_key_leaf_reward=-1.0,
+        soft_partial_leaf_max_reward=0.65,
+        attribute_missing_recall_to_structural_tokens=False,
+        localize_schema_errors=True,
+        mask_shared_leaf_tokens=True,
+        leaf_length_normalization="sqrt",
+        zero_mean_group_span_advantages=True,
+    )
+
+    near_miss_obj = json.loads(ref_text)
+    near_miss_obj["parties"]["deliveryAgent"]["addressLine"] = (
+        "PLOT 12, INDUSTRIAL ZONE, CAIRO , EGYPT"
+    )
+    near_miss_obj["parties"]["deliveryAgent"]["contactDetails"]["phoneNumbers"] = [
+        "+20 2 22681234 EXT 9"
+    ]
+    near_miss_obj["parties"]["deliveryAgent"]["contactDetails"]["emailAddresses"] = [
+        "OPS@NILELOGISTICS.CO"
+    ]
+    near_miss_text = json.dumps(near_miss_obj, separators=(",", ":"))
+
+    partial_obj = json.loads(ref_text)
+    partial_obj["parties"]["deliveryAgent"]["addressLine"] = "PLOT 12, INDUSTRIAL ZONE"
+    partial_text = json.dumps(partial_obj, separators=(",", ":"))
+
+    omit_addr_obj = json.loads(ref_text)
+    del omit_addr_obj["parties"]["deliveryAgent"]["addressLine"]
+    omit_addr_text = json.dumps(omit_addr_obj, separators=(",", ":"))
+
+    garbage_obj = json.loads(ref_text)
+    garbage_obj["parties"]["deliveryAgent"]["addressLine"] = "ZZZZZ"
+    garbage_text = json.dumps(garbage_obj, separators=(",", ":"))
+
+    omit_da_obj = json.loads(ref_text)
+    del omit_da_obj["parties"]["deliveryAgent"]
+    omit_da_text = json.dumps(omit_da_obj, separators=(",", ":"))
+
+    # 1. Exact > Near-miss (address+phone+email) > Omit DA; Exact > Partial > Omit > Garbage > Inv.
+    s_exact = score_rollout(
+        generated_text=ref_text,
+        reference_text=ref_text,
+        raw_source_text="",  # hallucination_penalty=0.0 skips OCR substring check completely.
+        task=task,
+        weights=v2d_rewards,
+    )
+    s_near = score_rollout(
+        generated_text=near_miss_text,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        weights=v2d_rewards,
+    )
+    s_partial = score_rollout(
+        generated_text=partial_text,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        weights=v2d_rewards,
+    )
+    s_omit_addr = score_rollout(
+        generated_text=omit_addr_text,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        weights=v2d_rewards,
+    )
+    s_garbage = score_rollout(
+        generated_text=garbage_text,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        weights=v2d_rewards,
+    )
+    s_omit_da = score_rollout(
+        generated_text=omit_da_text,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        weights=v2d_rewards,
+    )
+    s_invalid = score_rollout(
+        generated_text='{"billOfLadingNumber":',
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        weights=v2d_rewards,
+    )
+
+    assert s_exact.total_reward == pytest.approx(1.0, abs=1e-9)
+    assert s_exact.hallucination_rate == 0.0 and not s_exact.ungrounded_paths
+    assert s_exact.total_reward > s_near.total_reward > s_omit_da.total_reward
+    assert (
+        s_exact.total_reward
+        > s_partial.total_reward
+        > s_omit_addr.total_reward
+        > s_garbage.total_reward
+        > s_invalid.total_reward
+        == 0.0
+    )
+
+    # 2. Atomic fields stay strictly binary (1-char mismatch in sealNumbers gets 0 soft TP).
+    bad_seal_obj = json.loads(ref_text)
+    bad_seal_obj["containerInformation"][1]["sealNumbers"] = ["SL9989"]
+    bad_seal_text = json.dumps(bad_seal_obj, separators=(",", ":"))
+    omit_seal_obj = json.loads(ref_text)
+    del omit_seal_obj["containerInformation"][1]["sealNumbers"]
+    omit_seal_text = json.dumps(omit_seal_obj, separators=(",", ":"))
+    s_bad_seal = score_rollout(
+        generated_text=bad_seal_text,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        weights=v2d_rewards,
+    )
+    s_omit_seal = score_rollout(
+        generated_text=omit_seal_text,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        weights=v2d_rewards,
+    )
+    # Wrong atomic seal gets 0.0 TP (strictly worse than omitting it!).
+    assert s_bad_seal.field_f1 < s_omit_seal.field_f1
+
+    # 3. Attempting deliveryAgent (with near-miss address/phone/email) gets POSITIVE span credit
+    #    on both keys and values when siblings omit deliveryAgent!
+    gens = [near_miss_text, omit_da_text]
+    counts = [len(tok(g)["input_ids"]) + 1 for g in gens]
+    res = compute_group_advantages(
+        generated_texts=gens,
+        completion_token_counts=counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=v2d_rewards,
+        span_config=v2d_span,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False),
+    )
+    assert res.sequence_advantages[0] > 0.0
+    assert res.sequence_advantages[1] < 0.0
+    offs0 = tok(near_miss_text, return_offsets_mapping=True)["offset_mapping"]
+    addr_key_idx = next(
+        i for i, (s, e) in enumerate(offs0) if near_miss_text[s:e] == "addressLine"
+    )
+    addr_val_idx = next(i for i, (s, e) in enumerate(offs0) if near_miss_text[s:e] == "PLOT")
+    assert res.token_advantages[0][addr_key_idx] > 0.0
+    assert res.token_advantages[0][addr_val_idx] > 0.0
+
+    # 4. Extra deliveryAgent absent from GT gets extra_key_leaf_reward=-1.0 on key+value.
+    extra_res = compute_group_advantages(
+        generated_texts=[omit_da_text, ref_text],
+        completion_token_counts=[
+            len(tok(omit_da_text)["input_ids"]) + 1,
+            len(tok(ref_text)["input_ids"]) + 1,
+        ],
+        reference_text=omit_da_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=v2d_rewards,
+        span_config=v2d_span,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False),
+    )
+    assert extra_res.sequence_advantages[0] > 0.0
+    assert extra_res.sequence_advantages[1] < 0.0
+    offs_ref = tok(ref_text, return_offsets_mapping=True)["offset_mapping"]
+    da_key_idx = next(i for i, (s, e) in enumerate(offs_ref) if ref_text[s:e] == "addressLine")
+    da_val_idx = next(i for i, (s, e) in enumerate(offs_ref) if ref_text[s:e] == "PLOT")
+    assert extra_res.token_advantages[1][da_key_idx] < -0.1
+    assert extra_res.token_advantages[1][da_val_idx] < -0.1
+
+
+def test_v2d_localize_schema_errors_overrides_soft_credit_and_ignores_cascading_wrappers() -> None:
+    """Pydantic ValidationError locs and frozen-vocab violations localize onto offending leaves."""
+
+    base_task = get_training_task(R34_TASK)
+    task = base_task.bind_constraints(
+        RelationExplicitTaskConstraints(
+            schemaVersion=1,
+            task=R34_TASK,
+            basePromptSchemaSha256=base_task.base_prompt_schema_sha256(),
+            targetSchemaSha256=sha256_bytes(canonical_json_bytes(base_task.target_schema())),
+            packageRegistrySha256="0" * 64,
+            containerRegistrySha256="0" * 64,
+            packageCategoryTokens=("PACKAGE_BAG",),
+            containerCategoryTokens=("GENERAL_PURPOSE",),
+        )
+    )
+
+    tok = _SubtokenMockTokenizer()
+    ref_obj = task.canonicalize(_reference_r34_with_delivery_agent())
+    ref_text = task.serialize_target(ref_obj)
+
+    v2d_rewards = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.04,
+        field_f1=0.32,
+        cargo_relation_f1=0.32,
+        category_f1=0.32,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        soft_string_match_threshold=0.5,
+        soft_string_max_partial_credit=0.85,
+    )
+    span_only_cfg = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.0,
+        span_weight=1.0,
+        correct_leaf_reward=1.0,
+        wrong_leaf_reward=-1.0,
+        extra_key_leaf_reward=-1.0,
+        soft_partial_leaf_max_reward=0.65,
+        attribute_missing_recall_to_structural_tokens=False,
+        localize_schema_errors=True,
+        mask_shared_leaf_tokens=False,
+        leaf_length_normalization="sqrt",
+        zero_mean_group_span_advantages=True,
+    )
+
+    # (a) Email in addressLine has high NED (~0.70 >= 0.5) yet violates schema -> forced -1.0!
+    email_addr_obj = json.loads(ref_text)
+    email_addr_obj["parties"]["deliveryAgent"]["addressLine"] = (
+        "PLOT 12, INDUSTRIAL ZONE, CAIRO, EGYPT INFO@NILE.COM"
+    )
+    email_addr_text = json.dumps(email_addr_obj, separators=(",", ":"))
+    omit_addr_obj = json.loads(ref_text)
+    del omit_addr_obj["parties"]["deliveryAgent"]["addressLine"]
+    omit_addr_text = json.dumps(omit_addr_obj, separators=(",", ":"))
+
+    # Contrast email-polluted addressLine directly against omitting addressLine: schema violation
+    # MUST force wrong_leaf_reward (-1.0 < 0.0 baseline -> negative!), never positive soft credit.
+    res_email = compute_group_advantages(
+        generated_texts=[email_addr_text, omit_addr_text],
+        completion_token_counts=[
+            len(tok(email_addr_text)["input_ids"]) + 1,
+            len(tok(omit_addr_text)["input_ids"]) + 1,
+        ],
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=v2d_rewards,
+        span_config=span_only_cfg,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False),
+    )
+    assert res_email.rollout_scores[0].schema_valid == 0.0
+    offs_em = tok(email_addr_text, return_offsets_mapping=True)["offset_mapping"]
+    email_tok = next(i for i, (s, e) in enumerate(offs_em) if email_addr_text[s:e] == " INFO")
+    assert res_email.token_advantages[0][email_tok] < -0.05
+
+    # (b) Bad equipmentIdentifier on container 1 must NOT carpet-bomb container 0 via too_short.
+    bad_ctr_obj = json.loads(ref_text)
+    bad_ctr_obj["containerInformation"][1]["equipmentIdentifier"] = "BAD123"
+    bad_ctr_text = json.dumps(bad_ctr_obj, separators=(",", ":"))
+    res_ctr = compute_group_advantages(
+        generated_texts=[ref_text, bad_ctr_text],
+        completion_token_counts=[
+            len(tok(ref_text)["input_ids"]) + 1,
+            len(tok(bad_ctr_text)["input_ids"]) + 1,
+        ],
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=v2d_rewards,
+        span_config=span_only_cfg,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False),
+    )
+    assert res_ctr.rollout_scores[1].schema_valid == 0.0
+    offs_bc = tok(bad_ctr_text, return_offsets_mapping=True)["offset_mapping"]
+    good_ctr0_tok = next(i for i, (s, e) in enumerate(offs_bc) if bad_ctr_text[s:e] == "MSCU")
+    bad_ctr1_tok = next(i for i, (s, e) in enumerate(offs_bc) if bad_ctr_text[s:e] == "BAD")
+    assert res_ctr.token_advantages[1][good_ctr0_tok] == pytest.approx(0.0, abs=1e-9)
+    assert res_ctr.token_advantages[1][bad_ctr1_tok] < -0.2
+
+    # (c) Out-of-vocabulary typeCategory localizes strictly onto typeCategory.
+    bad_cat_obj = json.loads(ref_text)
+    bad_cat_obj["containerInformation"][0]["typeCategory"] = "NOT_A_REAL_CATEGORY"
+    bad_cat_text = json.dumps(bad_cat_obj, separators=(",", ":"))
+    res_cat = compute_group_advantages(
+        generated_texts=[ref_text, bad_cat_text],
+        completion_token_counts=[
+            len(tok(ref_text)["input_ids"]) + 1,
+            len(tok(bad_cat_text)["input_ids"]) + 1,
+        ],
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=v2d_rewards,
+        span_config=span_only_cfg,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False),
+    )
+    assert res_cat.rollout_scores[1].schema_valid == 0.0
+    offs_cat = tok(bad_cat_text, return_offsets_mapping=True)["offset_mapping"]
+    bad_cat_tok = next(i for i, (s, e) in enumerate(offs_cat) if bad_cat_text[s:e] == "NOT")
+    assert res_cat.token_advantages[1][bad_cat_tok] < -0.1
+
+
+def test_v2d_mask_shared_leaf_tokens_isolates_diff_and_handles_truncation_deletions() -> None:
+    """Group-common LCP/LCS masking zeros shared tokens while handling truncation/deletions."""
+
+    task = get_training_task(R34_TASK)
+    tok = _SubtokenMockTokenizer()
+    ref_obj = task.canonicalize(_reference_r34_with_delivery_agent())
+    ref_text = task.serialize_target(ref_obj)
+
+    v2d_rewards = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.04,
+        field_f1=0.32,
+        cargo_relation_f1=0.32,
+        category_f1=0.32,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        soft_string_match_threshold=0.5,
+        soft_string_max_partial_credit=0.85,
+    )
+    span_cfg = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.0,
+        span_weight=1.0,
+        correct_leaf_reward=1.0,
+        wrong_leaf_reward=-1.0,
+        extra_key_leaf_reward=-1.0,
+        soft_partial_leaf_max_reward=0.65,
+        attribute_missing_recall_to_structural_tokens=False,
+        localize_schema_errors=True,
+        mask_shared_leaf_tokens=True,
+        leaf_length_normalization="sqrt",
+        zero_mean_group_span_advantages=True,
+    )
+
+    def _run_pair(wrong_text: str) -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
+        gens = [ref_text, wrong_text]
+        counts = [len(tok(g)["input_ids"]) + 1 for g in gens]
+        res = compute_group_advantages(
+            generated_texts=gens,
+            completion_token_counts=counts,
+            reference_text=ref_text,
+            raw_source_text="",
+            task=task,
+            tokenizer=tok,
+            reward_config=v2d_rewards,
+            span_config=span_cfg,
+            advantage_config=GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False),
+        )
+        assert not res.skipped_zero_variance
+        assert sum(sum(row) for row in res.token_advantages) == pytest.approx(0.0, abs=1e-6)
+        nz_pair: list[list[tuple[str, float]]] = []
+        for g_idx, g_text in enumerate(gens):
+            offs = tok(g_text, return_offsets_mapping=True)["offset_mapping"]
+            nz_pair.append(
+                [
+                    (g_text[s:e], res.token_advantages[g_idx][t_idx])
+                    for t_idx, (s, e) in enumerate(offs)
+                    if abs(res.token_advantages[g_idx][t_idx]) > 1e-9
+                ]
+            )
+        return nz_pair[0], nz_pair[1]
+
+    # (a) Middle punctuation error in long address: ONLY `,` vs ` ,` are non-zero!
+    comma_obj = json.loads(ref_text)
+    comma_obj["parties"]["deliveryAgent"]["addressLine"] = (
+        "PLOT 12, INDUSTRIAL ZONE, CAIRO , EGYPT"
+    )
+    nz_good, nz_bad = _run_pair(json.dumps(comma_obj, separators=(",", ":")))
+    assert [s for s, _ in nz_good] == [","]
+    assert [s for s, _ in nz_bad] == [" ,"]
+    assert nz_good[0][1] > 0.0 and nz_bad[0][1] < 0.0
+
+    # (b) Pure suffix truncation ("Sokhna Port" vs "Sokhna"): shared "Sokhna" in exact is 0.0,
+    #     " Port" gets +, and truncated boundary "Sokhna" gets -!
+    trunc_obj = json.loads(ref_text)
+    trunc_obj["route"]["portOfDischarge"]["name"] = "Sokhna"
+    nz_good, nz_bad = _run_pair(json.dumps(trunc_obj, separators=(",", ":")))
+    assert [s for s, _ in nz_good] == [" Port"]
+    assert [s for s, _ in nz_bad] == ["Sokhna"]
+    assert nz_good[0][1] > 0.0 and nz_bad[0][1] < 0.0
+
+    # (c) Pure prefix insertion ("ST216672" vs "DC20-ST216672"): shared "216672" (both) and "ST"
+    #     (wrong) are 0.0; "DC","20","-" get -, causal boundary "ST" on exact gets +!
+    pref_obj = json.loads(ref_text)
+    pref_obj["bookingNumber"] = "DC20-ST216672"
+    nz_good, nz_bad = _run_pair(json.dumps(pref_obj, separators=(",", ":")))
+    assert [s for s, _ in nz_good] == ["ST"]
+    assert [s for s, _ in nz_bad] == ["DC", "20", "-"]
+    assert nz_good[0][1] > 0.0 and all(v < 0.0 for _, v in nz_bad)
+
+    # (d) Pure middle insertion ("COTTON YARN" vs "COTTON RAW YARN"): shared "COTTON" is 0.0 on
+    #     both; " RAW" gets -, causal divergence token " YARN" on exact gets +!
+    mid_obj = json.loads(ref_text)
+    mid_obj["goodsItemDetails"][0]["description"] = "COTTON RAW YARN"
+    nz_good, nz_bad = _run_pair(json.dumps(mid_obj, separators=(",", ":")))
+    assert [s for s, _ in nz_good] == [" YARN"]
+    assert [s for s, _ in nz_bad] == [" RAW"]
+    assert nz_good[0][1] > 0.0 and nz_bad[0][1] < 0.0
+
+    # (e) Key-presence contrast (4 emit vs 4 omit deliveryAgent.addressLine): LCP/LCS must NOT
+    #     mask emitting rollouts even though all 4 emitters share the exact same value tokens!
+    omit_addr_obj = json.loads(ref_text)
+    del omit_addr_obj["parties"]["deliveryAgent"]["addressLine"]
+    omit_addr_text = json.dumps(omit_addr_obj, separators=(",", ":"))
+    gens_pres = [ref_text] * 4 + [omit_addr_text] * 4
+    counts_pres = [len(tok(g)["input_ids"]) + 1 for g in gens_pres]
+    res_pres = compute_group_advantages(
+        generated_texts=gens_pres,
+        completion_token_counts=counts_pres,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=v2d_rewards,
+        span_config=span_cfg,
+        advantage_config=GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False),
+    )
+    ref_offs = tok(ref_text, return_offsets_mapping=True)["offset_mapping"]
+    key_tok = next(i for i, (s, e) in enumerate(ref_offs) if ref_text[s:e] == "addressLine")
+    val_tok = next(i for i, (s, e) in enumerate(ref_offs) if ref_text[s:e] == "PLOT")
+    assert res_pres.token_advantages[0][key_tok] > 0.05
+    assert res_pres.token_advantages[0][val_tok] > 0.05
+
+
+def test_v2d_span_aware_zero_variance_rescues_complementary_leaf_errors() -> None:
+    """Tied scalar rewards with complementary leaf errors must NOT be skipped under Span-Dr.GRPO."""
+
+    task = get_training_task(R34_TASK)
+    tok = _SubtokenMockTokenizer()
+    ref_obj = task.canonicalize(_reference_r33_target(with_containers=False))
+    ref_text = task.serialize_target(ref_obj)
+
+    err_shipper = json.loads(ref_text)
+    err_shipper["parties"]["shipper"]["country"] = "GERMANY"
+    err_shipper_text = json.dumps(err_shipper, separators=(",", ":"))
+
+    err_consignee = json.loads(ref_text)
+    err_consignee["parties"]["consignee"]["country"] = "FRANCE"
+    err_consignee_text = json.dumps(err_consignee, separators=(",", ":"))
+
+    rewards = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.04,
+        field_f1=0.32,
+        cargo_relation_f1=0.32,
+        category_f1=0.32,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        soft_string_match_threshold=0.5,
+        soft_string_max_partial_credit=0.85,
+    )
+    span_on = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.15,
+        span_weight=0.85,
+        attribute_missing_recall_to_structural_tokens=False,
+        localize_schema_errors=True,
+        mask_shared_leaf_tokens=True,
+        leaf_length_normalization="sqrt",
+        zero_mean_group_span_advantages=True,
+    )
+    adv_cfg = GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False)
+
+    # 1. Complementary errors have identical scalar reward (range_r == 0.0), yet contrasting leaves!
+    gens = [err_shipper_text, err_consignee_text]
+    counts = [len(tok(g)["input_ids"]) + 1 for g in gens]
+    res = compute_group_advantages(
+        generated_texts=gens,
+        completion_token_counts=counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_on,
+        advantage_config=adv_cfg,
+    )
+    assert res.reward_range == pytest.approx(0.0, abs=1e-12)
+    assert not res.skipped_zero_variance
+    assert res.sequence_advantages == (0.0, 0.0)
+
+    offs0 = tok(err_shipper_text, return_offsets_mapping=True)["offset_mapping"]
+    offs1 = tok(err_consignee_text, return_offsets_mapping=True)["offset_mapping"]
+    ger_idx = next(i for i, (s, e) in enumerate(offs0) if err_shipper_text[s:e] == "GERMANY")
+    egy_idx = next(i for i, (s, e) in enumerate(offs0) if err_shipper_text[s:e] == "EGYPT")
+    ind_idx = next(i for i, (s, e) in enumerate(offs1) if err_consignee_text[s:e] == "INDIA")
+    fra_idx = next(i for i, (s, e) in enumerate(offs1) if err_consignee_text[s:e] == "FRANCE")
+    assert res.token_advantages[0][ger_idx] < -0.5
+    assert res.token_advantages[0][egy_idx] > 0.5
+    assert res.token_advantages[1][ind_idx] > 0.5
+    assert res.token_advantages[1][fra_idx] < -0.5
+
+    # 2. Byte-identical rollouts still skip cleanly.
+    res_ident = compute_group_advantages(
+        generated_texts=[ref_text, ref_text],
+        completion_token_counts=[len(tok(ref_text)["input_ids"]) + 1] * 2,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_on,
+        advantage_config=adv_cfg,
+    )
+    assert res_ident.skipped_zero_variance
+
+    # 3. Pure scalar Dr. GRPO (span disabled) skips the tied complementary pair.
+    res_no_span = compute_group_advantages(
+        generated_texts=gens,
+        completion_token_counts=counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=GrpoSpanCreditConfig(enabled=False),
+        advantage_config=adv_cfg,
+    )
+    assert res_no_span.skipped_zero_variance
+
+
+def test_v2e_composite_metric_span_routing_amplifies_rel_and_cat_preserving_zero_mean() -> None:
+    """CompF1-routed span attribution must amplify RelF1/CatF1 leaves while keeping zero-mean."""
+
+    task = get_training_task(R34_TASK)
+    tok = _SubtokenMockTokenizer()
+    ref_obj = task.canonicalize(_reference_r33_target(with_containers=True))
+    ref_text = task.serialize_target(ref_obj)
+
+    # 1. Wrong package typeCategory (CatF1 leaf) vs wrong ordinary field (portOfLoading.name).
+    wrong_cat = json.loads(ref_text)
+    wrong_cat["goodsItemDetails"][0]["numberAndTypeOfPackages"][0]["typeCategory"] = (
+        "PACKAGE_CARTON"
+    )
+    wrong_cat_text = json.dumps(wrong_cat, separators=(",", ":"))
+
+    wrong_ord = json.loads(ref_text)
+    wrong_ord["route"]["portOfLoading"]["name"] = "CHENNAI"
+    wrong_ord_text = json.dumps(wrong_ord, separators=(",", ":"))
+
+    # 2. Wrong splitGoodsPlacement.packageQuantity (RelF1 leaf).
+    wrong_rel = json.loads(ref_text)
+    wrong_rel["goodsItemDetails"][0]["splitGoodsPlacement"][0]["packageQuantity"] = 999
+    wrong_rel_text = json.dumps(wrong_rel, separators=(",", ":"))
+
+    rewards = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.04,
+        field_f1=0.32,
+        cargo_relation_f1=0.32,
+        category_f1=0.32,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        soft_string_match_threshold=0.5,
+        soft_string_max_partial_credit=0.85,
+    )
+    span_off = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.0,
+        span_weight=1.0,
+        attribute_missing_recall_to_structural_tokens=False,
+        localize_schema_errors=True,
+        mask_shared_leaf_tokens=True,
+        route_composite_metrics_to_spans=False,
+        leaf_length_normalization="sqrt",
+        zero_mean_group_span_advantages=True,
+    )
+    span_on = span_off.model_copy(update={"route_composite_metrics_to_spans": True})
+    adv_cfg = GrpoAdvantageConfig(
+        mode="dr_grpo", factored_signal_centering=False, advantage_clip=3.0
+    )
+
+    # Pair A: Category contrast (1 winner vs 7 losers -> tests asymmetric split + symmetric cap!).
+    cat_gens = [ref_text] + [wrong_cat_text] * 7
+    cat_counts = [len(tok(g)["input_ids"]) + 1 for g in cat_gens]
+    res_cat_off = compute_group_advantages(
+        generated_texts=cat_gens,
+        completion_token_counts=cat_counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_off,
+        advantage_config=adv_cfg,
+    )
+    res_cat_on = compute_group_advantages(
+        generated_texts=cat_gens,
+        completion_token_counts=cat_counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_on,
+        advantage_config=adv_cfg,
+    )
+    # Amplified category leaf strictly exceeds unrouted baseline and preserves exact zero-mean!
+    assert sum(res_cat_on.token_advantages[0]) > sum(res_cat_off.token_advantages[0]) * 1.4
+    assert sum(sum(row) for row in res_cat_on.token_advantages) == pytest.approx(0.0, abs=1e-5)
+    assert max(abs(v) for row in res_cat_on.token_advantages for v in row) <= 3.0 + 1e-9
+
+    # Pair B: Ordinary field leaf MUST stay bit-for-bit identical under route_composite_metrics!
+    ord_gens = [ref_text, wrong_ord_text]
+    ord_counts = [len(tok(g)["input_ids"]) + 1 for g in ord_gens]
+    res_ord_off = compute_group_advantages(
+        generated_texts=ord_gens,
+        completion_token_counts=ord_counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_off,
+        advantage_config=adv_cfg,
+    )
+    res_ord_on = compute_group_advantages(
+        generated_texts=ord_gens,
+        completion_token_counts=ord_counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_on,
+        advantage_config=adv_cfg,
+    )
+    assert res_ord_on.token_advantages == res_ord_off.token_advantages
+
+    # Pair C: Cargo-relation leaf (`splitGoodsPlacement.packageQuantity`) gets amplified credit!
+    rel_gens = [ref_text, wrong_rel_text]
+    rel_counts = [len(tok(g)["input_ids"]) + 1 for g in rel_gens]
+    res_rel_off = compute_group_advantages(
+        generated_texts=rel_gens,
+        completion_token_counts=rel_counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_off,
+        advantage_config=adv_cfg,
+    )
+    res_rel_on = compute_group_advantages(
+        generated_texts=rel_gens,
+        completion_token_counts=rel_counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_on,
+        advantage_config=adv_cfg,
+    )
+    assert sum(res_rel_on.token_advantages[0]) > sum(res_rel_off.token_advantages[0]) * 1.5
+    assert sum(sum(row) for row in res_rel_on.token_advantages) == pytest.approx(0.0, abs=1e-5)
+
+    # Pair D: Extra hallucinated `splitGoodsPlacement.packageQuantity` (absent in GT) gets
+    # amplified negative span penalty relative to unrouted baseline!
+    ref_no_qty = json.loads(ref_text)
+    del ref_no_qty["goodsItemDetails"][0]["splitGoodsPlacement"][0]["packageQuantity"]
+    ref_no_qty_text = task.serialize_target(task.canonicalize(ref_no_qty))
+    extra_qty_gens = [ref_no_qty_text, ref_text]
+    extra_qty_counts = [len(tok(g)["input_ids"]) + 1 for g in extra_qty_gens]
+    res_ex_off = compute_group_advantages(
+        generated_texts=extra_qty_gens,
+        completion_token_counts=extra_qty_counts,
+        reference_text=ref_no_qty_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_off,
+        advantage_config=adv_cfg,
+    )
+    res_ex_on = compute_group_advantages(
+        generated_texts=extra_qty_gens,
+        completion_token_counts=extra_qty_counts,
+        reference_text=ref_no_qty_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_on,
+        advantage_config=adv_cfg,
+    )
+    assert sum(res_ex_on.token_advantages[1]) < sum(res_ex_off.token_advantages[1]) * 1.5
+
+
+def test_v2e_composite_metric_span_routing_inactive_relations_on_zero_container_doc() -> None:
+    """0-container breakbulk doc must keep relation unit at 0 while still routing CatF1."""
+
+    task = get_training_task(R34_TASK)
+    tok = _SubtokenMockTokenizer()
+    ref_obj = task.canonicalize(_reference_r33_target(with_containers=False))
+    ref_text = task.serialize_target(ref_obj)
+    wrong_pkg = json.loads(ref_text)
+    wrong_pkg["goodsItemDetails"][0]["numberAndTypeOfPackages"][0]["typeCategory"] = (
+        "PACKAGE_CARTON"
+    )
+    wrong_pkg_text = json.dumps(wrong_pkg, separators=(",", ":"))
+
+    rewards = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.04,
+        field_f1=0.32,
+        cargo_relation_f1=0.32,
+        category_f1=0.32,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+    )
+    span_off = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.0,
+        span_weight=1.0,
+        attribute_missing_recall_to_structural_tokens=False,
+        mask_shared_leaf_tokens=True,
+        route_composite_metrics_to_spans=False,
+        leaf_length_normalization="sqrt",
+        zero_mean_group_span_advantages=True,
+    )
+    span_on = span_off.model_copy(update={"route_composite_metrics_to_spans": True})
+    adv_cfg = GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False)
+
+    gens = [ref_text, wrong_pkg_text]
+    counts = [len(tok(g)["input_ids"]) + 1 for g in gens]
+    res_off = compute_group_advantages(
+        generated_texts=gens,
+        completion_token_counts=counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_off,
+        advantage_config=adv_cfg,
+    )
+    res_on = compute_group_advantages(
+        generated_texts=gens,
+        completion_token_counts=counts,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_on,
+        advantage_config=adv_cfg,
+    )
+    assert sum(res_on.token_advantages[0]) > sum(res_off.token_advantages[0]) * 1.5
+    assert sum(sum(row) for row in res_on.token_advantages) == pytest.approx(0.0, abs=1e-5)
+
+
+def test_v2f_key_aligned_reward_eliminates_omission_bias_across_all_signals() -> None:
+    """`set_metric_mode='key_aligned'` enforces exact R(wrong)==R(omit) symmetry on GT-present
+    fields, categories, and relations while penalizing extra hallucinated keys and rewarding
+    soft partial credit strictly above omission."""
+
+    task = get_training_task(R34_TASK)
+    ref_raw = _reference_r33_target(with_containers=True)
+    ref_raw["parties"]["shipper"]["addressLine"] = "123 PORT ROAD, MUMBAI, INDIA"
+    ref_obj = task.canonicalize(ref_raw)
+    ref_text = task.serialize_target(ref_obj)
+
+    # 1. Container sizeCategory: wrong value vs omitted value vs extra container
+    wrong_size = json.loads(ref_text)
+    wrong_size["containerInformation"][0]["sizeCategory"] = "FORTY_FOOT_STANDARD_HEIGHT"
+    omit_size = json.loads(ref_text)
+    del omit_size["containerInformation"][0]["sizeCategory"]
+
+    # 2. Cargo splitGoodsPlacement.packageQuantity: wrong qty vs omitted qty
+    wrong_qty = json.loads(ref_text)
+    wrong_qty["goodsItemDetails"][0]["splitGoodsPlacement"][0]["packageQuantity"] = 999
+    omit_qty = json.loads(ref_text)
+    del omit_qty["goodsItemDetails"][0]["splitGoodsPlacement"][0]["packageQuantity"]
+
+    # 3. Free-text field: completely wrong vs omitted vs soft near-miss vs extra field
+    wrong_addr = json.loads(ref_text)
+    wrong_addr["parties"]["shipper"]["addressLine"] = "ZZZZZ UNRELATED 00000"
+    omit_addr = json.loads(ref_text)
+    del omit_addr["parties"]["shipper"]["addressLine"]
+    soft_addr = json.loads(ref_text)
+    soft_addr["parties"]["shipper"]["addressLine"] = (
+        soft_addr["parties"]["shipper"]["addressLine"] + " X"
+    )
+    extra_field = json.loads(ref_text)
+    extra_field["bookingNumber"] = "EXTRA999"
+
+    weights_key = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.0,
+        field_f1=0.34,
+        cargo_relation_f1=0.33,
+        category_f1=0.33,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        set_metric_mode="key_aligned",
+        soft_string_match_threshold=0.5,
+        soft_string_max_partial_credit=0.85,
+    )
+    weights_tuple = weights_key.model_copy(update={"set_metric_mode": "tuple_set"})
+
+    def _sc(obj: dict[str, Any], w: GrpoRewardWeightsConfig) -> Any:
+        return score_rollout(
+            generated_text=json.dumps(obj, separators=(",", ":")),
+            reference_text=ref_text,
+            raw_source_text="",
+            task=task,
+            weights=w,
+        )
+
+    # Under legacy tuple_set, omitting sizeCategory STRICTLY beats emitting wrong sizeCategory!
+    assert _sc(omit_size, weights_tuple).category_f1 > _sc(wrong_size, weights_tuple).category_f1
+    assert _sc(omit_qty, weights_tuple).cargo_relation_f1 > _sc(
+        wrong_qty, weights_tuple
+    ).cargo_relation_f1
+
+    # Under key_aligned: exact Bayes symmetry R(wrong) == R(omit) across all 3 signals!
+    sc_ws = _sc(wrong_size, weights_key)
+    sc_os = _sc(omit_size, weights_key)
+    assert sc_ws.category_f1 == pytest.approx(sc_os.category_f1, abs=1e-12)
+    assert sc_ws.field_f1 == pytest.approx(sc_os.field_f1, abs=1e-12)
+    assert sc_ws.total_reward == pytest.approx(sc_os.total_reward, abs=1e-12)
+
+    sc_wq = _sc(wrong_qty, weights_key)
+    sc_oq = _sc(omit_qty, weights_key)
+    assert sc_wq.cargo_relation_f1 == pytest.approx(sc_oq.cargo_relation_f1, abs=1e-12)
+    assert sc_wq.total_reward == pytest.approx(sc_oq.total_reward, abs=1e-12)
+
+    sc_wa = _sc(wrong_addr, weights_key)
+    sc_oa = _sc(omit_addr, weights_key)
+    sc_sa = _sc(soft_addr, weights_key)
+    sc_ex = _sc(extra_field, weights_key)
+    sc_gt = _sc(json.loads(ref_text), weights_key)
+    assert sc_wa.field_f1 == pytest.approx(sc_oa.field_f1, abs=1e-12)
+    assert sc_oa.field_f1 < sc_sa.field_f1 < sc_gt.field_f1 <= 1.0
+    assert sc_ex.field_f1 < sc_gt.field_f1
+
+
+def test_v2f_zero_omission_pressure_and_bounded_composite_multiplier() -> None:
+    """`wrong_leaf_reward=0.0` + `key_aligned` eliminates omission pressure when 0/G rollouts
+    hit exact, and `composite_metric_max_multiplier` bounds N_C=1 category span leverage."""
+
+    task = get_training_task(R34_TASK)
+    tok = _SubtokenMockTokenizer()
+    ref_raw = _reference_r33_target(with_containers=False)
+    ref_raw["parties"]["shipper"]["addressLine"] = "123 PORT ROAD, MUMBAI, INDIA"
+    ref_obj = task.canonicalize(ref_raw)
+    ref_text = task.serialize_target(ref_obj)
+
+    wrong_pkg = json.loads(ref_text)
+    wrong_pkg["goodsItemDetails"][0]["numberAndTypeOfPackages"][0]["typeCategory"] = (
+        "PACKAGE_CARTON"
+    )
+    wrong_text = json.dumps(wrong_pkg, separators=(",", ":"))
+
+    omit_addr = json.loads(ref_text)
+    del omit_addr["parties"]["shipper"]["addressLine"]
+    omit_addr_text = json.dumps(omit_addr, separators=(",", ":"))
+    wrong_addr = json.loads(ref_text)
+    wrong_addr["parties"]["shipper"]["addressLine"] = "TOTALLY WRONG ADDRESS 99999"
+    wrong_addr_text = json.dumps(wrong_addr, separators=(",", ":"))
+
+    rewards = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.0,
+        field_f1=0.34,
+        cargo_relation_f1=0.33,
+        category_f1=0.33,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        set_metric_mode="key_aligned",
+    )
+    span_cfg = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.15,
+        span_weight=0.85,
+        correct_leaf_reward=1.0,
+        wrong_leaf_reward=0.0,
+        extra_key_leaf_reward=-1.0,
+        hallucinated_leaf_reward=-1.0,
+        attribute_missing_recall_to_structural_tokens=False,
+        mask_shared_leaf_tokens=True,
+        route_composite_metrics_to_spans=True,
+        composite_metric_max_multiplier=2.5,
+        leaf_length_normalization="sqrt",
+        zero_mean_group_span_advantages=True,
+    )
+    adv_cfg = GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False)
+
+    # 6 wrong vs 2 omit on a GT-present field: ZERO omission advantage!
+    gens_omit = [wrong_addr_text] * 6 + [omit_addr_text] * 2
+    counts_omit = [len(tok(g)["input_ids"]) + 1 for g in gens_omit]
+    res_omit = compute_group_advantages(
+        generated_texts=gens_omit,
+        completion_token_counts=counts_omit,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_cfg,
+        advantage_config=adv_cfg,
+    )
+    assert res_omit.skipped_zero_variance is True
+    assert all(all(v == 0.0 for v in row) for row in res_omit.token_advantages)
+
+    # Bounded composite multiplier on 0-container N_C=1 doc stays <= uncapped & zero-mean.
+    span_uncapped = span_cfg.model_copy(
+        update={"composite_metric_max_multiplier": None, "global_weight": 0.0, "span_weight": 1.0}
+    )
+    span_capped = span_uncapped.model_copy(update={"composite_metric_max_multiplier": 2.0})
+    gens_cat = [ref_text, wrong_text]
+    counts_cat = [len(tok(g)["input_ids"]) + 1 for g in gens_cat]
+    res_unc = compute_group_advantages(
+        generated_texts=gens_cat,
+        completion_token_counts=counts_cat,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_uncapped,
+        advantage_config=adv_cfg,
+    )
+    res_cap = compute_group_advantages(
+        generated_texts=gens_cat,
+        completion_token_counts=counts_cat,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_capped,
+        advantage_config=adv_cfg,
+    )
+    assert max(abs(v) for v in res_cap.token_advantages[0]) < max(
+        abs(v) for v in res_unc.token_advantages[0]
+    )
+    assert sum(sum(row) for row in res_cap.token_advantages) == pytest.approx(0.0, abs=1e-5)
+
+
+def test_v2f_direct_completion_ids_offsets_immune_to_non_canonical_bpe_splits() -> None:
+    """`build_offsets_from_token_ids` preserves exact token-to-char alignment when sampled
+    `completion_ids` emit non-canonical BPE splits (e.g. `['\\\\', '\"']` instead of `'\\\\\"'`)."""
+
+    class _NonCanonicalMockTok:
+        eos_token_id = 1
+        pad_token_id = 0
+
+        def __init__(self) -> None:
+            self.all_special_ids = [0, 1]
+            self.id_to_piece = {
+                10: '{"a":"',
+                11: "24",
+                12: "\\",
+                13: '"',
+                14: '\\"',  # canonical merged token
+                15: 'OD","b":"',
+                16: "OK",
+                17: '"}',
+            }
+
+        def decode(self, ids: list[int], skip_special_tokens: bool = True) -> str:
+            return "".join(
+                self.id_to_piece[i]
+                for i in ids
+                if not (skip_special_tokens and i in self.all_special_ids)
+            )
+
+    tok = _NonCanonicalMockTok()
+    # Non-canonical sampled sequence splits '\"' into TWO tokens (12, 13) -> length 8 (with EOS).
+    non_canon_ids = [10, 11, 12, 13, 15, 16, 17, 1]
+    text, offsets = build_offsets_from_token_ids(non_canon_ids, tok)
+    assert text == '{"a":"24\\"OD","b":"OK"}'
+    assert len(offsets) == len(non_canon_ids)
+    assert text[offsets[2][0] : offsets[2][1]] == "\\"
+    assert text[offsets[3][0] : offsets[3][1]] == '"'
+    assert text[offsets[5][0] : offsets[5][1]] == "OK"
+    assert offsets[7] == (len(text), len(text))
+
+
+def test_v2f_luffy_off_policy_leaf_guidance_targets_zero_discovery_only_and_prevents_skip() -> None:
+    """LUFFY guidance activates strictly on 0/G missed GT leaves, leaves >=1/G leaves untouched,
+    includes key tokens when omitted, and prevents zero-variance skipping on unanimous errors."""
+
+    class _DecodableSubtokenMockTokenizer(_SubtokenMockTokenizer):
+        eos_token_id = 999999
+        pad_token_id = 0
+
+        def __init__(self) -> None:
+            self.all_special_ids = [0, 999999]
+            self._piece_to_id: dict[str, int] = {}
+            self._id_to_piece: dict[int, str] = {}
+
+        def _intern(self, piece: str) -> int:
+            if piece not in self._piece_to_id:
+                idx = len(self._piece_to_id) + 10
+                self._piece_to_id[piece] = idx
+                self._id_to_piece[idx] = piece
+            return self._piece_to_id[piece]
+
+        def __call__(self, text: str, **kwargs: Any) -> dict[str, Any]:
+            base = super().__call__(text, return_offsets_mapping=True)
+            offsets = base["offset_mapping"]
+            ids = [self._intern(text[a:b]) for a, b in offsets]
+            return {"input_ids": ids, "offset_mapping": offsets}
+
+        def decode(self, ids: list[int], skip_special_tokens: bool = True) -> str:
+            return "".join(
+                self._id_to_piece[i]
+                for i in ids
+                if not (skip_special_tokens and i in self.all_special_ids)
+            )
+
+    task = get_training_task(R34_TASK)
+    tok = _DecodableSubtokenMockTokenizer()
+    ref_raw = _reference_r33_target(with_containers=False)
+    ref_raw["parties"]["shipper"]["addressLine"] = "123 PORT ROAD, MUMBAI, INDIA"
+    ref_raw["transport"] = {"vesselName": "MAERSK DENVER"}
+    ref_obj = task.canonicalize(ref_raw)
+    ref_text = task.serialize_target(ref_obj)
+    ref_ids = [*tok(ref_text)["input_ids"], tok.eos_token_id]
+
+    # Case 1: All 4 rollouts unanimously omit `shipper.addressLine` AND put wrong `vesselName`!
+    bad = json.loads(ref_text)
+    del bad["parties"]["shipper"]["addressLine"]
+    bad["transport"]["vesselName"] = "WRONG VESSEL"
+    bad_text = json.dumps(bad, separators=(",", ":"))
+    bad_ids = [*tok(bad_text)["input_ids"], tok.eos_token_id]
+
+    rewards = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.0,
+        field_f1=0.5,
+        cargo_relation_f1=0.25,
+        category_f1=0.25,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        set_metric_mode="key_aligned",
+    )
+    span_cfg = GrpoSpanCreditConfig(
+        enabled=True,
+        global_weight=0.15,
+        span_weight=0.85,
+        correct_leaf_reward=1.0,
+        wrong_leaf_reward=0.0,
+        extra_key_leaf_reward=-1.0,
+        hallucinated_leaf_reward=-1.0,
+        attribute_missing_recall_to_structural_tokens=False,
+        mask_shared_leaf_tokens=True,
+        route_composite_metrics_to_spans=True,
+        composite_metric_max_multiplier=3.0,
+    )
+    adv_cfg = GrpoAdvantageConfig(mode="dr_grpo", factored_signal_centering=False)
+    luffy_cfg = GrpoOffPolicyGuidanceConfig(enabled=True, max_discovery_rate=0.0, shaping_gamma=0.1)
+
+    res = compute_group_advantages(
+        generated_texts=[bad_text] * 4,
+        completion_token_counts=[len(bad_ids)] * 4,
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_cfg,
+        advantage_config=adv_cfg,
+        completion_ids=[bad_ids] * 4,
+        off_policy_config=luffy_cfg,
+        reference_token_ids=ref_ids,
+    )
+    assert res.skipped_zero_variance is False
+    assert res.off_policy_targets is not None
+    assert set(res.off_policy_targets.guided_paths) == {
+        "$.documentPatch.parties.shipper.addressLine",
+        "$.documentPatch.transport.vesselName",
+    }
+    assert res.off_policy_targets.active_token_count > 0
+    # Omitted leaf guides its key `"addressLine"`; present-key wrong leaf skips `"vesselName"` key.
+    _, ref_offs = build_offsets_from_token_ids(ref_ids, tok)
+    active_pieces = [
+        ref_text[ref_offs[i][0] : ref_offs[i][1]]
+        for i, w in enumerate(res.off_policy_targets.token_weights)
+        if w > 0.0
+    ]
+    assert "addressLine" in active_pieces
+    assert "vesselName" not in active_pieces
+
+    # Case 2: If 1 of 4 rollouts matches `vesselName`, LUFFY drops it and guides only `addressLine`.
+    partial = json.loads(bad_text)
+    partial["transport"]["vesselName"] = ref_obj["transport"]["vesselName"]
+    partial_text = json.dumps(partial, separators=(",", ":"))
+    partial_ids = [*tok(partial_text)["input_ids"], tok.eos_token_id]
+    res2 = compute_group_advantages(
+        generated_texts=[partial_text, bad_text, bad_text, bad_text],
+        completion_token_counts=[len(partial_ids), len(bad_ids), len(bad_ids), len(bad_ids)],
+        reference_text=ref_text,
+        raw_source_text="",
+        task=task,
+        tokenizer=tok,
+        reward_config=rewards,
+        span_config=span_cfg,
+        advantage_config=adv_cfg,
+        completion_ids=[partial_ids, bad_ids, bad_ids, bad_ids],
+        off_policy_config=luffy_cfg,
+        reference_token_ids=ref_ids,
+    )
+    assert res2.off_policy_targets is not None
+    assert res2.off_policy_targets.guided_paths == ("$.documentPatch.parties.shipper.addressLine",)
+
+
+def test_v2f_luffy_loss_exact_shaping_gradient_and_encoder_once_backward() -> None:
+    """Verify exact LUFFY policy-shaping derivative `-w * p * gamma / (p + gamma)^2` and
+    end-to-end gradient flow into both encoder and decoder in `_backward_grpo_group_encoder_once`.
+    """
+
+    gamma = 0.1
+    probs = torch.tensor([[0.05, 0.10, 0.50, 0.90]], dtype=torch.float32)
+    log_p = torch.log(probs).detach().requires_grad_(True)
+    weights = torch.tensor([[0.0, 0.8, 0.4, 0.0]], dtype=torch.float32)
+    mask = torch.ones_like(weights, dtype=torch.bool)
+    loss_cfg = GrpoLossConfig(normalization="dr_grpo_constant", constant_normalizer_tokens=4)
+
+    out = compute_luffy_off_policy_loss(
+        log_probs=log_p,
+        token_weights=weights,
+        completion_mask=mask,
+        config=loss_cfg,
+        shaping_gamma=gamma,
+    )
+    out.loss.backward()
+    assert out.active_tokens == 2
+    assert out.mean_target_prob == pytest.approx(0.30, abs=1e-6)
+    expected_grad = -(weights * probs * gamma / ((probs + gamma) ** 2)) / 4.0
+    assert torch.allclose(log_p.grad, expected_grad, atol=1e-6)
+
+
+def test_v2f_constrained_decoding_config_validation_and_factory_wiring(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """`vllm_server + constrained_decoding` fails closed, and `constrained_factory` attaches
+    per-batch `LogitsProcessorList` in both rollout sampling and greedy evaluation."""
+
+    with pytest.raises(ValueError, match="constrained_decoding"):
+        GrpoRolloutConfig(
+            backend="vllm_server",
+            vllm_base_url="http://127.0.0.1:8000",
+            constrained_decoding=True,
+        )
+
+    class _BaseModelOutput:
+        def __init__(self, last_hidden_state: torch.Tensor) -> None:
+            self.last_hidden_state = last_hidden_state
+
+    class _LogitsProcessorList(list):
+        pass
+
+    class _StoppingCriteriaList(list):
+        pass
+
+    fake_mo = types.ModuleType("transformers.modeling_outputs")
+    fake_mo.BaseModelOutput = _BaseModelOutput  # type: ignore[attr-defined]
+    fake_tf = types.ModuleType("transformers")
+    fake_tf.modeling_outputs = fake_mo  # type: ignore[attr-defined]
+    fake_tf.LogitsProcessorList = _LogitsProcessorList  # type: ignore[attr-defined]
+    fake_tf.StoppingCriteriaList = _StoppingCriteriaList  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "transformers", fake_tf)
+    monkeypatch.setitem(sys.modules, "transformers.modeling_outputs", fake_mo)
+
+    seen_batch_sizes: list[int] = []
+
+    class _MockFactory:
+        def make_logits_processor(self, *, batch_size: int, device: Any) -> Any:
+            del device
+            seen_batch_sizes.append(batch_size)
+            return ("mock_proc", batch_size)
+
+    class _MockTok:
+        pad_token_id = 0
+        eos_token_id = 1
+        bos_token_id = 2
+
+        def batch_decode(self, seqs: Any, skip_special_tokens: bool = True) -> list[str]:
+            del skip_special_tokens
+            return ['{"billOfLadingNumber":"A"}' for _ in range(len(seqs))]
+
+    class _MockModel(nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.config = types.SimpleNamespace(decoder_start_token_id=2)
+            self.saw_logits_processor = False
+
+        def get_encoder(self) -> Any:
+            def _enc(input_ids: torch.Tensor, **kwargs: Any) -> _BaseModelOutput:
+                del kwargs
+                return _BaseModelOutput(input_ids.unsqueeze(-1).float().expand(-1, -1, 4).clone())
+
+            return _enc
+
+        def generate(self, **kwargs: Any) -> torch.Tensor:
+            lp = kwargs.get("logits_processor")
+            if lp is not None and len(lp) == 1:
+                self.saw_logits_processor = True
+            bs = int(kwargs["encoder_outputs"].last_hidden_state.shape[0])
+            return torch.tensor([[2, 5, 1] for _ in range(bs)], dtype=torch.long)
+
+    ex = GrpoPromptExample(
+        document_id="doc_1",
+        raw_source_text="x",
+        input_text="x",
+        reference_text='{"billOfLadingNumber":"A"}',
+        input_ids=(5, 6),
+        attention_mask=(1, 1),
+    )
+    model = _MockModel()
+    generate_batched_group_rollouts_encoder_once(
+        model=model,
+        tokenizer=_MockTok(),
+        examples=[ex],
+        rollout_cfg=GrpoRolloutConfig(
+            group_size=3,
+            enable_repetition_loop_stopping=False,
+            constrained_decoding=True,
+        ),
+        device=torch.device("cpu"),
+        constrained_factory=_MockFactory(),
+    )
+    assert model.saw_logits_processor is True
+    assert seen_batch_sizes == [3]
+
+
+def test_v2f_llguidance_logits_processor_handles_early_stopped_pad_rows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Per-row StoppingCriteria pads finished rows with `pad_token_id` while peers continue;
+    `LlguidanceSeq2SeqLogitsProcessor` must mark them finished instead of calling consume_token."""
+
+    consumed_log: list[int] = []
+
+    class _FakeMatcher:
+        def __init__(self, tok: Any, grm: str) -> None:
+            del tok, grm
+
+        def is_error(self) -> bool:
+            return False
+
+        def get_error(self) -> str:
+            return "bad token"
+
+    fake_llg = types.ModuleType("llguidance")
+    fake_llg.LLMatcher = _FakeMatcher  # type: ignore[attr-defined]
+    fake_llg.LLTokenizer = object  # type: ignore[attr-defined]
+    fake_llg.LLExecutor = object  # type: ignore[attr-defined]
+    fake_hf = types.ModuleType("llguidance.hf")
+    fake_torch = types.ModuleType("llguidance.torch")
+
+    def _alloc(bs: int, vocab: int) -> torch.Tensor:
+        return torch.zeros((bs, (vocab + 31) // 32), dtype=torch.int32)
+
+    def _consume(executor: Any, pairs: list[tuple[Any, int]]) -> list[bool]:
+        del executor
+        out: list[bool] = []
+        for _, tid in pairs:
+            consumed_log.append(tid)
+            out.append(tid != 99)
+        return out
+
+    def _fill(executor: Any, pairs: list[tuple[Any, int]], bm: torch.Tensor) -> None:
+        del executor
+        for _, row in pairs:
+            bm[row].fill_(-1)
+
+    fake_torch.allocate_token_bitmask = _alloc  # type: ignore[attr-defined]
+    fake_torch.consume_token_par = _consume  # type: ignore[attr-defined]
+    fake_torch.fill_next_token_bitmask_par = _fill  # type: ignore[attr-defined]
+
+    fake_tf = types.ModuleType("transformers")
+    fake_tf.LogitsProcessor = object  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "transformers", fake_tf)
+    monkeypatch.setitem(sys.modules, "llguidance", fake_llg)
+    monkeypatch.setitem(sys.modules, "llguidance.hf", fake_hf)
+    monkeypatch.setitem(sys.modules, "llguidance.torch", fake_torch)
+    monkeypatch.delitem(sys.modules, "document_ocr.training.constrained_decoding", raising=False)
+    from document_ocr.training.constrained_decoding import LlguidanceSeq2SeqLogitsProcessor
+
+    ll_tok = types.SimpleNamespace(vocab_size=64)
+    proc = LlguidanceSeq2SeqLogitsProcessor(
+        ll_tokenizer=ll_tok,
+        grammar="{}",
+        executor=object(),
+        batch_size=2,
+        eos_token_id=1,
+        pad_token_id=0,
+        device=torch.device("cpu"),
+    )
+    # Step 0: initial decoder_start token; no token consumed yet.
+    proc(torch.tensor([[2], [2]]), torch.zeros((2, 64)))
+    assert consumed_log == []
+    # Step 1: row 0 emits token 7; row 1 was stopped by repetition guard and padded with pad=0.
+    proc(torch.tensor([[2, 7], [2, 0]]), torch.zeros((2, 64)))
+    assert consumed_log == [7]
+    assert proc.finished == [False, True]
+    # Step 2: illegal non-stop token 99 on active row 0 STILL fails loudly!
+    with pytest.raises(RuntimeError, match="llguidance rejected generated token on row 0"):
+        proc(torch.tensor([[2, 7, 99], [2, 0, 0]]), torch.zeros((2, 64)))
+
+
+class _CharTokenizer:
+    """Exact 1-char-per-token tokenizer for deterministic char-level span tests."""
+
+    def __call__(
+        self,
+        text: str,
+        *,
+        add_special_tokens: bool = False,
+        padding: bool = False,
+        truncation: bool = False,
+        return_offsets_mapping: bool = True,
+    ) -> dict[str, Any]:
+        del add_special_tokens, padding, truncation, return_offsets_mapping
+        return {"offset_mapping": [(i, i + 1) for i in range(len(text))]}
+
+
+def test_v2g_config_rejects_factored_with_coarse_structural_recall() -> None:
+    """`factored_presence_value_credit` replaces coarse structural recall; reject both on."""
+
+    with pytest.raises(ValueError, match="factored_presence_value_credit cannot be combined"):
+        GrpoSpanCreditConfig(
+            factored_presence_value_credit=True,
+            attribute_missing_recall_to_structural_tokens=True,
+        )
+
+    valid_cfg = GrpoSpanCreditConfig(
+        factored_presence_value_credit=True,
+        attribute_missing_recall_to_structural_tokens=False,
+        enable_soft_partial_spans=False,
+        span_positive_weight=0.5,
+        wrong_leaf_reward=0.0,
+        leaf_length_normalization="linear",
+    )
+    assert valid_cfg.factored_presence_value_credit is True
+    assert valid_cfg.enable_soft_partial_spans is False
+    assert valid_cfg.span_positive_weight == 0.5
+
+
+def test_v2g_factored_stage1_penalizes_exact_premature_array_close_zero_sum() -> None:
+    """Omitting container #2 penalizes only premature `]` and rewards only opening `,`."""
+
+    task = get_training_task("bill_of_lading_extraction_r34_reduced_direct")
+    tok = _CharTokenizer()
+    ref_obj = {
+        "billOfLadingNumber": "BL900",
+        "negotiability": "non_negotiable",
+        "parties": {"shipper": {"name": "ACME CORP"}},
+        "containerInformation": [
+            {
+                "equipmentIdentifier": "CSQU3054383",
+                "sizeCategory": "FORTY_FOOT_HIGH_CUBE",
+                "typeCategory": "GENERAL_PURPOSE",
+            },
+            {
+                "equipmentIdentifier": "BEAU4971573",
+                "sizeCategory": "FORTY_FOOT_HIGH_CUBE",
+                "typeCategory": "GENERAL_PURPOSE",
+            },
+        ],
+    }
+    omit_obj = {
+        "billOfLadingNumber": "BL900",
+        "negotiability": "non_negotiable",
+        "parties": {"shipper": {"name": "ACME CORP"}},
+        "containerInformation": [ref_obj["containerInformation"][0]],
+    }
+    ref_text = json.dumps(ref_obj, separators=(",", ":"))
+    omit_text = json.dumps(omit_obj, separators=(",", ":"))
+    raw_ocr = "BL900 ACME CORP CSQU3054383 BEAU4971573 40HC"
+
+    res = compute_group_advantages(
+        generated_texts=[ref_text, omit_text],
+        completion_token_counts=[len(ref_text), len(omit_text)],
+        reference_text=ref_text,
+        raw_source_text=raw_ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=GrpoRewardWeightsConfig(
+            json_valid=0.0,
+            schema_valid=0.04,
+            field_f1=0.32,
+            cargo_relation_f1=0.32,
+            category_f1=0.32,
+            exact_match=0.0,
+            hallucination_penalty=0.0,
+            set_metric_mode="key_aligned",
+        ),
+        span_config=GrpoSpanCreditConfig(
+            global_weight=0.0,
+            span_weight=1.0,
+            wrong_leaf_reward=0.0,
+            extra_key_leaf_reward=-1.0,
+            enable_soft_partial_spans=False,
+            attribute_missing_recall_to_structural_tokens=False,
+            factored_presence_value_credit=True,
+            mask_shared_leaf_tokens=True,
+            leaf_length_normalization="linear",
+            zero_mean_group_span_advantages=True,
+            route_composite_metrics_to_spans=False,
+        ),
+        advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+    )
+
+    adv_emit, adv_omit = res.token_advantages
+    # Emitting rollout: ONLY the opening `,` before container #2 gets positive credit.
+    pos_idxs = [i for i, v in enumerate(adv_emit) if v > 1e-12]
+    assert len(pos_idxs) == 1
+    assert ref_text[pos_idxs[0]] == ","
+    assert ref_text[pos_idxs[0] : pos_idxs[0] + 24] == ',{"equipmentIdentifier":'
+    # Verify interior value characters of BEAU4971573 received ZERO spurious sharpening!
+    val_idx = ref_text.index("BEAU4971573")
+    assert all(abs(adv_emit[j]) <= 1e-12 for j in range(val_idx, val_idx + len("BEAU4971573")))
+
+    # Omitting rollout: ONLY the premature `]` closing containerInformation gets negative credit!
+    neg_idxs = [i for i, v in enumerate(adv_omit) if v < -1e-12]
+    assert len(neg_idxs) == 1
+    assert omit_text[neg_idxs[0]] == "]"
+
+    # Exact zero-sum conservation across emitting and omitting rollouts!
+    assert abs(sum(adv_emit) + sum(adv_omit)) < 1e-9
+    assert adv_emit[pos_idxs[0]] > 0.0
+    assert adv_omit[neg_idxs[0]] < 0.0
+
+
+def test_v2g_factored_stage1_object_key_omission_hits_next_key_or_close_brace() -> None:
+    """Omitting `deliveryAgent` hits `forwardingAgent` when present, else closing `}`."""
+
+    task = get_training_task("bill_of_lading_extraction_r34_reduced_direct")
+    tok = _CharTokenizer()
+    ref_obj = {
+        "billOfLadingNumber": "BL901",
+        "negotiability": "non_negotiable",
+        "parties": {
+            "shipper": {"name": "ALPHA SHIP"},
+            "consignee": {"name": "BETA CONS"},
+            "deliveryAgent": {"name": "GAMMA AGENT", "country": "EGYPT"},
+        },
+    }
+    omit_close_obj = {
+        "billOfLadingNumber": "BL901",
+        "negotiability": "non_negotiable",
+        "parties": {
+            "shipper": {"name": "ALPHA SHIP"},
+            "consignee": {"name": "BETA CONS"},
+        },
+    }
+    ref_text = json.dumps(ref_obj, separators=(",", ":"))
+    omit_text = json.dumps(omit_close_obj, separators=(",", ":"))
+    raw_ocr = "BL901 ALPHA SHIP BETA CONS GAMMA AGENT EGYPT"
+
+    res = compute_group_advantages(
+        generated_texts=[ref_text, omit_text],
+        completion_token_counts=[len(ref_text), len(omit_text)],
+        reference_text=ref_text,
+        raw_source_text=raw_ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=GrpoRewardWeightsConfig(
+            json_valid=0.0,
+            schema_valid=0.04,
+            field_f1=0.96,
+            cargo_relation_f1=0.0,
+            category_f1=0.0,
+            exact_match=0.0,
+            hallucination_penalty=0.0,
+            set_metric_mode="key_aligned",
+        ),
+        span_config=GrpoSpanCreditConfig(
+            global_weight=0.0,
+            span_weight=1.0,
+            wrong_leaf_reward=0.0,
+            enable_soft_partial_spans=False,
+            attribute_missing_recall_to_structural_tokens=False,
+            factored_presence_value_credit=True,
+            mask_shared_leaf_tokens=True,
+            leaf_length_normalization="linear",
+            zero_mean_group_span_advantages=True,
+            route_composite_metrics_to_spans=False,
+        ),
+        advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+    )
+    adv_emit, adv_omit = res.token_advantages
+    # Positive credit lands strictly on `deliveryAgent` key characters (not GAMMA AGENT or EGYPT!)
+    pos_chars = "".join(ref_text[i] for i, v in enumerate(adv_emit) if v > 1e-12)
+    assert pos_chars == "deliveryAgent"
+    # Negative credit lands strictly on the `}` closing `parties` (the second-to-last `}`!)
+    neg_idxs = [i for i, v in enumerate(adv_omit) if v < -1e-12]
+    assert len(neg_idxs) == 1
+    assert omit_text[neg_idxs[0]] == "}"
+    assert neg_idxs[0] == len(omit_text) - 2
+    assert abs(sum(adv_emit) + sum(adv_omit)) < 1e-9
+
+    # Also test skipping `forwardingAgent` while emitting later schema sibling `deliveryAgent`
+    # (R34 schema order: shipper, consignee, notifyParties, forwardingAgent, deliveryAgent):
+    ref_both = {
+        "billOfLadingNumber": "BL901",
+        "negotiability": "non_negotiable",
+        "parties": {
+            "shipper": {"name": "ALPHA SHIP"},
+            "consignee": {"name": "BETA CONS"},
+            "forwardingAgent": {"name": "DELTA FWD"},
+            "deliveryAgent": {"name": "GAMMA AGENT", "country": "EGYPT"},
+        },
+    }
+    omit_fwd_keep_da = {
+        "billOfLadingNumber": "BL901",
+        "negotiability": "non_negotiable",
+        "parties": {
+            "shipper": {"name": "ALPHA SHIP"},
+            "consignee": {"name": "BETA CONS"},
+            "deliveryAgent": {"name": "GAMMA AGENT", "country": "EGYPT"},
+        },
+    }
+    t_both = json.dumps(ref_both, separators=(",", ":"))
+    t_skip = json.dumps(omit_fwd_keep_da, separators=(",", ":"))
+    res_skip = compute_group_advantages(
+        generated_texts=[t_both, t_skip],
+        completion_token_counts=[len(t_both), len(t_skip)],
+        reference_text=t_both,
+        raw_source_text=raw_ocr + " DELTA FWD",
+        task=task,
+        tokenizer=tok,
+        reward_config=GrpoRewardWeightsConfig(
+            json_valid=0.0,
+            schema_valid=0.04,
+            field_f1=0.96,
+            cargo_relation_f1=0.0,
+            category_f1=0.0,
+            exact_match=0.0,
+            hallucination_penalty=0.0,
+            set_metric_mode="key_aligned",
+        ),
+        span_config=GrpoSpanCreditConfig(
+            global_weight=0.0,
+            span_weight=1.0,
+            wrong_leaf_reward=0.0,
+            enable_soft_partial_spans=False,
+            attribute_missing_recall_to_structural_tokens=False,
+            factored_presence_value_credit=True,
+            mask_shared_leaf_tokens=True,
+            leaf_length_normalization="linear",
+            zero_mean_group_span_advantages=True,
+            route_composite_metrics_to_spans=False,
+        ),
+        advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+    )
+    neg_skip = [i for i, v in enumerate(res_skip.token_advantages[1]) if v < -1e-12]
+    assert len(neg_skip) == 1
+    assert t_skip[neg_skip[0] : neg_skip[0] + 15] == '"deliveryAgent"'
+    assert abs(sum(res_skip.token_advantages[0]) + sum(res_skip.token_advantages[1])) < 1e-9
+
+
+def test_v2g_factored_stage2_emitter_conditioned_binary_nosoft_and_nsr_damping() -> None:
+    """Stage-2 value contrast must condition strictly on emitters, mask shared tokens even when
+    1 sibling omits, treat near-misses strictly binary when `enable_soft_partial_spans=False`,
+    and apply `span_positive_weight` cleanly for NSR damping."""
+
+    task = get_training_task("bill_of_lading_extraction_r34_reduced_direct")
+    tok = _CharTokenizer()
+    ref_obj = {
+        "billOfLadingNumber": "BL902",
+        "negotiability": "non_negotiable",
+        "parties": {
+            "shipper": {
+                "name": "DELTA CORP",
+                "addressLine": "123 HARBOR ROAD PORT CITY",
+            }
+        },
+    }
+    near_miss_obj = {
+        "billOfLadingNumber": "BL902",
+        "negotiability": "non_negotiable",
+        "parties": {
+            "shipper": {
+                "name": "DELTA CORP",
+                "addressLine": "123 HARBOR ROAD PORT CITT",  # 1-char typo (sim=0.96)
+            }
+        },
+    }
+    omit_addr_obj = {
+        "billOfLadingNumber": "BL902",
+        "negotiability": "non_negotiable",
+        "parties": {
+            "shipper": {
+                "name": "DELTA CORP",
+            }
+        },
+    }
+    t_ok = json.dumps(ref_obj, separators=(",", ":"))
+    t_bad = json.dumps(near_miss_obj, separators=(",", ":"))
+    t_omit = json.dumps(omit_addr_obj, separators=(",", ":"))
+    raw_ocr = "BL902 DELTA CORP 123 HARBOR ROAD PORT CITY PORT CITT"
+
+    rew_cfg = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.04,
+        field_f1=0.96,
+        cargo_relation_f1=0.0,
+        category_f1=0.0,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        set_metric_mode="key_aligned",
+        soft_string_match_threshold=0.5,
+        soft_string_max_partial_credit=0.85,
+    )
+    res_sym = compute_group_advantages(
+        generated_texts=[t_ok, t_bad, t_omit],
+        completion_token_counts=[len(t_ok), len(t_bad), len(t_omit)],
+        reference_text=t_ok,
+        raw_source_text=raw_ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=rew_cfg,
+        span_config=GrpoSpanCreditConfig(
+            global_weight=0.0,
+            span_weight=1.0,
+            wrong_leaf_reward=0.0,
+            enable_soft_partial_spans=False,
+            attribute_missing_recall_to_structural_tokens=False,
+            factored_presence_value_credit=True,
+            mask_shared_leaf_tokens=True,
+            leaf_length_normalization="linear",
+            zero_mean_group_span_advantages=True,
+            span_positive_weight=1.0,
+            route_composite_metrics_to_spans=False,
+        ),
+        advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+    )
+    adv_ok, adv_bad, adv_omit = res_sym.token_advantages
+    # Shared prefix "123 HARBOR ROAD PORT CIT" must be masked to 0.0 on BOTH emitters.
+    shared_start = t_ok.index("123 HARBOR ROAD PORT CIT")
+    assert all(
+        abs(adv_ok[j]) <= 1e-12
+        for j in range(shared_start, shared_start + len("123 HARBOR ROAD PORT CIT"))
+    )
+    # Differing character 'Y' vs 'T' receives strict binary +0.5 / -0.5!
+    y_idx = t_ok.index("CITY") + 3
+    t_idx = t_bad.index("CITT") + 3
+    assert adv_ok[y_idx] == pytest.approx(0.5, abs=1e-6)
+    assert adv_bad[t_idx] == pytest.approx(-0.5, abs=1e-6)
+    # Near-miss emitter STILL receives positive Stage-1 credit on key `addressLine`!
+    key_idx = t_bad.index("addressLine")
+    assert adv_bad[key_idx] > 0.0
+    # Overall Stage-1 + Stage-2 is strictly zero-sum!
+    assert abs(sum(adv_ok) + sum(adv_bad) + sum(adv_omit)) < 1e-9
+
+    # Now test NSR damping (`span_positive_weight=0.5` and `0.0`):
+    res_half = compute_group_advantages(
+        generated_texts=[t_ok, t_bad, t_omit],
+        completion_token_counts=[len(t_ok), len(t_bad), len(t_omit)],
+        reference_text=t_ok,
+        raw_source_text=raw_ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=rew_cfg,
+        span_config=GrpoSpanCreditConfig(
+            global_weight=0.0,
+            span_weight=1.0,
+            wrong_leaf_reward=0.0,
+            enable_soft_partial_spans=False,
+            attribute_missing_recall_to_structural_tokens=False,
+            factored_presence_value_credit=True,
+            mask_shared_leaf_tokens=True,
+            leaf_length_normalization="linear",
+            zero_mean_group_span_advantages=True,
+            span_positive_weight=0.5,
+            route_composite_metrics_to_spans=False,
+        ),
+        advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+    )
+    assert res_half.token_advantages[0][y_idx] == pytest.approx(0.25, abs=1e-6)
+    assert res_half.token_advantages[1][t_idx] == pytest.approx(-0.5, abs=1e-6)
+
+    res_nsr = compute_group_advantages(
+        generated_texts=[t_ok, t_bad, t_omit],
+        completion_token_counts=[len(t_ok), len(t_bad), len(t_omit)],
+        reference_text=t_ok,
+        raw_source_text=raw_ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=rew_cfg,
+        span_config=GrpoSpanCreditConfig(
+            global_weight=0.0,
+            span_weight=1.0,
+            wrong_leaf_reward=0.0,
+            enable_soft_partial_spans=False,
+            attribute_missing_recall_to_structural_tokens=False,
+            factored_presence_value_credit=True,
+            mask_shared_leaf_tokens=True,
+            leaf_length_normalization="linear",
+            zero_mean_group_span_advantages=True,
+            span_positive_weight=0.0,
+            route_composite_metrics_to_spans=False,
+        ),
+        advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+    )
+    # Stage-2 Value positive credit is damped strictly to 0.0 under span_positive_weight=0.0,
+    # while Stage-2 negative stays -0.5 AND Stage-1 Presence remains strictly zero-sum symmetric
+    # (preventing asymmetric negative hammering on closing delimiters `}` / `]`).
+    assert res_nsr.token_advantages[0][y_idx] == pytest.approx(0.0, abs=1e-9)
+    assert res_nsr.token_advantages[1][t_idx] == pytest.approx(-0.5, abs=1e-6)
+    key_start_ok = t_ok.index("addressLine")
+    key_end_ok = key_start_ok + len("addressLine")
+    key_start_bad = t_bad.index("addressLine")
+    key_end_bad = key_start_bad + len("addressLine")
+    stage1_pos_mass = sum(res_nsr.token_advantages[0][key_start_ok:key_end_ok]) + sum(
+        res_nsr.token_advantages[1][key_start_bad:key_end_bad]
+    )
+    stage1_neg_mass = sum(res_nsr.token_advantages[2])
+    assert stage1_pos_mass > 0.5
+    assert stage1_neg_mass < -0.5
+    assert abs(stage1_pos_mass + stage1_neg_mass) < 1e-9
+
+
+def test_v2g_factored_preserves_valid_seq_adv_isolation_on_invalid_sibling() -> None:
+    """When 1 rollout has invalid JSON and 2 valid siblings tie on reward, valid siblings must
+    NOT get inflated positive global advantages from the invalid sibling."""
+
+    task = get_training_task("bill_of_lading_extraction_r34_reduced_direct")
+    tok = _CharTokenizer()
+    ref_obj = {
+        "billOfLadingNumber": "BL903",
+        "negotiability": "non_negotiable",
+        "parties": {"shipper": {"name": "OMEGA"}},
+    }
+    t_ok = json.dumps(ref_obj, separators=(",", ":"))
+    t_inv = '{"billOfLadingNumber":"BL903",'  # truncated invalid JSON
+    raw_ocr = "BL903 OMEGA"
+
+    res = compute_group_advantages(
+        generated_texts=[t_ok, t_ok, t_inv],
+        completion_token_counts=[len(t_ok), len(t_ok), len(t_inv)],
+        reference_text=t_ok,
+        raw_source_text=raw_ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=GrpoRewardWeightsConfig(
+            json_valid=0.0,
+            schema_valid=0.04,
+            field_f1=0.96,
+            cargo_relation_f1=0.0,
+            category_f1=0.0,
+            exact_match=0.0,
+            hallucination_penalty=0.0,
+            set_metric_mode="key_aligned",
+        ),
+        span_config=GrpoSpanCreditConfig(
+            global_weight=0.25,
+            span_weight=0.75,
+            wrong_leaf_reward=0.0,
+            enable_soft_partial_spans=False,
+            attribute_missing_recall_to_structural_tokens=False,
+            factored_presence_value_credit=True,
+            mask_shared_leaf_tokens=True,
+            leaf_length_normalization="linear",
+            zero_mean_group_span_advantages=True,
+            route_composite_metrics_to_spans=False,
+        ),
+        advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+    )
+    # Valid siblings tied at 1.0 -> valid_seq_adv == 0.0 -> zero global inflation!
+    assert all(abs(v) <= 1e-12 for v in res.token_advantages[0])
+    assert all(abs(v) <= 1e-12 for v in res.token_advantages[1])
+    # Invalid sibling gets negative syntax window penalty
+    assert sum(res.token_advantages[2]) < 0.0
+
+
+def test_stage1_symmetric_extra_presence_credit_and_greedy_error_focus() -> None:
+    """Verify mirror Stage-1b extra-key closing-token credit and `greedy_error_focus` filtering."""
+
+    task = get_training_task(R34_TASK)
+    tok = _CharTokenizer()
+    ref_obj = {
+        "billOfLadingNumber": "BL910",
+        "negotiability": "non_negotiable",
+        "parties": {
+            "shipper": {"name": "ALPHA SHIP"},
+            "consignee": {"name": "BETA CONS"},
+        },
+    }
+    extra_da_obj = {
+        "billOfLadingNumber": "BL910",
+        "negotiability": "non_negotiable",
+        "parties": {
+            "shipper": {"name": "ALPHA SHIP"},
+            "consignee": {"name": "BETA CONS"},
+            "deliveryAgent": {"name": "NOISE AGENT"},
+        },
+    }
+    t_clean = json.dumps(ref_obj, separators=(",", ":"))
+    t_extra = json.dumps(extra_da_obj, separators=(",", ":"))
+    raw_ocr = "BL910 ALPHA SHIP BETA CONS NOISE AGENT"
+
+    rew_cfg = GrpoRewardWeightsConfig(
+        json_valid=0.0,
+        schema_valid=0.04,
+        field_f1=0.96,
+        cargo_relation_f1=0.0,
+        category_f1=0.0,
+        exact_match=0.0,
+        hallucination_penalty=0.0,
+        set_metric_mode="key_aligned",
+    )
+
+    # 1. Symmetric mirror Stage-1b extra-key presence contrast (greedy_idx=0 has extra -> fires!).
+    res_mirror = compute_group_advantages(
+        generated_texts=[t_extra, t_clean],
+        completion_token_counts=[len(t_extra), len(t_clean)],
+        reference_text=t_clean,
+        raw_source_text=raw_ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=rew_cfg,
+        span_config=GrpoSpanCreditConfig(
+            global_weight=0.0,
+            span_weight=1.0,
+            wrong_leaf_reward=0.0,
+            enable_soft_partial_spans=False,
+            attribute_missing_recall_to_structural_tokens=False,
+            factored_presence_value_credit=True,
+            stage1_presence_weight=0.5,
+            symmetric_extra_presence_credit=True,
+            greedy_error_focus=True,
+            span_positive_weight=0.5,
+            mask_shared_leaf_tokens=True,
+            leaf_length_normalization="linear",
+            zero_mean_group_span_advantages=True,
+            route_composite_metrics_to_spans=False,
+        ),
+        advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+        greedy_idx=0,
+    )
+    adv_ex, adv_cl = res_mirror.token_advantages
+    # Extra emitter penalized on `deliveryAgent` key; clean sibling rewarded on closing `}`!
+    neg_chars = "".join(t_extra[i] for i, v in enumerate(adv_ex) if v < -1e-12)
+    pos_idxs = [i for i, v in enumerate(adv_cl) if v > 1e-12]
+    assert neg_chars == "deliveryAgent"
+    assert len(pos_idxs) == 1
+    assert t_clean[pos_idxs[0]] == "}"
+    # Strictly zero-sum symmetric & scaled by stage1_presence_weight=0.5 (not span_positive_weight).
+    assert abs(sum(adv_ex) + sum(adv_cl)) < 1e-9
+    assert sum(adv_cl) == pytest.approx(0.25, abs=1e-6)
+    assert sum(adv_ex) == pytest.approx(-0.25, abs=1e-6)
+
+    # 2. When greedy_idx=0 is ALREADY clean (`t_clean`), greedy_error_focus skips the noisy sample!
+    res_skip_noise = compute_group_advantages(
+        generated_texts=[t_clean, t_extra],
+        completion_token_counts=[len(t_clean), len(t_extra)],
+        reference_text=t_clean,
+        raw_source_text=raw_ocr,
+        task=task,
+        tokenizer=tok,
+        reward_config=rew_cfg,
+        span_config=GrpoSpanCreditConfig(
+            global_weight=0.0,
+            span_weight=1.0,
+            wrong_leaf_reward=0.0,
+            enable_soft_partial_spans=False,
+            attribute_missing_recall_to_structural_tokens=False,
+            factored_presence_value_credit=True,
+            stage1_presence_weight=0.5,
+            symmetric_extra_presence_credit=True,
+            greedy_error_focus=True,
+            mask_shared_leaf_tokens=True,
+            leaf_length_normalization="linear",
+            zero_mean_group_span_advantages=True,
+            route_composite_metrics_to_spans=False,
+        ),
+        advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+        greedy_idx=0,
+    )
+    assert all(abs(v) <= 1e-12 for row in res_skip_noise.token_advantages for v in row)
+
+    # 3. Passing greedy_error_focus=True without greedy_idx must fail loudly.
+    with pytest.raises(ValueError, match="greedy_error_focus=True requires greedy_idx"):
+        compute_group_advantages(
+            generated_texts=[t_clean, t_extra],
+            completion_token_counts=[len(t_clean), len(t_extra)],
+            reference_text=t_clean,
+            raw_source_text=raw_ocr,
+            task=task,
+            tokenizer=tok,
+            reward_config=rew_cfg,
+            span_config=GrpoSpanCreditConfig(
+                attribute_missing_recall_to_structural_tokens=False,
+                factored_presence_value_credit=True,
+                greedy_error_focus=True,
+            ),
+            advantage_config=GrpoAdvantageConfig(factored_signal_centering=False),
+        )
+
+
+def test_compute_token_diff_dpo_weights_symmetry_and_hunk_normalization() -> None:
+    """Token-diff DPO weights must be zero on unchanged tokens, symmetric, and hunk-normalized."""
+
+    # Identical sequences -> None.
+    assert compute_token_diff_dpo_weights([1, 2, 3], [1, 2, 3]) is None
+
+    # Single replace hunk: [10, 20, 30, 40] vs [10, 99, 98, 40]
+    rep = compute_token_diff_dpo_weights([10, 20, 30, 40], [10, 99, 98, 40])
+    assert rep is not None
+    assert rep.num_hunks == 1
+    assert rep.win_weights == pytest.approx((0.0, 0.5, 0.5, 0.0))
+    assert rep.lose_weights == pytest.approx((0.0, 0.5, 0.5, 0.0))
+
+    # Exact insert/delete mirror symmetry with boundary_weight=0.25 and boundary_weight=0.0.
+    ins = compute_token_diff_dpo_weights([1, 2, 3, 4], [1, 4], boundary_weight=0.25)
+    dele = compute_token_diff_dpo_weights([1, 4], [1, 2, 3, 4], boundary_weight=0.25)
+    assert ins is not None and dele is not None
+    assert ins.win_weights == pytest.approx(dele.lose_weights)
+    assert ins.lose_weights == pytest.approx(dele.win_weights)
+    assert ins.win_weights == pytest.approx((0.0, 0.5, 0.5, 0.0))
+    assert ins.lose_weights == pytest.approx((0.0, 0.25))
+
+    ins_nobnd = compute_token_diff_dpo_weights([1, 2, 3, 4], [1, 4], boundary_weight=0.0)
+    assert ins_nobnd is not None
+    assert ins_nobnd.lose_weights == pytest.approx((0.0, 0.0))
+    assert ins_nobnd.active_lose_tokens == 0
+
+    # Two hunks with normalize_by_hunks=True vs False + max_hunks cutoff.
+    two_norm = compute_token_diff_dpo_weights(
+        [1, 2, 3, 4, 5], [1, 9, 3, 8, 5], normalize_by_hunks=True
+    )
+    two_raw = compute_token_diff_dpo_weights(
+        [1, 2, 3, 4, 5], [1, 9, 3, 8, 5], normalize_by_hunks=False
+    )
+    assert two_norm is not None and two_raw is not None
+    assert two_norm.num_hunks == 2
+    assert sum(two_norm.win_weights) == pytest.approx(1.0)
+    assert sum(two_raw.win_weights) == pytest.approx(2.0)
+    assert compute_token_diff_dpo_weights([1, 2, 3, 4, 5], [1, 9, 3, 8, 5], max_hunks=1) is None
+
+
+def test_compute_span_dpo_loss_gradients_kl_and_self_limiting_damping() -> None:
+    """Span-DPO loss must yield exact signed gradients on differing tokens and self-limit."""
+
+    loss_cfg = GrpoLossConfig(
+        normalization="dr_grpo_constant",
+        constant_normalizer_tokens=10,
+        kl_beta=0.0,
+        kl_estimator="k3",
+    )
+    win_lp = torch.tensor([[-0.5, -1.2, -0.3]], requires_grad=True)
+    lose_lp = torch.tensor([[-0.5, -0.4, -0.3]], requires_grad=True)
+    ref_w = win_lp.detach().clone()
+    ref_l = lose_lp.detach().clone()
+    w_wt = torch.tensor([[0.0, 1.0, 0.0]])
+    l_wt = torch.tensor([[0.0, 1.0, 0.0]])
+    mask = torch.tensor([[True, True, True]])
+
+    out0 = compute_span_dpo_loss(
+        win_log_probs=win_lp,
+        lose_log_probs=lose_lp,
+        ref_win_log_probs=ref_w,
+        ref_lose_log_probs=ref_l,
+        win_weights=w_wt,
+        lose_weights=l_wt,
+        win_mask=mask,
+        lose_mask=mask,
+        beta_dpo=0.5,
+        rpo_nll_weight=0.0,
+        loss_config=loss_cfg,
+    )
+    assert out0.margin == pytest.approx(0.0, abs=1e-6)
+    assert out0.dpo_loss == pytest.approx(0.693147, abs=1e-5)
+    out0.loss.backward()
+    assert win_lp.grad is not None and lose_lp.grad is not None
+    # Unchanged tokens (0 and 2) receive EXACT 0.0 gradient!
+    assert win_lp.grad[0, 0].item() == pytest.approx(0.0, abs=1e-9)
+    assert win_lp.grad[0, 2].item() == pytest.approx(0.0, abs=1e-9)
+    assert lose_lp.grad[0, 0].item() == pytest.approx(0.0, abs=1e-9)
+    assert lose_lp.grad[0, 2].item() == pytest.approx(0.0, abs=1e-9)
+    # Differing token 1 gets -sigmoid(0)*beta/c_norm on win and +sigmoid(0)*beta/c_norm on lose.
+    assert win_lp.grad[0, 1].item() == pytest.approx(-0.025, abs=1e-6)
+    assert lose_lp.grad[0, 1].item() == pytest.approx(+0.025, abs=1e-6)
+
+    # Self-limiting sigmoid damping when policy already prefers win by large margin (+10 log-ratio).
+    win_lp2 = torch.tensor([[-0.5, -0.2, -0.3]], requires_grad=True)
+    lose_lp2 = torch.tensor([[-0.5, -10.4, -0.3]], requires_grad=True)
+    out_sat = compute_span_dpo_loss(
+        win_log_probs=win_lp2,
+        lose_log_probs=lose_lp2,
+        ref_win_log_probs=ref_w,
+        ref_lose_log_probs=ref_l,
+        win_weights=w_wt,
+        lose_weights=l_wt,
+        win_mask=mask,
+        lose_mask=mask,
+        beta_dpo=0.5,
+        rpo_nll_weight=0.0,
+        loss_config=loss_cfg,
+    )
+    out_sat.loss.backward()
+    assert win_lp2.grad is not None
+    assert abs(win_lp2.grad[0, 1].item()) < 0.001  # >25x self-limited!
+
+    # Full-vocab KL + RPO anchor check.
+    full_kl_cfg = GrpoLossConfig(
+        normalization="dr_grpo_constant",
+        constant_normalizer_tokens=10,
+        kl_beta=0.03,
+        kl_estimator="full_vocab",
+    )
+    win_lp3 = torch.tensor([[-0.5, -1.2, -0.3]], requires_grad=True)
+    lose_lp3 = torch.tensor([[-0.5, -0.4, -0.3]], requires_grad=True)
+    pre_kl = torch.tensor([[0.01, 0.02, 0.03]], requires_grad=True)
+    out_full = compute_span_dpo_loss(
+        win_log_probs=win_lp3,
+        lose_log_probs=lose_lp3,
+        ref_win_log_probs=ref_w,
+        ref_lose_log_probs=ref_l,
+        win_weights=w_wt,
+        lose_weights=l_wt,
+        win_mask=mask,
+        lose_mask=mask,
+        beta_dpo=0.5,
+        rpo_nll_weight=0.15,
+        loss_config=full_kl_cfg,
+        precomputed_lose_kl=pre_kl,
+    )
+    assert out_full.rpo_nll == pytest.approx(1.2, abs=1e-5)
+    assert out_full.kl_div == pytest.approx(0.02, abs=1e-6)
+    out_full.loss.backward()
+    assert pre_kl.grad is not None
+    assert torch.allclose(pre_kl.grad, torch.full_like(pre_kl, 0.03 / 10.0), atol=1e-6)
+
+
+def test_generate_batched_group_rollouts_include_greedy_and_greedy_only(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Encoder must run ONCE per batch when prepending greedy rollout or running greedy_only."""
+
+    class _FakeBaseModelOutput:
+        def __init__(self, last_hidden_state: torch.Tensor) -> None:
+            self.last_hidden_state = last_hidden_state
+
+    class _FakeLogitsProcessorList(list):
+        def __call__(self, input_ids: torch.Tensor, scores: torch.Tensor) -> torch.Tensor:
+            for proc in self:
+                scores = proc(input_ids, scores)
+            return scores
+
+    fake_tf = types.ModuleType("transformers")
+    fake_tf.StoppingCriteriaList = list  # type: ignore[attr-defined]
+    fake_tf.LogitsProcessorList = _FakeLogitsProcessorList  # type: ignore[attr-defined]
+    fake_mo = types.ModuleType("transformers.modeling_outputs")
+    fake_mo.BaseModelOutput = _FakeBaseModelOutput  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "transformers", fake_tf)
+    monkeypatch.setitem(sys.modules, "transformers.modeling_outputs", fake_mo)
+
+    class _CountingEncDec(nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.config = types.SimpleNamespace(decoder_start_token_id=0)
+            self.encode_calls = 0
+            self.generate_calls: list[dict[str, Any]] = []
+
+        def get_encoder(self) -> Any:
+            parent = self
+
+            def _enc(
+                input_ids: torch.Tensor,
+                attention_mask: torch.Tensor,
+                return_dict: bool = True,
+            ) -> Any:
+                del attention_mask, return_dict
+                parent.encode_calls += 1
+                bs, sl = input_ids.shape
+                return types.SimpleNamespace(last_hidden_state=torch.ones(bs, sl, 4))
+
+            return _enc
+
+        def generate(self, **kwargs: Any) -> torch.Tensor:
+            self.generate_calls.append(kwargs)
+            bs = int(kwargs["attention_mask"].shape[0])
+            tok = 7 if not kwargs["do_sample"] else 9
+            return torch.tensor([[0, tok, 2] for _ in range(bs)], dtype=torch.long)
+
+    class _SimpleTok:
+        pad_token_id = 0
+        eos_token_id = 2
+        bos_token_id = 0
+
+        def batch_decode(
+            self, seqs: list[list[int]], skip_special_tokens: bool = True
+        ) -> list[str]:
+            del skip_special_tokens
+            return [",".join(str(t) for t in s if t != 2) for s in seqs]
+
+    examples = [
+        GrpoPromptExample(
+            document_id=f"d{i}",
+            raw_source_text="src",
+            input_text="inp",
+            reference_text="{}",
+            input_ids=(1, 2, 3),
+            attention_mask=(1, 1, 1),
+        )
+        for i in range(2)
+    ]
+
+    # 1. include_greedy_rollout=True with group_size=4 -> 1 encode, 1 fused generate(bs=8)
+    #    with RowSelectiveGreedyLogitsProcessor anchored on rows [0, 4]!
+    from document_ocr.training.grpo_trainer import RowSelectiveGreedyLogitsProcessor
+
+    class _FusedMockEncDec(_CountingEncDec):
+        def generate(self, **kwargs: Any) -> torch.Tensor:
+            self.generate_calls.append(kwargs)
+            bs = int(kwargs["attention_mask"].shape[0])
+            if not kwargs["do_sample"]:
+                return torch.tensor([[0, 7, 2] for _ in range(bs)], dtype=torch.long)
+            # Simulate applying logits_processor on synthetic scores where tok 7 is argmax.
+            scores = torch.full((bs, 12), 1.0, dtype=torch.float32)
+            scores[:, 7] = 5.0
+            scores[:, 9] = 4.9
+            lp = kwargs.get("logits_processor")
+            if lp is not None:
+                scores = lp(torch.zeros((bs, 1), dtype=torch.long), scores)
+            out_rows: list[list[int]] = []
+            for row in range(bs):
+                finite = torch.isfinite(scores[row]).nonzero(as_tuple=False).view(-1).tolist()
+                out_rows.append([0, finite[0] if len(finite) == 1 else 9, 2])
+            return torch.tensor(out_rows, dtype=torch.long)
+
+    m1 = _FusedMockEncDec()
+    res1 = generate_batched_group_rollouts_encoder_once(
+        model=m1,
+        tokenizer=_SimpleTok(),
+        examples=examples,
+        rollout_cfg=GrpoRolloutConfig(
+            group_size=4, include_greedy_rollout=True, enable_repetition_loop_stopping=False
+        ),
+        device=torch.device("cpu"),
+    )
+    assert m1.encode_calls == 1
+    assert len(m1.generate_calls) == 1
+    assert m1.generate_calls[0]["do_sample"] is True
+    assert int(m1.generate_calls[0]["attention_mask"].shape[0]) == 8
+    procs = list(m1.generate_calls[0]["logits_processor"])
+    assert len(procs) == 1 and isinstance(procs[0], RowSelectiveGreedyLogitsProcessor)
+    assert procs[0].greedy_row_indices == (0, 4)
+    assert len(res1) == 2
+    assert res1[0].generated_texts == ["7", "9", "9", "9"]
+    assert res1[1].completion_ids[0] == [7, 2]
+
+    # 2. Verify processor ordering: constrained_factory processor runs BEFORE greedy argmax!
+    class _FakeConstrainedFactory:
+        def make_logits_processor(self, *, batch_size: int, device: Any) -> Any:
+            del batch_size, device
+            return lambda _ids, scores: scores.index_fill(-1, torch.tensor([7]), float("-inf"))
+
+    m1c = _FusedMockEncDec()
+    res1c = generate_batched_group_rollouts_encoder_once(
+        model=m1c,
+        tokenizer=_SimpleTok(),
+        examples=examples,
+        rollout_cfg=GrpoRolloutConfig(
+            group_size=4, include_greedy_rollout=True, enable_repetition_loop_stopping=False
+        ),
+        device=torch.device("cpu"),
+        constrained_factory=_FakeConstrainedFactory(),
+    )
+    procs_c = list(m1c.generate_calls[0]["logits_processor"])
+    assert len(procs_c) == 2 and isinstance(procs_c[1], RowSelectiveGreedyLogitsProcessor)
+    # Token 7 was masked out by constrained decoding, so greedy row deterministically picks 9!
+    assert res1c[0].completion_ids[0] == [9, 2]
+
+    # 3. Verify RowSelectiveGreedyLogitsProcessor stays 100% deterministic under T/top-p sampling!
+    g_proc = RowSelectiveGreedyLogitsProcessor([0, 3])
+    raw_scores = torch.tensor(
+        [
+            [0.5, 2.0, 1.9, 1.8],
+            [0.5, 2.0, 1.9, 1.8],
+            [0.5, 2.0, 1.9, 1.8],
+            [3.1, 1.0, float("-inf"), 3.2],
+        ],
+        dtype=torch.float32,
+    )
+    warped = g_proc(torch.zeros((4, 1), dtype=torch.long), raw_scores.clone())
+    # Apply temperature scaling + softmax exactly as HF sampling does after logits_processor.
+    probs = torch.softmax(warped / 0.85, dim=-1)
+    assert probs[0, 1].item() == pytest.approx(1.0)
+    assert probs[3, 3].item() == pytest.approx(1.0)
+    # Non-greedy rows remain genuinely stochastic (non-degenerate distribution).
+    assert 0.2 < probs[1, 1].item() < 0.8
+    assert torch.all(torch.multinomial(probs[0], num_samples=32, replacement=True) == 1)
+    assert torch.all(torch.multinomial(probs[3], num_samples=32, replacement=True) == 3)
+
+    # 4. greedy_only=True -> 1 encode, 1 greedy(bs=2), 0 sampled calls!
+    m2 = _CountingEncDec()
+    res2 = generate_batched_group_rollouts_encoder_once(
+        model=m2,
+        tokenizer=_SimpleTok(),
+        examples=examples,
+        rollout_cfg=GrpoRolloutConfig(
+            group_size=4, include_greedy_rollout=True, enable_repetition_loop_stopping=False
+        ),
+        device=torch.device("cpu"),
+        greedy_only=True,
+    )
+    assert m2.encode_calls == 1
+    assert len(m2.generate_calls) == 1
+    assert m2.generate_calls[0]["do_sample"] is False
+    assert [r.generated_texts for r in res2] == [["7"], ["7"]]
+
+
+def test_select_span_dpo_pair_on_policy_minimal_gt_and_hybrid() -> None:
+    """Verify hybrid Span-DPO prefers on-policy winners and falls back to RPO minimal_gt cleanly."""
+
+    task = get_training_task(R34_TASK)
+    ref_obj = {
+        "billOfLadingNumber": "BL920",
+        "negotiability": "non_negotiable",
+        "parties": {"shipper": {"name": "ALPHA SHIP"}, "consignee": {"name": "BETA CONS"}},
+    }
+    wrong_obj = {
+        "billOfLadingNumber": "BL920",
+        "negotiability": "non_negotiable",
+        "parties": {"shipper": {"name": "ALPHA SHIP"}, "consignee": {"name": "WRONG CONS"}},
+    }
+    t_ref = json.dumps(ref_obj, separators=(",", ":"))
+    t_wrong = json.dumps(wrong_obj, separators=(",", ":"))
+    ref_ids = [ord(c) for c in t_ref]
+    wrong_ids = [ord(c) for c in t_wrong]
+
+    ex = GrpoPromptExample(
+        document_id="syn_1",
+        raw_source_text="BL920 ALPHA SHIP BETA CONS",
+        input_text="inp",
+        reference_text=t_ref,
+        input_ids=(1, 2),
+        attention_mask=(1, 1),
+        reference_token_ids=tuple(ref_ids),
+    )
+
+    def _fake_cfg(pair_source: str) -> Any:
+        return types.SimpleNamespace(
+            rewards=GrpoRewardWeightsConfig(set_metric_mode="key_aligned"),
+            span_dpo=GrpoSpanDpoConfig(
+                enabled=True,
+                pair_source=pair_source,  # type: ignore[arg-type]
+                rpo_nll_weight=0.15,
+                boundary_weight=0.25,
+                max_diff_hunks=10,
+                normalize_by_hunks=True,
+            ),
+        )
+
+    # Case A: sampled rollout beats greedy -> hybrid selects on_policy with rpo_nll_weight=0.0!
+    roll_with_winner = GeneratedGroupRollouts(
+        completion_ids=[wrong_ids, ref_ids],
+        generated_texts=[t_wrong, t_ref],
+        encoder_outputs=None,
+        encoder_attention_mask=None,
+    )
+    pair_hyb_onp = select_span_dpo_pair(
+        example=ex, rollouts=roll_with_winner, task=task, config=_fake_cfg("hybrid")
+    )
+    assert pair_hyb_onp is not None
+    assert pair_hyb_onp.pair_source == "on_policy"
+    assert pair_hyb_onp.rpo_nll_weight == 0.0
+    assert pair_hyb_onp.weights.num_hunks == 1
+
+    # Case B: zero discovery (all sampled rollouts tie greedy) -> on_policy returns None,
+    # hybrid falls back to minimal_gt with rpo_nll_weight=0.15!
+    roll_zero_disc = GeneratedGroupRollouts(
+        completion_ids=[wrong_ids, wrong_ids],
+        generated_texts=[t_wrong, t_wrong],
+        encoder_outputs=None,
+        encoder_attention_mask=None,
+    )
+    assert (
+        select_span_dpo_pair(
+            example=ex, rollouts=roll_zero_disc, task=task, config=_fake_cfg("on_policy")
+        )
+        is None
+    )
+    pair_hyb_gt = select_span_dpo_pair(
+        example=ex, rollouts=roll_zero_disc, task=task, config=_fake_cfg("hybrid")
+    )
+    assert pair_hyb_gt is not None
+    assert pair_hyb_gt.pair_source == "minimal_gt"
+    assert pair_hyb_gt.rpo_nll_weight == pytest.approx(0.15)
+    assert pair_hyb_gt.win_ids == ref_ids
+
+    # Case C: greedy already exact match -> skipped in all modes.
+    roll_perfect = GeneratedGroupRollouts(
+        completion_ids=[ref_ids, ref_ids],
+        generated_texts=[t_ref, t_ref],
+        encoder_outputs=None,
+        encoder_attention_mask=None,
+    )
+    assert (
+        select_span_dpo_pair(
+            example=ex, rollouts=roll_perfect, task=task, config=_fake_cfg("hybrid")
+        )
+        is None
+    )
+
+    # Case D: formatter renders cleanly with zero missing keys.
+    log_line = _format_span_dpo_step_log(
+        step=1,
+        max_steps=50,
+        epoch=0,
+        step_seconds=12.5,
+        avg_step_seconds=12.5,
+        elapsed_seconds=12.5,
+        eta_seconds=600.0,
+        payload={
+            "lr": 2e-6,
+            "reward_mean": 0.95,
+            "dpo_loss": 0.693,
+            "margin": 0.012,
+            "kl_div": 0.0004,
+            "rpo_nll": 0.45,
+            "grad_norm": 0.12,
+            "hunks": 8,
+            "on_policy_pairs": 5,
+            "minimal_gt_pairs": 3,
+            "skipped_zero_var_groups": 1,
+            "loop_stopped_rollouts": 0,
+            "signals": {"json_valid": 1.0, "field_f1": 0.96},
+        },
+    )
+    assert "[dpo  step   1/50" in log_line
+    assert "src=5onp/3gt" in log_line
+    assert "gnorm=0.120" in log_line
+
+
+def test_grpo_config_strict_validators_for_greedy_focus_and_span_dpo() -> None:
+    """Strict config validators must reject conflicting greedy/Span-DPO settings loudly."""
+
+    with pytest.raises(ValueError, match="symmetric_extra_presence_credit"):
+        GrpoSpanCreditConfig(
+            factored_presence_value_credit=False, symmetric_extra_presence_credit=True
+        )
+    with pytest.raises(ValueError, match="include_greedy_rollout"):
+        GrpoRolloutConfig(
+            backend="vllm_server",
+            vllm_base_url="http://localhost:8000",
+            include_greedy_rollout=True,
+        )
+    # Verify default config parses cleanly and _backward_span_dpo_pair_encoder_once is importable.
+    assert callable(_backward_span_dpo_pair_encoder_once)
+    dpo_cfg = GrpoSpanDpoConfig()
+    assert dpo_cfg.enabled is False and dpo_cfg.pair_source == "hybrid"
+
+
+def test_span_dpo_delete_only_hunk_zeros_rpo_and_floors_denominator() -> None:
+    """RPO NLL must NEVER amplify delete-boundary closing braces or low-mass hunks."""
+
+    # Extra-key delete hunk: lose has [30, 31] absent from win; win[1]=99 is the closing brace.
+    dw = compute_token_diff_dpo_weights(
+        win_ids=[10, 99],
+        lose_ids=[10, 30, 31, 99],
+        boundary_weight=0.25,
+        max_hunks=10,
+        normalize_by_hunks=False,
+    )
+    assert dw is not None
+    # DPO keeps symmetric boundary credit on win[1] (paired with lose[1:3])...
+    assert dw.win_weights == pytest.approx((0.0, 0.25))
+    # ...while win_rpo_weights is exact 0.0 everywhere so RPO never unconditionally boosts `}`!
+    assert dw.win_rpo_weights == pytest.approx((0.0, 0.0))
+
+    win_lp = torch.tensor([[-0.2, -0.5]], requires_grad=True)
+    lose_lp = torch.tensor([[-0.2, -0.6, -0.7, -0.5]], requires_grad=True)
+    loss_cfg = GrpoLossConfig(
+        kl_beta=0.0,
+        kl_estimator="k1",
+        normalization="dr_grpo_constant",
+        constant_normalizer_tokens=10,
+    )
+    out = compute_span_dpo_loss(
+        win_log_probs=win_lp,
+        lose_log_probs=lose_lp,
+        ref_win_log_probs=win_lp.detach(),
+        ref_lose_log_probs=lose_lp.detach(),
+        win_weights=torch.tensor([dw.win_weights]),
+        win_rpo_weights=torch.tensor([dw.win_rpo_weights]),
+        lose_weights=torch.tensor([dw.lose_weights]),
+        win_mask=torch.ones_like(win_lp, dtype=torch.bool),
+        lose_mask=torch.ones_like(lose_lp, dtype=torch.bool),
+        beta_dpo=0.5,
+        rpo_nll_weight=0.10,
+        loss_config=loss_cfg,
+    )
+    assert out.rpo_nll == pytest.approx(0.0)
+
+    # Low-mass content hunk (win_mass=0.25 < 1.0) must clamp denominator at 1.0 (never 4x amplify).
+    out_low = compute_span_dpo_loss(
+        win_log_probs=torch.tensor([[-2.0, -4.0]]),
+        lose_log_probs=torch.tensor([[-2.0, -4.0]]),
+        ref_win_log_probs=torch.tensor([[-2.0, -4.0]]),
+        ref_lose_log_probs=torch.tensor([[-2.0, -4.0]]),
+        win_weights=torch.tensor([[0.0, 0.25]]),
+        win_rpo_weights=torch.tensor([[0.0, 0.25]]),
+        lose_weights=torch.tensor([[0.0, 0.25]]),
+        win_mask=torch.ones((1, 2), dtype=torch.bool),
+        lose_mask=torch.ones((1, 2), dtype=torch.bool),
+        beta_dpo=0.5,
+        rpo_nll_weight=0.10,
+        loss_config=loss_cfg,
+    )
+    # 0.25 * 4.0 / max(0.25, 1.0) == 1.0 (NOT 4.0!)
+    assert out_low.rpo_nll == pytest.approx(1.0)
+
+
+def test_span_dpo_dpop_penalizes_only_negative_winner_log_ratio() -> None:
+    """DPOP must be exact no-op when log_ratio_win >= 0 and enforce (1+lambda) slope when < 0."""
+
+    loss_cfg = GrpoLossConfig(
+        kl_beta=0.0,
+        kl_estimator="k1",
+        normalization="dr_grpo_constant",
+        constant_normalizer_tokens=10,
+    )
+    w_mask = torch.ones((1, 2), dtype=torch.bool)
+    weights = torch.tensor([[0.0, 1.0]])
+
+    # Case A: positive winner log-ratio (+0.3) -> DPOP matches standard Span-DPO bit-for-bit.
+    win_pos_std = torch.tensor([[-0.5, -0.7]], requires_grad=True)
+    lose_pos_std = torch.tensor([[-0.5, -1.2]], requires_grad=True)
+    ref_win = torch.tensor([[-0.5, -1.0]])
+    ref_lose = torch.tensor([[-0.5, -1.0]])
+
+    out_std = compute_span_dpo_loss(
+        win_log_probs=win_pos_std,
+        lose_log_probs=lose_pos_std,
+        ref_win_log_probs=ref_win,
+        ref_lose_log_probs=ref_lose,
+        win_weights=weights,
+        lose_weights=weights,
+        win_mask=w_mask,
+        lose_mask=w_mask,
+        beta_dpo=0.5,
+        dpop_lambda=0.0,
+        rpo_nll_weight=0.0,
+        loss_config=loss_cfg,
+    )
+    out_std.loss.backward()
+
+    win_pos_dpop = win_pos_std.detach().clone().requires_grad_(True)
+    lose_pos_dpop = lose_pos_std.detach().clone().requires_grad_(True)
+    out_dpop_pos = compute_span_dpo_loss(
+        win_log_probs=win_pos_dpop,
+        lose_log_probs=lose_pos_dpop,
+        ref_win_log_probs=ref_win,
+        ref_lose_log_probs=ref_lose,
+        win_weights=weights,
+        lose_weights=weights,
+        win_mask=w_mask,
+        lose_mask=w_mask,
+        beta_dpo=0.5,
+        dpop_lambda=2.0,
+        rpo_nll_weight=0.0,
+        loss_config=loss_cfg,
+    )
+    out_dpop_pos.loss.backward()
+    assert out_dpop_pos.dpo_loss == pytest.approx(out_std.dpo_loss, abs=1e-7)
+    assert out_dpop_pos.margin == pytest.approx(out_std.margin, abs=1e-7)
+    assert win_pos_std.grad is not None and win_pos_dpop.grad is not None
+    assert torch.allclose(win_pos_std.grad, win_pos_dpop.grad, atol=1e-7)
+
+    # Case B: negative winner log-ratio (-0.4, likelihood displacement!) -> DPOP adds
+    # penalty lambda * 0.4 and gives (1 + dpop_lambda) = 3.0x steeper upward gradient on win!
+    win_neg = torch.tensor([[-0.5, -1.4]], requires_grad=True)
+    lose_neg = torch.tensor([[-0.5, -2.0]], requires_grad=True)
+    out_neg_std = compute_span_dpo_loss(
+        win_log_probs=win_neg.detach().clone().requires_grad_(True),
+        lose_log_probs=lose_neg.detach().clone().requires_grad_(True),
+        ref_win_log_probs=ref_win,
+        ref_lose_log_probs=ref_lose,
+        win_weights=weights,
+        lose_weights=weights,
+        win_mask=w_mask,
+        lose_mask=w_mask,
+        beta_dpo=0.5,
+        dpop_lambda=0.0,
+        rpo_nll_weight=0.0,
+        loss_config=loss_cfg,
+    )
+    out_neg_dpop = compute_span_dpo_loss(
+        win_log_probs=win_neg,
+        lose_log_probs=lose_neg,
+        ref_win_log_probs=ref_win,
+        ref_lose_log_probs=ref_lose,
+        win_weights=weights,
+        lose_weights=weights,
+        win_mask=w_mask,
+        lose_mask=w_mask,
+        beta_dpo=0.5,
+        dpop_lambda=2.0,
+        rpo_nll_weight=0.0,
+        loss_config=loss_cfg,
+    )
+    out_neg_dpop.loss.backward()
+    # Expected margin drop: beta * dpop_lambda * (-log_ratio_win) = 0.5 * 2.0 * 0.4 = 0.4.
+    assert out_neg_dpop.margin == pytest.approx(out_neg_std.margin - 0.4, abs=1e-6)
+    assert out_neg_dpop.dpo_loss > out_neg_std.dpo_loss
+    assert win_neg.grad is not None and lose_neg.grad is not None
+    # Unchanged token 0 stays exact 0.0; active token 1 has |grad_win / grad_lose| == 1 + 2.0 = 3.0!
+    assert win_neg.grad[0, 0].item() == pytest.approx(0.0)
+    assert win_neg.grad[0, 1].item() < 0.0 and lose_neg.grad[0, 1].item() > 0.0
+    assert (-win_neg.grad[0, 1].item()) / lose_neg.grad[0, 1].item() == pytest.approx(3.0, abs=1e-6)
+
+    with pytest.raises(ValueError, match="dpop_lambda"):
+        compute_span_dpo_loss(
+            win_log_probs=win_neg.detach(),
+            lose_log_probs=lose_neg.detach(),
+            ref_win_log_probs=ref_win,
+            ref_lose_log_probs=ref_lose,
+            win_weights=weights,
+            lose_weights=weights,
+            win_mask=w_mask,
+            lose_mask=w_mask,
+            beta_dpo=0.5,
+            dpop_lambda=-0.1,
+            rpo_nll_weight=0.0,
+            loss_config=loss_cfg,
+        )
+
+
+def test_span_dpo_rpo_damping_gamma_attenuates_outliers_with_raw_mass_denominator() -> None:
+    """Probability-damped RPO must cap low-prob outlier NLL using un-damped mass denominator."""
+
+    loss_cfg = GrpoLossConfig(
+        kl_beta=0.0,
+        kl_estimator="k1",
+        normalization="dr_grpo_constant",
+        constant_normalizer_tokens=10,
+    )
+    # 5 active outlier tokens each with p=0.02 (log_p=-3.912023) -> raw_win_mass = 5.0!
+    p_low = 0.02
+    lp_low = float(torch.log(torch.tensor(p_low)).item())
+    gamma = 0.1
+    expected_damp = p_low / (p_low + gamma)  # 0.02 / 0.12 = 1/6
+
+    win_lp = torch.full((1, 5), lp_low, requires_grad=True)
+    lose_lp = torch.full((1, 5), lp_low)
+    w = torch.ones((1, 5))
+    mask = torch.ones((1, 5), dtype=torch.bool)
+
+    out_undamped = compute_span_dpo_loss(
+        win_log_probs=win_lp.detach().clone().requires_grad_(True),
+        lose_log_probs=lose_lp,
+        ref_win_log_probs=win_lp.detach(),
+        ref_lose_log_probs=lose_lp,
+        win_weights=w,
+        win_rpo_weights=w,
+        lose_weights=w,
+        win_mask=mask,
+        lose_mask=mask,
+        beta_dpo=0.5,
+        rpo_nll_weight=0.15,
+        rpo_damping_gamma=None,
+        loss_config=loss_cfg,
+    )
+    out_damped = compute_span_dpo_loss(
+        win_log_probs=win_lp,
+        lose_log_probs=lose_lp,
+        ref_win_log_probs=win_lp.detach(),
+        ref_lose_log_probs=lose_lp,
+        win_weights=w,
+        win_rpo_weights=w,
+        lose_weights=w,
+        win_mask=mask,
+        lose_mask=mask,
+        beta_dpo=0.5,
+        rpo_nll_weight=0.15,
+        rpo_damping_gamma=gamma,
+        loss_config=loss_cfg,
+    )
+    # Crucially, damped NLL is attenuated by EXACTLY p/(p+gamma) = 1/6 even across 5 tokens
+    # (proving denominator uses un-damped raw_win_mass=5.0 rather than cancelling damping out!).
+    assert out_undamped.rpo_nll == pytest.approx(-lp_low, abs=1e-5)
+    assert out_damped.rpo_nll == pytest.approx(-lp_low * expected_damp, abs=1e-5)
+
+    # Mixed prompt: 1 outlier (p=0.02) + 1 learnable token (p=0.50) -> learnable keeps 5/6 weight.
+    p_hi = 0.50
+    lp_hi = float(torch.log(torch.tensor(p_hi)).item())
+    mixed_win = torch.tensor([[lp_low, lp_hi]], requires_grad=True)
+    mixed_lose = torch.tensor([[lp_low, lp_hi]])
+    w2 = torch.ones((1, 2))
+    m2 = torch.ones((1, 2), dtype=torch.bool)
+    out_mixed = compute_span_dpo_loss(
+        win_log_probs=mixed_win,
+        lose_log_probs=mixed_lose,
+        ref_win_log_probs=mixed_win.detach(),
+        ref_lose_log_probs=mixed_lose,
+        win_weights=torch.zeros((1, 2)),
+        win_rpo_weights=w2,
+        lose_weights=torch.zeros((1, 2)),
+        win_mask=m2,
+        lose_mask=m2,
+        beta_dpo=0.5,
+        rpo_nll_weight=0.20,
+        rpo_damping_gamma=gamma,
+        loss_config=loss_cfg,
+    )
+    out_mixed.loss.backward()
+    assert mixed_win.grad is not None
+    # Gradient ratio w.r.t. log_p equals exact ratio of damping weights: (0.02/0.12) / (0.5/0.6).
+    expected_grad_ratio = (p_low / (p_low + gamma)) / (p_hi / (p_hi + gamma))
+    assert mixed_win.grad[0, 0].item() / mixed_win.grad[0, 1].item() == pytest.approx(
+        expected_grad_ratio, abs=1e-6
+    )
+
+    with pytest.raises(ValueError, match="rpo_damping_gamma"):
+        compute_span_dpo_loss(
+            win_log_probs=mixed_win.detach(),
+            lose_log_probs=mixed_lose,
+            ref_win_log_probs=mixed_win.detach(),
+            ref_lose_log_probs=mixed_lose,
+            win_weights=w2,
+            lose_weights=w2,
+            win_mask=m2,
+            lose_mask=m2,
+            beta_dpo=0.5,
+            rpo_nll_weight=0.15,
+            rpo_damping_gamma=0.0,
+            loss_config=loss_cfg,
+        )
+
+
+def test_sft_l2_anchor_pulls_toward_sft_not_zero_and_logs_drift() -> None:
+    """Decoupled L2-SP must alias __grpo_sft_ref__, pull toward W_sft, and track L2 drift."""
+
+    # 1. Exact PEFT parameter name resolution without adapter prefix collisions.
+    expected_lora_ref = (
+        f"base_model.model.decoder.layers.0.self_attn.q_proj."
+        f"lora_A.{_SFT_REF_ADAPTER_NAME}.weight"
+    )
+    assert (
+        _resolve_sft_reference_param_name(
+            "base_model.model.decoder.layers.0.self_attn.q_proj.lora_A.pol.weight",
+            policy_adapter_name="pol",
+        )
+        == expected_lora_ref
+    )
+    expected_spatial_ref = (
+        f"base_model.model.encoder.spatial_encoder."
+        f"modules_to_save.{_SFT_REF_ADAPTER_NAME}.mlp.0.weight"
+    )
+    assert (
+        _resolve_sft_reference_param_name(
+            "base_model.model.encoder.spatial_encoder.modules_to_save.pol.mlp.0.weight",
+            policy_adapter_name="pol",
+        )
+        == expected_spatial_ref
+    )
+    assert (
+        _resolve_sft_reference_param_name(
+            "base_model.model.decoder.layers.0.self_attn.q_proj.lora_A.pol_v2.weight",
+            policy_adapter_name="pol",
+        )
+        is None
+    )
+
+    # 2. Dual-adapter model: zero-copy alias directly to frozen __grpo_sft_ref__ parameter.
+    class _DualAdapterStub(nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.lora_A = nn.ParameterDict(
+                {
+                    "pol": nn.Parameter(torch.tensor([10.0, 20.0]), requires_grad=True),
+                    _SFT_REF_ADAPTER_NAME: nn.Parameter(
+                        torch.tensor([10.0, 20.0]), requires_grad=False
+                    ),
+                }
+            )
+            self.spatial_encoder = nn.Module()
+            self.spatial_encoder.modules_to_save = nn.ModuleDict(
+                {
+                    "pol": nn.Linear(2, 1, bias=False),
+                    _SFT_REF_ADAPTER_NAME: nn.Linear(2, 1, bias=False),
+                }
+            )
+            with torch.no_grad():
+                self.spatial_encoder.modules_to_save["pol"].weight.fill_(5.0)
+                self.spatial_encoder.modules_to_save[_SFT_REF_ADAPTER_NAME].weight.fill_(5.0)
+            self.spatial_encoder.modules_to_save[_SFT_REF_ADAPTER_NAME].weight.requires_grad_(False)
+
+    stub = _DualAdapterStub()
+    refs = _capture_sft_anchor_refs(
+        stub, policy_adapter_name="pol", merged_reference_base=False
+    )
+    p_lora = stub.lora_A["pol"]
+    p_ref_lora = stub.lora_A[_SFT_REF_ADAPTER_NAME]
+    p_spatial = stub.spatial_encoder.modules_to_save["pol"].weight
+    assert refs[id(p_lora)].data_ptr() == p_ref_lora.data_ptr()
+    assert _compute_sft_weight_drift_l2([p_lora, p_spatial], refs) == pytest.approx(0.0)
+
+    # Drift both params AWAY from W_sft: p_lora (+1, -1), p_spatial (-0.5, -0.5).
+    # p_spatial moved DOWN (closer to 0), so L2-SP must pull it UP toward +5.0 (not 0).
+    with torch.no_grad():
+        p_lora.add_(torch.tensor([1.0, -1.0]))
+        p_spatial.add_(torch.tensor([[-0.5, -0.5]]))
+    drift_before = _compute_sft_weight_drift_l2([p_lora, p_spatial], refs)
+    assert drift_before == pytest.approx((1.0 + 1.0 + 0.25 + 0.25) ** 0.5, abs=1e-6)
+
+    opt = torch.optim.AdamW(
+        [
+            {"params": [p_lora], "lr": 1e-3, "weight_decay": 0.0},
+            {"params": [p_spatial], "lr": 2e-3, "weight_decay": 0.0},
+        ]
+    )
+    _apply_sft_l2_anchor_step(opt, refs, sft_anchor_l2_weight=100.0)
+    # p_lora: alpha=0.1 -> [10.9, 19.1]; p_spatial: alpha=0.2 -> [4.6, 4.6] (pulled UP toward 5.0!).
+    assert torch.allclose(p_lora.detach(), torch.tensor([10.9, 19.1]), atol=1e-6)
+    assert torch.allclose(p_spatial.detach(), torch.tensor([[4.6, 4.6]]), atol=1e-6)
+    assert _compute_sft_weight_drift_l2([p_lora, p_spatial], refs) < drift_before
+
+    # 3. Missing frozen ref in dual-adapter mode must fail loudly (no silent fallback).
+    broken = nn.Linear(2, 2)
+    with pytest.raises(RuntimeError, match="Failed to resolve frozen SFT anchor"):
+        _capture_sft_anchor_refs(broken, policy_adapter_name="pol", merged_reference_base=False)
+
+    # 4. Merged-reference mode captures independent step-0 clone.
+    merged_refs = _capture_sft_anchor_refs(
+        broken, policy_adapter_name="pol", merged_reference_base=True
+    )
+    assert merged_refs[id(broken.weight)].data_ptr() != broken.weight.data_ptr()
+
+    # 5. Terminal formatters render `w_drift=` when `sft_weight_drift_l2` is present.
+    dpo_line = _format_span_dpo_step_log(
+        step=5,
+        max_steps=50,
+        epoch=0,
+        step_seconds=100.0,
+        avg_step_seconds=100.0,
+        elapsed_seconds=500.0,
+        eta_seconds=4500.0,
+        payload={
+            "lr": 2e-6,
+            "reward_mean": 0.96,
+            "dpo_loss": 0.65,
+            "margin": 0.08,
+            "kl_div": 0.0007,
+            "rpo_nll": 0.35,
+            "grad_norm": 0.14,
+            "sft_weight_drift_l2": 0.0412,
+            "hunks": 42,
+            "on_policy_pairs": 0,
+            "minimal_gt_pairs": 64,
+            "skipped_zero_var_groups": 3,
+            "loop_stopped_rollouts": 0,
+        },
+    )
+    assert "w_drift=0.0412" in dpo_line
+    grpo_line = _format_grpo_step_log(
+        step=5,
+        max_steps=50,
+        epoch=0,
+        step_seconds=200.0,
+        avg_step_seconds=200.0,
+        elapsed_seconds=1000.0,
+        eta_seconds=9000.0,
+        payload={
+            "lr": 3e-6,
+            "reward_mean": 0.95,
+            "policy_loss": -0.001,
+            "kl_div": 0.0005,
+            "entropy": 0.12,
+            "clip_frac_high": 0.0,
+            "grad_norm": 0.09,
+            "sft_weight_drift_l2": 0.0385,
+            "skipped_zero_var_groups": 4,
+            "loop_stopped_rollouts": 0,
+        },
+    )
+    assert "w_drift=0.0385" in grpo_line
+
+
+def test_grpo_config_strict_validators_for_dpop_rpo_damping_and_l2sp() -> None:
+    """Strict config models must enforce bounds and validate both updated v2h-b64 configs."""
+
+    with pytest.raises(ValueError):
+        GrpoSpanDpoConfig(dpop_lambda=-0.5)
+    with pytest.raises(ValueError):
+        GrpoSpanDpoConfig(rpo_damping_gamma=0.0)
+    with pytest.raises(ValueError):
+        GrpoOptimizationConfig(sft_anchor_l2_weight=-1.0)
+
+    root = Path(__file__).resolve().parents[1]
+    dpo_cfg = load_grpo_training_config(
+        root / "configs/training/deployment/r34_dr_grpo_span_dpo_v2h_unseen_local.yaml"
+    )
+    assert dpo_cfg.run.run_id == "r34-dr-grpo-span-dpo-v2h-b64-unseen"
+    assert dpo_cfg.optimization.prompts_per_step == 64
+    assert dpo_cfg.optimization.max_steps == 50
+    assert dpo_cfg.optimization.weight_decay == 0.0
+    assert dpo_cfg.optimization.sft_anchor_l2_weight == pytest.approx(5000.0)
+    assert dpo_cfg.rollout.batch_prompts == 32
+    assert dpo_cfg.rollout.max_batch_encoder_tokens == 80000
+    assert dpo_cfg.span_dpo.dpop_lambda == pytest.approx(2.0)
+    assert dpo_cfg.span_dpo.rpo_damping_gamma == pytest.approx(0.1)
+    assert dpo_cfg.loss.kl_beta == pytest.approx(0.08)
+
+    grpo_cfg = load_grpo_training_config(
+        root / "configs/training/deployment/r34_dr_grpo_greedy_rlvr_v2h_unseen_local.yaml"
+    )
+    assert grpo_cfg.run.run_id == "r34-dr-grpo-greedy-rlvr-v2h-b64-unseen"
+    assert grpo_cfg.optimization.prompts_per_step == 64
+    assert grpo_cfg.optimization.max_steps == 50
+    assert grpo_cfg.optimization.weight_decay == 0.0
+    assert grpo_cfg.model.spatial_embeddings is not None
+    assert grpo_cfg.model.spatial_embeddings.weight_decay == 0.0
+    assert grpo_cfg.optimization.sft_anchor_l2_weight == pytest.approx(4000.0)
+    assert grpo_cfg.rollout.batch_prompts == 12
+    assert grpo_cfg.rollout.max_batch_encoder_tokens == 24000
+    assert grpo_cfg.init.train_spatial_encoder is True
+
+    # Verify max_window_size caps length bucketing to step boundaries (no cross-step length bias).
+    examples_w = [
+        GrpoPromptExample(
+            document_id=f"doc_{i}",
+            raw_source_text="x",
+            input_text="x",
+            reference_text="{}",
+            input_ids=tuple(range(length)),
+            attention_mask=(1,) * length,
+        )
+        for i, length in enumerate([10, 50, 20, 60, 15, 70, 25, 80])
+    ]
+    capped = _order_epoch_prompts_with_local_length_bucketing(
+        examples_w, batch_prompts=2, max_window_size=4
+    )
+    assert [len(ex.input_ids) for ex in capped[:4]] == [60, 50, 20, 10]
+    assert [len(ex.input_ids) for ex in capped[4:]] == [80, 70, 25, 15]
+
+
+

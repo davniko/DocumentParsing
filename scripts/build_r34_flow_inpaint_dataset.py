@@ -428,6 +428,13 @@ def _init_worker(pkl_path: str) -> None:
     _WORKER_STATE["task"] = get_training_task(R34_TASK_NAME)
     _WORKER_STATE["tokenizer"] = Tokenizer.from_file(payload["tokenizer_path"])
     _WORKER_STATE["max_target_tokens"] = int(payload.get("max_target_tokens", MAX_TARGET_TOKENS))
+    _WORKER_STATE["max_total_chars"] = int(payload.get("max_total_chars", 36000))
+    _WORKER_STATE["allow_quadrant_split"] = bool(payload.get("allow_quadrant_split", True))
+    _WORKER_STATE["require_grounded_countries"] = bool(
+        payload.get("require_grounded_countries", False)
+    )
+    _WORKER_STATE["max_donor_uses"] = payload.get("max_donor_uses")
+    _WORKER_STATE["max_single_record_donor_uses"] = payload.get("max_single_record_donor_uses")
 
 
 def _finalize_r34_record(
@@ -514,6 +521,11 @@ def _worker_realize_chunk(task_item: dict[str, Any]) -> list[dict[str, Any]]:
     r34_task = _WORKER_STATE["task"]
     tokenizer: Tokenizer = _WORKER_STATE["tokenizer"]
     max_target_tokens: int = int(_WORKER_STATE.get("max_target_tokens", MAX_TARGET_TOKENS))
+    max_total_chars: int = int(_WORKER_STATE.get("max_total_chars", 36000))
+    allow_quadrant_split: bool = bool(_WORKER_STATE.get("allow_quadrant_split", True))
+    require_grounded_countries: bool = bool(
+        _WORKER_STATE.get("require_grounded_countries", False)
+    )
 
     track: str = task_item["track"]
     subpool_key: str = task_item["subpool_key"]
@@ -538,10 +550,28 @@ def _worker_realize_chunk(task_item: dict[str, Any]) -> list[dict[str, Any]]:
         seed=seed + 17,
     )
     # Soft per-worker caps keep donor distribution maximally spread across templates & records.
+    cfg_max_donor_uses: int | None = _WORKER_STATE.get("max_donor_uses")
+    cfg_max_single_uses: int | None = _WORKER_STATE.get("max_single_record_donor_uses")
     if subpool_key == "general":
-        real_cfg = RealizationConfig(max_donor_uses=64, max_single_record_donor_uses=6)
+        real_cfg = RealizationConfig(
+            max_donor_uses=cfg_max_donor_uses if cfg_max_donor_uses is not None else 64,
+            max_single_record_donor_uses=(
+                cfg_max_single_uses if cfg_max_single_uses is not None else 6
+            ),
+            allow_quadrant_split=allow_quadrant_split,
+            require_grounded_countries=require_grounded_countries,
+        )
     else:
-        real_cfg = RealizationConfig(max_donor_uses=120, max_single_record_donor_uses=10)
+        real_cfg = RealizationConfig(
+            max_donor_uses=(
+                max(cfg_max_donor_uses * 2, 12) if cfg_max_donor_uses is not None else 120
+            ),
+            max_single_record_donor_uses=(
+                max(cfg_max_single_uses * 2, 4) if cfg_max_single_uses is not None else 10
+            ),
+            allow_quadrant_split=allow_quadrant_split,
+            require_grounded_countries=require_grounded_countries,
+        )
     donor_uses: dict[str, int] = {}
     used_records: set[str] = set()
     dist_uses: dict[str, int] = {}
@@ -584,6 +614,7 @@ def _worker_realize_chunk(task_item: dict[str, Any]) -> list[dict[str, Any]]:
                     used_record_ids=used_records,
                     distractor_uses=dist_uses,
                     max_distractor_uses=40,
+                    max_total_chars=max_total_chars,
                 )
                 if raw is None:
                     continue
@@ -629,6 +660,7 @@ def _worker_realize_chunk(task_item: dict[str, Any]) -> list[dict[str, Any]]:
                     used_record_ids=used_records,
                     distractor_uses=dist_uses,
                     max_distractor_uses=40,
+                    max_total_chars=max_total_chars,
                 )
                 if raw_a is None:
                     continue
@@ -670,6 +702,7 @@ def _worker_realize_chunk(task_item: dict[str, Any]) -> list[dict[str, Any]]:
                     used_record_ids=local_used,
                     distractor_uses=dist_uses,
                     max_distractor_uses=40,
+                    max_total_chars=max_total_chars,
                 )
                 if raw_b is None:
                     continue
@@ -872,11 +905,84 @@ def main() -> int:
         default=False,
         help="Route explicit lower sub-pool quotas for val-error packageCategory strata.",
     )
+    parser.add_argument(
+        "--profile",
+        choices=("sft_rare_floors", "rlvr_real_parity"),
+        default="sft_rare_floors",
+        help=(
+            "'sft_rare_floors' uses SFT rare-feature oversampling; 'rlvr_real_parity' enforces "
+            "unified_upper, <=12k chars, grounded countries, and real-matched container/DA/DG rates."
+        ),
+    )
+    parser.add_argument(
+        "--max-total-chars",
+        type=int,
+        default=None,
+        help="Maximum joinedRawText length per doc (default: 36000 SFT, 12000 rlvr_real_parity).",
+    )
+    parser.add_argument(
+        "--allow-quadrant-split",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Allow 3-donor quadrant_split (default: True SFT, False rlvr_real_parity).",
+    )
+    parser.add_argument(
+        "--require-grounded-countries",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Require verbatim or standard-alias OCR grounding for every target `.country` field.",
+    )
+    parser.add_argument(
+        "--max-da-rate",
+        type=float,
+        default=None,
+        help="Optional post-realization cap on deliveryAgent prevalence (e.g. 0.52 for real parity).",
+    )
+    parser.add_argument(
+        "--max-dg-rate",
+        type=float,
+        default=None,
+        help="Optional post-realization cap on dangerousGoods prevalence (e.g. 0.03 for real parity).",
+    )
+    parser.add_argument(
+        "--max-donor-uses",
+        type=int,
+        default=None,
+        help="Per-worker donor template reuse cap for general chunks (default: 64 SFT, 6 rlvr_real_parity).",
+    )
+    parser.add_argument(
+        "--max-single-record-donor-uses",
+        type=int,
+        default=None,
+        help="Per-worker single-record donor cap for general chunks (default: 6 SFT, 2 rlvr_real_parity).",
+    )
     args = parser.parse_args()
+    is_rlvr_parity = args.profile == "rlvr_real_parity"
+    if args.max_total_chars is None:
+        args.max_total_chars = 12000 if is_rlvr_parity else 36000
+    if args.allow_quadrant_split is None:
+        args.allow_quadrant_split = not is_rlvr_parity
+    if args.require_grounded_countries is None:
+        args.require_grounded_countries = is_rlvr_parity
+    if args.max_da_rate is None and is_rlvr_parity:
+        args.max_da_rate = 0.50
+    if args.max_dg_rate is None and is_rlvr_parity:
+        args.max_dg_rate = 0.03
+    if args.max_donor_uses is None and is_rlvr_parity:
+        args.max_donor_uses = 6
+    if args.max_single_record_donor_uses is None and is_rlvr_parity:
+        args.max_single_record_donor_uses = 2
+    if is_rlvr_parity:
+        args.include_val_err_pkg_quotas = True
 
     t_global = time.perf_counter()
     tok_path = _resolve_tokenizer_path()
-    print(f"[R34 Build] Using tokenizer: {tok_path} | workers={args.workers} | device={args.device}", flush=True)
+    print(
+        f"[R34 Build] profile={args.profile} | max_chars={args.max_total_chars} | "
+        f"quadrant_split={args.allow_quadrant_split} | grounded_countries={args.require_grounded_countries} | "
+        f"max_da={args.max_da_rate} | max_dg={args.max_dg_rate} | workers={args.workers} | device={args.device}",
+        flush=True,
+    )
 
     # 1. Backfill missing joinedRawTextSha256 on real-train.jsonl & validation.jsonl (fixes Spatial-2D loader!)
     backfill_info: dict[str, Any] = {}
@@ -1081,36 +1187,54 @@ def main() -> int:
             t3_fe_stats=t3_fe_stats,
         )
 
-    # --- Track 1: From-Scratch Multi-Page Flow (3,000 target -> oversample ~2.25x blueprints) ---
-    t1_plan: list[tuple[str, int, str | None]] = [
-        # (subpool_key, target_realized_docs, forced_container_bucket)
-        ("general", 1310, None),
-        ("general", 220, "0_ctr"),
-        ("general", 260, "5plus_ctr"),
-        ("upper:vesselImoNumber", 270, None),
-        ("upper:party:forwardingAgent", 310, None),
-        ("upper:route:transshipmentPort", 125, None),
-        ("upper:masterBillOfLadingNumber", 55, None),
-        ("lower:dangerousGoods", 110, None),
-        ("lower:dg_flashPoint", 45, None),
-        ("lower:dg_subsidiary", 25, None),
-        ("lower:thermal_reefer", 150, None),
-        ("lower:unsealed_container", 45, None),
-        ("lower:ctrType:OPEN_TOP", 40, None),
-        ("lower:unit:pound", 35, None),
-    ]
-    if args.include_val_err_pkg_quotas:
-        t1_plan.extend(
-            [
-                ("lower:pkg:PACKAGE_RACK", 45, None),
-                ("lower:pkg:PACKAGE_BAG", 75, None),
-                ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 65, None),
-                ("lower:pkg:PACKAGE_DRUM_STEEL", 65, None),
-            ]
-        )
+    # --- Track 1: From-Scratch Multi-Page Flow ---
+    if args.profile == "rlvr_real_parity":
+        # Real-validation container & feature parity (~10% 0-ctr, ~9% forwardingAgent,
+        # ~3.5% unsealed, ~1.5% OPEN_TOP, real-matched BAG/RACK/IBC/DRUM_STEEL) without SFT's
+        # 7x DG/IMO/DA oversampling.
+        t1_plan: list[tuple[str, int, str | None]] = [
+            ("general", 340, "1_ctr"),
+            ("general", 240, "2_4_ctr"),
+            ("general", 100, "0_ctr"),
+            ("general", 80, "5plus_ctr"),
+            ("upper:party:forwardingAgent", 90, None),
+            ("lower:unsealed_container", 35, None),
+            ("lower:ctrType:OPEN_TOP", 15, None),
+            ("lower:pkg:PACKAGE_BAG", 50, None),
+            ("lower:pkg:PACKAGE_RACK", 20, None),
+            ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 15, None),
+            ("lower:pkg:PACKAGE_DRUM_STEEL", 15, None),
+        ]
+    else:
+        t1_plan = [
+            # (subpool_key, target_realized_docs, forced_container_bucket)
+            ("general", 1310, None),
+            ("general", 220, "0_ctr"),
+            ("general", 260, "5plus_ctr"),
+            ("upper:vesselImoNumber", 270, None),
+            ("upper:party:forwardingAgent", 310, None),
+            ("upper:route:transshipmentPort", 125, None),
+            ("upper:masterBillOfLadingNumber", 55, None),
+            ("lower:dangerousGoods", 110, None),
+            ("lower:dg_flashPoint", 45, None),
+            ("lower:dg_subsidiary", 25, None),
+            ("lower:thermal_reefer", 150, None),
+            ("lower:unsealed_container", 45, None),
+            ("lower:ctrType:OPEN_TOP", 40, None),
+            ("lower:unit:pound", 35, None),
+        ]
+        if args.include_val_err_pkg_quotas:
+            t1_plan.extend(
+                [
+                    ("lower:pkg:PACKAGE_RACK", 45, None),
+                    ("lower:pkg:PACKAGE_BAG", 75, None),
+                    ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 65, None),
+                    ("lower:pkg:PACKAGE_DRUM_STEEL", 65, None),
+                ]
+            )
     t1_plan = [row for row in t1_plan if row[0] in active_subpool_keys]
-    # Scale plan proportionally if --track1-target != 3000
-    t1_scale = args.track1_target / sum(x[1] for x in t1_plan)
+    # Scale plan proportionally if --track1-target != sum(base)
+    t1_scale = args.track1_target / max(sum(x[1] for x in t1_plan), 1)
     t1_tasks: list[dict[str, Any]] = []
     for idx_q, (sp_key, base_q, f_cb) in enumerate(t1_plan):
         q_target = max(1, round(base_q * t1_scale)) if args.track1_target > 0 else 0
@@ -1174,31 +1298,43 @@ def main() -> int:
     rng_seed.shuffle(t2_seed_pool)
 
     # Compute exact per-bucket blueprint budget FIRST so zero blueprints ever wrap around!
-    t2_plan: list[tuple[str, int]] = [
-        ("general", 640),  # 1,280 docs
-        ("upper:vesselImoNumber", 130),  # 260 docs
-        ("upper:party:forwardingAgent", 155),  # 310 docs
-        ("upper:route:transshipmentPort", 75),  # 150 docs
-        ("upper:masterBillOfLadingNumber", 35),  # 70 docs
-        ("lower:dangerousGoods", 125),  # 250 docs
-        ("lower:dg_flashPoint", 45),  # 90 docs
-        ("lower:dg_subsidiary", 25),  # 50 docs
-        ("lower:thermal_reefer", 160),  # 320 docs
-        ("lower:unsealed_container", 45),  # 90 docs
-        ("lower:ctrType:OPEN_TOP", 35),  # 70 docs
-        ("lower:unit:pound", 30),  # 60 docs
-    ]
-    if args.include_val_err_pkg_quotas:
-        t2_plan.extend(
-            [
-                ("lower:pkg:PACKAGE_RACK", 25),
-                ("lower:pkg:PACKAGE_BAG", 40),
-                ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 35),
-                ("lower:pkg:PACKAGE_DRUM_STEEL", 35),
-            ]
-        )
+    if args.profile == "rlvr_real_parity":
+        t2_plan: list[tuple[str, int]] = [
+            ("general", 760),
+            ("upper:party:forwardingAgent", 90),
+            ("lower:unsealed_container", 35),
+            ("lower:ctrType:OPEN_TOP", 15),
+            ("lower:pkg:PACKAGE_BAG", 50),
+            ("lower:pkg:PACKAGE_RACK", 20),
+            ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 15),
+            ("lower:pkg:PACKAGE_DRUM_STEEL", 15),
+        ]
+    else:
+        t2_plan = [
+            ("general", 640),  # 1,280 docs
+            ("upper:vesselImoNumber", 130),  # 260 docs
+            ("upper:party:forwardingAgent", 155),  # 310 docs
+            ("upper:route:transshipmentPort", 75),  # 150 docs
+            ("upper:masterBillOfLadingNumber", 35),  # 70 docs
+            ("lower:dangerousGoods", 125),  # 250 docs
+            ("lower:dg_flashPoint", 45),  # 90 docs
+            ("lower:dg_subsidiary", 25),  # 50 docs
+            ("lower:thermal_reefer", 160),  # 320 docs
+            ("lower:unsealed_container", 45),  # 90 docs
+            ("lower:ctrType:OPEN_TOP", 35),  # 70 docs
+            ("lower:unit:pound", 30),  # 60 docs
+        ]
+        if args.include_val_err_pkg_quotas:
+            t2_plan.extend(
+                [
+                    ("lower:pkg:PACKAGE_RACK", 25),
+                    ("lower:pkg:PACKAGE_BAG", 40),
+                    ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 35),
+                    ("lower:pkg:PACKAGE_DRUM_STEEL", 35),
+                ]
+            )
     t2_plan = [row for row in t2_plan if row[0] in active_subpool_keys]
-    t2_scale = args.track2_pairs / sum(x[1] for x in t2_plan)
+    t2_scale = args.track2_pairs / max(sum(x[1] for x in t2_plan), 1)
     t2_buckets: list[tuple[int, str, int, int]] = []
     for idx_q, (sp_key, base_pairs) in enumerate(t2_plan):
         q_pairs = max(1, round(base_pairs * t2_scale)) if args.track2_pairs > 0 else 0
@@ -1342,39 +1478,55 @@ def main() -> int:
     )
 
     # --- Track 3: FlowEdit Structural Neighborhoods (1,000 docs = 1,000 x 1!) ---
-    t3_seed_pool: list[MacroLayoutBlueprint] = []
-    t3_seed_pool.extend(rare_real_train_bps)
-    t3_seed_pool.extend(rare_0ctr_bps)
-    t3_seed_pool.extend(rare_5ctr_bps)
-    t3_seed_pool.extend(rare_boutique_bps)
-    t3_seed_pool.extend(uncompiled_p0_bps)
-    rng_seed.shuffle(t3_seed_pool)
+    if args.profile == "rlvr_real_parity":
+        # Seed FlowEdit directly on ALL clean real-train layouts (real container/page/style prior!)
+        t3_seed_pool = [extract_macro_blueprint(r, label_source="gold_real") for r in safe_real]
+        t3_seed_pool.extend(uncompiled_p0_bps)
+        rng_seed.shuffle(t3_seed_pool)
+        t3_plan: list[tuple[str, int]] = [
+            ("general", 760),
+            ("upper:party:forwardingAgent", 90),
+            ("lower:unsealed_container", 35),
+            ("lower:ctrType:OPEN_TOP", 15),
+            ("lower:pkg:PACKAGE_BAG", 50),
+            ("lower:pkg:PACKAGE_RACK", 20),
+            ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 15),
+            ("lower:pkg:PACKAGE_DRUM_STEEL", 15),
+        ]
+    else:
+        t3_seed_pool = []
+        t3_seed_pool.extend(rare_real_train_bps)
+        t3_seed_pool.extend(rare_0ctr_bps)
+        t3_seed_pool.extend(rare_5ctr_bps)
+        t3_seed_pool.extend(rare_boutique_bps)
+        t3_seed_pool.extend(uncompiled_p0_bps)
+        rng_seed.shuffle(t3_seed_pool)
 
-    t3_plan: list[tuple[str, int]] = [
-        ("general", 350),
-        ("upper:vesselImoNumber", 125),
-        ("upper:party:forwardingAgent", 145),
-        ("upper:route:transshipmentPort", 65),
-        ("upper:masterBillOfLadingNumber", 25),
-        ("lower:dangerousGoods", 70),
-        ("lower:dg_flashPoint", 30),
-        ("lower:dg_subsidiary", 15),
-        ("lower:thermal_reefer", 95),
-        ("lower:unsealed_container", 30),
-        ("lower:ctrType:OPEN_TOP", 25),
-        ("lower:unit:pound", 25),
-    ]
-    if args.include_val_err_pkg_quotas:
-        t3_plan.extend(
-            [
-                ("lower:pkg:PACKAGE_RACK", 20),
-                ("lower:pkg:PACKAGE_BAG", 35),
-                ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 30),
-                ("lower:pkg:PACKAGE_DRUM_STEEL", 30),
-            ]
-        )
+        t3_plan = [
+            ("general", 350),
+            ("upper:vesselImoNumber", 125),
+            ("upper:party:forwardingAgent", 145),
+            ("upper:route:transshipmentPort", 65),
+            ("upper:masterBillOfLadingNumber", 25),
+            ("lower:dangerousGoods", 70),
+            ("lower:dg_flashPoint", 30),
+            ("lower:dg_subsidiary", 15),
+            ("lower:thermal_reefer", 95),
+            ("lower:unsealed_container", 30),
+            ("lower:ctrType:OPEN_TOP", 25),
+            ("lower:unit:pound", 25),
+        ]
+        if args.include_val_err_pkg_quotas:
+            t3_plan.extend(
+                [
+                    ("lower:pkg:PACKAGE_RACK", 20),
+                    ("lower:pkg:PACKAGE_BAG", 35),
+                    ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 30),
+                    ("lower:pkg:PACKAGE_DRUM_STEEL", 30),
+                ]
+            )
     t3_plan = [row for row in t3_plan if row[0] in active_subpool_keys]
-    t3_scale = args.track3_target / sum(x[1] for x in t3_plan)
+    t3_scale = args.track3_target / max(sum(x[1] for x in t3_plan), 1)
     t3_buckets: list[tuple[int, str, int, int]] = []
     for idx_q, (sp_key, base_q) in enumerate(t3_plan):
         q_target = max(1, round(base_q * t3_scale)) if args.track3_target > 0 else 0
@@ -1498,6 +1650,11 @@ def _run_realize_and_finalize(
                     "val_fps": val_fps,
                     "tokenizer_path": str(tok_path),
                     "max_target_tokens": int(args.max_target_tokens),
+                    "max_total_chars": int(args.max_total_chars),
+                    "allow_quadrant_split": bool(args.allow_quadrant_split),
+                    "require_grounded_countries": bool(args.require_grounded_countries),
+                    "max_donor_uses": args.max_donor_uses,
+                    "max_single_record_donor_uses": args.max_single_record_donor_uses,
                 },
                 fh,
                 protocol=pickle.HIGHEST_PROTOCOL,
@@ -1658,6 +1815,7 @@ def _run_realize_and_finalize(
             dp,
             raw_text=str(rec.get("joinedRawText") or ""),
             pages=rec.get("pages"),
+            require_grounded_countries=bool(args.require_grounded_countries),
         )
         if verdict.status == "AUTO_TRUST":
             trust_kept.append(rec)
@@ -1672,6 +1830,45 @@ def _run_realize_and_finalize(
             flush=True,
         )
     final_records = trust_kept
+
+    # Optional real-parity caps on dangerousGoods and deliveryAgent rates (prevents synthetic prior skew).
+    if args.max_dg_rate is not None and final_records:
+        dg_yes = [
+            r
+            for r in final_records
+            if any(g.get("dangerousGoods") for g in (_unwrap_target(r).get("goodsItemDetails") or []))
+        ]
+        dg_no = [
+            r
+            for r in final_records
+            if not any(g.get("dangerousGoods") for g in (_unwrap_target(r).get("goodsItemDetails") or []))
+        ]
+        max_dg = int((args.max_dg_rate / max(1.0 - args.max_dg_rate, 1e-6)) * len(dg_no))
+        if len(dg_yes) > max_dg:
+            rng_cap = random.Random(args.seed + 911)
+            rng_cap.shuffle(dg_yes)
+            kept_dg = dg_yes[: max(0, max_dg)]
+            print(
+                f"  [Parity Cap DG] Downsampled DG docs {len(dg_yes)} -> {len(kept_dg)} "
+                f"(rate={100.0 * len(kept_dg) / max(len(dg_no) + len(kept_dg), 1):.1f}%, cap={100.0 * args.max_dg_rate:.1f}%)",
+                flush=True,
+            )
+            final_records = dg_no + kept_dg
+
+    if args.max_da_rate is not None and final_records:
+        da_yes = [r for r in final_records if bool((_unwrap_target(r).get("parties") or {}).get("deliveryAgent"))]
+        da_no = [r for r in final_records if not bool((_unwrap_target(r).get("parties") or {}).get("deliveryAgent"))]
+        max_da = int((args.max_da_rate / max(1.0 - args.max_da_rate, 1e-6)) * len(da_no))
+        if len(da_yes) > max_da:
+            rng_cap = random.Random(args.seed + 912)
+            rng_cap.shuffle(da_yes)
+            kept_da = da_yes[: max(0, max_da)]
+            print(
+                f"  [Parity Cap DA] Downsampled DA docs {len(da_yes)} -> {len(kept_da)} "
+                f"(rate={100.0 * len(kept_da) / max(len(da_no) + len(kept_da), 1):.1f}%, cap={100.0 * args.max_da_rate:.1f}%)",
+                flush=True,
+            )
+            final_records = da_no + kept_da
 
     print(
         f"[Realize DONE] Produced {len(final_records)} strictly validated R34 docs in "

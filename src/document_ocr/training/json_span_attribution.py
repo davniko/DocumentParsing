@@ -81,6 +81,17 @@ class JsonSpanParseResult:
     structural_close_positions: tuple[int, ...]
     error_pos: int | None
     error_msg: str | None
+    container_close_positions: dict[str, int] = None  # type: ignore[assignment]
+    object_key_spans: dict[str, tuple[tuple[str, int, int], ...]] = None  # type: ignore[assignment]
+    array_item_spans: dict[str, tuple[tuple[int, int], ...]] = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        if self.container_close_positions is None:
+            object.__setattr__(self, "container_close_positions", {})
+        if self.object_key_spans is None:
+            object.__setattr__(self, "object_key_spans", {})
+        if self.array_item_spans is None:
+            object.__setattr__(self, "array_item_spans", {})
 
 
 class _SpanJsonScanner:
@@ -93,6 +104,9 @@ class _SpanJsonScanner:
         self._root_path = root_path
         self.leaf_spans: dict[str, JsonLeafSpan] = {}
         self.close_positions: list[int] = []
+        self.container_close_positions: dict[str, int] = {}
+        self.object_key_spans: dict[str, tuple[tuple[str, int, int], ...]] = {}
+        self.array_item_spans: dict[str, tuple[tuple[int, int], ...]] = {}
 
     def _skip_ws(self, idx: int) -> int:
         text = self._text
@@ -134,8 +148,11 @@ class _SpanJsonScanner:
         assert self._text[idx] == "{"
         idx = self._skip_ws(idx + 1)
         obj: dict[str, Any] = {}
+        key_spans: list[tuple[str, int, int]] = []
         if idx < self._len and self._text[idx] == "}":
             self.close_positions.append(idx)
+            self.container_close_positions[path] = idx
+            self.object_key_spans[path] = ()
             return obj, idx + 1
         while True:
             idx = self._skip_ws(idx)
@@ -148,6 +165,7 @@ class _SpanJsonScanner:
             key_end = idx
             if not isinstance(key, str):
                 raise json.JSONDecodeError("Object key must be a string", self._text, key_start)
+            key_spans.append((key, key_start, key_end))
             idx = self._skip_ws(idx)
             if idx >= self._len or self._text[idx] != ":":
                 raise json.JSONDecodeError("Expecting ':' delimiter", self._text, idx)
@@ -160,6 +178,8 @@ class _SpanJsonScanner:
                 raise json.JSONDecodeError("Expecting ',' delimiter", self._text, idx)
             if self._text[idx] == "}":
                 self.close_positions.append(idx)
+                self.container_close_positions[path] = idx
+                self.object_key_spans[path] = tuple(key_spans)
                 return obj, idx + 1
             if self._text[idx] != ",":
                 raise json.JSONDecodeError("Expecting ',' delimiter", self._text, idx)
@@ -169,20 +189,27 @@ class _SpanJsonScanner:
         assert self._text[idx] == "["
         idx = self._skip_ws(idx + 1)
         items: list[Any] = []
+        item_spans: list[tuple[int, int]] = []
         if idx < self._len and self._text[idx] == "]":
             self.close_positions.append(idx)
+            self.container_close_positions[path] = idx
+            self.array_item_spans[path] = ()
             return items, idx + 1
         item_idx = 0
         while True:
+            item_start = self._skip_ws(idx)
             child_path = f"{path}[{item_idx}]"
-            val, idx = self._parse_value(idx, child_path)
+            val, idx = self._parse_value(item_start, child_path)
             items.append(val)
+            item_spans.append((item_start, idx))
             item_idx += 1
             idx = self._skip_ws(idx)
             if idx >= self._len:
                 raise json.JSONDecodeError("Expecting ',' delimiter", self._text, idx)
             if self._text[idx] == "]":
                 self.close_positions.append(idx)
+                self.container_close_positions[path] = idx
+                self.array_item_spans[path] = tuple(item_spans)
                 return items, idx + 1
             if self._text[idx] != ",":
                 raise json.JSONDecodeError("Expecting ',' delimiter", self._text, idx)
@@ -213,6 +240,9 @@ class _SpanJsonScanner:
             structural_close_positions=tuple(self.close_positions),
             error_pos=None,
             error_msg=None,
+            container_close_positions=self.container_close_positions,
+            object_key_spans=self.object_key_spans,
+            array_item_spans=self.array_item_spans,
         )
 
 
@@ -384,6 +414,98 @@ def _token_bleeds_into_json_delimiter(
     return left_bleed or right_bleed
 
 
+def _normalize_char_spans(
+    char_span_scores: Sequence[tuple[int, int, float] | tuple[int, int, float, int]],
+) -> list[tuple[int, int, float, int]]:
+    """Normalize spans to `(start, end, score, group_id)` sorted by offset, dropping empties."""
+
+    normalized: list[tuple[int, int, float, int]] = []
+    for raw_idx, item in enumerate(char_span_scores):
+        s_start = int(item[0])
+        s_end = int(item[1])
+        if s_end <= s_start:
+            continue
+        score = float(item[2])
+        group_id = int(item[3]) if len(item) == 4 else raw_idx
+        normalized.append((s_start, s_end, score, group_id))
+    normalized.sort(key=lambda item: (item[0], item[1]))
+    return normalized
+
+
+def _count_group_tokens_from_offsets(
+    *,
+    generated_text: str,
+    ordered_spans: Sequence[tuple[int, int, float, int]],
+    offsets: Sequence[tuple[int, int]],
+    limit: int,
+    protect_json_delimiters: bool,
+) -> dict[int, int]:
+    """Count unique non-blocked completion tokens covered by each logical `group_id`."""
+
+    group_tok_counts: dict[int, int] = {}
+    num_spans = len(ordered_spans)
+    span_ptr = 0
+    for tok_idx in range(limit):
+        t_start, t_end = offsets[tok_idx]
+        if t_start == t_end:
+            continue
+        while span_ptr < num_spans and ordered_spans[span_ptr][1] <= t_start:
+            span_ptr += 1
+        seen_groups: set[int] = set()
+        probe = span_ptr
+        while probe < num_spans and ordered_spans[probe][0] < t_end:
+            s_start, s_end, _, grp_id = ordered_spans[probe]
+            overlaps = s_end > t_start and s_start < t_end
+            blocked = protect_json_delimiters and _token_bleeds_into_json_delimiter(
+                generated_text, t_start, t_end, s_start, s_end
+            )
+            if overlaps and not blocked and grp_id not in seen_groups:
+                seen_groups.add(grp_id)
+                group_tok_counts[grp_id] = group_tok_counts.get(grp_id, 0) + 1
+            probe += 1
+    return group_tok_counts
+
+
+def collect_char_span_group_token_indices(
+    *,
+    generated_text: str,
+    completion_token_count: int,
+    offsets: Sequence[tuple[int, int]],
+    char_span_scores: Sequence[tuple[int, int, float] | tuple[int, int, float, int]],
+    protect_json_delimiters: bool = False,
+) -> dict[int, list[int]]:
+    """Return ordered unique non-blocked completion token indices covered by each `group_id`."""
+
+    if completion_token_count <= 0 or not char_span_scores or not offsets:
+        return {}
+    ordered_spans = _normalize_char_spans(char_span_scores)
+    if not ordered_spans:
+        return {}
+    limit = min(len(offsets), completion_token_count)
+    num_spans = len(ordered_spans)
+    group_tokens: dict[int, list[int]] = {}
+    span_ptr = 0
+    for tok_idx in range(limit):
+        t_start, t_end = offsets[tok_idx]
+        if t_start == t_end:
+            continue
+        while span_ptr < num_spans and ordered_spans[span_ptr][1] <= t_start:
+            span_ptr += 1
+        seen_groups: set[int] = set()
+        probe = span_ptr
+        while probe < num_spans and ordered_spans[probe][0] < t_end:
+            s_start, s_end, _, grp_id = ordered_spans[probe]
+            overlaps = s_end > t_start and s_start < t_end
+            blocked = protect_json_delimiters and _token_bleeds_into_json_delimiter(
+                generated_text, t_start, t_end, s_start, s_end
+            )
+            if overlaps and not blocked and grp_id not in seen_groups:
+                seen_groups.add(grp_id)
+                group_tokens.setdefault(grp_id, []).append(tok_idx)
+            probe += 1
+    return group_tokens
+
+
 def project_char_span_scores_to_tokens(
     *,
     generated_text: str,
@@ -393,6 +515,7 @@ def project_char_span_scores_to_tokens(
     default_score: float = 0.0,
     length_normalization: str = "none",
     protect_json_delimiters: bool = False,
+    precomputed_offsets: Sequence[tuple[int, int]] | None = None,
 ) -> list[float]:
     """Map character-level span scores onto exact completion token positions.
 
@@ -411,59 +534,38 @@ def project_char_span_scores_to_tokens(
         raise ValueError(f"unsupported length_normalization: {length_normalization!r}")
     if completion_token_count <= 0:
         return []
-    encoding = tokenizer(
-        generated_text,
-        add_special_tokens=False,
-        padding=False,
-        truncation=False,
-        return_offsets_mapping=True,
-    )
-    offsets: Sequence[tuple[int, int]] = encoding["offset_mapping"]
+    if precomputed_offsets is not None:
+        offsets: Sequence[tuple[int, int]] = precomputed_offsets
+    else:
+        encoding = tokenizer(
+            generated_text,
+            add_special_tokens=False,
+            padding=False,
+            truncation=False,
+            return_offsets_mapping=True,
+        )
+        offsets = encoding["offset_mapping"]
     token_scores = [default_score] * completion_token_count
     if not char_span_scores or not offsets:
         return token_scores
 
-    # Normalize entries to (start, end, score, group_id) and drop empty ranges.
-    normalized_spans: list[tuple[int, int, float, int]] = []
-    for raw_idx, item in enumerate(char_span_scores):
-        s_start = int(item[0])
-        s_end = int(item[1])
-        if s_end <= s_start:
-            continue
-        score = float(item[2])
-        group_id = int(item[3]) if len(item) == 4 else raw_idx
-        normalized_spans.append((s_start, s_end, score, group_id))
-    if not normalized_spans:
+    ordered_spans = _normalize_char_spans(char_span_scores)
+    if not ordered_spans:
         return token_scores
 
-    # Sort spans by start offset for fast linear scan over sorted token offsets.
-    ordered_spans = sorted(normalized_spans, key=lambda item: (item[0], item[1]))
     num_spans = len(ordered_spans)
     limit = min(len(offsets), completion_token_count)
 
     # First pass (only when normalizing): count unique tokens covered by each logical group_id.
     span_scales: list[float] | None = None
     if length_normalization != "none":
-        group_tok_counts: dict[int, int] = {}
-        span_ptr = 0
-        for tok_idx in range(limit):
-            t_start, t_end = offsets[tok_idx]
-            if t_start == t_end:
-                continue
-            while span_ptr < num_spans and ordered_spans[span_ptr][1] <= t_start:
-                span_ptr += 1
-            seen_groups: set[int] = set()
-            probe = span_ptr
-            while probe < num_spans and ordered_spans[probe][0] < t_end:
-                s_start, s_end, _, grp_id = ordered_spans[probe]
-                overlaps = s_end > t_start and s_start < t_end
-                blocked = protect_json_delimiters and _token_bleeds_into_json_delimiter(
-                    generated_text, t_start, t_end, s_start, s_end
-                )
-                if overlaps and not blocked and grp_id not in seen_groups:
-                    seen_groups.add(grp_id)
-                    group_tok_counts[grp_id] = group_tok_counts.get(grp_id, 0) + 1
-                probe += 1
+        group_tok_counts = _count_group_tokens_from_offsets(
+            generated_text=generated_text,
+            ordered_spans=ordered_spans,
+            offsets=offsets,
+            limit=limit,
+            protect_json_delimiters=protect_json_delimiters,
+        )
         if length_normalization == "sqrt":
             span_scales = [
                 1.0 / math.sqrt(max(group_tok_counts.get(grp_id, 0), 1))
@@ -499,6 +601,141 @@ def project_char_span_scores_to_tokens(
             token_scores[tok_idx] = acc / hits
 
     return token_scores
+
+
+def build_offsets_from_token_ids(
+    token_ids: Sequence[int],
+    tokenizer: Any,
+) -> tuple[str, list[tuple[int, int]]]:
+    """Decode `(text, [(char_start, char_end), ...])` directly from exact generated `token_ids`.
+
+    Unlike re-tokenizing `tokenizer.decode(token_ids)`, this preserves exact 1-to-1 alignment
+    between token positions and character spans even when stochastic sampling emits non-canonical
+    BPE splits (e.g. separate `'\\\\'` and `'\"'` tokens instead of `'\\\\\"'`). Special tokens
+    (such as EOS) receive zero-width `(cursor, cursor)` spans, and multi-token UTF-8 byte-fallback
+    sequences share the exact decoded character span once complete.
+    """
+
+    total = len(token_ids)
+    if total == 0:
+        return "", []
+
+    raw_special = getattr(tokenizer, "all_special_ids", None)
+    special_ids: set[int] = set(raw_special) if raw_special is not None else set()
+    eos_id = getattr(tokenizer, "eos_token_id", None)
+    pad_id = getattr(tokenizer, "pad_token_id", None)
+    if eos_id is not None:
+        special_ids.add(int(eos_id))
+    if pad_id is not None:
+        special_ids.add(int(pad_id))
+
+    id_list = [int(tid) for tid in token_ids]
+    full_text = str(tokenizer.decode(id_list, skip_special_tokens=True))
+
+    # Fast O(N) cached single-token decode path (with UTF-8 byte-fallback buffering).
+    piece_cache: dict[int, str] = {}
+    pieces: list[str] = []
+    offsets: list[tuple[int, int]] = [(0, 0)] * total
+    cursor = 0
+    pending_idxs: list[int] = []
+    pending_ids: list[int] = []
+
+    def _flush_pending() -> None:
+        nonlocal cursor
+        if not pending_ids:
+            return
+        chunk = str(tokenizer.decode(pending_ids, skip_special_tokens=True))
+        start = cursor
+        end = cursor + len(chunk)
+        for pidx in pending_idxs:
+            offsets[pidx] = (start, end)
+        pieces.append(chunk)
+        cursor = end
+        pending_idxs.clear()
+        pending_ids.clear()
+
+    for idx, tid in enumerate(id_list):
+        if tid in special_ids:
+            _flush_pending()
+            offsets[idx] = (cursor, cursor)
+            continue
+        if pending_ids:
+            pending_idxs.append(idx)
+            pending_ids.append(tid)
+            chunk = str(tokenizer.decode(pending_ids, skip_special_tokens=True))
+            if "\ufffd" not in chunk:
+                _flush_pending()
+            continue
+        piece = piece_cache.get(tid)
+        if piece is None:
+            piece = str(tokenizer.decode([tid], skip_special_tokens=True))
+            piece_cache[tid] = piece
+        if "\ufffd" in piece:
+            pending_idxs.append(idx)
+            pending_ids.append(tid)
+            continue
+        start = cursor
+        end = cursor + len(piece)
+        offsets[idx] = (start, end)
+        pieces.append(piece)
+        cursor = end
+    _flush_pending()
+
+    if "".join(pieces) == full_text:
+        return full_text, offsets
+
+    # Exact prefix-diff path for tokenizers that apply cross-token decode cleanup
+    # (e.g. SentencePiece stripping a leading space only at sequence position 0).
+    offsets = [(0, 0)] * total
+    prev_text = ""
+    non_spec_prefix: list[int] = []
+    for idx, tid in enumerate(id_list):
+        if tid in special_ids:
+            offsets[idx] = (len(prev_text), len(prev_text))
+            continue
+        non_spec_prefix.append(tid)
+        cur_text = str(tokenizer.decode(non_spec_prefix, skip_special_tokens=True))
+        if cur_text.endswith("\ufffd"):
+            offsets[idx] = (len(prev_text), len(prev_text))
+            continue
+        lcp = 0
+        lim = min(len(prev_text), len(cur_text))
+        while lcp < lim and prev_text[lcp] == cur_text[lcp]:
+            lcp += 1
+        end = len(cur_text)
+        offsets[idx] = (lcp, end)
+        back = idx - 1
+        while back >= 0 and id_list[back] not in special_ids and offsets[back] == (lcp, lcp):
+            offsets[back] = (lcp, end)
+            back -= 1
+        prev_text = cur_text
+    return prev_text, offsets
+
+
+def find_token_index_for_char(
+    offsets: Sequence[tuple[int, int]],
+    char_pos: int,
+    *,
+    limit: int | None = None,
+) -> int | None:
+    """Return the first non-empty token covering `char_pos` (or immediately following it)."""
+
+    upper = len(offsets) if limit is None else min(len(offsets), limit)
+    if upper <= 0:
+        return None
+    for idx in range(upper):
+        t_start, t_end = offsets[idx]
+        if t_end > t_start and t_start <= char_pos < t_end:
+            return idx
+    for idx in range(upper):
+        t_start, t_end = offsets[idx]
+        if t_end > t_start and t_start >= char_pos:
+            return idx
+    for idx in range(upper - 1, -1, -1):
+        t_start, t_end = offsets[idx]
+        if t_end > t_start:
+            return idx
+    return None
 
 
 def leaf_value_lookup(

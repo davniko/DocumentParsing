@@ -818,6 +818,7 @@ async def _prepare_locked(
                     container_count=compiled.container_count,
                     equipment_domain=compiled.equipment_domain,
                     equipment_slots=compiled.equipment_slots,
+                    size_weights=(config.get("sampling") or {}).get("equipment_size_weights"),
                 )
                 previous_identities = (
                     [entry["recordId"] for entry in declarations(request["dangerousGoods"])]

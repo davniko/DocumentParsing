@@ -52,6 +52,11 @@ def test_product_requirement_preserves_soft_count_details_and_context_boundary(c
     assert "retaining analogous attached specifications and per-unit packing" in requirement
     assert "approximately" in requirement
     assert "classifier" not in requirement
+    assert "tariff-schedule clauses" in requirement
+    if count <= 4:
+        assert "1 to 5 words" in requirement
+    else:
+        assert "1 to 5 words" not in requirement
 
 
 @pytest.mark.parametrize("count", [0, -1, 1.5, True, "10"])

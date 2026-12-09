@@ -99,8 +99,12 @@ from document_ocr.synthesis.direct_layout.zone_mix import (
     has_amputated_party_details,
     has_duplicate_cargo_header,
     has_exporter_country_conflict,
+    has_lower_route_leak,
     has_rider_bl_conflict,
     has_severe_box_collision,
+    has_unanchored_optional_party,
+    has_ungrounded_target_countries,
+    has_unowned_right_column_address_leak,
 )
 from document_ocr.synthesis.paddle_reflow import rectangle_order
 from document_ocr.synthesis.r34_fields import (
@@ -139,10 +143,25 @@ class RealizationConfig:
     avoid_logo_stamp_overlap: bool = True
     align_cargo_columns: bool = True
     enable_unified_upper_topology: bool = True
+    allow_quadrant_split: bool = True
+    prefer_unified_only_prob: float | None = None
+    reject_lower_route_leak: bool = True
+    require_optional_party_header_anchor: bool = True
+    reject_right_column_address_leak: bool = True
+    require_grounded_countries: bool = False
     enforce_carrier_tier_alignment: bool = True
     balance_carriers: bool = True
     max_donor_uses: int | None = None
     max_single_record_donor_uses: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.prefer_unified_only_prob is not None and not (
+            0.0 <= self.prefer_unified_only_prob <= 1.0
+        ):
+            raise ValueError(
+                "prefer_unified_only_prob must be in [0.0, 1.0], "
+                f"got {self.prefer_unified_only_prob!r}"
+            )
 
 
 def _merge_canonical_target(
@@ -868,6 +887,7 @@ def _pick_compatible_unified_pair(
     required_donor_c_page_bucket: PageBucket | None = None,
     enforce_carrier_tier_alignment: bool = True,
     balance_carriers: bool = True,
+    prefer_unified_only_prob: float = 0.65,
 ) -> tuple[DonorTemplateEntry, DonorTemplateEntry] | None:
     """Sample a coherent `(Full-Upper A, Lower C)` pair, balancing unified-only donors."""
     cond = blueprint.condition
@@ -913,11 +933,18 @@ def _pick_compatible_unified_pair(
     if enforce_carrier_tier_alignment and cond.carrier_tier == "forwarder_hbl":
         a_cands = _filter_by_carrier_tier(a_cands, "forwarder_hbl")
 
-    # Prefer donors that cannot serve as Donor A in quadrant_split: both non-quadrant
-    # wide-banner/boutique layouts AND quadrant layouts whose deliveryAgent, forwardingAgent,
-    # vesselImoNumber, or voyageNumber sits in upper_right (kept intact under unified_upper).
-    unified_only = [d for d in a_cands if not d.quad_a_eligible]
-    chosen_pool = unified_only if unified_only and rng.random() < 0.65 else a_cands
+    # Prefer donors that cannot serve as Donor A in quadrant_split only when quadrant_split is
+    # active (or explicitly requested); when unified_upper handles 100% of docs, sample uniformly
+    # across all eligible upper donors so quadrant-eligible templates are never starved.
+    if prefer_unified_only_prob > 0.0:
+        unified_only = [d for d in a_cands if not d.quad_a_eligible]
+        chosen_pool = (
+            unified_only
+            if unified_only and rng.random() < prefer_unified_only_prob
+            else a_cands
+        )
+    else:
+        chosen_pool = a_cands
     donor_a = _choose_balanced_donor(
         chosen_pool,
         rng,
@@ -1082,6 +1109,10 @@ def _finalize_realized_pages(
     pod_c = str((route_c.get("portOfDischarge") or {}).get("name") or "")
     del_a = str((route_a.get("placeOfDelivery") or {}).get("name") or "")
     del_c = str((route_c.get("placeOfDelivery") or {}).get("name") or "")
+    por_a = str((route_a.get("placeOfReceipt") or {}).get("name") or "")
+    por_c = str((route_c.get("placeOfReceipt") or {}).get("name") or "")
+    fd_a = str((route_a.get("finalDestination") or {}).get("name") or "")
+    fd_c = str((route_c.get("finalDestination") or {}).get("name") or "")
     poi_c_obj = target_c.get("placeOfIssue")
     poi_c = (
         str(poi_c_obj.get("name") or "") if isinstance(poi_c_obj, dict) else str(poi_c_obj or "")
@@ -1114,9 +1145,21 @@ def _finalize_realized_pages(
         host_pod=pod_a or None,
         donor_place_of_delivery=del_c or None,
         host_place_of_delivery=del_a or None,
+        donor_place_of_receipt=por_c or None,
+        host_place_of_receipt=por_a or None,
+        donor_final_destination=fd_c or None,
+        host_final_destination=fd_a or None,
         lower_place_of_issue=poi_c or None,
         protected_literals=protected_lits,
     )
+    if cfg.reject_lower_route_leak and has_lower_route_leak(
+        lower_and_rider_pages[0].regions,
+        page_h=page_h,
+        donor_route=route_c,
+        host_route=route_a,
+        lower_place_of_issue=poi_c or None,
+    ):
+        return None
     # Fail closed if Host A omits billOfLadingNumber or vesselName while Donor C's literal remains
     # unrewritable on lower/rider pages (prevents hallucinated B/L or vessel against empty GT).
     donor_bl_s = donor_bl.strip()
@@ -1159,7 +1202,7 @@ def _finalize_realized_pages(
     if _has_ungrounded_place_of_issue_country(lower_and_rider_pages, merged_target):
         return None
 
-    # Fail-closed realized upper-OCR guards for R34 `numberOfOriginals` & unrewritable exporter country.
+    # Fail-closed realized upper-OCR guards for R34 `numberOfOriginals` & unrewritable country.
     upper_blob = " ".join(r.text for r in p0_upper)
     merged_orig = merged_target.get("numberOfOriginals")
     if _WAYBILL_BANNER_RE.search(upper_blob) and merged_orig not in (None, 0):
@@ -1236,6 +1279,10 @@ def _finalize_realized_pages(
     raw_text = serialize(pages_tuple, geometry="none")
     if verify_target_grounding(raw_text, merged_target):
         return None
+    if cfg.require_grounded_countries and has_ungrounded_target_countries(
+        raw_text, merged_target
+    ):
+        return None
 
     if blueprint.label_source == "generated_dit_flow":
         gen_tag = "macro_layout_dit_flow"
@@ -1282,6 +1329,11 @@ def _realize_unified_upper_attempt(
     required_donor_c_page_bucket: PageBucket | None = None,
 ) -> dict[str, Any] | None:
     """2-donor `(Full Upper A, Lower C)` realization for wide/left-B/L non-quadrant topologies."""
+    eff_prefer_unified = (
+        cfg.prefer_unified_only_prob
+        if cfg.prefer_unified_only_prob is not None
+        else (0.65 if cfg.allow_quadrant_split else 0.0)
+    )
     picked = _pick_compatible_unified_pair(
         blueprint,
         pool,
@@ -1292,6 +1344,7 @@ def _realize_unified_upper_attempt(
         required_donor_c_page_bucket=required_donor_c_page_bucket,
         enforce_carrier_tier_alignment=cfg.enforce_carrier_tier_alignment,
         balance_carriers=cfg.balance_carriers,
+        prefer_unified_only_prob=eff_prefer_unified,
     )
     if picked is None:
         return None
@@ -1354,6 +1407,17 @@ def _realize_unified_upper_attempt(
         return None
     if has_amputated_party_details(kept_c_lines, full_c_text, target_c.get("parties"), roles_c):
         return None
+    if cfg.require_optional_party_header_anchor:
+        lower_c_all = [*lower_c_raw, *(r for p in pages_c[1:] for r in p.regions)]
+        for role in ("deliveryAgent", "forwardingAgent"):
+            if role in roles_a and has_unanchored_optional_party(
+                upper_a_raw, opt_owners.get(role), role=role
+            ):
+                return None
+            if role in roles_c and has_unanchored_optional_party(
+                lower_c_all, opt_owners.get(role), role=role
+            ):
+                return None
     blob_a = " ".join(r.text for r in upper_a_raw)
     blob_c = (
         " ".join(r.text for r in lower_c_raw)
@@ -1615,6 +1679,27 @@ def _realize_quadrant_split_attempt(
         return None
     if has_amputated_party_details(kept_c_lines, full_c_text, target_c.get("parties"), roles_c):
         return None
+    if cfg.reject_right_column_address_leak and has_unowned_right_column_address_leak(
+        right_b_raw, opt_owners
+    ):
+        return None
+    if cfg.require_optional_party_header_anchor:
+        upper_left_all = left_a_raw + route_a_raw
+        upper_right_all = banner_b_raw + right_b_raw
+        lower_c_all = [*lower_c_raw, *(r for p in pages_c[1:] for r in p.regions)]
+        for role in ("deliveryAgent", "forwardingAgent"):
+            if role in roles_a and has_unanchored_optional_party(
+                upper_left_all, opt_owners.get(role), role=role
+            ):
+                return None
+            if role in roles_b and has_unanchored_optional_party(
+                upper_right_all, opt_owners.get(role), role=role
+            ):
+                return None
+            if role in roles_c and has_unanchored_optional_party(
+                lower_c_all, opt_owners.get(role), role=role
+            ):
+                return None
     blob_a = " ".join(r.text for r in left_a_raw + route_a_raw)
     blob_b = " ".join(r.text for r in banner_b_raw + right_b_raw)
     blob_c = (
@@ -1893,12 +1978,19 @@ def realize_macro_blueprint(
     """Realize a `MacroLayoutBlueprint` into a Gate-0 & Gate-B verified synthetic OCR record."""
     cfg = config or RealizationConfig()
     doc_id = sample_id or f"macro_{blueprint.blueprint_id}"
-    use_unified = cfg.enable_unified_upper_topology and blueprint.upper_topology == "unified_upper"
+    use_unified = cfg.enable_unified_upper_topology and (
+        not cfg.allow_quadrant_split or blueprint.upper_topology == "unified_upper"
+    )
+    eff_bp = (
+        blueprint.model_copy(update={"upper_topology": "unified_upper"})
+        if use_unified and blueprint.upper_topology != "unified_upper"
+        else blueprint
+    )
 
     for _attempt in range(cfg.max_attempts_per_blueprint):
         if use_unified:
             rec = _realize_unified_upper_attempt(
-                blueprint,
+                eff_bp,
                 pool,
                 rng=rng,
                 doc_id=doc_id,
@@ -1911,7 +2003,7 @@ def realize_macro_blueprint(
             )
         else:
             rec = _realize_quadrant_split_attempt(
-                blueprint,
+                eff_bp,
                 pool,
                 rng=rng,
                 doc_id=doc_id,

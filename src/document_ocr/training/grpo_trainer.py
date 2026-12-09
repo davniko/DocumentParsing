@@ -34,12 +34,16 @@ from document_ocr.training.data import NormalizedRecord, inspect_dataset
 from document_ocr.training.grpo_config import (
     GrpoRolloutConfig,
     GrpoSamplingConfig,
+    GrpoSpanDpoConfig,
     GrpoTrainingConfig,
     parse_grpo_training_config,
 )
 from document_ocr.training.grpo_rewards import (
     GroupAdvantageResult,
+    RolloutSignalScores,
+    TokenDiffDpoWeights,
     compute_group_advantages,
+    compute_token_diff_dpo_weights,
     score_rollout,
 )
 from document_ocr.training.metrics import structured_metrics
@@ -103,6 +107,21 @@ def _format_grpo_step_log(
         if key in sig
     ]
     sig_suffix = (" | " + " ".join(sig_parts)) if sig_parts else ""
+    luffy_leaves = int(payload.get("luffy_guided_leaves", 0))
+    luffy_suffix = (
+        f" | luffy={luffy_leaves}L/{int(payload.get('luffy_active_tokens', 0))}T"
+        f"(p={float(payload.get('luffy_mean_prob', 0.0)):.2f})"
+        if luffy_leaves > 0
+        else ""
+    )
+    gnorm_suffix = (
+        f" gnorm={float(payload['grad_norm']):.3f}" if "grad_norm" in payload else ""
+    )
+    drift_suffix = (
+        f" w_drift={float(payload['sft_weight_drift_l2']):.4f}"
+        if "sft_weight_drift_l2" in payload
+        else ""
+    )
     return (
         f"[grpo step {step:3d}/{max_steps} ({pct:5.1f}%) | ep {epoch} | "
         f"{step_seconds:4.1f}s (avg {avg_step_seconds:4.1f}s) | "
@@ -113,7 +132,62 @@ def _format_grpo_step_log(
         f"loss={float(payload['policy_loss']):+.5f} "
         f"kl={float(payload['kl_div']):.5f} "
         f"H={float(payload['entropy']):.4f} "
-        f"clip={float(payload['clip_frac_high']):.3f} "
+        f"clip={float(payload['clip_frac_high']):.3f}"
+        f"{gnorm_suffix}"
+        f"{drift_suffix} "
+        f"skip={int(payload['skipped_zero_var_groups'])} "
+        f"loop={int(payload['loop_stopped_rollouts'])}"
+        f"{sig_suffix}"
+        f"{luffy_suffix}"
+    )
+
+
+def _format_span_dpo_step_log(
+    *,
+    step: int,
+    max_steps: int,
+    epoch: int,
+    step_seconds: float,
+    avg_step_seconds: float,
+    elapsed_seconds: float,
+    eta_seconds: float,
+    payload: Mapping[str, Any],
+) -> str:
+    pct = 100.0 * step / max(max_steps, 1)
+    signals = payload.get("signals")
+    sig = signals if isinstance(signals, Mapping) else {}
+    sig_parts = [
+        f"{label}={float(sig[key]):.3f}"
+        for key, label in (
+            ("json_valid", "json"),
+            ("schema_valid", "schm"),
+            ("field_f1", "f1"),
+            ("cargo_relation_f1", "rel"),
+            ("category_f1", "cat"),
+        )
+        if key in sig
+    ]
+    sig_suffix = (" | " + " ".join(sig_parts)) if sig_parts else ""
+    drift_suffix = (
+        f" w_drift={float(payload['sft_weight_drift_l2']):.4f}"
+        if "sft_weight_drift_l2" in payload
+        else ""
+    )
+    return (
+        f"[dpo  step {step:3d}/{max_steps} ({pct:5.1f}%) | ep {epoch} | "
+        f"{step_seconds:4.1f}s (avg {avg_step_seconds:4.1f}s) | "
+        f"elap {_format_duration_compact(elapsed_seconds)} | "
+        f"ETA {_format_duration_compact(eta_seconds)}] "
+        f"lr={float(payload['lr']):.2e} "
+        f"Rg={float(payload['reward_mean']):.4f} "
+        f"dpo={float(payload['dpo_loss']):.4f} "
+        f"marg={float(payload['margin']):+.3f} "
+        f"kl={float(payload['kl_div']):.5f} "
+        f"rpo={float(payload['rpo_nll']):.3f} "
+        f"gnorm={float(payload['grad_norm']):.3f}"
+        f"{drift_suffix} "
+        f"hunks={int(payload['hunks'])} "
+        f"src={int(payload['on_policy_pairs'])}onp/{int(payload['minimal_gt_pairs'])}gt "
         f"skip={int(payload['skipped_zero_var_groups'])} "
         f"loop={int(payload['loop_stopped_rollouts'])}"
         f"{sig_suffix}"
@@ -141,6 +215,32 @@ def _format_grpo_eval_log(
     )
 
 
+def _is_better_grpo_eval_checkpoint(
+    metrics: Mapping[str, float],
+    *,
+    metric_name: str,
+    best_metric: float,
+    best_json_valid: float | None,
+) -> bool:
+    """Return True iff `metrics` beats `best_metric` without regressing JSON validity.
+
+    Prevents invalid-JSON regressions on 0-container documents from inflating micro-F1
+    (by dropping false-positive relations/categories) and hijacking `*NEW BEST*` selection.
+    """
+
+    score_val = float(metrics[metric_name])
+    if not math.isfinite(score_val):
+        return False
+    cur_json = metrics.get("json_valid")
+    if (
+        best_json_valid is not None
+        and cur_json is not None
+        and float(cur_json) < best_json_valid - 1e-9
+    ):
+        return False
+    return score_val >= best_metric
+
+
 def _emit_terminal_log(message: str, *, enabled: bool) -> None:
     if not enabled:
         return
@@ -162,6 +262,7 @@ class GrpoPromptExample:
     spatial_pages: tuple[int, ...] | None = None
     spatial_roles: tuple[int, ...] | None = None
     sampling_weight: float = 1.0
+    reference_token_ids: tuple[int, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,6 +284,57 @@ class LoraBaseWeightSnapshot:
     module: Any
     adapter_name: str
     base_weight: Any
+
+
+@dataclass(frozen=True, slots=True)
+class SpanDpoSelectedPair:
+    """One selected `(win, lose)` preference pair for Online Minimal-Edit Token-Diff Span-DPO."""
+
+    example: GrpoPromptExample
+    win_ids: list[int]
+    lose_ids: list[int]
+    weights: TokenDiffDpoWeights
+    pair_source: str
+    rpo_nll_weight: float
+    greedy_reward: float
+    win_reward: float
+    greedy_signals: RolloutSignalScores
+    encoder_outputs: Any
+    encoder_attention_mask: Any
+
+
+@dataclass(frozen=True, slots=True)
+class _PreparedSpanDpoItem:
+    """CPU-staged tensors for one Span-DPO pair so GPU VRAM stays O(1) across large batches."""
+
+    cached_encoder_hidden: Any | None
+    encoder_attention_mask: Any
+    win_labels: Any
+    lose_labels: Any
+    win_weights: Any
+    win_rpo_weights: Any
+    lose_weights: Any
+    ref_win_lp: Any
+    ref_lose_lp: Any
+    ref_lose_hidden: Any | None
+    pair: SpanDpoSelectedPair
+
+
+@dataclass(frozen=True, slots=True)
+class _PreparedGrpoGroupItem:
+    """CPU-staged tensors for one GRPO prompt group so GPU VRAM stays O(1) across large batches."""
+
+    example: GrpoPromptExample
+    cached_encoder_hidden: Any | None
+    encoder_attention_mask: Any
+    labels: Any
+    advs: Any
+    old_lp: Any
+    ref_lp: Any | None
+    ref_hidden: Any | None
+    group_adv: GroupAdvantageResult
+    off_labels: Any | None
+    off_weights: Any | None
 
 
 def build_grpo_prompt_pool(
@@ -227,17 +379,36 @@ def build_grpo_prompt_pool(
         if apply_difficulty_filter and weight <= 0.0:
             continue
 
-        if apply_difficulty_filter and sampling.exclude_targets_exceeding_rollout_budget:
-            # Exclude training targets that cannot even close valid JSON inside max_new_tokens;
-            # otherwise every truthful rollout is truncated and only incomplete JSONs earn reward.
+        need_ref_ids = (
+            (apply_difficulty_filter and sampling.exclude_targets_exceeding_rollout_budget)
+            or (apply_difficulty_filter and config.off_policy_guidance.enabled)
+            or (
+                apply_difficulty_filter
+                and config.span_dpo.enabled
+                and config.span_dpo.pair_source in ("minimal_gt", "hybrid")
+            )
+        )
+        ref_token_ids: tuple[int, ...] | None = None
+        if need_ref_ids:
             target_ids = tokenizer(
                 rec.target_text,
                 add_special_tokens=False,
                 padding=False,
                 truncation=False,
             )["input_ids"]
-            if len(target_ids) + 1 > config.rollout.max_new_tokens:
+            if (
+                apply_difficulty_filter
+                and sampling.exclude_targets_exceeding_rollout_budget
+                and len(target_ids) + 1 > config.rollout.max_new_tokens
+            ):
+                # Exclude targets that cannot close valid JSON within max_new_tokens;
+                # otherwise truthful rollouts truncate and only incomplete JSONs earn reward.
                 continue
+            eos_id = getattr(tokenizer, "eos_token_id", None)
+            if eos_id is not None:
+                ref_token_ids = tuple([int(t) for t in target_ids] + [int(eos_id)])
+            else:
+                ref_token_ids = tuple(int(t) for t in target_ids)
 
         raw_source_text = rec.input_text
         if raw_source_text.startswith(prefix) and (
@@ -273,6 +444,7 @@ def build_grpo_prompt_pool(
                     spatial_pages=tuple(aligned.spatial_pages),
                     spatial_roles=tuple(aligned.spatial_roles),
                     sampling_weight=weight,
+                    reference_token_ids=ref_token_ids,
                 )
             )
         else:
@@ -299,6 +471,7 @@ def build_grpo_prompt_pool(
                     input_ids=tuple(ids),
                     attention_mask=tuple(encoded["attention_mask"]),
                     sampling_weight=weight,
+                    reference_token_ids=ref_token_ids,
                 )
             )
 
@@ -908,12 +1081,19 @@ def _order_epoch_prompts_with_local_length_bucketing(
     ordered_prompts: Sequence[GrpoPromptExample],
     *,
     batch_prompts: int,
+    max_window_size: int | None = None,
 ) -> list[GrpoPromptExample]:
-    """Length-sort within local windows to reduce rollout padding without hurting mixing."""
+    """Length-sort within local windows to reduce rollout padding without hurting mixing.
+
+    When `max_window_size` is provided (e.g. `prompts_per_step`), caps the sorting window so
+    rollout batches inside a step share tight lengths without inducing cross-step length bias.
+    """
 
     if batch_prompts <= 1 or len(ordered_prompts) <= 1:
         return list(ordered_prompts)
     window_size = max(batch_prompts * 4, batch_prompts)
+    if max_window_size is not None:
+        window_size = max(batch_prompts, min(window_size, max_window_size))
     bucketed: list[GrpoPromptExample] = []
     for start in range(0, len(ordered_prompts), window_size):
         window = list(ordered_prompts[start : start + window_size])
@@ -972,6 +1152,45 @@ def _strip_decoder_prefix_and_trim_eos(
     return cleaned
 
 
+class RowSelectiveGreedyLogitsProcessor:
+    """Force exact greedy argmax on selected batch rows during a fused batched `generate()` pass.
+
+    Runs after any constrained-decoding `LogitsProcessor` (so argmax is taken strictly over
+    grammar-valid tokens) and before HuggingFace sampling warpers (`temperature`, `top_p`,
+    `top_k`). Keeping only the single `argmax` token finite and masking all other vocab
+    entries to `-inf` makes `softmax` strictly one-hot so `torch.multinomial` deterministically
+    selects the exact greedy token on anchored rows while leaving sibling rows stochastic.
+    """
+
+    def __init__(self, greedy_row_indices: Sequence[int]) -> None:
+        rows = tuple(int(r) for r in greedy_row_indices)
+        if not rows:
+            raise ValueError("greedy_row_indices must be non-empty")
+        if any(r < 0 for r in rows):
+            raise ValueError(f"greedy_row_indices must be non-negative, got {rows}")
+        self.greedy_row_indices: tuple[int, ...] = rows
+        self._row_idx_cache: Any = None
+
+    def __call__(self, input_ids: Any, scores: Any) -> Any:
+        del input_ids
+        import torch
+
+        if self._row_idx_cache is None or self._row_idx_cache.device != scores.device:
+            self._row_idx_cache = torch.tensor(
+                self.greedy_row_indices, dtype=torch.long, device=scores.device
+            )
+        row_idx = self._row_idx_cache
+        greedy_scores = scores.index_select(0, row_idx)
+        best_tokens = greedy_scores.argmax(dim=-1, keepdim=True)
+        best_vals = greedy_scores.gather(dim=-1, index=best_tokens)
+        finite_mask = torch.isfinite(best_vals)
+        masked = torch.full_like(greedy_scores, float("-inf"))
+        masked.scatter_(dim=-1, index=best_tokens, src=best_vals)
+        updated = torch.where(finite_mask, masked, greedy_scores)
+        scores.index_copy_(0, row_idx, updated)
+        return scores
+
+
 def generate_batched_group_rollouts_encoder_once(
     *,
     model: Any,
@@ -979,8 +1198,18 @@ def generate_batched_group_rollouts_encoder_once(
     examples: Sequence[GrpoPromptExample],
     rollout_cfg: GrpoRolloutConfig,
     device: Any,
+    constrained_factory: Any | None = None,
+    greedy_only: bool = False,
 ) -> list[GeneratedGroupRollouts]:
-    """Encode `B_p` prompts ONCE, tile x `G`, and sample `B_p * G` completions in one call."""
+    """Encode `B_p` prompts ONCE and generate greedy + sampled rollouts in ONE decoder pass.
+
+    When `greedy_only=True` (or `include_greedy_rollout=True` with `group_size=1`), generates
+    1 deterministic greedy rollout per prompt (`do_sample=False`).
+    When `rollout_cfg.include_greedy_rollout=True` with `group_size > 1`, fuses the greedy
+    anchor (slot `0` of every prompt) and the `group_size - 1` stochastic rollouts into a
+    single `B_p * G` `model.generate()` pass via `RowSelectiveGreedyLogitsProcessor`,
+    eliminating the sequential second decode pass (~1.85x faster on memory-bound decoders).
+    """
 
     if not examples:
         return []
@@ -995,71 +1224,122 @@ def generate_batched_group_rollouts_encoder_once(
     eos_id = int(tokenizer.eos_token_id)
     group_size = rollout_cfg.group_size
     num_prompts = len(examples)
-    total_seqs = num_prompts * group_size
+    include_greedy = greedy_only or rollout_cfg.include_greedy_rollout
+    run_greedy_only = greedy_only or (include_greedy and group_size == 1)
+    seqs_per_prompt = 1 if run_greedy_only else group_size
+    total_seqs = num_prompts * seqs_per_prompt
     enc_inputs = _pad_encoder_inputs_batch(examples, pad_token_id=pad_id, device=device)
 
     loop_criteria: Any = None
     with torch.no_grad():
         encoder = model.get_encoder()
         enc_out = encoder(**enc_inputs, return_dict=True)
-        tiled_hidden = enc_out.last_hidden_state.repeat_interleave(group_size, dim=0)
-        tiled_mask = enc_inputs["attention_mask"].repeat_interleave(group_size, dim=0)
-        tiled_enc_outputs = BaseModelOutput(last_hidden_state=tiled_hidden)
 
-        gen_kwargs: dict[str, Any] = {
-            "encoder_outputs": tiled_enc_outputs,
-            "attention_mask": tiled_mask,
-            "do_sample": True,
-            "temperature": rollout_cfg.temperature,
-            "top_p": rollout_cfg.top_p,
-            "max_new_tokens": rollout_cfg.max_new_tokens,
-            "repetition_penalty": rollout_cfg.repetition_penalty,
-            "use_cache": True,
-            "pad_token_id": pad_id,
-            "eos_token_id": eos_id,
-        }
-        if rollout_cfg.top_k is not None:
-            gen_kwargs["top_k"] = rollout_cfg.top_k
-        if rollout_cfg.enable_repetition_loop_stopping:
-            loop_criteria = build_repetition_loop_stopping_criteria(
-                eos_token_ids=eos_id,
-                pad_token_id=pad_id,
-                batch_size=total_seqs,
-            )
-            gen_kwargs["stopping_criteria"] = StoppingCriteriaList([loop_criteria])
-        generated = model.generate(**gen_kwargs)
+        if run_greedy_only:
+            gen_kwargs: dict[str, Any] = {
+                "encoder_outputs": BaseModelOutput(last_hidden_state=enc_out.last_hidden_state),
+                "attention_mask": enc_inputs["attention_mask"],
+                "do_sample": False,
+                "num_beams": 1,
+                "max_new_tokens": rollout_cfg.max_new_tokens,
+                "repetition_penalty": rollout_cfg.repetition_penalty,
+                "use_cache": True,
+                "pad_token_id": pad_id,
+                "eos_token_id": eos_id,
+            }
+            if rollout_cfg.enable_repetition_loop_stopping:
+                loop_criteria = build_repetition_loop_stopping_criteria(
+                    eos_token_ids=eos_id,
+                    pad_token_id=pad_id,
+                    batch_size=total_seqs,
+                )
+                gen_kwargs["stopping_criteria"] = StoppingCriteriaList([loop_criteria])
+            if constrained_factory is not None:
+                from transformers import LogitsProcessorList
+
+                gen_kwargs["logits_processor"] = LogitsProcessorList(
+                    [
+                        constrained_factory.make_logits_processor(
+                            batch_size=total_seqs, device=device
+                        )
+                    ]
+                )
+            generated = model.generate(**gen_kwargs)
+        else:
+            tiled_hidden = enc_out.last_hidden_state.repeat_interleave(group_size, dim=0)
+            tiled_mask = enc_inputs["attention_mask"].repeat_interleave(group_size, dim=0)
+            gen_kwargs = {
+                "encoder_outputs": BaseModelOutput(last_hidden_state=tiled_hidden),
+                "attention_mask": tiled_mask,
+                "do_sample": True,
+                "temperature": rollout_cfg.temperature,
+                "top_p": rollout_cfg.top_p,
+                "max_new_tokens": rollout_cfg.max_new_tokens,
+                "repetition_penalty": rollout_cfg.repetition_penalty,
+                "use_cache": True,
+                "pad_token_id": pad_id,
+                "eos_token_id": eos_id,
+            }
+            if rollout_cfg.top_k is not None:
+                gen_kwargs["top_k"] = rollout_cfg.top_k
+            if rollout_cfg.enable_repetition_loop_stopping:
+                loop_criteria = build_repetition_loop_stopping_criteria(
+                    eos_token_ids=eos_id,
+                    pad_token_id=pad_id,
+                    batch_size=total_seqs,
+                )
+                gen_kwargs["stopping_criteria"] = StoppingCriteriaList([loop_criteria])
+            processors: list[Any] = []
+            if constrained_factory is not None:
+                processors.append(
+                    constrained_factory.make_logits_processor(
+                        batch_size=total_seqs, device=device
+                    )
+                )
+            if include_greedy:
+                greedy_rows = [idx * group_size for idx in range(num_prompts)]
+                processors.append(RowSelectiveGreedyLogitsProcessor(greedy_rows))
+            if processors:
+                from transformers import LogitsProcessorList
+
+                gen_kwargs["logits_processor"] = LogitsProcessorList(processors)
+            generated = model.generate(**gen_kwargs)
 
     if was_training:
         model.train()
 
     dec_start = getattr(model.config, "decoder_start_token_id", tokenizer.bos_token_id)
-    all_completion_ids = _strip_decoder_prefix_and_trim_eos(
+    seq_ids = _strip_decoder_prefix_and_trim_eos(
         generated.detach().cpu().tolist(),
         decoder_start_token_id=dec_start,
         eos_token_id=eos_id,
         pad_token_id=pad_id,
     )
-    all_generated_texts = tokenizer.batch_decode(all_completion_ids, skip_special_tokens=True)
+    seq_texts = tokenizer.batch_decode(seq_ids, skip_special_tokens=True)
+    seq_loops = (
+        list(loop_criteria.loop_detected) if loop_criteria is not None else [False] * total_seqs
+    )
 
     results: list[GeneratedGroupRollouts] = []
     enc_hidden_detached = enc_out.last_hidden_state.detach()
     enc_mask_detached = enc_inputs["attention_mask"].detach()
-    loop_flags = (
-        list(loop_criteria.loop_detected) if loop_criteria is not None else [False] * total_seqs
-    )
 
     for idx, ex in enumerate(examples):
-        row_start = idx * group_size
-        row_end = row_start + group_size
         seq_len = len(ex.input_ids)
-        # Slice each prompt back to its exact unpadded encoder length for zero-waste PPO steps.
+        row_start = idx * seqs_per_prompt
+        row_end = row_start + seqs_per_prompt
+        comp_ids = seq_ids[row_start:row_end]
+        gen_txts = seq_texts[row_start:row_end]
+        loops_i = sum(1 for hit in seq_loops[row_start:row_end] if hit)
+
+        # Slice each prompt back to its exact unpadded encoder length for zero-waste updates.
         results.append(
             GeneratedGroupRollouts(
-                completion_ids=all_completion_ids[row_start:row_end],
-                generated_texts=all_generated_texts[row_start:row_end],
+                completion_ids=comp_ids,
+                generated_texts=gen_txts,
                 encoder_outputs=enc_hidden_detached[idx : idx + 1, :seq_len, :].contiguous(),
                 encoder_attention_mask=enc_mask_detached[idx : idx + 1, :seq_len].contiguous(),
-                loop_stopped_count=sum(1 for hit in loop_flags[row_start:row_end] if hit),
+                loop_stopped_count=loops_i,
             )
         )
     return results
@@ -1462,6 +1742,7 @@ def _generate_greedy_chunk(
     max_length: int,
     device: Any,
     enable_repetition_loop_stopping: bool = True,
+    constrained_factory: Any | None = None,
 ) -> list[str]:
     from transformers import StoppingCriteriaList
 
@@ -1485,6 +1766,12 @@ def _generate_greedy_chunk(
             batch_size=len(chunk),
         )
         gen_kwargs["stopping_criteria"] = StoppingCriteriaList([criteria])
+    if constrained_factory is not None:
+        from transformers import LogitsProcessorList
+
+        gen_kwargs["logits_processor"] = LogitsProcessorList(
+            [constrained_factory.make_logits_processor(batch_size=len(chunk), device=device)]
+        )
     preds = model.generate(**gen_kwargs)
     return cast(list[str], tokenizer.batch_decode(preds, skip_special_tokens=True))
 
@@ -1499,6 +1786,7 @@ def evaluate_grpo_checkpoint(
     device: Any,
     lora_snapshots: Sequence[LoraBaseWeightSnapshot] | None = None,
     predictions_output_path: Path | None = None,
+    constrained_factory: Any | None = None,
 ) -> dict[str, float]:
     """Run deterministic length-bucketed greedy evaluation matching SFT structured_metrics."""
 
@@ -1526,6 +1814,7 @@ def evaluate_grpo_checkpoint(
                     max_length=config.evaluation.generation_max_length,
                     device=device,
                     enable_repetition_loop_stopping=config.rollout.enable_repetition_loop_stopping,
+                    constrained_factory=constrained_factory,
                 )
                 for idx, text in zip(plan.indices, decoded, strict=True):
                     generated_texts[idx] = text
@@ -1592,18 +1881,34 @@ def score_pool_difficulty(
     )
     model, _ = load_grpo_policy_model(project_root=project_root, config=config, device=device)
     model.eval()
+    lora_snapshots = (
+        capture_lora_base_snapshots(model) if config.rollout.zero_drift_merged_rollouts else None
+    )
+    constrained_factory: Any | None = None
+    if config.evaluation.constrained_decoding:
+        from document_ocr.training.constrained_decoding import ConstrainedJsonDecoderFactory
+
+        constrained_factory = ConstrainedJsonDecoderFactory(tokenizer=tokenizer, task=task)
 
     scored_records: dict[str, dict[str, Any]] = {}
-    bs = config.evaluation.per_device_batch_size
-    with torch.no_grad():
-        for start in range(0, len(examples), bs):
-            chunk = examples[start : start + bs]
+    plans = plan_token_budget_batches(
+        [len(ex.input_ids) for ex in examples],
+        max_batch_size=config.evaluation.per_device_batch_size,
+        max_batch_tokens=config.evaluation.max_batch_tokens,
+        min_long_batch_size=min(2, config.evaluation.per_device_batch_size),
+        sort_descending=True,
+    )
+    with zero_drift_merged_inference(lora_snapshots), torch.no_grad():
+        for plan in plans:
+            chunk = [examples[idx] for idx in plan.indices]
             decoded = _generate_greedy_chunk(
                 model=model,
                 tokenizer=tokenizer,
                 chunk=chunk,
                 max_length=config.evaluation.generation_max_length,
                 device=device,
+                enable_repetition_loop_stopping=config.rollout.enable_repetition_loop_stopping,
+                constrained_factory=constrained_factory,
             )
             for ex, text in zip(chunk, decoded, strict=True):
                 sig = score_rollout(
@@ -1712,6 +2017,128 @@ def _build_grpo_optimizer(model: Any, config: GrpoTrainingConfig) -> tuple[Any, 
     return optimizer, trainable_params
 
 
+def _move_tensor_optional(tensor: Any | None, device: Any) -> Any | None:
+    """Move an optional tensor to `device` only when needed (no-op on None or matching device)."""
+
+    if tensor is None:
+        return None
+    return tensor if tensor.device == device else tensor.to(device)
+
+
+def _resolve_sft_reference_param_name(param_name: str, *, policy_adapter_name: str) -> str | None:
+    """Map a policy adapter parameter name to its frozen `_SFT_REF_ADAPTER_NAME` counterpart."""
+
+    parts = param_name.split(".")
+    holders = {"lora_A", "lora_B", "lora_embedding_A", "lora_embedding_B", "modules_to_save"}
+    for idx in range(len(parts) - 1):
+        if parts[idx] in holders and parts[idx + 1] == policy_adapter_name:
+            rebuilt = list(parts)
+            rebuilt[idx + 1] = _SFT_REF_ADAPTER_NAME
+            return ".".join(rebuilt)
+    return None
+
+
+def _capture_sft_anchor_refs(
+    model: Any,
+    *,
+    policy_adapter_name: str,
+    merged_reference_base: bool,
+) -> dict[int, Any]:
+    """Capture immutable SFT anchor tensors `{id(param): ref_tensor}` for all trainable params.
+
+    In dual-adapter mode (`merged_reference_base=False`), aliases the already-loaded frozen
+    `__grpo_sft_ref__` parameters directly with zero extra VRAM. In merged-reference mode,
+    captures detached step-0 clones of the initial RL parameters.
+    """
+
+    anchor_refs: dict[int, Any] = {}
+    if not merged_reference_base:
+        params_by_name = dict(model.named_parameters())
+        for name, param in params_by_name.items():
+            if not param.requires_grad:
+                continue
+            ref_name = _resolve_sft_reference_param_name(
+                name, policy_adapter_name=policy_adapter_name
+            )
+            ref_param = params_by_name.get(ref_name) if ref_name is not None else None
+            if ref_param is None or tuple(ref_param.shape) != tuple(param.shape):
+                raise RuntimeError(
+                    f"Failed to resolve frozen SFT anchor parameter for trainable {name!r} "
+                    f"(expected {ref_name!r})"
+                )
+            anchor_refs[id(param)] = ref_param.detach()
+        return anchor_refs
+
+    for _, param in model.named_parameters():
+        if param.requires_grad:
+            anchor_refs[id(param)] = param.detach().clone()
+    return anchor_refs
+
+
+def _apply_sft_l2_anchor_step(
+    optimizer: Any,
+    anchor_refs: Mapping[int, Any],
+    *,
+    sft_anchor_l2_weight: float,
+) -> None:
+    """Apply decoupled L2-SP proximal decay toward `W_sft` across all optimizer param groups.
+
+    Matches AdamW's decoupled weight-decay step centered at `W_sft` rather than zero:
+        `p <- (1 - alpha) * p + alpha * p_sft`, where `alpha = min(1.0, lr_group * weight)`.
+    """
+
+    if sft_anchor_l2_weight <= 0.0:
+        return
+    import torch
+
+    with torch.no_grad():
+        for group in optimizer.param_groups:
+            step_alpha = min(1.0, float(group["lr"]) * float(sft_anchor_l2_weight))
+            if step_alpha <= 0.0:
+                continue
+            for param in group["params"]:
+                ref_tensor = anchor_refs.get(id(param))
+                if ref_tensor is None:
+                    raise RuntimeError(
+                        "Missing SFT anchor reference tensor for trainable parameter in optimizer"
+                    )
+                target = (
+                    ref_tensor
+                    if ref_tensor.device == param.device and ref_tensor.dtype == param.dtype
+                    else ref_tensor.to(device=param.device, dtype=param.dtype)
+                )
+                param.data.lerp_(target, step_alpha)
+
+
+def _compute_sft_weight_drift_l2(
+    trainable_params: Sequence[Any],
+    anchor_refs: Mapping[int, Any],
+) -> float:
+    """Compute exact global L2 weight drift `||W - W_sft||_2` across all trainable parameters."""
+
+    if not trainable_params:
+        return 0.0
+    import torch
+
+    with torch.no_grad():
+        sq_sum: Any | None = None
+        for param in trainable_params:
+            ref_tensor = anchor_refs.get(id(param))
+            if ref_tensor is None:
+                raise RuntimeError(
+                    "Missing SFT anchor reference tensor while computing SFT weight drift"
+                )
+            target = (
+                ref_tensor
+                if ref_tensor.device == param.device and ref_tensor.dtype == param.dtype
+                else ref_tensor.to(device=param.device, dtype=param.dtype)
+            )
+            diff = (param.detach() - target).float()
+            term = (diff * diff).sum()
+            sq_sum = term if sq_sum is None else (sq_sum + term)
+        return math.sqrt(max(0.0, float(sq_sum.item()))) if sq_sum is not None else 0.0
+
+
 def _backward_grpo_group_encoder_once(
     *,
     model: Any,
@@ -1729,17 +2156,20 @@ def _backward_grpo_group_encoder_once(
     total_rollouts_in_step: int,
     loss_config: Any,
     max_completion_tokens: int,
-) -> tuple[float, float, float, float]:
-    """Run exact encoder-once backprop across micro-batched decoder rollouts for one prompt.
+    off_policy_labels: Any | None = None,
+    off_policy_weights: Any | None = None,
+    off_policy_config: Any | None = None,
+) -> tuple[float, float, float, float, float, float]:
+    """Run exact encoder-once backprop across micro-batched decoder rollouts (+ optional LUFFY).
 
     When the encoder has trainable parameters (LoRA or SpatialBBoxEncoder), encodes the prompt
     once with gradients enabled, detaches an intermediate leaf `enc_leaf` for decoder micro-batch
-    accumulation, and invokes a single `enc_out.backward(enc_leaf.grad)` at group end. This yields
-    exact gradients identical to encoding each rollout independently while keeping O(1) encoder
-    activation memory.
+    accumulation (and optional LUFFY off-policy GT leaf guidance), and invokes a single
+    `enc_out.backward(enc_leaf.grad)` at group end. This yields exact gradients identical to
+    encoding each rollout independently while keeping O(1) encoder activation memory.
     """
 
-    from document_ocr.training.grpo_loss import compute_dr_grpo_loss
+    from document_ocr.training.grpo_loss import compute_dr_grpo_loss, compute_luffy_off_policy_loss
 
     use_full_vocab_kl = loss_config.kl_estimator == "full_vocab"
     if use_full_vocab_kl and (ref_hidden_states is None or project_ref_logits is None):
@@ -1760,6 +2190,8 @@ def _backward_grpo_group_encoder_once(
     kl_acc = 0.0
     ent_acc = 0.0
     clip_hi_acc = 0.0
+    luffy_loss_acc = 0.0
+    luffy_prob_val = 0.0
 
     for start in range(0, g_total, micro_batch_rollouts):
         end = min(start + micro_batch_rollouts, g_total)
@@ -1814,10 +2246,238 @@ def _backward_grpo_group_encoder_once(
         ent_acc += loss_out.entropy * scale
         clip_hi_acc += loss_out.clip_frac_high * scale
 
+    if (
+        off_policy_config is not None
+        and off_policy_config.enabled
+        and off_policy_labels is not None
+        and off_policy_weights is not None
+    ):
+        gt_lp, _, gt_mask = _forward_decoder_logprobs(
+            model=model,
+            encoder_hidden_states=enc_hidden,
+            encoder_attention_mask=encoder_attention_mask,
+            labels=off_policy_labels,
+            use_grad=True,
+            compute_entropy=False,
+            compute_entropy_grad=False,
+        )
+        luffy_out = compute_luffy_off_policy_loss(
+            log_probs=gt_lp,
+            token_weights=off_policy_weights,
+            completion_mask=gt_mask,
+            config=loss_config,
+            shaping_gamma=off_policy_config.shaping_gamma,
+            max_completion_tokens=max_completion_tokens,
+        )
+        luffy_scale = float(off_policy_config.weight) / denom_rollouts
+        (luffy_out.loss * luffy_scale).backward()
+        luffy_loss_acc = float(luffy_out.loss.detach().item()) * luffy_scale
+        luffy_prob_val = luffy_out.mean_target_prob
+
     if enc_out is not None and enc_hidden.grad is not None:
         enc_out.backward(enc_hidden.grad)
 
-    return loss_acc, kl_acc, ent_acc, clip_hi_acc
+    return loss_acc, kl_acc, ent_acc, clip_hi_acc, luffy_loss_acc, luffy_prob_val
+
+
+def select_span_dpo_pair(
+    *,
+    example: GrpoPromptExample,
+    rollouts: GeneratedGroupRollouts,
+    task: TrainingTask,
+    config: GrpoTrainingConfig,
+) -> SpanDpoSelectedPair | None:
+    """Select one `(win, lose)` preference pair against the greedy rollout (`index 0`).
+
+    - `pair_source="on_policy"`: prefers the highest-reward sampled rollout (`1..G-1`) strictly
+      beating `y_greedy` by `min_on_policy_reward_margin`.
+    - `pair_source="minimal_gt"`: pairs `reference_token_ids` against imperfect `y_greedy`.
+    - `pair_source="hybrid"`: uses `"on_policy"` whenever a sampled rollout strictly beats
+      `y_greedy`, and falls back to RPO-anchored `"minimal_gt"` strictly on zero-discovery prompts.
+    """
+
+    span_dpo = config.span_dpo
+    if not rollouts.generated_texts or not rollouts.completion_ids:
+        return None
+
+    greedy_text = rollouts.generated_texts[0]
+    greedy_ids = rollouts.completion_ids[0]
+    greedy_sc = score_rollout(
+        generated_text=greedy_text,
+        reference_text=example.reference_text,
+        raw_source_text=example.raw_source_text,
+        task=task,
+        weights=config.rewards,
+    )
+    if span_dpo.require_valid_greedy_json and greedy_sc.json_valid < 1.0:
+        return None
+
+    if span_dpo.pair_source in ("on_policy", "hybrid") and len(rollouts.generated_texts) > 1:
+        best_idx: int | None = None
+        best_reward = greedy_sc.total_reward + span_dpo.min_on_policy_reward_margin
+        for idx in range(1, len(rollouts.generated_texts)):
+            cand_sc = score_rollout(
+                generated_text=rollouts.generated_texts[idx],
+                reference_text=example.reference_text,
+                raw_source_text=example.raw_source_text,
+                task=task,
+                weights=config.rewards,
+            )
+            if cand_sc.total_reward > best_reward:
+                best_reward = cand_sc.total_reward
+                best_idx = idx
+        if best_idx is not None:
+            diff_w = compute_token_diff_dpo_weights(
+                rollouts.completion_ids[best_idx],
+                greedy_ids,
+                boundary_weight=span_dpo.boundary_weight,
+                max_hunks=span_dpo.max_diff_hunks,
+                normalize_by_hunks=span_dpo.normalize_by_hunks,
+            )
+            if diff_w is not None:
+                return SpanDpoSelectedPair(
+                    example=example,
+                    win_ids=list(rollouts.completion_ids[best_idx]),
+                    lose_ids=list(greedy_ids),
+                    weights=diff_w,
+                    pair_source="on_policy",
+                    rpo_nll_weight=0.0,
+                    greedy_reward=greedy_sc.total_reward,
+                    win_reward=best_reward,
+                    greedy_signals=greedy_sc,
+                    encoder_outputs=rollouts.encoder_outputs,
+                    encoder_attention_mask=rollouts.encoder_attention_mask,
+                )
+
+    if span_dpo.pair_source in ("minimal_gt", "hybrid"):
+        if greedy_sc.exact_match >= 1.0 or greedy_sc.total_reward >= 1.0 - 1e-6:
+            return None
+        if example.reference_token_ids is None:
+            raise ValueError(
+                f"Span-DPO pair_source={span_dpo.pair_source!r} requires reference_token_ids "
+                f"on prompt {example.document_id!r}"
+            )
+        ref_ids = list(example.reference_token_ids)
+        diff_w = compute_token_diff_dpo_weights(
+            ref_ids,
+            greedy_ids,
+            boundary_weight=span_dpo.boundary_weight,
+            max_hunks=span_dpo.max_diff_hunks,
+            normalize_by_hunks=span_dpo.normalize_by_hunks,
+        )
+        if diff_w is not None:
+            return SpanDpoSelectedPair(
+                example=example,
+                win_ids=ref_ids,
+                lose_ids=list(greedy_ids),
+                weights=diff_w,
+                pair_source="minimal_gt",
+                rpo_nll_weight=span_dpo.rpo_nll_weight,
+                greedy_reward=greedy_sc.total_reward,
+                win_reward=1.0,
+                greedy_signals=greedy_sc,
+                encoder_outputs=rollouts.encoder_outputs,
+                encoder_attention_mask=rollouts.encoder_attention_mask,
+            )
+
+    return None
+
+
+def _backward_span_dpo_pair_encoder_once(
+    *,
+    model: Any,
+    enc_inputs: Mapping[str, Any],
+    cached_encoder_hidden: Any,
+    encoder_attention_mask: Any,
+    win_labels: Any,
+    lose_labels: Any,
+    win_weights: Any,
+    lose_weights: Any,
+    win_rpo_weights: Any | None = None,
+    ref_win_lp: Any,
+    ref_lose_lp: Any,
+    ref_lose_hidden: Any | None,
+    project_ref_logits: Callable[[Any], Any] | None,
+    encoder_has_trainable: bool,
+    span_dpo_config: GrpoSpanDpoConfig,
+    rpo_nll_weight: float,
+    loss_config: Any,
+    max_completion_tokens: int,
+    scale_prompt: float,
+) -> tuple[float, float, float, float]:
+    """Run exact encoder-once backprop for one Minimal-Edit Token-Diff Span-DPO pair."""
+
+    from document_ocr.training.grpo_loss import compute_span_dpo_loss
+
+    use_full_vocab_kl = loss_config.kl_estimator == "full_vocab"
+    if use_full_vocab_kl and (ref_lose_hidden is None or project_ref_logits is None):
+        raise ValueError(
+            "kl_estimator='full_vocab' requires ref_lose_hidden and project_ref_logits"
+        )
+
+    enc_out: Any = None
+    if encoder_has_trainable:
+        enc_out = model.get_encoder()(**enc_inputs, return_dict=True).last_hidden_state
+        enc_hidden = enc_out.detach().requires_grad_(True)
+    else:
+        enc_hidden = cached_encoder_hidden
+
+    win_lp, _, win_mask = _forward_decoder_logprobs(
+        model=model,
+        encoder_hidden_states=enc_hidden,
+        encoder_attention_mask=encoder_attention_mask,
+        labels=win_labels,
+        use_grad=True,
+        compute_entropy=False,
+        compute_entropy_grad=False,
+    )
+    if use_full_vocab_kl:
+        assert ref_lose_hidden is not None and project_ref_logits is not None
+        lose_lp, _, lose_full_kl, lose_mask = _forward_decoder_logprobs_with_full_kl(
+            model=model,
+            encoder_hidden_states=enc_hidden,
+            encoder_attention_mask=encoder_attention_mask,
+            labels=lose_labels,
+            ref_hidden_states=ref_lose_hidden,
+            project_ref_logits=project_ref_logits,
+            use_grad=True,
+            compute_entropy_grad=False,
+        )
+    else:
+        lose_lp, _, lose_mask = _forward_decoder_logprobs(
+            model=model,
+            encoder_hidden_states=enc_hidden,
+            encoder_attention_mask=encoder_attention_mask,
+            labels=lose_labels,
+            use_grad=True,
+            compute_entropy=False,
+            compute_entropy_grad=False,
+        )
+        lose_full_kl = None
+
+    loss_out = compute_span_dpo_loss(
+        win_log_probs=win_lp,
+        lose_log_probs=lose_lp,
+        ref_win_log_probs=ref_win_lp,
+        ref_lose_log_probs=ref_lose_lp,
+        win_weights=win_weights,
+        lose_weights=lose_weights,
+        win_rpo_weights=win_rpo_weights,
+        win_mask=win_mask,
+        lose_mask=lose_mask,
+        beta_dpo=span_dpo_config.beta_dpo,
+        dpop_lambda=span_dpo_config.dpop_lambda,
+        rpo_nll_weight=rpo_nll_weight,
+        rpo_damping_gamma=span_dpo_config.rpo_damping_gamma,
+        loss_config=loss_config,
+        precomputed_lose_kl=lose_full_kl,
+        max_completion_tokens=max_completion_tokens,
+    )
+    (loss_out.loss * scale_prompt).backward()
+    if enc_out is not None and enc_hidden.grad is not None:
+        enc_out.backward(enc_hidden.grad)
+
+    return loss_out.dpo_loss, loss_out.margin, loss_out.kl_div, loss_out.rpo_nll
 
 
 def _make_lr_scheduler(optimizer: Any, config: GrpoTrainingConfig) -> Any:
@@ -1930,8 +2590,24 @@ def run_grpo_training(
     lora_snapshots: tuple[LoraBaseWeightSnapshot, ...] | None = (
         capture_lora_base_snapshots(model) if config.rollout.zero_drift_merged_rollouts else None
     )
+    constrained_factory: Any | None = None
+    if config.rollout.constrained_decoding or config.evaluation.constrained_decoding:
+        from document_ocr.training.constrained_decoding import ConstrainedJsonDecoderFactory
+
+        constrained_factory = ConstrainedJsonDecoderFactory(tokenizer=tokenizer, task=task)
+    rollout_constrained_factory = (
+        constrained_factory if config.rollout.constrained_decoding else None
+    )
+    eval_constrained_factory = (
+        constrained_factory if config.evaluation.constrained_decoding else None
+    )
     optimizer, trainable_params = _build_grpo_optimizer(model, config)
     scheduler = _make_lr_scheduler(optimizer, config)
+    sft_anchor_refs = _capture_sft_anchor_refs(
+        model,
+        policy_adapter_name=config.peft.adapter_name,
+        merged_reference_base=config.init.merge_sft_adapter_into_reference,
+    )
 
     events_path = run_dir / config.logging.structured_log
     events_path.parent.mkdir(parents=True, exist_ok=True)
@@ -1953,6 +2629,7 @@ def run_grpo_training(
         else config.optimization.prompts_per_step
     )
     best_metric = -float("inf")
+    best_json_valid: float | None = None
     best_checkpoint_dir: Path | None = None
     eval_history: list[dict[str, Any]] = []
     skipped_zero_var = 0
@@ -1962,16 +2639,42 @@ def run_grpo_training(
     started_at = time.perf_counter()
     last_eval_seconds = 0.0
 
+    rpo_g_desc = (
+        f",rpo_g={config.span_dpo.rpo_damping_gamma:g}"
+        if config.span_dpo.rpo_damping_gamma is not None
+        else ""
+    )
+    span_dpo_desc = (
+        f"True({config.span_dpo.pair_source},beta={config.span_dpo.beta_dpo:g},"
+        f"dpop={config.span_dpo.dpop_lambda:g},rpo={config.span_dpo.rpo_nll_weight:g}"
+        f"{rpo_g_desc},bnd={config.span_dpo.boundary_weight:g},"
+        f"hunk_norm={config.span_dpo.normalize_by_hunks})"
+        if config.span_dpo.enabled
+        else "False"
+    )
     _emit_terminal_log(
         f"[grpo start] run_id={config.run.run_id} | train_pool={len(train_pool)} "
         f"eval_pool={len(eval_pool)} | max_steps={config.optimization.max_steps} "
         f"prompts/step={config.optimization.prompts_per_step} G={config.rollout.group_size} "
         f"batch_prompts={rollout_batch_prompts} T={config.rollout.temperature} "
-        f"kl={config.loss.kl_estimator}({config.loss.kl_beta:g}) | "
+        f"kl={config.loss.kl_estimator}({config.loss.kl_beta:g}) "
+        f"l2sp={config.optimization.sft_anchor_l2_weight:g} | "
         f"trainable={model_facts['trainable_parameters']:,} "
         f"enc_trainable={encoder_has_trainable} "
         f"spatial_trainable={config.init.train_spatial_encoder} "
-        f"merged_rollouts={bool(lora_snapshots)}",
+        f"merged_rollouts={bool(lora_snapshots)} "
+        f"constrained=({config.rollout.constrained_decoding}/"
+        f"{config.evaluation.constrained_decoding}) "
+        f"greedy_anchor={config.rollout.include_greedy_rollout}"
+        f"(focus={config.span_credit.greedy_error_focus}) "
+        f"set_mode={config.rewards.set_metric_mode} "
+        f"factored_span={config.span_credit.factored_presence_value_credit}"
+        f"(s1_w={config.span_credit.stage1_presence_weight:g},"
+        f"sym_ex={config.span_credit.symmetric_extra_presence_credit},"
+        f"pos_w={config.span_credit.span_positive_weight:g},"
+        f"soft={config.span_credit.enable_soft_partial_spans}) "
+        f"luffy={config.off_policy_guidance.enabled} "
+        f"span_dpo={span_dpo_desc}",
         enabled=terminal_logs_enabled,
     )
 
@@ -1992,12 +2695,16 @@ def run_grpo_training(
                 device=device,
                 lora_snapshots=lora_snapshots,
                 predictions_output_path=_eval_pred_path(0),
+                constrained_factory=eval_constrained_factory,
             )
             eval_elapsed = time.perf_counter() - eval_started
             last_eval_seconds = eval_elapsed
             _log_event({"event": "eval", "step": 0, "metrics": init_metrics})
             eval_history.append({"step": 0, "metrics": init_metrics})
             best_metric = float(init_metrics[config.evaluation.metric_for_best_model])
+            best_json_valid = (
+                float(init_metrics["json_valid"]) if "json_valid" in init_metrics else None
+            )
             _emit_terminal_log(
                 _format_grpo_eval_log(
                     step=0, eval_seconds=eval_elapsed, metrics=init_metrics, is_best=False
@@ -2009,6 +2716,15 @@ def run_grpo_training(
         prompt_buffer: list[
             tuple[GrpoPromptExample, GeneratedGroupRollouts, GroupAdvantageResult]
         ] = []
+        dpo_buffer: list[SpanDpoSelectedPair] = []
+        use_span_dpo = config.span_dpo.enabled
+        dpo_greedy_only = use_span_dpo and config.span_dpo.pair_source == "minimal_gt"
+        effective_rollout_cfg = (
+            config.rollout.model_copy(update={"include_greedy_rollout": True})
+            if use_span_dpo
+            else config.rollout
+        )
+        greedy_idx_for_grpo = 0 if config.rollout.include_greedy_rollout else None
         train_loop_started = time.perf_counter()
         step_started = train_loop_started
 
@@ -2020,10 +2736,12 @@ def run_grpo_training(
                 batch_prompts=(
                     rollout_batch_prompts if config.rollout.backend == "hf_encoder_once" else 1
                 ),
+                max_window_size=config.optimization.prompts_per_step,
             )
             cursor = 0
             while cursor < len(ordered_prompts) and global_step < config.optimization.max_steps:
-                needed = config.optimization.prompts_per_step - len(prompt_buffer)
+                buf_len = len(dpo_buffer) if use_span_dpo else len(prompt_buffer)
+                needed = config.optimization.prompts_per_step - buf_len
                 if config.rollout.backend == "vllm_server":
                     batch_examples = [ordered_prompts[cursor]]
                     cursor += 1
@@ -2032,7 +2750,7 @@ def run_grpo_training(
                             model=model,
                             tokenizer=tokenizer,
                             example=batch_examples[0],
-                            rollout_cfg=config.rollout,
+                            rollout_cfg=effective_rollout_cfg,
                             device=device,
                         )
                     ]
@@ -2048,208 +2766,548 @@ def run_grpo_training(
                             model=model,
                             tokenizer=tokenizer,
                             examples=batch_examples,
-                            rollout_cfg=config.rollout,
+                            rollout_cfg=effective_rollout_cfg,
                             device=device,
+                            constrained_factory=rollout_constrained_factory,
+                            greedy_only=dpo_greedy_only,
                         )
 
-                for example, rollouts in zip(batch_examples, batch_rollouts, strict=True):
-                    total_rollouts += len(rollouts.generated_texts)
-                    loop_stopped_rollouts += rollouts.loop_stopped_count
-                    group_adv = compute_group_advantages(
-                        generated_texts=rollouts.generated_texts,
-                        completion_token_counts=[len(seq) for seq in rollouts.completion_ids],
-                        reference_text=example.reference_text,
-                        raw_source_text=example.raw_source_text,
-                        task=task,
-                        tokenizer=tokenizer,
-                        reward_config=config.rewards,
-                        span_config=config.span_credit,
-                        advantage_config=config.advantage,
-                    )
-                    if group_adv.skipped_zero_variance:
-                        skipped_zero_var += 1
+                if use_span_dpo:
+                    for example, rollouts in zip(batch_examples, batch_rollouts, strict=True):
+                        total_rollouts += len(rollouts.generated_texts)
+                        loop_stopped_rollouts += rollouts.loop_stopped_count
+                        selected = select_span_dpo_pair(
+                            example=example,
+                            rollouts=rollouts,
+                            task=task,
+                            config=config,
+                        )
+                        if selected is None:
+                            skipped_zero_var += 1
+                            continue
+                        # Stage buffered tensors off GPU so 64+ prompt accumulation stays O(1) VRAM.
+                        staged_pair = SpanDpoSelectedPair(
+                            example=selected.example,
+                            win_ids=selected.win_ids,
+                            lose_ids=selected.lose_ids,
+                            weights=selected.weights,
+                            pair_source=selected.pair_source,
+                            rpo_nll_weight=selected.rpo_nll_weight,
+                            greedy_reward=selected.greedy_reward,
+                            win_reward=selected.win_reward,
+                            greedy_signals=selected.greedy_signals,
+                            encoder_outputs=(
+                                selected.encoder_outputs.detach().cpu()
+                                if (
+                                    not encoder_has_trainable
+                                    and selected.encoder_outputs is not None
+                                )
+                                else None
+                            ),
+                            encoder_attention_mask=(
+                                selected.encoder_attention_mask.detach().cpu()
+                                if selected.encoder_attention_mask is not None
+                                else None
+                            ),
+                        )
+                        dpo_buffer.append(staged_pair)
+                    if len(dpo_buffer) < config.optimization.prompts_per_step:
                         continue
-                    prompt_buffer.append((example, rollouts, group_adv))
 
-                if len(prompt_buffer) < config.optimization.prompts_per_step:
-                    continue
-
-                # Precompute exact on-policy old_log_probs & frozen reference KL targets.
-                prepared_groups: list[
-                    tuple[
-                        dict[str, Any],
-                        Any,
-                        Any,
-                        Any,
-                        Any,
-                        Any,
-                        Any | None,
-                        Any | None,
-                        GroupAdvantageResult,
-                    ]
-                ] = []
-                model.eval()
-                recompute_ref_encoder = encoder_has_trainable
-                recompute_old_encoder = encoder_has_trainable and bool(lora_snapshots)
-                micro_bs = config.optimization.micro_batch_rollouts
-                for grp_example, grp_rollouts, grp_adv in prompt_buffer:
-                    enc_inputs = _encoder_inputs_for_example(grp_example, device)
-                    labels, advs = _pad_completion_batch(
-                        grp_rollouts.completion_ids,
-                        grp_adv.token_advantages,
-                        device=device,
-                    )
-                    if recompute_old_encoder:
-                        with torch.no_grad():
-                            old_enc_h = model.get_encoder()(
-                                **enc_inputs, return_dict=True
-                            ).last_hidden_state.detach()
-                    else:
-                        old_enc_h = grp_rollouts.encoder_outputs
-                    old_lp, _, _ = _forward_decoder_logprobs(
-                        model=model,
-                        encoder_hidden_states=old_enc_h,
-                        encoder_attention_mask=grp_rollouts.encoder_attention_mask,
-                        labels=labels,
-                        use_grad=False,
-                        compute_entropy=False,
-                        micro_batch_size=micro_bs,
-                    )
-                    ref_lp: Any | None = None
-                    ref_hidden: Any | None = None
-                    with _reference_policy_context(
-                        model,
-                        merged_reference_base=config.init.merge_sft_adapter_into_reference,
-                        policy_adapter_name=config.peft.adapter_name,
-                    ):
-                        if recompute_ref_encoder:
-                            ref_enc_h = model.get_encoder()(
-                                **enc_inputs, return_dict=True
-                            ).last_hidden_state.detach()
-                        else:
-                            ref_enc_h = old_enc_h
-                        if use_full_vocab_kl:
-                            ref_hidden = _forward_decoder_hidden_states(
+                    prepared_dpo: list[_PreparedSpanDpoItem] = []
+                    model.eval()
+                    recompute_ref_encoder = encoder_has_trainable
+                    for pair in dpo_buffer:
+                        enc_inputs = _encoder_inputs_for_example(pair.example, device)
+                        enc_mask_dev = (
+                            _move_tensor_optional(pair.encoder_attention_mask, device)
+                            if pair.encoder_attention_mask is not None
+                            else enc_inputs["attention_mask"]
+                        )
+                        win_labels, win_w = _pad_completion_batch(
+                            [pair.win_ids], [pair.weights.win_weights], device=device
+                        )
+                        _, win_rpo_w = _pad_completion_batch(
+                            [pair.win_ids], [pair.weights.win_rpo_weights], device=device
+                        )
+                        lose_labels, lose_w = _pad_completion_batch(
+                            [pair.lose_ids], [pair.weights.lose_weights], device=device
+                        )
+                        cached_eh_dev: Any | None = (
+                            None
+                            if encoder_has_trainable
+                            else _move_tensor_optional(pair.encoder_outputs, device)
+                        )
+                        ref_lose_hidden: Any | None = None
+                        with _reference_policy_context(
+                            model,
+                            merged_reference_base=config.init.merge_sft_adapter_into_reference,
+                            policy_adapter_name=config.peft.adapter_name,
+                        ):
+                            if recompute_ref_encoder:
+                                ref_enc_h = model.get_encoder()(
+                                    **enc_inputs, return_dict=True
+                                ).last_hidden_state.detach()
+                            else:
+                                ref_enc_h = cached_eh_dev
+                            ref_win_lp, _, _ = _forward_decoder_logprobs(
                                 model=model,
                                 encoder_hidden_states=ref_enc_h,
-                                encoder_attention_mask=grp_rollouts.encoder_attention_mask,
-                                labels=labels,
-                                micro_batch_size=micro_bs,
-                            )
-                        else:
-                            ref_lp, _, _ = _forward_decoder_logprobs(
-                                model=model,
-                                encoder_hidden_states=ref_enc_h,
-                                encoder_attention_mask=grp_rollouts.encoder_attention_mask,
-                                labels=labels,
+                                encoder_attention_mask=enc_mask_dev,
+                                labels=win_labels,
                                 use_grad=False,
                                 compute_entropy=False,
-                                micro_batch_size=micro_bs,
                             )
-                    prepared_groups.append(
-                        (
-                            enc_inputs,
-                            old_enc_h,
-                            grp_rollouts.encoder_attention_mask,
-                            labels,
-                            advs,
-                            old_lp.detach(),
-                            ref_lp.detach() if ref_lp is not None else None,
-                            ref_hidden.detach() if ref_hidden is not None else None,
-                            grp_adv,
+                            ref_lose_lp, _, _ = _forward_decoder_logprobs(
+                                model=model,
+                                encoder_hidden_states=ref_enc_h,
+                                encoder_attention_mask=enc_mask_dev,
+                                labels=lose_labels,
+                                use_grad=False,
+                                compute_entropy=False,
+                            )
+                            if use_full_vocab_kl:
+                                ref_lose_hidden = _forward_decoder_hidden_states(
+                                    model=model,
+                                    encoder_hidden_states=ref_enc_h,
+                                    encoder_attention_mask=enc_mask_dev,
+                                    labels=lose_labels,
+                                )
+                        prepared_dpo.append(
+                            _PreparedSpanDpoItem(
+                                cached_encoder_hidden=pair.encoder_outputs,
+                                encoder_attention_mask=enc_mask_dev.detach().cpu(),
+                                win_labels=win_labels.detach().cpu(),
+                                lose_labels=lose_labels.detach().cpu(),
+                                win_weights=win_w.detach().cpu(),
+                                win_rpo_weights=win_rpo_w.detach().cpu(),
+                                lose_weights=lose_w.detach().cpu(),
+                                ref_win_lp=ref_win_lp.detach().cpu(),
+                                ref_lose_lp=ref_lose_lp.detach().cpu(),
+                                ref_lose_hidden=(
+                                    ref_lose_hidden.detach().cpu()
+                                    if ref_lose_hidden is not None
+                                    else None
+                                ),
+                                pair=pair,
+                            )
                         )
-                    )
+                    dpo_buffer.clear()
 
-                # PPO epochs over buffered prompt groups with exact encoder-once backprop.
-                model.train()
-                if not config.init.train_spatial_encoder:
-                    frozen_spatial = unwrap_spatial_encoder(model)
-                    if frozen_spatial is not None:
-                        frozen_spatial.eval()
-                step_loss_acc = 0.0
-                step_kl_acc = 0.0
-                step_ent_acc = 0.0
-                step_clip_hi_acc = 0.0
-                total_rollouts_in_step = sum(int(item[3].shape[0]) for item in prepared_groups)
-                for _ in range(config.optimization.ppo_epochs):
-                    optimizer.zero_grad(set_to_none=True)
-                    for (
-                        enc_inputs,
-                        enc_h,
-                        enc_m,
-                        labels,
-                        advs,
-                        old_lp,
-                        ref_lp,
-                        ref_hidden,
-                        _,
-                    ) in prepared_groups:
-                        grp_loss, grp_kl, grp_ent, grp_clip_hi = (
-                            _backward_grpo_group_encoder_once(
+                    model.train()
+                    if not config.init.train_spatial_encoder:
+                        frozen_spatial = unwrap_spatial_encoder(model)
+                        if frozen_spatial is not None:
+                            frozen_spatial.eval()
+                    step_dpo_acc = 0.0
+                    step_marg_acc = 0.0
+                    step_kl_acc = 0.0
+                    step_rpo_acc = 0.0
+                    step_gnorm = 0.0
+                    inv_n = 1.0 / float(len(prepared_dpo))
+                    for _ in range(config.optimization.ppo_epochs):
+                        optimizer.zero_grad(set_to_none=True)
+                        for item in prepared_dpo:
+                            enc_inputs = _encoder_inputs_for_example(item.pair.example, device)
+                            dl, mg, klv, rpo_v = _backward_span_dpo_pair_encoder_once(
                                 model=model,
                                 enc_inputs=enc_inputs,
-                                cached_encoder_hidden=enc_h,
-                                encoder_attention_mask=enc_m,
-                                labels=labels,
-                                advs=advs,
-                                old_lp=old_lp,
-                                ref_lp=ref_lp,
-                                ref_hidden_states=ref_hidden,
+                                cached_encoder_hidden=_move_tensor_optional(
+                                    item.cached_encoder_hidden, device
+                                ),
+                                encoder_attention_mask=item.encoder_attention_mask.to(device),
+                                win_labels=item.win_labels.to(device),
+                                lose_labels=item.lose_labels.to(device),
+                                win_weights=item.win_weights.to(device),
+                                win_rpo_weights=item.win_rpo_weights.to(device),
+                                lose_weights=item.lose_weights.to(device),
+                                ref_win_lp=item.ref_win_lp.to(device),
+                                ref_lose_lp=item.ref_lose_lp.to(device),
+                                ref_lose_hidden=_move_tensor_optional(
+                                    item.ref_lose_hidden, device
+                                ),
+                                project_ref_logits=project_ref_logits,
+                                encoder_has_trainable=encoder_has_trainable,
+                                span_dpo_config=config.span_dpo,
+                                rpo_nll_weight=item.pair.rpo_nll_weight,
+                                loss_config=config.loss,
+                                max_completion_tokens=config.rollout.max_new_tokens,
+                                scale_prompt=inv_n,
+                            )
+                            step_dpo_acc += dl * inv_n
+                            step_marg_acc += mg * inv_n
+                            step_kl_acc += klv * inv_n
+                            step_rpo_acc += rpo_v * inv_n
+                        step_gnorm = float(
+                            torch.nn.utils.clip_grad_norm_(
+                                trainable_params, config.optimization.max_grad_norm
+                            ).item()
+                        )
+                        optimizer.step()
+                        _apply_sft_l2_anchor_step(
+                            optimizer,
+                            sft_anchor_refs,
+                            sft_anchor_l2_weight=config.optimization.sft_anchor_l2_weight,
+                        )
+
+                    step_lr = float(scheduler.get_last_lr()[0])
+                    scheduler.step()
+                    global_step += 1
+                    w_drift_l2 = _compute_sft_weight_drift_l2(trainable_params, sft_anchor_refs)
+                    mean_reward = sum(item.pair.greedy_reward for item in prepared_dpo) * inv_n
+                    total_hunks = sum(item.pair.weights.num_hunks for item in prepared_dpo)
+                    n_onp = sum(
+                        1 for item in prepared_dpo if item.pair.pair_source == "on_policy"
+                    )
+                    n_mgt = sum(
+                        1 for item in prepared_dpo if item.pair.pair_source == "minimal_gt"
+                    )
+                    dpo_signals: dict[str, float] = {
+                        "json_valid": round(
+                            sum(item.pair.greedy_signals.json_valid for item in prepared_dpo)
+                            * inv_n,
+                            5,
+                        ),
+                        "schema_valid": round(
+                            sum(item.pair.greedy_signals.schema_valid for item in prepared_dpo)
+                            * inv_n,
+                            5,
+                        ),
+                        "field_f1": round(
+                            sum(item.pair.greedy_signals.field_f1 for item in prepared_dpo)
+                            * inv_n,
+                            5,
+                        ),
+                    }
+                    rel_dpo = [
+                        item.pair.greedy_signals.cargo_relation_f1
+                        for item in prepared_dpo
+                        if item.pair.greedy_signals.cargo_relation_f1 is not None
+                    ]
+                    if rel_dpo:
+                        dpo_signals["cargo_relation_f1"] = round(sum(rel_dpo) / len(rel_dpo), 5)
+                    cat_dpo = [
+                        item.pair.greedy_signals.category_f1
+                        for item in prepared_dpo
+                        if item.pair.greedy_signals.category_f1 is not None
+                    ]
+                    if cat_dpo:
+                        dpo_signals["category_f1"] = round(sum(cat_dpo) / len(cat_dpo), 5)
+
+                    step_payload = {
+                        "event": "step",
+                        "mode": "span_dpo",
+                        "step": global_step,
+                        "epoch": epoch,
+                        "lr": step_lr,
+                        "reward_mean": round(mean_reward, 5),
+                        "dpo_loss": round(step_dpo_acc / config.optimization.ppo_epochs, 6),
+                        "margin": round(step_marg_acc / config.optimization.ppo_epochs, 5),
+                        "kl_div": round(step_kl_acc / config.optimization.ppo_epochs, 6),
+                        "rpo_nll": round(step_rpo_acc / config.optimization.ppo_epochs, 5),
+                        "grad_norm": round(step_gnorm, 4),
+                        "sft_weight_drift_l2": round(w_drift_l2, 5),
+                        "hunks": total_hunks,
+                        "on_policy_pairs": n_onp,
+                        "minimal_gt_pairs": n_mgt,
+                        "skipped_zero_var_groups": skipped_zero_var,
+                        "loop_stopped_rollouts": loop_stopped_rollouts,
+                        "signals": dpo_signals,
+                    }
+                    prepared_dpo.clear()
+                else:
+                    recompute_old_encoder = encoder_has_trainable and bool(lora_snapshots)
+                    for example, rollouts in zip(batch_examples, batch_rollouts, strict=True):
+                        total_rollouts += len(rollouts.generated_texts)
+                        loop_stopped_rollouts += rollouts.loop_stopped_count
+                        group_adv = compute_group_advantages(
+                            generated_texts=rollouts.generated_texts,
+                            completion_token_counts=[len(seq) for seq in rollouts.completion_ids],
+                            reference_text=example.reference_text,
+                            raw_source_text=example.raw_source_text,
+                            task=task,
+                            tokenizer=tokenizer,
+                            reward_config=config.rewards,
+                            span_config=config.span_credit,
+                            advantage_config=config.advantage,
+                            completion_ids=rollouts.completion_ids,
+                            off_policy_config=config.off_policy_guidance,
+                            reference_token_ids=example.reference_token_ids,
+                            greedy_idx=greedy_idx_for_grpo,
+                        )
+                        if group_adv.skipped_zero_variance:
+                            skipped_zero_var += 1
+                            continue
+                        # Stage buffered rollout tensors off GPU so 64+ prompt steps stay O(1) VRAM.
+                        staged_rollouts = GeneratedGroupRollouts(
+                            completion_ids=rollouts.completion_ids,
+                            generated_texts=rollouts.generated_texts,
+                            encoder_outputs=(
+                                rollouts.encoder_outputs.detach().cpu()
+                                if (
+                                    not recompute_old_encoder
+                                    and rollouts.encoder_outputs is not None
+                                )
+                                else None
+                            ),
+                            encoder_attention_mask=(
+                                rollouts.encoder_attention_mask.detach().cpu()
+                                if rollouts.encoder_attention_mask is not None
+                                else None
+                            ),
+                            loop_stopped_count=rollouts.loop_stopped_count,
+                        )
+                        prompt_buffer.append((example, staged_rollouts, group_adv))
+
+                    if len(prompt_buffer) < config.optimization.prompts_per_step:
+                        continue
+
+                    # Precompute exact on-policy old_log_probs & frozen reference KL targets,
+                    # staging all per-group tensors on CPU so peak GPU VRAM is O(1) in batch size.
+                    prepared_groups: list[_PreparedGrpoGroupItem] = []
+                    model.eval()
+                    recompute_ref_encoder = encoder_has_trainable
+                    micro_bs = config.optimization.micro_batch_rollouts
+                    for grp_example, grp_rollouts, grp_adv in prompt_buffer:
+                        enc_inputs = _encoder_inputs_for_example(grp_example, device)
+                        enc_mask_dev = (
+                            _move_tensor_optional(grp_rollouts.encoder_attention_mask, device)
+                            if grp_rollouts.encoder_attention_mask is not None
+                            else enc_inputs["attention_mask"]
+                        )
+                        labels, advs = _pad_completion_batch(
+                            grp_rollouts.completion_ids,
+                            grp_adv.token_advantages,
+                            device=device,
+                        )
+                        off_labels: Any | None = None
+                        off_weights: Any | None = None
+                        if (
+                            config.off_policy_guidance.enabled
+                            and grp_adv.off_policy_targets is not None
+                            and grp_adv.off_policy_targets.active_token_count > 0
+                        ):
+                            off_labels, off_weights = _pad_completion_batch(
+                                [grp_adv.off_policy_targets.reference_token_ids],
+                                [grp_adv.off_policy_targets.token_weights],
+                                device=device,
+                            )
+                        if recompute_old_encoder:
+                            with torch.no_grad():
+                                old_enc_h = model.get_encoder()(
+                                    **enc_inputs, return_dict=True
+                                ).last_hidden_state.detach()
+                        else:
+                            old_enc_h = _move_tensor_optional(
+                                grp_rollouts.encoder_outputs, device
+                            )
+                        old_lp, _, _ = _forward_decoder_logprobs(
+                            model=model,
+                            encoder_hidden_states=old_enc_h,
+                            encoder_attention_mask=enc_mask_dev,
+                            labels=labels,
+                            use_grad=False,
+                            compute_entropy=False,
+                            micro_batch_size=micro_bs,
+                        )
+                        ref_lp: Any | None = None
+                        ref_hidden: Any | None = None
+                        with _reference_policy_context(
+                            model,
+                            merged_reference_base=config.init.merge_sft_adapter_into_reference,
+                            policy_adapter_name=config.peft.adapter_name,
+                        ):
+                            if recompute_ref_encoder:
+                                ref_enc_h = model.get_encoder()(
+                                    **enc_inputs, return_dict=True
+                                ).last_hidden_state.detach()
+                            else:
+                                ref_enc_h = old_enc_h
+                            if use_full_vocab_kl:
+                                ref_hidden = _forward_decoder_hidden_states(
+                                    model=model,
+                                    encoder_hidden_states=ref_enc_h,
+                                    encoder_attention_mask=enc_mask_dev,
+                                    labels=labels,
+                                    micro_batch_size=micro_bs,
+                                )
+                            else:
+                                ref_lp, _, _ = _forward_decoder_logprobs(
+                                    model=model,
+                                    encoder_hidden_states=ref_enc_h,
+                                    encoder_attention_mask=enc_mask_dev,
+                                    labels=labels,
+                                    use_grad=False,
+                                    compute_entropy=False,
+                                    micro_batch_size=micro_bs,
+                                )
+                        prepared_groups.append(
+                            _PreparedGrpoGroupItem(
+                                example=grp_example,
+                                cached_encoder_hidden=(
+                                    None
+                                    if encoder_has_trainable
+                                    else (
+                                        old_enc_h.detach().cpu() if old_enc_h is not None else None
+                                    )
+                                ),
+                                encoder_attention_mask=enc_mask_dev.detach().cpu(),
+                                labels=labels.detach().cpu(),
+                                advs=advs.detach().cpu(),
+                                old_lp=old_lp.detach().cpu(),
+                                ref_lp=ref_lp.detach().cpu() if ref_lp is not None else None,
+                                ref_hidden=(
+                                    ref_hidden.detach().cpu() if ref_hidden is not None else None
+                                ),
+                                group_adv=grp_adv,
+                                off_labels=(
+                                    off_labels.detach().cpu() if off_labels is not None else None
+                                ),
+                                off_weights=(
+                                    off_weights.detach().cpu()
+                                    if off_weights is not None
+                                    else None
+                                ),
+                            )
+                        )
+                    prompt_buffer.clear()
+
+                    # PPO epochs over buffered prompt groups with exact encoder-once backprop.
+                    model.train()
+                    if not config.init.train_spatial_encoder:
+                        frozen_spatial = unwrap_spatial_encoder(model)
+                        if frozen_spatial is not None:
+                            frozen_spatial.eval()
+                    step_loss_acc = 0.0
+                    step_kl_acc = 0.0
+                    step_ent_acc = 0.0
+                    step_clip_hi_acc = 0.0
+                    step_luffy_loss_acc = 0.0
+                    step_luffy_prob_sum = 0.0
+                    step_luffy_groups = 0
+                    step_gnorm = 0.0
+                    total_rollouts_in_step = sum(
+                        int(item.labels.shape[0]) for item in prepared_groups
+                    )
+                    for _ in range(config.optimization.ppo_epochs):
+                        optimizer.zero_grad(set_to_none=True)
+                        for item in prepared_groups:
+                            enc_inputs = _encoder_inputs_for_example(item.example, device)
+                            off_labels_dev = _move_tensor_optional(item.off_labels, device)
+                            (
+                                grp_loss,
+                                grp_kl,
+                                grp_ent,
+                                grp_clip_hi,
+                                grp_luffy_loss,
+                                grp_luffy_prob,
+                            ) = _backward_grpo_group_encoder_once(
+                                model=model,
+                                enc_inputs=enc_inputs,
+                                cached_encoder_hidden=_move_tensor_optional(
+                                    item.cached_encoder_hidden, device
+                                ),
+                                encoder_attention_mask=item.encoder_attention_mask.to(device),
+                                labels=item.labels.to(device),
+                                advs=item.advs.to(device),
+                                old_lp=item.old_lp.to(device),
+                                ref_lp=_move_tensor_optional(item.ref_lp, device),
+                                ref_hidden_states=_move_tensor_optional(item.ref_hidden, device),
                                 project_ref_logits=project_ref_logits,
                                 encoder_has_trainable=encoder_has_trainable,
                                 micro_batch_rollouts=micro_bs,
                                 total_rollouts_in_step=total_rollouts_in_step,
                                 loss_config=config.loss,
                                 max_completion_tokens=config.rollout.max_new_tokens,
+                                off_policy_labels=off_labels_dev,
+                                off_policy_weights=_move_tensor_optional(
+                                    item.off_weights, device
+                                ),
+                                off_policy_config=config.off_policy_guidance,
                             )
+                            step_loss_acc += grp_loss
+                            step_kl_acc += grp_kl
+                            step_ent_acc += grp_ent
+                            step_clip_hi_acc += grp_clip_hi
+                            step_luffy_loss_acc += grp_luffy_loss
+                            if off_labels_dev is not None:
+                                step_luffy_prob_sum += grp_luffy_prob
+                                step_luffy_groups += 1
+
+                        step_gnorm = float(
+                            torch.nn.utils.clip_grad_norm_(
+                                trainable_params, config.optimization.max_grad_norm
+                            ).item()
                         )
-                        step_loss_acc += grp_loss
-                        step_kl_acc += grp_kl
-                        step_ent_acc += grp_ent
-                        step_clip_hi_acc += grp_clip_hi
+                        optimizer.step()
+                        _apply_sft_l2_anchor_step(
+                            optimizer,
+                            sft_anchor_refs,
+                            sft_anchor_l2_weight=config.optimization.sft_anchor_l2_weight,
+                        )
 
-                    torch.nn.utils.clip_grad_norm_(
-                        trainable_params, config.optimization.max_grad_norm
+                    step_lr = float(scheduler.get_last_lr()[0])
+                    scheduler.step()
+                    global_step += 1
+                    w_drift_l2 = _compute_sft_weight_drift_l2(trainable_params, sft_anchor_refs)
+                    mean_reward = sum(
+                        item.group_adv.reward_mean for item in prepared_groups
+                    ) / len(prepared_groups)
+                    luffy_guided_leaves = sum(
+                        len(item.group_adv.off_policy_targets.guided_paths)
+                        for item in prepared_groups
+                        if item.group_adv.off_policy_targets is not None
                     )
-                    optimizer.step()
+                    luffy_active_tokens = sum(
+                        item.group_adv.off_policy_targets.active_token_count
+                        for item in prepared_groups
+                        if item.group_adv.off_policy_targets is not None
+                    )
+                    merged_signals: dict[str, float] = {}
+                    for sig_name in (
+                        "json_valid",
+                        "schema_valid",
+                        "field_f1",
+                        "cargo_relation_f1",
+                        "category_f1",
+                        "hallucination_rate",
+                    ):
+                        vals = [
+                            item.group_adv.signal_means[sig_name]
+                            for item in prepared_groups
+                            if sig_name in item.group_adv.signal_means
+                        ]
+                        if vals:
+                            merged_signals[sig_name] = round(sum(vals) / len(vals), 5)
 
-                step_lr = float(scheduler.get_last_lr()[0])
-                scheduler.step()
-                global_step += 1
-                mean_reward = sum(g[8].reward_mean for g in prepared_groups) / len(prepared_groups)
-                merged_signals: dict[str, float] = {}
-                for sig_name in (
-                    "json_valid",
-                    "schema_valid",
-                    "field_f1",
-                    "cargo_relation_f1",
-                    "category_f1",
-                    "hallucination_rate",
-                ):
-                    vals = [
-                        g[8].signal_means[sig_name]
-                        for g in prepared_groups
-                        if sig_name in g[8].signal_means
-                    ]
-                    if vals:
-                        merged_signals[sig_name] = round(sum(vals) / len(vals), 5)
+                    step_payload = {
+                        "event": "step",
+                        "step": global_step,
+                        "epoch": epoch,
+                        "lr": step_lr,
+                        "reward_mean": round(mean_reward, 5),
+                        "policy_loss": round(step_loss_acc / config.optimization.ppo_epochs, 6),
+                        "kl_div": round(step_kl_acc / config.optimization.ppo_epochs, 6),
+                        "entropy": round(step_ent_acc / config.optimization.ppo_epochs, 5),
+                        "clip_frac_high": round(
+                            step_clip_hi_acc / config.optimization.ppo_epochs, 5
+                        ),
+                        "grad_norm": round(step_gnorm, 4),
+                        "sft_weight_drift_l2": round(w_drift_l2, 5),
+                        "luffy_loss": round(
+                            step_luffy_loss_acc / config.optimization.ppo_epochs, 6
+                        ),
+                        "luffy_guided_leaves": luffy_guided_leaves,
+                        "luffy_active_tokens": luffy_active_tokens,
+                        "luffy_mean_prob": round(
+                            step_luffy_prob_sum / max(step_luffy_groups, 1), 4
+                        ),
+                        "skipped_zero_var_groups": skipped_zero_var,
+                        "loop_stopped_rollouts": loop_stopped_rollouts,
+                        "signals": merged_signals,
+                    }
+                    prepared_groups.clear()
 
-                step_payload = {
-                    "event": "step",
-                    "step": global_step,
-                    "epoch": epoch,
-                    "lr": step_lr,
-                    "reward_mean": round(mean_reward, 5),
-                    "policy_loss": round(step_loss_acc / config.optimization.ppo_epochs, 6),
-                    "kl_div": round(step_kl_acc / config.optimization.ppo_epochs, 6),
-                    "entropy": round(step_ent_acc / config.optimization.ppo_epochs, 5),
-                    "clip_frac_high": round(
-                        step_clip_hi_acc / config.optimization.ppo_epochs, 5
-                    ),
-                    "skipped_zero_var_groups": skipped_zero_var,
-                    "loop_stopped_rollouts": loop_stopped_rollouts,
-                    "signals": merged_signals,
-                }
                 _log_event(step_payload)
                 now_ts = time.perf_counter()
                 step_elapsed = now_ts - step_started
@@ -2268,8 +3326,9 @@ def run_grpo_training(
                     or (global_step >= config.optimization.max_steps)
                 )
                 if should_log_step:
+                    formatter = _format_span_dpo_step_log if use_span_dpo else _format_grpo_step_log
                     _emit_terminal_log(
-                        _format_grpo_step_log(
+                        formatter(
                             step=global_step,
                             max_steps=config.optimization.max_steps,
                             epoch=epoch,
@@ -2281,7 +3340,6 @@ def run_grpo_training(
                         ),
                         enabled=terminal_logs_enabled,
                     )
-                prompt_buffer.clear()
 
                 if eval_pool and global_step % config.evaluation.eval_steps == 0:
                     eval_started = time.perf_counter()
@@ -2294,6 +3352,7 @@ def run_grpo_training(
                         device=device,
                         lora_snapshots=lora_snapshots,
                         predictions_output_path=_eval_pred_path(global_step),
+                        constrained_factory=eval_constrained_factory,
                     )
                     eval_elapsed = time.perf_counter() - eval_started
                     last_eval_seconds = eval_elapsed
@@ -2306,8 +3365,15 @@ def run_grpo_training(
                         _save_grpo_policy_checkpoint(
                             model, ckpt_dir, policy_adapter_name=config.peft.adapter_name
                         )
-                        if score_val >= best_metric:
+                        if _is_better_grpo_eval_checkpoint(
+                            metrics,
+                            metric_name=config.evaluation.metric_for_best_model,
+                            best_metric=best_metric,
+                            best_json_valid=best_json_valid,
+                        ):
                             best_metric = score_val
+                            if "json_valid" in metrics:
+                                best_json_valid = float(metrics["json_valid"])
                             best_checkpoint_dir = ckpt_dir
                             is_new_best = True
                     _emit_terminal_log(
@@ -2328,11 +3394,13 @@ def run_grpo_training(
             model, final_dir, policy_adapter_name=config.peft.adapter_name
         )
         total_duration = round(time.perf_counter() - started_at, 2)
+        best_metric_json = best_metric if math.isfinite(best_metric) else None
+        best_metric_str = f"{best_metric_json:.4f}" if best_metric_json is not None else "n/a"
         _emit_terminal_log(
             f"[grpo complete] steps={global_step} rollouts={total_rollouts} "
             f"skipped_zero_var={skipped_zero_var} loop_stopped={loop_stopped_rollouts} "
             f"duration={_format_duration_compact(total_duration)} "
-            f"best_{config.evaluation.metric_for_best_model}={best_metric:.4f} "
+            f"best_{config.evaluation.metric_for_best_model}={best_metric_str} "
             f"best_ckpt={best_checkpoint_dir}",
             enabled=terminal_logs_enabled,
         )
@@ -2349,7 +3417,7 @@ def run_grpo_training(
             "skipped_zero_variance_groups": skipped_zero_var,
             "loop_stopped_rollouts": loop_stopped_rollouts,
             "best_metric_name": config.evaluation.metric_for_best_model,
-            "best_metric_value": best_metric,
+            "best_metric_value": best_metric_json,
             "best_checkpoint": str(best_checkpoint_dir) if best_checkpoint_dir else None,
             "model": model_facts,
             "dataset": inspection.to_dict(),

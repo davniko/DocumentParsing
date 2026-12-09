@@ -7,6 +7,8 @@ import random
 from types import SimpleNamespace
 from typing import Any
 
+import pytest
+
 from document_ocr.spatial_inputs.paddle import PaddlePage, PaddleRegion
 from document_ocr.synthesis.direct_layout.blueprint import verify_target_grounding
 from document_ocr.synthesis.direct_layout.hybrid_pool import HybridTemplatePool
@@ -978,6 +980,73 @@ def test_multipage_realizer_caps_legal_distractors_to_one_and_respects_char_budg
     assert rec is not None
     assert rec["continuationArchetypes"].count("legal_terms") == 1
     assert len(rec["pages"]) == 2
+
+
+def test_unified_pair_prefer_unified_only_prob_avoids_quad_template_starvation() -> None:
+    with pytest.raises(ValueError, match="prefer_unified_only_prob"):
+        RealizationConfig(prefer_unified_only_prob=1.2)
+    with pytest.raises(ValueError, match="prefer_unified_only_prob"):
+        RealizationConfig(prefer_unified_only_prob=-0.1)
+
+    # 1 unified_only template + 9 quad_a_eligible templates -> with prefer_unified_only_prob=0.0
+    # unified_only should appear near its natural 1/10 share instead of dominating at 65%+.
+    recs_by_tpl: dict[str, list[dict[str, Any]]] = {
+        "tpl_unified_only": [
+            _build_quad_donor_record(
+                doc_id="tpl_unified_only",
+                bl_no="HBL900000",
+                shipper="UNIFIED ONLY SHIPPER",
+                consignee="UNIFIED ONLY CONSIGNEE",
+                vessel="MV UNIFIED",
+                voyage="001E",
+                imo="9111111",
+                imo_zone="upper_right",
+            )
+        ]
+    }
+    for i in range(9):
+        recs_by_tpl[f"tpl_quad_{i}"] = [
+            _build_quad_donor_record(
+                doc_id=f"tpl_quad_{i}",
+                bl_no=f"HBL90001{i}",
+                shipper=f"QUAD SHIPPER {i}",
+                consignee=f"QUAD CONSIGNEE {i}",
+                vessel=f"MV QUAD {i}",
+                voyage=f"10{i}E",
+            )
+        ]
+    pool = HybridTemplatePool.from_records(synthetic_by_template=recs_by_tpl)
+    bp = extract_macro_blueprint(recs_by_tpl["tpl_quad_0"][0], label_source="gold_real")
+
+    # Legacy 0.65 preference hammers the single unified_only donor heavily
+    rng_legacy = random.Random(7)
+    legacy_hits = sum(
+        1
+        for _ in range(200)
+        if (
+            pair := _pick_compatible_unified_pair(
+                bp, pool, rng_legacy, balance_carriers=False, prefer_unified_only_prob=0.65
+            )
+        )
+        is not None
+        and pair[0].template_id == "tpl_unified_only"
+    )
+    assert legacy_hits >= 110
+
+    # Zero preference (`allow_quadrant_split=False` default) samples uniformly across all donors
+    rng_fair = random.Random(7)
+    fair_hits = sum(
+        1
+        for _ in range(200)
+        if (
+            pair := _pick_compatible_unified_pair(
+                bp, pool, rng_fair, balance_carriers=False, prefer_unified_only_prob=0.0
+            )
+        )
+        is not None
+        and pair[0].template_id == "tpl_unified_only"
+    )
+    assert fair_hits <= 45, f"expected uniform ~11% share, got {fair_hits}/200"
 
 
 

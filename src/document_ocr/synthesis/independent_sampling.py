@@ -136,6 +136,32 @@ def _pick(values: Sequence[Any], stream: DeterministicStream) -> Any:
     return values[stream.randbelow(len(values))]
 
 
+def _pick_weighted(
+    values: Sequence[Mapping[str, str]],
+    size_weights: Mapping[str, float] | None,
+    stream: DeterministicStream,
+) -> Mapping[str, str]:
+    """Deterministic weighted pick over equipment domain keyed by `sizeCategory`."""
+    if not values:
+        raise ValueError("requested independent sampling domain is empty")
+    if size_weights is None:
+        return _pick(values, stream)
+    int_weights: list[int] = []
+    for item in values:
+        raw_w = float(size_weights.get(item["sizeCategory"], 1.0))
+        if not (raw_w > 0.0) or raw_w == float("inf"):
+            raise ValueError(f"equipment size weight must be finite and positive, got {raw_w!r}")
+        int_weights.append(max(1, round(raw_w * 1_000_000)))
+    total = sum(int_weights)
+    draw = stream.randbelow(total)
+    acc = 0
+    for item, w in zip(values, int_weights, strict=True):
+        acc += w
+        if draw < acc:
+            return item
+    return values[-1]
+
+
 def _integer(low: int, high: int, stream: DeterministicStream) -> int:
     if low > high:
         raise ValueError("requested independent integer domain is empty")
@@ -157,6 +183,7 @@ def sample_equipment(
     container_count: int,
     equipment_domain: Sequence[Mapping[str, str]] | None = None,
     equipment_slots: Sequence[Mapping[str, str]] | None = None,
+    size_weights: Mapping[str, float] | None = None,
 ) -> list[dict[str, str]]:
     """Draw carrying hardware independently of commodity and package choices."""
     if regime not in _REGIMES or equipment_mode not in {"uniform", "mixed"}:
@@ -229,13 +256,13 @@ def sample_equipment(
     else:
         stream = DeterministicStream(seed, "independent-facts-v2", draw_key)
         equipment = []
-        first = _pick(domain, stream.derive("equipment-first"))
+        first = _pick_weighted(domain, size_weights, stream.derive("equipment-first"))
         for row in range(container_count):
             if equipment_mode == "uniform" or row == 0:
                 item = first
             else:
                 candidates = tuple(item for item in domain if row != 1 or item != first)
-                item = _pick(candidates, stream.derive(f"equipment-{row}"))
+                item = _pick_weighted(candidates, size_weights, stream.derive(f"equipment-{row}"))
             equipment.append(dict(item))
     distinct = {(item["sizeCategory"], item["typeCategory"]) for item in equipment}
     if equipment_mode == "mixed" and len(distinct) < 2:
@@ -687,6 +714,7 @@ class IndependentSampler:
         equipment_slots: Sequence[Mapping[str, str]] | None = None,
         row_capacities: Sequence[Mapping[str, Any]] | None = None,
         unit_profile_precision: Mapping[str, str] | None = None,
+        size_weights: Mapping[str, float] | None = None,
     ) -> dict[str, Any]:
         """Draw quantities and equipment against an independently chosen package."""
         self.validate_request(request)
@@ -716,6 +744,7 @@ class IndependentSampler:
             container_count=container_count,
             equipment_domain=equipment_domain,
             equipment_slots=equipment_slots,
+            size_weights=size_weights,
         )
         if any(item["typeCategory"] in TANK_TYPES for item in equipment):
             if counted_unit_context != "tank_loading_lot":
