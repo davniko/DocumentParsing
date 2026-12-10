@@ -153,6 +153,85 @@ class TokenDiffDpoWeights:
     active_lose_tokens: int
 
 
+def compute_span_dpo_token_multipliers(
+    token_ids: Sequence[int],
+    *,
+    tokenizer: Any,
+    task: TrainingTask,
+    assessment: PredictionAssessment,
+    reward_config: GrpoRewardWeightsConfig,
+    max_multiplier: float | None = None,
+) -> tuple[float, ...]:
+    """Map exact L2-equalized RelF1/CatF1 composite leaf multipliers onto `token_ids`.
+
+    Uses interior key and value spans (`leaf_key_content_span` and `leaf_value_content_span`)
+    so multipliers cover both inserted/deleted key-value pairs (e.g., `splitGoodsPlacement`
+    `packageQuantity` or `typeCategory`) without spilling onto boundary delimiter tokens of
+    neighboring `FieldF1`-only leaves. Returns uniform `1.0` multipliers when the task has no
+    structured relation/category profile or when `token_ids` do not parse as valid JSON.
+    """
+
+    n_tok = len(token_ids)
+    if n_tok == 0:
+        return ()
+    profile = _relation_metric_profile(task)
+    if not profile.supported:
+        return (1.0,) * n_tok
+
+    decoded_text, offsets = build_offsets_from_token_ids(token_ids, tokenizer)
+    span_root = "$" if task.document_field is not None else "$.documentPatch"
+    parsed = parse_json_with_spans(decoded_text, root_path=span_root)
+    if not parsed.valid or not parsed.leaf_spans:
+        return (1.0,) * n_tok
+
+    leaf_mults = _composite_metric_leaf_multipliers(
+        parsed.leaf_spans.keys(),
+        observed_aligned_paths=parsed.leaf_spans.keys(),
+        num_ref_fields=len(assessment.reference_field_values),
+        num_ref_relations=len(assessment.reference_cargo_relation_facts),
+        num_ref_categories=len(assessment.reference_category_values),
+        has_rel_support=bool(assessment.reference_cargo_relation_facts),
+        has_cat_support=bool(assessment.reference_category_values),
+        reward_config=reward_config,
+        mpci_aligned_v6=profile.mpci_aligned_v6,
+        max_multiplier=max_multiplier,
+    )
+    if not leaf_mults:
+        return (1.0,) * n_tok
+
+    probe_spans: list[tuple[int, int, float, int]] = []
+    grp_mults: dict[int, float] = {}
+    for grp_id, (path, mult) in enumerate(leaf_mults.items()):
+        span = parsed.leaf_spans.get(path)
+        if span is None or mult <= 1.0:
+            continue
+        grp_mults[grp_id] = mult
+        key_span = leaf_key_content_span(span, decoded_text)
+        if key_span is not None and key_span[1] > key_span[0]:
+            probe_spans.append((key_span[0], key_span[1], mult, grp_id))
+        val_start, val_end = leaf_value_content_span(span, decoded_text)
+        if val_end > val_start:
+            probe_spans.append((val_start, val_end, mult, grp_id))
+
+    if not probe_spans:
+        return (1.0,) * n_tok
+
+    grp_tok_indices = collect_char_span_group_token_indices(
+        generated_text=decoded_text,
+        completion_token_count=n_tok,
+        offsets=offsets,
+        char_span_scores=probe_spans,
+        protect_json_delimiters=True,
+    )
+    tok_mults = [1.0] * n_tok
+    for grp_id, tok_indices in grp_tok_indices.items():
+        mult = grp_mults[grp_id]
+        for tidx in tok_indices:
+            if mult > tok_mults[tidx]:
+                tok_mults[tidx] = mult
+    return tuple(tok_mults)
+
+
 def compute_token_diff_dpo_weights(
     win_ids: Sequence[int],
     lose_ids: Sequence[int],
@@ -160,15 +239,21 @@ def compute_token_diff_dpo_weights(
     boundary_weight: float = 0.25,
     max_hunks: int = 10,
     normalize_by_hunks: bool = True,
+    win_token_multipliers: Sequence[float] | None = None,
+    lose_token_multipliers: Sequence[float] | None = None,
 ) -> TokenDiffDpoWeights | None:
     """Compute symmetric minimal-edit token-diff preference weights for `(win_ids, lose_ids)`.
 
     Unchanged (`equal`) tokens receive exact `0.0` weight so already-correct fields are untouched:
-    - `replace`: `+1/len_w` across win hunk tokens, `+1/len_l` across lose hunk tokens.
-    - `insert` (omitted in `lose`): `+1/len_w` across win hunk tokens, `+boundary_weight` on
+    - `replace`: `+m/len_w` across win hunk tokens, `+m/len_l` across lose hunk tokens.
+    - `insert` (omitted in `lose`): `+m/len_w` across win hunk tokens, `+m*boundary_weight` on
       `lose[i1]` (the next key or closing delimiter skipped past the omitted branch).
-    - `delete` (extra in `lose`): `+1/len_l` across extra lose tokens, `+boundary_weight` on
+    - `delete` (extra in `lose`): `+m/len_l` across extra lose tokens, `+m*boundary_weight` on
       `win[j1]` (exact mirror image).
+
+    When `win_token_multipliers` / `lose_token_multipliers` are provided (e.g., L2-equalized
+    composite RelF1/CatF1 multipliers), each hunk receives `m = max(1.0, max multiplier across
+    its win/lose tokens)` symmetrically on both sides of the hunk.
 
     Returns `None` when the sequences are identical or differ by more than `max_hunks`.
     """
@@ -177,6 +262,16 @@ def compute_token_diff_dpo_weights(
         raise ValueError(f"boundary_weight must be non-negative, got {boundary_weight}")
     if max_hunks <= 0:
         raise ValueError(f"max_hunks must be positive, got {max_hunks}")
+    if win_token_multipliers is not None and len(win_token_multipliers) != len(win_ids):
+        raise ValueError(
+            f"win_token_multipliers length ({len(win_token_multipliers)}) must match "
+            f"win_ids length ({len(win_ids)})"
+        )
+    if lose_token_multipliers is not None and len(lose_token_multipliers) != len(lose_ids):
+        raise ValueError(
+            f"lose_token_multipliers length ({len(lose_token_multipliers)}) must match "
+            f"lose_ids length ({len(lose_ids)})"
+        )
 
     matcher = difflib.SequenceMatcher(a=lose_ids, b=win_ids, autojunk=False)
     opcodes = [op for op in matcher.get_opcodes() if op[0] != "equal"]
@@ -191,27 +286,35 @@ def compute_token_diff_dpo_weights(
     w_lose = [0.0] * lose_len
 
     for tag, i1, i2, j1, j2 in opcodes:
+        hunk_mult = 1.0
+        if win_token_multipliers is not None and j2 > j1:
+            hunk_mult = max(hunk_mult, max(float(win_token_multipliers[j]) for j in range(j1, j2)))
+        if lose_token_multipliers is not None and i2 > i1:
+            hunk_mult = max(
+                hunk_mult, max(float(lose_token_multipliers[i]) for i in range(i1, i2))
+            )
+
         if tag == "replace":
-            inv_w = 1.0 / float(max(1, j2 - j1))
-            inv_l = 1.0 / float(max(1, i2 - i1))
+            inv_w = hunk_mult / float(max(1, j2 - j1))
+            inv_l = hunk_mult / float(max(1, i2 - i1))
             for j in range(j1, j2):
                 w_win[j] += inv_w
                 w_win_rpo[j] += inv_w
             for i in range(i1, i2):
                 w_lose[i] += inv_l
         elif tag == "insert":
-            inv_w = 1.0 / float(max(1, j2 - j1))
+            inv_w = hunk_mult / float(max(1, j2 - j1))
             for j in range(j1, j2):
                 w_win[j] += inv_w
                 w_win_rpo[j] += inv_w
             if boundary_weight > 0.0 and i1 < lose_len:
-                w_lose[i1] += boundary_weight
+                w_lose[i1] += hunk_mult * boundary_weight
         elif tag == "delete":
-            inv_l = 1.0 / float(max(1, i2 - i1))
+            inv_l = hunk_mult / float(max(1, i2 - i1))
             for i in range(i1, i2):
                 w_lose[i] += inv_l
             if boundary_weight > 0.0 and j1 < win_len:
-                w_win[j1] += boundary_weight
+                w_win[j1] += hunk_mult * boundary_weight
 
     if normalize_by_hunks and num_hunks > 1:
         inv_hunks = 1.0 / float(num_hunks)
@@ -1112,6 +1215,54 @@ def _composite_metric_leaf_multipliers(
     return multipliers
 
 
+def _mask_gt_leaf_tokens_against_greedy(
+    gt_toks: Sequence[int],
+    *,
+    decoded_ref: str,
+    ref_offsets: Sequence[tuple[int, int]],
+    greedy_toks: Sequence[int],
+    greedy_text: str,
+    greedy_offsets: Sequence[tuple[int, int]],
+    case_sensitive: bool,
+) -> list[int]:
+    """Isolate strictly the differing GT leaf value tokens vs greedy's emitted value tokens.
+
+    Uses exact `difflib.SequenceMatcher` over rendered token surfaces so shared prefix,
+    middle, and suffix tokens already emitted by greedy receive `0.0` off-policy weight.
+    On pure extra-token deletions in greedy (e.g. trailing comma `"Co.,"` vs GT `"Co."`),
+    retains the exact causal boundary GT token adjoining the deletion.
+    """
+
+    if not gt_toks or not greedy_toks:
+        return list(gt_toks)
+
+    if case_sensitive:
+        gt_surf = [decoded_ref[ref_offsets[t][0] : ref_offsets[t][1]] for t in gt_toks]
+        gr_surf = [greedy_text[greedy_offsets[t][0] : greedy_offsets[t][1]] for t in greedy_toks]
+    else:
+        gt_surf = [decoded_ref[ref_offsets[t][0] : ref_offsets[t][1]].casefold() for t in gt_toks]
+        gr_surf = [
+            greedy_text[greedy_offsets[t][0] : greedy_offsets[t][1]].casefold()
+            for t in greedy_toks
+        ]
+
+    matcher = difflib.SequenceMatcher(a=gr_surf, b=gt_surf, autojunk=False)
+    diff_toks: list[int] = []
+    delete_boundaries: list[int] = []
+    for tag, _i1, _i2, j1, j2 in matcher.get_opcodes():
+        if tag in ("replace", "insert"):
+            diff_toks.extend(gt_toks[j1:j2])
+        elif tag == "delete":
+            bpos = j1 if j1 < len(gt_toks) else (len(gt_toks) - 1)
+            delete_boundaries.append(gt_toks[bpos])
+
+    if diff_toks:
+        return diff_toks
+    if delete_boundaries:
+        return list(dict.fromkeys(delete_boundaries))
+    return list(gt_toks)
+
+
 def build_off_policy_gt_leaf_weights(
     *,
     reference_text: str,
@@ -1126,6 +1277,10 @@ def build_off_policy_gt_leaf_weights(
     advantage_config: GrpoAdvantageConfig,
     guidance_config: GrpoOffPolicyGuidanceConfig,
     path_metric_multipliers: Mapping[str, float] | None = None,
+    greedy_idx: int | None = None,
+    greedy_text: str | None = None,
+    greedy_offsets: Sequence[tuple[int, int]] | None = None,
+    greedy_token_count: int | None = None,
 ) -> OffPolicyGuidanceTargets:
     """Compute per-token LUFFY off-policy weights strictly on zero/low-discovery GT leaves.
 
@@ -1133,7 +1288,9 @@ def build_off_policy_gt_leaf_weights(
     `guidance_config.max_discovery_rate` (default `0.0`, i.e., `0/G` rollouts exact),
     computes the exact mixed-group Dr. GRPO advantage `(1.0 - mean_r_with_gt)` and projects
     it onto the GT token spans (built directly from `reference_token_ids`, never re-tokenized).
-    GT leaves already discovered above `max_discovery_rate` receive exact weight `0.0`.
+    When `guidance_config.mask_shared_tokens_with_greedy=True` and greedy emitted the leaf,
+    masks out tokens already matching greedy via `SequenceMatcher` so already-correct
+    continuation tokens receive exact weight `0.0`.
     """
 
     ref_ids = tuple(int(tid) for tid in reference_token_ids)
@@ -1157,10 +1314,24 @@ def build_off_policy_gt_leaf_weights(
 
     valid_count = len(valid_leaf_indices)
     ref_exact_by_path = dict(rollout_scores[0].assessment.reference_field_values)
+    mask_vs_greedy = (
+        guidance_config.mask_shared_tokens_with_greedy
+        and greedy_idx is not None
+        and greedy_idx in valid_leaf_indices
+        and greedy_text is not None
+        and greedy_offsets is not None
+        and greedy_token_count is not None
+    )
+    greedy_leaves = (
+        rollout_leaf_raw_scores[greedy_idx]
+        if mask_vs_greedy and greedy_idx is not None
+        else {}
+    )
 
     # Identify zero/low-discovery GT leaves & compute mixed-group Dr. GRPO positive weight.
     guided_entries: list[tuple[str, int, float]] = []
     probe_spans: list[tuple[int, int, float, int]] = []
+    greedy_diff_targets: dict[int, JsonLeafSpan] = {}
     for grp_id, (gt_path, span) in enumerate(gt_parse.leaf_spans.items()):
         if gt_path not in ref_exact_by_path:
             continue
@@ -1192,10 +1363,17 @@ def build_off_policy_gt_leaf_weights(
         if leaf_adv <= 1e-12:
             continue
 
+        greedy_obs = greedy_leaves.get(gt_path) if mask_vs_greedy else None
         val_start, val_end = leaf_value_content_span(span, decoded_ref)
-        include_key = (
-            guidance_config.include_key_tokens_on_omitted and emitted_count < valid_count
-        ) or (valid_count == 0 and guidance_config.include_key_tokens_on_omitted)
+        if mask_vs_greedy and greedy_obs is not None:
+            # Greedy already emitted this key (with wrong value): target strictly the differing
+            # value tokens and skip reinforcing the already-emitted key span.
+            include_key = False
+            greedy_diff_targets[grp_id] = greedy_obs[0]
+        else:
+            include_key = (
+                guidance_config.include_key_tokens_on_omitted and emitted_count < valid_count
+            ) or (valid_count == 0 and guidance_config.include_key_tokens_on_omitted)
         ranges: list[tuple[int, int]] = []
         if include_key:
             key_span = leaf_key_content_span(span, decoded_ref)
@@ -1225,6 +1403,40 @@ def build_off_policy_gt_leaf_weights(
         char_span_scores=probe_spans,
         protect_json_delimiters=True,
     )
+
+    if mask_vs_greedy and greedy_diff_targets:
+        assert greedy_text is not None
+        assert greedy_offsets is not None
+        assert greedy_token_count is not None
+        greedy_probe_spans: list[tuple[int, int, float, int]] = []
+        for grp_id, g_span in greedy_diff_targets.items():
+            g_vs, g_ve = leaf_value_content_span(g_span, greedy_text)
+            if g_ve > g_vs:
+                greedy_probe_spans.append((g_vs, g_ve, 1.0, grp_id))
+        greedy_tok_map = (
+            collect_char_span_group_token_indices(
+                generated_text=greedy_text,
+                completion_token_count=greedy_token_count,
+                offsets=greedy_offsets,
+                char_span_scores=greedy_probe_spans,
+                protect_json_delimiters=True,
+            )
+            if greedy_probe_spans
+            else {}
+        )
+        for grp_id in greedy_diff_targets:
+            gt_toks = grp_tok_indices.get(grp_id, [])
+            gr_toks = greedy_tok_map.get(grp_id, [])
+            if gt_toks and gr_toks:
+                grp_tok_indices[grp_id] = _mask_gt_leaf_tokens_against_greedy(
+                    gt_toks,
+                    decoded_ref=decoded_ref,
+                    ref_offsets=ref_offsets,
+                    greedy_toks=gr_toks,
+                    greedy_text=greedy_text,
+                    greedy_offsets=greedy_offsets,
+                    case_sensitive=reward_config.case_sensitive,
+                )
 
     # Resolve optional composite multipliers directly for all guided GT leaves (including
     # leaves omitted by 100% of on-policy rollouts).
@@ -1430,6 +1642,52 @@ def _cap_path_multiplier(
     return metric_mult
 
 
+def _locate_single_non_emitter_skip_token(
+    *,
+    branch_ap: str,
+    par_ap: str,
+    seg: str,
+    par_depth: int,
+    parsed_res: JsonSpanParseResult,
+    leaves_by_aligned_path: Mapping[str, JsonLeafSpan],
+    offsets: Sequence[tuple[int, int]],
+    tok_lim: int,
+    schema_key_order: Mapping[str, tuple[str, ...]],
+) -> list[int]:
+    """Locate the exact close/next-key decision token where `branch_ap` was omitted."""
+
+    raw_par = par_ap
+    if raw_par not in parsed_res.container_close_positions:
+        sib_ap = next(
+            (
+                k
+                for k in leaves_by_aligned_path
+                if k.startswith(par_ap + ".") or k.startswith(par_ap + "[")
+            ),
+            None,
+        )
+        if sib_ap is not None:
+            raw_par = _climb_path_to_depth(leaves_by_aligned_path[sib_ap].path, par_depth)
+    if raw_par not in parsed_res.container_close_positions:
+        return []
+    if seg.startswith("["):
+        cpos = parsed_res.container_close_positions[raw_par]
+        t_pos = find_token_index_for_char(offsets, cpos, limit=tok_lim)
+        return [t_pos] if t_pos is not None else []
+    key_name = seg[1:]
+    generic_par = _GENERIC_INDEX_RE.sub("[]", par_ap)
+    g_order = schema_key_order.get(generic_par, ())
+    target_rank = g_order.index(key_name) if key_name in g_order else len(g_order)
+    decision_char = parsed_res.container_close_positions[raw_par]
+    for kn, ks, _ in parsed_res.object_key_spans.get(raw_par, ()):
+        rank_kn = g_order.index(kn) if kn in g_order else len(g_order)
+        if rank_kn > target_rank:
+            decision_char = ks
+            break
+    t_pos = find_token_index_for_char(offsets, decision_char, limit=tok_lim)
+    return [t_pos] if t_pos is not None else []
+
+
 def _locate_branch_emit_and_skip_tokens(
     *,
     branch_ap: str,
@@ -1503,43 +1761,19 @@ def _locate_branch_emit_and_skip_tokens(
                     break
 
     for i in non_emitters:
-        offs = valid_offsets[i]
-        pr = parsed_rollouts[i]
-        tok_lim = completion_token_counts[i]
-        raw_par = par_ap
-        if raw_par not in pr.container_close_positions:
-            leaves = rollout_leaf_raw_scores[i]
-            sib_ap = next(
-                (
-                    k
-                    for k in leaves
-                    if k.startswith(par_ap + ".") or k.startswith(par_ap + "[")
-                ),
-                None,
-            )
-            if sib_ap is not None:
-                raw_par = _climb_path_to_depth(leaves[sib_ap][0].path, par_depth)
-        if raw_par not in pr.container_close_positions:
-            continue
-        if seg.startswith("["):
-            cpos = pr.container_close_positions[raw_par]
-            t_pos = find_token_index_for_char(offs, cpos, limit=tok_lim)
-            if t_pos is not None:
-                skip_toks_by_i[i] = [t_pos]
-        else:
-            key_name = seg[1:]
-            generic_par = _GENERIC_INDEX_RE.sub("[]", par_ap)
-            g_order = schema_key_order.get(generic_par, ())
-            target_rank = g_order.index(key_name) if key_name in g_order else len(g_order)
-            decision_char = pr.container_close_positions[raw_par]
-            for kn, ks, _ in pr.object_key_spans.get(raw_par, ()):
-                rank_kn = g_order.index(kn) if kn in g_order else len(g_order)
-                if rank_kn > target_rank:
-                    decision_char = ks
-                    break
-            t_pos = find_token_index_for_char(offs, decision_char, limit=tok_lim)
-            if t_pos is not None:
-                skip_toks_by_i[i] = [t_pos]
+        skip_toks = _locate_single_non_emitter_skip_token(
+            branch_ap=branch_ap,
+            par_ap=par_ap,
+            seg=seg,
+            par_depth=par_depth,
+            parsed_res=parsed_rollouts[i],
+            leaves_by_aligned_path={k: v[0] for k, v in rollout_leaf_raw_scores[i].items()},
+            offsets=valid_offsets[i],
+            tok_lim=completion_token_counts[i],
+            schema_key_order=schema_key_order,
+        )
+        if skip_toks:
+            skip_toks_by_i[i] = skip_toks
 
     return emit_toks_by_i, skip_toks_by_i
 
@@ -1612,6 +1846,271 @@ def _scatter_symmetric_presence_contrast(
         for ti in active_toks:
             sums_row[ti] += per_tok
             hits_row[ti] += 1
+
+
+def _populate_zero_discovery_extra_key_contrast(
+    *,
+    valid_leaf_indices: Sequence[int],
+    parsed_rollouts: Sequence[JsonSpanParseResult],
+    rollout_leaf_raw_scores: Sequence[Mapping[str, tuple[JsonLeafSpan, float, str]]],
+    valid_offsets: Mapping[int, Sequence[tuple[int, int]]],
+    completion_token_counts: Sequence[int],
+    ref_paths: frozenset[str],
+    schema_key_order: Mapping[str, tuple[str, ...]],
+    path_metric_multipliers: Mapping[str, float],
+    task: TrainingTask,
+    tokenizer: Any,
+    span_config: GrpoSpanCreditConfig,
+    guidance_config: GrpoOffPolicyGuidanceConfig,
+    span_tok_cap: float | None,
+    valid_tok_sums: Mapping[int, list[float]],
+    valid_tok_hits: Mapping[int, list[int]],
+    off_policy_targets: OffPolicyGuidanceTargets,
+) -> OffPolicyGuidanceTargets:
+    """Close the zero-discovery extra-key blind spot using strictly zero-sum GT/rollout contrast.
+
+    When all `valid_count / valid_count` on-policy rollouts emit an `extra` key absent from GT,
+    on-policy Stage-1b skips (no clean sibling) and leaf-level LUFFY skips (absent from GT leaves).
+    Using the GT reference as the single clean sibling in the mixed `(valid_count + 1)` group,
+    places positive LUFFY weight on GT's exact close/next-key token and strictly balanced negative
+    presence advantage on the emitters' extra key token(s) — firing ONLY when both sides resolve
+    so total mixed-group mass stays exact zero-sum (no negative-gradient squeezing).
+    """
+
+    valid_count = len(valid_leaf_indices)
+    stage1_w = span_config.stage1_presence_weight
+    if valid_count == 0 or stage1_w <= 0.0:
+        return off_policy_targets
+
+    all_valid_set = set(valid_leaf_indices)
+    extra_paths_all = sorted(
+        {
+            ap
+            for i in valid_leaf_indices
+            for ap, (_, _, lk) in rollout_leaf_raw_scores[i].items()
+            if lk == "extra"
+        }
+    )
+
+    def _branch_present_all(branch_path: str) -> bool:
+        return all(
+            any(
+                k == branch_path
+                or k.startswith(branch_path + ".")
+                or k.startswith(branch_path + "[")
+                for k in rollout_leaf_raw_scores[i]
+            )
+            for i in valid_leaf_indices
+        )
+
+    zero_disc_branches: dict[str, float] = {}
+    for aligned_path in extra_paths_all:
+        emitters = {i for i in valid_leaf_indices if aligned_path in rollout_leaf_raw_scores[i]}
+        if len(emitters) != valid_count:
+            continue
+        cur = aligned_path
+        while True:
+            par, _ = _parent_json_path(cur)
+            if par is None or par == "$.documentPatch":
+                break
+            par_in_ref = any(
+                rp == par or rp.startswith(par + ".") or rp.startswith(par + "[")
+                for rp in ref_paths
+            )
+            if not par_in_ref and _branch_present_all(par):
+                cur = par
+            else:
+                break
+        prev_m = zero_disc_branches.get(cur, 1.0)
+        mult = path_metric_multipliers.get(aligned_path, 1.0) if guidance_config.include_metric_multipliers else 1.0
+        zero_disc_branches[cur] = max(prev_m, mult)
+
+    if not zero_disc_branches:
+        return off_policy_targets
+
+    ref_ids = off_policy_targets.reference_token_ids
+    n_ref = len(ref_ids)
+    if n_ref == 0:
+        return off_policy_targets
+    decoded_ref, ref_offsets = build_offsets_from_token_ids(ref_ids, tokenizer)
+    scan_root = "$" if task.document_field is not None else "$.documentPatch"
+    gt_parse = parse_json_with_spans(decoded_ref, root_path=scan_root)
+    if not gt_parse.valid:
+        return off_policy_targets
+
+    len_norm = span_config.leaf_length_normalization
+    new_gt_weights = list(off_policy_targets.token_weights)
+    new_guided_paths = list(off_policy_targets.guided_paths)
+    p_bar = 1.0 / float(valid_count + 1)
+    a_pos = _clip_scalar(1.0 - p_bar, span_config.span_advantage_clip) * stage1_w
+    a_neg = _clip_scalar(-p_bar, span_config.span_advantage_clip) * stage1_w
+    added_any = False
+
+    for branch_ap in sorted(zero_disc_branches):
+        par_ap, seg = _parent_json_path(branch_ap)
+        if par_ap is None:
+            continue
+        extra_emit_toks, _ = _locate_branch_emit_and_skip_tokens(
+            branch_ap=branch_ap,
+            emitters_set=all_valid_set,
+            non_emitters=(),
+            parsed_rollouts=parsed_rollouts,
+            rollout_leaf_raw_scores=rollout_leaf_raw_scores,
+            valid_offsets=valid_offsets,
+            completion_token_counts=completion_token_counts,
+            schema_key_order=schema_key_order,
+        )
+        gt_skip_toks = _locate_single_non_emitter_skip_token(
+            branch_ap=branch_ap,
+            par_ap=par_ap,
+            seg=seg,
+            par_depth=_path_depth(par_ap),
+            parsed_res=gt_parse,
+            leaves_by_aligned_path=gt_parse.leaf_spans,
+            offsets=ref_offsets,
+            tok_lim=n_ref,
+            schema_key_order=schema_key_order,
+        )
+        if not extra_emit_toks or not gt_skip_toks:
+            continue
+
+        obs_mixed: list[tuple[int, float, list[int]]] = [
+            (-1, a_pos, gt_skip_toks),
+            *((i, a_neg, ts) for i, ts in extra_emit_toks.items()),
+        ]
+        pos_scale, neg_scale = 1.0, 1.0
+        if span_config.zero_mean_group_span_advantages:
+            pos_mass = _projected_leaf_mass(a_pos, len(gt_skip_toks), len_norm)
+            neg_abs = sum(
+                -_projected_leaf_mass(a_neg, len(ts), len_norm) for ts in extra_emit_toks.values()
+            )
+            if pos_mass <= 1e-12 or neg_abs <= 1e-12:
+                continue
+            if pos_mass > neg_abs:
+                pos_scale = neg_abs / pos_mass
+            elif neg_abs > pos_mass:
+                neg_scale = pos_mass / neg_abs
+
+        branch_mult = _cap_path_multiplier(
+            obs_mixed,
+            pos_scale=pos_scale,
+            neg_scale=neg_scale,
+            metric_mult=zero_disc_branches[branch_ap],
+            span_tok_cap=span_tok_cap,
+            length_norm=len_norm,
+        )
+        gt_per_tok = (
+            a_pos * pos_scale * branch_mult * _length_norm_scale(len(gt_skip_toks), len_norm)
+        )
+        if gt_per_tok <= 1e-12:
+            continue
+        for ti in gt_skip_toks:
+            new_gt_weights[ti] += gt_per_tok
+        new_guided_paths.append(f"{branch_ap}[extra_omit]")
+        added_any = True
+
+        for rollout_idx, active_toks in extra_emit_toks.items():
+            if not active_toks:
+                continue
+            neg_per_tok = (
+                a_neg
+                * neg_scale
+                * branch_mult
+                * _length_norm_scale(len(active_toks), len_norm)
+            )
+            if abs(neg_per_tok) <= 1e-12:
+                continue
+            sums_row = valid_tok_sums[rollout_idx]
+            hits_row = valid_tok_hits[rollout_idx]
+            for ti in active_toks:
+                sums_row[ti] += neg_per_tok
+                hits_row[ti] += 1
+
+    if not added_any:
+        return off_policy_targets
+    return OffPolicyGuidanceTargets(
+        reference_token_ids=ref_ids,
+        token_weights=tuple(new_gt_weights),
+        guided_paths=tuple(new_guided_paths),
+        active_token_count=sum(1 for w in new_gt_weights if w > 1e-12),
+    )
+
+
+def _collect_leaf_pair_token_indices(
+    spans: Sequence[JsonLeafSpan],
+    *,
+    offsets: Sequence[tuple[int, int]],
+    tok_lim: int,
+    extra_char_ranges: Sequence[tuple[int, int]] = (),
+) -> set[int]:
+    """Return every token index overlapping `[span.pair_start, span.pair_end)` or `extra_char_ranges`."""
+
+    if (not spans and not extra_char_ranges) or tok_lim <= 0:
+        return set()
+    limit = min(len(offsets), tok_lim)
+    ranges: list[tuple[int, int]] = [
+        (sp.pair_start, sp.pair_end) for sp in spans if sp.pair_end > sp.pair_start
+    ]
+    ranges.extend((a, b) for a, b in extra_char_ranges if b > a)
+    hit_tokens: set[int] = set()
+    for start_c, end_c in ranges:
+        for ti in range(limit):
+            t_start, t_end = offsets[ti]
+            if t_end > t_start and t_end > start_c and t_start < end_c:
+                hit_tokens.add(ti)
+    return hit_tokens
+
+
+def _collect_extra_branch_char_ranges(
+    *,
+    leaves_i: Mapping[str, tuple[JsonLeafSpan, float, str]],
+    parsed_res: JsonSpanParseResult,
+    ref_paths: frozenset[str],
+) -> list[tuple[int, int]]:
+    """Collect full char spans covering every `extra` leaf AND any non-GT enclosing wrapper branch."""
+
+    ranges: list[tuple[int, int]] = []
+    seen_branches: set[str] = set()
+    for ap, (sp, _, lk) in leaves_i.items():
+        if lk != "extra":
+            continue
+        if sp.pair_end > sp.pair_start:
+            ranges.append((sp.pair_start, sp.pair_end))
+        cur = ap
+        while True:
+            par, _ = _parent_json_path(cur)
+            if par is None or par == "$.documentPatch":
+                break
+            par_in_ref = any(
+                rp == par or rp.startswith(par + ".") or rp.startswith(par + "[")
+                for rp in ref_paths
+            )
+            if not par_in_ref:
+                cur = par
+            else:
+                break
+        if cur == ap or cur in seen_branches:
+            continue
+        seen_branches.add(cur)
+        raw_cur = _climb_path_to_depth(sp.path, _path_depth(cur))
+        raw_par, raw_seg = _parent_json_path(raw_cur)
+        if raw_par is None:
+            continue
+        if raw_seg.startswith("["):
+            arr_spans = parsed_res.array_item_spans.get(raw_par)
+            if arr_spans:
+                idx = int(raw_seg[1:-1])
+                if 0 <= idx < len(arr_spans):
+                    ranges.append(arr_spans[idx])
+        else:
+            key_name = raw_seg[1:]
+            close_pos = parsed_res.container_close_positions.get(raw_cur)
+            for kn, ks, ke in parsed_res.object_key_spans.get(raw_par, ()):
+                if kn == key_name:
+                    end_c = (close_pos + 1) if close_pos is not None else ke
+                    ranges.append((ks, max(ke, end_c)))
+                    break
+    return ranges
 
 
 def _populate_factored_presence_value_spans(
@@ -2155,6 +2654,47 @@ def compute_group_advantages(
     valid_leaf_index_set = set(valid_leaf_indices)
     valid_count = len(valid_leaf_indices)
 
+    # Pre-resolve greedy offsets when greedy token-diff masking is active (reused below for spans).
+    precomputed_valid_offsets: dict[int, Sequence[tuple[int, int]]] = {}
+    valid_texts: list[str] = list(generated_texts)
+    greedy_text_for_luffy: str | None = None
+    greedy_offsets_for_luffy: Sequence[tuple[int, int]] | None = None
+    greedy_tok_cnt_for_luffy: int | None = None
+    if (
+        off_policy_active
+        and off_policy_config is not None
+        and off_policy_config.mask_shared_tokens_with_greedy
+    ):
+        if greedy_idx is None:
+            raise ValueError(
+                "off_policy_guidance.mask_shared_tokens_with_greedy=True requires greedy_idx "
+                "to be passed to compute_group_advantages"
+            )
+        if greedy_idx in valid_leaf_index_set:
+            g_text = generated_texts[greedy_idx]
+            if completion_ids is not None:
+                decoded_g, g_offsets = build_offsets_from_token_ids(
+                    completion_ids[greedy_idx], tokenizer
+                )
+                if decoded_g != g_text:
+                    g_text = decoded_g
+                    valid_texts[greedy_idx] = decoded_g
+                    reparsed_g = parse_json_with_spans(decoded_g, root_path=scan_root)
+                    if reparsed_g.valid:
+                        parsed_rollouts[greedy_idx] = reparsed_g
+            else:
+                g_offsets = tokenizer(
+                    g_text,
+                    add_special_tokens=False,
+                    padding=False,
+                    truncation=False,
+                    return_offsets_mapping=True,
+                )["offset_mapping"]
+            precomputed_valid_offsets[greedy_idx] = g_offsets
+            greedy_text_for_luffy = g_text
+            greedy_offsets_for_luffy = g_offsets
+            greedy_tok_cnt_for_luffy = completion_token_counts[greedy_idx]
+
     off_policy_targets: OffPolicyGuidanceTargets | None = None
     if off_policy_active:
         assert off_policy_config is not None and reference_token_ids is not None
@@ -2170,6 +2710,10 @@ def compute_group_advantages(
             span_config=span_config,
             advantage_config=advantage_config,
             guidance_config=off_policy_config,
+            greedy_idx=greedy_idx,
+            greedy_text=greedy_text_for_luffy,
+            greedy_offsets=greedy_offsets_for_luffy,
+            greedy_token_count=greedy_tok_cnt_for_luffy,
         )
 
     if not span_active:
@@ -2223,14 +2767,15 @@ def compute_group_advantages(
     # Single-pass exact offset mapping & token-index collection per valid rollout.
     # When exact `completion_ids` are supplied, build offsets directly from those generated token
     # IDs so non-canonical sampled BPE splits never shift token indices.
-    valid_offsets: dict[int, Sequence[tuple[int, int]]] = {}
-    valid_texts: list[str] = list(generated_texts)
+    valid_offsets: dict[int, Sequence[tuple[int, int]]] = dict(precomputed_valid_offsets)
     active_leaf_tokens_by_path: dict[str, list[tuple[int, float, list[int]]]] = {}
 
     for i in valid_leaf_indices:
-        gen_text = generated_texts[i]
+        gen_text = valid_texts[i]
         tok_count = completion_token_counts[i]
-        if completion_ids is not None:
+        if i in valid_offsets:
+            offsets = valid_offsets[i]
+        elif completion_ids is not None:
             decoded_i, offsets = build_offsets_from_token_ids(completion_ids[i], tokenizer)
             if decoded_i != gen_text:
                 # Re-parse with exact decoded text if tokenizer decode differed in any edge case
@@ -2381,6 +2926,7 @@ def compute_group_advantages(
         else None
     )
     if span_config.factored_presence_value_credit:
+        schema_order = _schema_property_order_for_task(task, ref_patch)
         _populate_factored_presence_value_spans(
             valid_leaf_indices=valid_leaf_indices,
             parsed_rollouts=parsed_rollouts,
@@ -2389,7 +2935,7 @@ def compute_group_advantages(
             valid_texts=valid_texts,
             completion_token_counts=completion_token_counts,
             ref_paths=ref_paths,
-            schema_key_order=_schema_property_order_for_task(task, ref_patch),
+            schema_key_order=schema_order,
             path_metric_multipliers=path_metric_multipliers,
             reward_config=reward_config,
             span_config=span_config,
@@ -2398,6 +2944,31 @@ def compute_group_advantages(
             valid_tok_hits=valid_tok_hits,
             greedy_idx=greedy_idx,
         )
+        if (
+            off_policy_active
+            and off_policy_config is not None
+            and off_policy_targets is not None
+            and span_config.symmetric_extra_presence_credit
+            and valid_count > 0
+        ):
+            off_policy_targets = _populate_zero_discovery_extra_key_contrast(
+                valid_leaf_indices=valid_leaf_indices,
+                parsed_rollouts=parsed_rollouts,
+                rollout_leaf_raw_scores=rollout_leaf_raw_scores,
+                valid_offsets=valid_offsets,
+                completion_token_counts=completion_token_counts,
+                ref_paths=ref_paths,
+                schema_key_order=schema_order,
+                path_metric_multipliers=path_metric_multipliers,
+                task=task,
+                tokenizer=tokenizer,
+                span_config=span_config,
+                guidance_config=off_policy_config,
+                span_tok_cap=span_tok_cap,
+                valid_tok_sums=valid_tok_sums,
+                valid_tok_hits=valid_tok_hits,
+                off_policy_targets=off_policy_targets,
+            )
     else:
         for aligned_path, obs_rows in active_leaf_tokens_by_path.items():
             pos_scale, neg_scale = path_sign_scales.get(aligned_path, (1.0, 1.0))
@@ -2573,6 +3144,25 @@ def compute_group_advantages(
     s_w = span_config.span_weight
     norm_w = g_w + s_w
 
+    # Honor `greedy_error_focus` on `global_term` (zeroing global leak onto greedy-correct leaves
+    # so stochastic glitches on already-correct leaves like `PACKAGE_PACKAGE` never push down
+    # specific subtypes) and prevent positive `global_term` from reinforcing hallucinated `extra`
+    # keys (e.g. zero-discovery extra `packageQuantity` on a greedy rollout with seq_adv > 0).
+    greedy_correct_paths: frozenset[str] = (
+        frozenset(
+            ap
+            for ap, (_, _, lk) in rollout_leaf_raw_scores[greedy_idx].items()
+            if lk == "correct"
+        )
+        if (
+            g_w > 0.0
+            and span_config.greedy_error_focus
+            and greedy_idx is not None
+            and greedy_idx in valid_leaf_index_set
+        )
+        else frozenset()
+    )
+
     for i in range(group_size):
         global_term = (g_w / norm_w) * effective_seq_adv[i]
         if i in invalid_windows:
@@ -2580,6 +3170,45 @@ def compute_group_advantages(
             combined = [
                 _clip_scalar(
                     (global_term if win_start <= idx < win_end else 0.0)
+                    + (s_w / norm_w) * s_adv,
+                    advantage_config.advantage_clip,
+                )
+                for idx, s_adv in enumerate(raw_span_advs[i])
+            ]
+        elif abs(global_term) > 1e-12 and i in valid_leaf_index_set:
+            leaves_i = rollout_leaf_raw_scores[i]
+            offs_i = valid_offsets[i]
+            lim_i = completion_token_counts[i]
+            protected_toks = (
+                _collect_leaf_pair_token_indices(
+                    [sp for ap, (sp, _, _) in leaves_i.items() if ap in greedy_correct_paths],
+                    offsets=offs_i,
+                    tok_lim=lim_i,
+                )
+                if greedy_correct_paths
+                else set()
+            )
+            extra_toks = (
+                _collect_leaf_pair_token_indices(
+                    (),
+                    offsets=offs_i,
+                    tok_lim=lim_i,
+                    extra_char_ranges=_collect_extra_branch_char_ranges(
+                        leaves_i=leaves_i,
+                        parsed_res=parsed_rollouts[i],
+                        ref_paths=ref_paths,
+                    ),
+                )
+                if global_term > 0.0
+                else set()
+            )
+            combined = [
+                _clip_scalar(
+                    (
+                        0.0
+                        if (idx in protected_toks or idx in extra_toks)
+                        else global_term
+                    )
                     + (s_w / norm_w) * s_adv,
                     advantage_config.advantage_clip,
                 )

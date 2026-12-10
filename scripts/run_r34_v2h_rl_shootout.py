@@ -96,6 +96,7 @@ def _format_duration(seconds: float) -> str:
 
 def _build_subprocess_env() -> dict[str, str]:
     env = dict(os.environ)
+    env["PYTORCH_ALLOC_CONF"] = "expandable_segments:True"
     env["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
     src_dir = str(PROJECT_ROOT / "src")
     existing_pp = env.get("PYTHONPATH", "")

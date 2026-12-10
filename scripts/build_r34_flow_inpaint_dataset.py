@@ -197,6 +197,51 @@ LOWER_VAL_ERR_PACKAGE_CATS: tuple[str, ...] = (
     "PACKAGE_INTERMEDIATE_BULK_CONTAINER",
     "PACKAGE_DRUM_STEEL",
 )
+# Holistic maritime tail package categories + rare equipment strata for `--profile holistic_rlvr`.
+LOWER_HOLISTIC_PACKAGE_CATS: tuple[str, ...] = (
+    "PACKAGE_BAG",
+    "PACKAGE_PIECE",
+    "PACKAGE_ROLL",
+    "PACKAGE_UNIT",
+    "PACKAGE_CASE",
+    "PACKAGE_BALE",
+    "PACKAGE_REEL",
+    "PACKAGE_CRATE",
+    "PACKAGE_LOT",
+    "PACKAGE_SET",
+    "PACKAGE_INTERMEDIATE_BULK_CONTAINER",
+    "PACKAGE_DRUM_STEEL",
+    "PACKAGE_RACK",
+    "PACKAGE_FLEXIBAG",
+    "PACKAGE_FLEXITANK",
+    "PACKAGE_COIL",
+    "PACKAGE_DRUM_PLASTIC",
+    "PACKAGE_DRUM_FIBRE",
+    "PACKAGE_SACK",
+    "PACKAGE_BLOCK",
+    "PACKAGE_SLAB",
+    "PACKAGE_PARCEL",
+    "PACKAGE_BULK_LIQUID",
+    "PACKAGE_BULK_SOLID_FINE_PARTICLES_POWDERS",
+    "PACKAGE_BULK_SOLID_GRANULAR_PARTICLES_GRAINS",
+    "PACKAGE_BAG_JUMBO",
+    "PACKAGE_BAG_PAPER",
+    "PACKAGE_BAG_PAPER_MULTI_WALL",
+    "PACKAGE_BAG_PLASTIC",
+    "PACKAGE_BAG_SUPER_BULK",
+    "PACKAGE_BALE_NON_COMPRESSED",
+    "PACKAGE_BIN",
+    "PACKAGE_BOX_FIBREBOARD",
+    "PACKAGE_BOX_WOODEN_NATURAL_WOOD_ORDINARY",
+    "PACKAGE_OCTABIN",
+    "PACKAGE_PALLET_WOODEN",
+    "PACKAGE_SKID",
+)
+LOWER_HOLISTIC_EXTRA_FEATURES: tuple[str, ...] = (
+    "eq:PLATFORM",
+    "eq:PRESSURIZED_TANK",
+    "ctr11plus",
+)
 
 # Global worker state initialized once per spawned worker process
 _WORKER_STATE: dict[str, Any] = {}
@@ -327,6 +372,14 @@ def _record_matches_feature(rec: dict[str, Any], feature_name: str) -> bool:
                 if str(pkg.get("typeCategory") or "") == wanted:
                     return True
         return False
+    if feature_name.startswith("eq:"):
+        wanted_eq = feature_name.removeprefix("eq:")
+        for ctr in target.get("containerInformation") or []:
+            if str(ctr.get("typeCategory") or "") == wanted_eq:
+                return True
+        return False
+    if feature_name == "ctr11plus":
+        return len(target.get("containerInformation") or []) >= 11
     return feature_name in extract_ipf_features(target)
 
 
@@ -907,11 +960,12 @@ def main() -> int:
     )
     parser.add_argument(
         "--profile",
-        choices=("sft_rare_floors", "rlvr_real_parity"),
+        choices=("sft_rare_floors", "rlvr_real_parity", "holistic_rlvr"),
         default="sft_rare_floors",
         help=(
             "'sft_rare_floors' uses SFT rare-feature oversampling; 'rlvr_real_parity' enforces "
-            "unified_upper, <=12k chars, grounded countries, and real-matched container/DA/DG rates."
+            "unified_upper, <=12k chars, grounded countries, and real-matched container/DA/DG rates; "
+            "'holistic_rlvr' adds full 48-package tail, PLATFORM/TANK/11+ctr/4+p coverage, <=22k chars."
         ),
     )
     parser.add_argument(
@@ -957,9 +1011,12 @@ def main() -> int:
         help="Per-worker single-record donor cap for general chunks (default: 6 SFT, 2 rlvr_real_parity).",
     )
     args = parser.parse_args()
-    is_rlvr_parity = args.profile == "rlvr_real_parity"
+    is_holistic_rlvr = args.profile == "holistic_rlvr"
+    is_rlvr_parity = args.profile in ("rlvr_real_parity", "holistic_rlvr")
     if args.max_total_chars is None:
-        args.max_total_chars = 12000 if is_rlvr_parity else 36000
+        args.max_total_chars = (
+            22000 if is_holistic_rlvr else (12000 if is_rlvr_parity else 36000)
+        )
     if args.allow_quadrant_split is None:
         args.allow_quadrant_split = not is_rlvr_parity
     if args.require_grounded_countries is None:
@@ -967,11 +1024,11 @@ def main() -> int:
     if args.max_da_rate is None and is_rlvr_parity:
         args.max_da_rate = 0.50
     if args.max_dg_rate is None and is_rlvr_parity:
-        args.max_dg_rate = 0.03
+        args.max_dg_rate = 0.035 if is_holistic_rlvr else 0.03
     if args.max_donor_uses is None and is_rlvr_parity:
-        args.max_donor_uses = 6
+        args.max_donor_uses = 14 if is_holistic_rlvr else 6
     if args.max_single_record_donor_uses is None and is_rlvr_parity:
-        args.max_single_record_donor_uses = 2
+        args.max_single_record_donor_uses = 3 if is_holistic_rlvr else 2
     if is_rlvr_parity:
         args.include_val_err_pkg_quotas = True
 
@@ -1060,12 +1117,17 @@ def main() -> int:
         flush=True,
     )
 
-    # Validate specialized rare-feature (+ optional val-err packageCategory) sub-pools
+    # Validate specialized rare-feature (+ holistic/val-err packageCategory) sub-pools
     requested_specs: list[tuple[str, str, str]] = [
         *[(f"upper:{feat}", feat, "upper") for feat in UPPER_RARE_FEATURES],
         *[(f"lower:{feat}", feat, "lower") for feat in LOWER_RARE_FEATURES],
     ]
-    if args.include_val_err_pkg_quotas:
+    if is_holistic_rlvr:
+        for feat in LOWER_HOLISTIC_EXTRA_FEATURES:
+            requested_specs.append((f"lower:{feat}", feat, "lower"))
+        for cat in LOWER_HOLISTIC_PACKAGE_CATS:
+            requested_specs.append((f"lower:pkg:{cat}", f"pkg:{cat}", "lower"))
+    elif args.include_val_err_pkg_quotas:
         for cat in LOWER_VAL_ERR_PACKAGE_CATS:
             requested_specs.append((f"lower:pkg:{cat}", f"pkg:{cat}", "lower"))
 
@@ -1076,7 +1138,11 @@ def main() -> int:
             _build_subpool_view(base_pool.entries, feature_name=feat, side=side)
             active_subpool_specs.append((sp_key, feat, side))
         except ValueError:
-            if not args.donor_jsonl and not sp_key.startswith("lower:pkg:"):
+            if (
+                not args.donor_jsonl
+                and not sp_key.startswith("lower:pkg:")
+                and not is_holistic_rlvr
+            ):
                 raise
             skipped_subpools.append(sp_key)
     active_subpool_keys = {"general", *(sp_key for sp_key, _, _ in active_subpool_specs)}
@@ -1187,12 +1253,73 @@ def main() -> int:
             t3_fe_stats=t3_fe_stats,
         )
 
+    # Shared holistic rare-feature & package quota profile for `--profile holistic_rlvr`
+    holistic_rare_quotas: list[tuple[str, int]] = [
+        ("upper:party:forwardingAgent", 100),
+        ("upper:vesselImoNumber", 35),
+        ("upper:route:transshipmentPort", 25),
+        ("upper:masterBillOfLadingNumber", 15),
+        ("lower:unsealed_container", 35),
+        ("lower:ctrType:OPEN_TOP", 25),
+        ("lower:eq:PLATFORM", 12),
+        ("lower:eq:PRESSURIZED_TANK", 12),
+        ("lower:ctr11plus", 25),
+        ("lower:thermal_reefer", 35),
+        ("lower:unit:pound", 15),
+        # Head-adjacent & multi-occurrence maritime package categories under-represented in v2h
+        ("lower:pkg:PACKAGE_BAG", 45),
+        ("lower:pkg:PACKAGE_PIECE", 35),
+        ("lower:pkg:PACKAGE_ROLL", 25),
+        ("lower:pkg:PACKAGE_UNIT", 25),
+        ("lower:pkg:PACKAGE_CASE", 25),
+        ("lower:pkg:PACKAGE_BALE", 25),
+        ("lower:pkg:PACKAGE_REEL", 20),
+        ("lower:pkg:PACKAGE_CRATE", 20),
+        ("lower:pkg:PACKAGE_LOT", 16),
+        ("lower:pkg:PACKAGE_SET", 14),
+        ("lower:pkg:PACKAGE_INTERMEDIATE_BULK_CONTAINER", 18),
+        ("lower:pkg:PACKAGE_DRUM_STEEL", 18),
+        ("lower:pkg:PACKAGE_RACK", 18),
+        ("lower:pkg:PACKAGE_FLEXIBAG", 14),
+        ("lower:pkg:PACKAGE_FLEXITANK", 14),
+        ("lower:pkg:PACKAGE_COIL", 14),
+        ("lower:pkg:PACKAGE_DRUM_PLASTIC", 14),
+        ("lower:pkg:PACKAGE_DRUM_FIBRE", 12),
+        ("lower:pkg:PACKAGE_SACK", 12),
+        ("lower:pkg:PACKAGE_BLOCK", 12),
+        ("lower:pkg:PACKAGE_SLAB", 12),
+        ("lower:pkg:PACKAGE_PARCEL", 12),
+        ("lower:pkg:PACKAGE_BULK_LIQUID", 12),
+        ("lower:pkg:PACKAGE_BULK_SOLID_FINE_PARTICLES_POWDERS", 12),
+        ("lower:pkg:PACKAGE_BULK_SOLID_GRANULAR_PARTICLES_GRAINS", 12),
+        ("lower:pkg:PACKAGE_BAG_JUMBO", 12),
+        ("lower:pkg:PACKAGE_BAG_PAPER", 10),
+        ("lower:pkg:PACKAGE_BAG_PAPER_MULTI_WALL", 10),
+        ("lower:pkg:PACKAGE_BAG_PLASTIC", 10),
+        ("lower:pkg:PACKAGE_BAG_SUPER_BULK", 10),
+        ("lower:pkg:PACKAGE_BALE_NON_COMPRESSED", 10),
+        ("lower:pkg:PACKAGE_BIN", 10),
+        ("lower:pkg:PACKAGE_BOX_FIBREBOARD", 10),
+        ("lower:pkg:PACKAGE_BOX_WOODEN_NATURAL_WOOD_ORDINARY", 10),
+        ("lower:pkg:PACKAGE_OCTABIN", 10),
+        ("lower:pkg:PACKAGE_PALLET_WOODEN", 10),
+        ("lower:pkg:PACKAGE_SKID", 10),
+    ]
+
     # --- Track 1: From-Scratch Multi-Page Flow ---
-    if args.profile == "rlvr_real_parity":
+    if args.profile == "holistic_rlvr":
+        t1_plan: list[tuple[str, int, str | None]] = [
+            ("general", 680, "1_ctr"),
+            ("general", 460, "2_4_ctr"),
+            ("general", 190, "0_ctr"),
+            ("general", 170, "5plus_ctr"),
+            *[(sp_k, q, None) for sp_k, q in holistic_rare_quotas],
+        ]
+    elif args.profile == "rlvr_real_parity":
         # Real-validation container & feature parity (~10% 0-ctr, ~9% forwardingAgent,
         # ~3.5% unsealed, ~1.5% OPEN_TOP, real-matched BAG/RACK/IBC/DRUM_STEEL) without SFT's
         # 7x DG/IMO/DA oversampling.
-        t1_plan: list[tuple[str, int, str | None]] = [
+        t1_plan = [
             ("general", 340, "1_ctr"),
             ("general", 240, "2_4_ctr"),
             ("general", 100, "0_ctr"),
@@ -1285,21 +1412,35 @@ def main() -> int:
 
     # --- Track 2: Paired Targeted Inpainting (1,500 pairs = 3,000 docs, K=2!) ---
     rng_seed = random.Random(args.seed + 2222)
-    # Assemble prioritized seed pool (all 190 uncompiled real + rare unseen v4 layouts!)
+    # Assemble prioritized seed pool (all 191 uncompiled real + ALL unseen v4 layouts under holistic!)
     t2_seed_pool: list[MacroLayoutBlueprint] = []
-    t2_seed_pool.extend(uncompiled_p0_bps)
-    t2_seed_pool.extend(uncompiled_p0_bps)  # 2x weight on all 190 uncompiled real-train templates!
-    t2_seed_pool.extend(rare_0ctr_bps)
-    t2_seed_pool.extend(rare_boutique_bps)
-    t2_seed_pool.extend(rare_regional_bps)
-    t2_seed_pool.extend(rare_3p_bps[:300])
-    t2_seed_pool.extend(rare_5ctr_bps[:180])
-    t2_seed_pool.extend(rare_fwd_bps[:260])
+    if args.profile == "holistic_rlvr":
+        t2_seed_pool.extend(unseen_v4_bps)
+        t2_seed_pool.extend(uncompiled_p0_bps)
+        t2_seed_pool.extend(rare_0ctr_bps)
+        t2_seed_pool.extend(rare_boutique_bps)
+        t2_seed_pool.extend(rare_regional_bps)
+        t2_seed_pool.extend(rare_3p_bps)
+        t2_seed_pool.extend(rare_5ctr_bps)
+    else:
+        t2_seed_pool.extend(uncompiled_p0_bps)
+        t2_seed_pool.extend(uncompiled_p0_bps)  # 2x weight on all 190 uncompiled real-train templates!
+        t2_seed_pool.extend(rare_0ctr_bps)
+        t2_seed_pool.extend(rare_boutique_bps)
+        t2_seed_pool.extend(rare_regional_bps)
+        t2_seed_pool.extend(rare_3p_bps[:300])
+        t2_seed_pool.extend(rare_5ctr_bps[:180])
+        t2_seed_pool.extend(rare_fwd_bps[:260])
     rng_seed.shuffle(t2_seed_pool)
 
     # Compute exact per-bucket blueprint budget FIRST so zero blueprints ever wrap around!
-    if args.profile == "rlvr_real_parity":
+    if args.profile == "holistic_rlvr":
         t2_plan: list[tuple[str, int]] = [
+            ("general", 1500),
+            *holistic_rare_quotas,
+        ]
+    elif args.profile == "rlvr_real_parity":
+        t2_plan = [
             ("general", 760),
             ("upper:party:forwardingAgent", 90),
             ("lower:unsealed_container", 35),
@@ -1478,12 +1619,24 @@ def main() -> int:
     )
 
     # --- Track 3: FlowEdit Structural Neighborhoods (1,000 docs = 1,000 x 1!) ---
-    if args.profile == "rlvr_real_parity":
+    if args.profile == "holistic_rlvr":
+        t3_seed_pool = [extract_macro_blueprint(r, label_source="gold_real") for r in safe_real]
+        t3_seed_pool.extend(unseen_v4_bps)
+        t3_seed_pool.extend(rare_0ctr_bps)
+        t3_seed_pool.extend(rare_5ctr_bps)
+        t3_seed_pool.extend(rare_3p_bps)
+        t3_seed_pool.extend(rare_boutique_bps)
+        rng_seed.shuffle(t3_seed_pool)
+        t3_plan: list[tuple[str, int]] = [
+            ("general", 1500),
+            *holistic_rare_quotas,
+        ]
+    elif args.profile == "rlvr_real_parity":
         # Seed FlowEdit directly on ALL clean real-train layouts (real container/page/style prior!)
         t3_seed_pool = [extract_macro_blueprint(r, label_source="gold_real") for r in safe_real]
         t3_seed_pool.extend(uncompiled_p0_bps)
         rng_seed.shuffle(t3_seed_pool)
-        t3_plan: list[tuple[str, int]] = [
+        t3_plan = [
             ("general", 760),
             ("upper:party:forwardingAgent", 90),
             ("lower:unsealed_container", 35),

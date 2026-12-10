@@ -203,8 +203,19 @@ class GrpoSpanDpoConfig(_StrictModel):
     boundary_weight: Annotated[float, Field(ge=0.0, le=1.0)] = 0.25
     max_diff_hunks: PositiveInteger = 10
     normalize_by_hunks: bool = True
+    route_composite_metrics: bool = False
+    composite_metric_max_multiplier: PositiveFloat | None = None
     min_on_policy_reward_margin: NonNegativeFloat = 1e-4
     require_valid_greedy_json: bool = True
+
+    @model_validator(mode="after")
+    def validate_composite_multiplier(self) -> GrpoSpanDpoConfig:
+        if (
+            self.composite_metric_max_multiplier is not None
+            and self.composite_metric_max_multiplier < 1.0
+        ):
+            raise ValueError("span_dpo.composite_metric_max_multiplier must be >= 1.0")
+        return self
 
 
 class GrpoOffPolicyGuidanceConfig(_StrictModel):
@@ -218,10 +229,11 @@ class GrpoOffPolicyGuidanceConfig(_StrictModel):
 
     enabled: bool = False
     max_discovery_rate: Annotated[float, Field(ge=0.0, lt=1.0)] = 0.0
-    shaping_gamma: PositiveFloat = 0.1
+    shaping_gamma: PositiveFloat | None = 0.1
     weight: PositiveFloat = 1.0
     include_key_tokens_on_omitted: bool = True
     include_metric_multipliers: bool = True
+    mask_shared_tokens_with_greedy: bool = False
 
 
 class GrpoAdvantageConfig(_StrictModel):
@@ -251,7 +263,7 @@ class GrpoSamplingConfig(_StrictModel):
     difficulty_manifest_path: NonEmptyString | None = None
     min_sft_error_rate: Annotated[float, Field(ge=0.0, lt=1.0)] = 0.0
     exclude_targets_exceeding_rollout_budget: bool = True
-    real_doc_weight: PositiveFloat = 3.0
+    real_doc_weight: PositiveFloat = 1.0
     synthetic_doc_weight: PositiveFloat = 1.0
     real_document_id_prefix: NonEmptyString = "doc_"
     max_prompts_per_epoch: PositiveInteger | None = None
@@ -344,6 +356,15 @@ class GrpoTrainingConfig(_StrictModel):
         if self.span_credit.greedy_error_focus and not self.rollout.include_greedy_rollout:
             raise ValueError(
                 "span_credit.greedy_error_focus=true requires rollout.include_greedy_rollout=true"
+            )
+        if (
+            self.off_policy_guidance.enabled
+            and self.off_policy_guidance.mask_shared_tokens_with_greedy
+            and not self.rollout.include_greedy_rollout
+        ):
+            raise ValueError(
+                "off_policy_guidance.mask_shared_tokens_with_greedy=true requires "
+                "rollout.include_greedy_rollout=true"
             )
         if self.span_dpo.enabled and self.off_policy_guidance.enabled:
             raise ValueError(

@@ -12,6 +12,7 @@ import argparse
 import asyncio
 import json
 import os
+import random
 import sys
 import time
 from collections import Counter
@@ -112,6 +113,62 @@ REAL_PARITY_PACKAGE_WEIGHTS: dict[str, float] = {
     "PACKAGE_INTERMEDIATE_BULK_CONTAINER": 0.02,
 }
 
+# Holistic 48/48 maritime parity packageCategory ratios calibrated to `real-train` head
+# with explicit non-zero tail quotas across every category in `PACKAGE_TYPES` (flat48).
+HOLISTIC_REAL_PARITY_PACKAGE_WEIGHTS: dict[str, float] = {
+    # Head (~71%): mirrors real-world maritime B/L population
+    "PACKAGE_PACKAGE": 0.240,
+    "PACKAGE_PALLET": 0.155,
+    "PACKAGE_CARTON": 0.120,
+    "PACKAGE_BAG": 0.055,
+    "PACKAGE_PIECE": 0.032,
+    "PACKAGE_DRUM": 0.025,
+    "PACKAGE_BOX": 0.022,
+    "PACKAGE_ROLL": 0.020,
+    "PACKAGE_BUNDLE": 0.018,
+    "PACKAGE_UNIT": 0.018,
+    # Mid-tier (~17%): multi-occurrence real categories (fixes 0-count CASE/BALE/REEL/LOT/FLEXIBAG)
+    "PACKAGE_CASE": 0.015,
+    "PACKAGE_BALE": 0.015,
+    "PACKAGE_REEL": 0.012,
+    "PACKAGE_CRATE": 0.012,
+    "PACKAGE_INTERMEDIATE_BULK_CONTAINER": 0.012,
+    "PACKAGE_DRUM_STEEL": 0.010,
+    "PACKAGE_LOT": 0.010,
+    "PACKAGE_SET": 0.008,
+    "PACKAGE_UNPACKED_OR_UNPACKAGED_SINGLE_UNIT": 0.009,
+    "PACKAGE_UNPACKED_OR_UNPACKAGED": 0.008,
+    "PACKAGE_VEHICLE": 0.008,
+    "PACKAGE_BULK_SOLID_GRANULAR_PARTICLES_GRAINS": 0.008,
+    "PACKAGE_CASE_WOODEN": 0.008,
+    "PACKAGE_CRATE_WOODEN": 0.008,
+    "PACKAGE_RACK": 0.008,
+    "PACKAGE_FLEXIBAG": 0.007,
+    "PACKAGE_FLEXITANK": 0.007,
+    "PACKAGE_COIL": 0.007,
+    "PACKAGE_DRUM_PLASTIC": 0.007,
+    "PACKAGE_BAG_JUMBO": 0.007,
+    # Complete tail coverage across remaining 18 flat48 categories (~10%, >=2 targets/wave each)
+    "PACKAGE_BAG_PAPER": 0.006,
+    "PACKAGE_BAG_PAPER_MULTI_WALL": 0.005,
+    "PACKAGE_BAG_PLASTIC": 0.006,
+    "PACKAGE_BAG_SUPER_BULK": 0.005,
+    "PACKAGE_BALE_NON_COMPRESSED": 0.005,
+    "PACKAGE_BIN": 0.005,
+    "PACKAGE_BLOCK": 0.006,
+    "PACKAGE_BOX_FIBREBOARD": 0.005,
+    "PACKAGE_BOX_WOODEN_NATURAL_WOOD_ORDINARY": 0.005,
+    "PACKAGE_BULK_LIQUID": 0.006,
+    "PACKAGE_BULK_SOLID_FINE_PARTICLES_POWDERS": 0.006,
+    "PACKAGE_DRUM_FIBRE": 0.006,
+    "PACKAGE_OCTABIN": 0.005,
+    "PACKAGE_PALLET_WOODEN": 0.006,
+    "PACKAGE_PARCEL": 0.006,
+    "PACKAGE_SACK": 0.006,
+    "PACKAGE_SKID": 0.005,
+    "PACKAGE_SLAB": 0.006,
+}
+
 # Real-world maritime country presentation parity: suppresses synthetic 2/3-letter & dotted
 # microstate codes (`G.R.L.`, `S.L.E.`, `G.U.`, `VU`) that caused 19.3% ungrounded countries.
 REAL_PARITY_COUNTRY_PRESENTATIONS: dict[str, Any] = {
@@ -196,6 +253,7 @@ def plan_wave(
     package_profile: str = "real_parity",
     equipment_size_profile: str = "real_parity",
     country_alias_profile: str = "real_parity",
+    source_profile: str = "all_ready",
 ) -> dict[str, Any]:
     """Plan one 1-variant-per-source wave across ready sources (zero group-atomicity waste)."""
     _check_historical_seed_collision(seed, work)
@@ -224,10 +282,49 @@ def plan_wave(
     if not ready_sources:
         raise RuntimeError("No eligible ready_source templates found in capability-matrix.json")
 
+    if source_profile == "real_parity":
+        real_train_ids = {
+            json.loads(ln)["documentId"]
+            for ln in (R34_DIR / "real-train.jsonl").read_text(encoding="utf-8").splitlines()
+            if ln.strip()
+        }
+        in_real = [sid for sid in ready_sources if sid in real_train_ids]
+        extra = [sid for sid in ready_sources if sid not in real_train_ids]
+        rng_src = random.Random(seed)
+        extra_dg = [
+            sid
+            for sid in extra
+            if cfg["capabilities"][sid].get("family") in {"dg_chemical", "dg_vehicle"}
+        ]
+        extra_thermal = [
+            sid
+            for sid in extra
+            if cfg["capabilities"][sid].get("family") in {"chilled", "frozen"}
+        ]
+        extra_other = [
+            sid for sid in extra if sid not in set(extra_dg) and sid not in set(extra_thermal)
+        ]
+        rng_src.shuffle(extra_dg)
+        rng_src.shuffle(extra_thermal)
+        # Keep all 409 real-train sources (DG=2.4%, REEFER=4.0%, PoI.country=21.0%) plus
+        # seed-rotated extra DG/thermal sources so wave hits real-world DG~3.2% / REEFER~5.5%.
+        ready_sources = sorted(
+            [*in_real, *extra_other, *extra_dg[:4], *extra_thermal[:6]]
+        )
+    elif source_profile != "all_ready":
+        raise ValueError(f"unsupported source_profile: {source_profile!r}")
+
     selected = ready_sources[:max_sources] if max_sources > 0 else ready_sources
     counts = {sid: 1 for sid in selected}
     n_slots = len(selected)
-    if package_profile == "real_parity":
+    if package_profile == "holistic_real_parity":
+        pkg_weight_map = HOLISTIC_REAL_PARITY_PACKAGE_WEIGHTS
+        missing_flat48 = sorted(set(PACKAGE_TYPES) - set(pkg_weight_map))
+        if missing_flat48:
+            raise ValueError(
+                f"holistic_real_parity must cover all 48 PACKAGE_TYPES, missing: {missing_flat48}"
+            )
+    elif package_profile == "real_parity":
         pkg_weight_map = REAL_PARITY_PACKAGE_WEIGHTS
     elif package_profile == "val_err":
         pkg_weight_map = VAL_ERR_PACKAGE_WEIGHTS
@@ -288,6 +385,7 @@ def plan_wave(
         "packageProfile": package_profile,
         "equipmentSizeProfile": equipment_size_profile,
         "countryAliasProfile": country_alias_profile,
+        "sourceProfile": source_profile,
         "packageTargets": pkg_targets,
         "equipmentSizeWeights": equip_size_weights,
         "portSuffixProbability": port_suffix_prob,
@@ -868,7 +966,9 @@ def main() -> None:
     p_plan.add_argument("--icd-prefix-prob", type=float, default=0.0)
     p_plan.add_argument("--vessel-digit-prob", type=float, default=0.0)
     p_plan.add_argument(
-        "--package-profile", choices=("real_parity", "val_err"), default="real_parity"
+        "--package-profile",
+        choices=("holistic_real_parity", "real_parity", "val_err"),
+        default="real_parity",
     )
     p_plan.add_argument(
         "--equipment-size-profile", choices=("real_parity", "uniform"), default="real_parity"
@@ -877,6 +977,11 @@ def main() -> None:
         "--country-alias-profile",
         choices=("real_parity", "legacy_uniform"),
         default="real_parity",
+    )
+    p_plan.add_argument(
+        "--source-profile",
+        choices=("all_ready", "real_parity"),
+        default="all_ready",
     )
 
     p_gen = sub.add_parser("generate")
@@ -915,6 +1020,7 @@ def main() -> None:
             package_profile=args.package_profile,
             equipment_size_profile=args.equipment_size_profile,
             country_alias_profile=args.country_alias_profile,
+            source_profile=args.source_profile,
         )
     elif args.cmd == "generate":
         asyncio.run(generate_wave(args.work_dir.resolve()))

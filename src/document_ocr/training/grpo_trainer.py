@@ -43,6 +43,7 @@ from document_ocr.training.grpo_rewards import (
     RolloutSignalScores,
     TokenDiffDpoWeights,
     compute_group_advantages,
+    compute_span_dpo_token_multipliers,
     compute_token_diff_dpo_weights,
     score_rollout,
 )
@@ -486,20 +487,39 @@ def sample_epoch_prompt_order(
     epoch: int,
     sampling: GrpoSamplingConfig,
 ) -> list[GrpoPromptExample]:
-    """Deterministic weighted prompt schedule for one RLVR epoch."""
+    """Deterministic prompt schedule for one RLVR epoch; fails loudly on silent weight no-ops."""
 
+    if not examples:
+        return []
     rng = random.Random(sampling.shuffle_seed + epoch * 1_000_003)
     target_count = (
         min(len(examples), sampling.max_prompts_per_epoch)
         if sampling.max_prompts_per_epoch is not None
         else len(examples)
     )
+    weights = [max(float(ex.sampling_weight), 1e-6) for ex in examples]
+    has_non_uniform_weights = (max(weights) - min(weights)) > 1e-9
+
+    if not has_non_uniform_weights:
+        selected = list(examples)
+        rng.shuffle(selected)
+        return selected[:target_count]
+
+    if target_count >= len(examples):
+        raise ValueError(
+            f"Non-uniform prompt sampling weights (min={min(weights):.4g}, max={max(weights):.4g}) "
+            f"would be silently discarded by without-replacement sampling because "
+            f"target_count={target_count} >= pool_size={len(examples)}. "
+            "Either set uniform weights (e.g. real_doc_weight=1.0, synthetic_doc_weight=1.0) "
+            "or set sampling.max_prompts_per_epoch strictly below the active pool size."
+        )
+
     # Weighted sampling without replacement via exponential-key (A-Res / Efraimidis-Spirakis).
     # Shuffle the selected subset afterward so higher-weight prompts are not front-loaded.
     scored: list[tuple[float, int]] = []
-    for idx, ex in enumerate(examples):
+    for idx, w in enumerate(weights):
         u = max(rng.random(), 1e-12)
-        key = math.log(u) / max(ex.sampling_weight, 1e-6)
+        key = math.log(u) / w
         scored.append((key, idx))
     scored.sort(reverse=True)
     selected = [examples[idx] for _, idx in scored[:target_count]]
@@ -2286,6 +2306,7 @@ def select_span_dpo_pair(
     rollouts: GeneratedGroupRollouts,
     task: TrainingTask,
     config: GrpoTrainingConfig,
+    tokenizer: Any | None = None,
 ) -> SpanDpoSelectedPair | None:
     """Select one `(win, lose)` preference pair against the greedy rollout (`index 0`).
 
@@ -2299,6 +2320,10 @@ def select_span_dpo_pair(
     span_dpo = config.span_dpo
     if not rollouts.generated_texts or not rollouts.completion_ids:
         return None
+    if span_dpo.route_composite_metrics and tokenizer is None:
+        raise ValueError(
+            "span_dpo.route_composite_metrics=true requires tokenizer in select_span_dpo_pair"
+        )
 
     greedy_text = rollouts.generated_texts[0]
     greedy_ids = rollouts.completion_ids[0]
@@ -2311,6 +2336,17 @@ def select_span_dpo_pair(
     )
     if span_dpo.require_valid_greedy_json and greedy_sc.json_valid < 1.0:
         return None
+
+    lose_mults: tuple[float, ...] | None = None
+    if span_dpo.route_composite_metrics:
+        lose_mults = compute_span_dpo_token_multipliers(
+            greedy_ids,
+            tokenizer=tokenizer,
+            task=task,
+            assessment=greedy_sc.assessment,
+            reward_config=config.rewards,
+            max_multiplier=span_dpo.composite_metric_max_multiplier,
+        )
 
     if span_dpo.pair_source in ("on_policy", "hybrid") and len(rollouts.generated_texts) > 1:
         best_idx: int | None = None
@@ -2327,17 +2363,32 @@ def select_span_dpo_pair(
                 best_reward = cand_sc.total_reward
                 best_idx = idx
         if best_idx is not None:
+            win_ids_onp = rollouts.completion_ids[best_idx]
+            win_mults_onp = (
+                compute_span_dpo_token_multipliers(
+                    win_ids_onp,
+                    tokenizer=tokenizer,
+                    task=task,
+                    assessment=greedy_sc.assessment,
+                    reward_config=config.rewards,
+                    max_multiplier=span_dpo.composite_metric_max_multiplier,
+                )
+                if span_dpo.route_composite_metrics
+                else None
+            )
             diff_w = compute_token_diff_dpo_weights(
-                rollouts.completion_ids[best_idx],
+                win_ids_onp,
                 greedy_ids,
                 boundary_weight=span_dpo.boundary_weight,
                 max_hunks=span_dpo.max_diff_hunks,
                 normalize_by_hunks=span_dpo.normalize_by_hunks,
+                win_token_multipliers=win_mults_onp,
+                lose_token_multipliers=lose_mults,
             )
             if diff_w is not None:
                 return SpanDpoSelectedPair(
                     example=example,
-                    win_ids=list(rollouts.completion_ids[best_idx]),
+                    win_ids=list(win_ids_onp),
                     lose_ids=list(greedy_ids),
                     weights=diff_w,
                     pair_source="on_policy",
@@ -2358,12 +2409,26 @@ def select_span_dpo_pair(
                 f"on prompt {example.document_id!r}"
             )
         ref_ids = list(example.reference_token_ids)
+        win_mults_gt = (
+            compute_span_dpo_token_multipliers(
+                ref_ids,
+                tokenizer=tokenizer,
+                task=task,
+                assessment=greedy_sc.assessment,
+                reward_config=config.rewards,
+                max_multiplier=span_dpo.composite_metric_max_multiplier,
+            )
+            if span_dpo.route_composite_metrics
+            else None
+        )
         diff_w = compute_token_diff_dpo_weights(
             ref_ids,
             greedy_ids,
             boundary_weight=span_dpo.boundary_weight,
             max_hunks=span_dpo.max_diff_hunks,
             normalize_by_hunks=span_dpo.normalize_by_hunks,
+            win_token_multipliers=win_mults_gt,
+            lose_token_multipliers=lose_mults,
         )
         if diff_w is not None:
             return SpanDpoSelectedPair(
@@ -2644,12 +2709,23 @@ def run_grpo_training(
         if config.span_dpo.rpo_damping_gamma is not None
         else ""
     )
+    comp_w_desc = (
+        f",comp_w={config.span_dpo.composite_metric_max_multiplier or 'inf'}"
+        if config.span_dpo.route_composite_metrics
+        else ""
+    )
     span_dpo_desc = (
         f"True({config.span_dpo.pair_source},beta={config.span_dpo.beta_dpo:g},"
         f"dpop={config.span_dpo.dpop_lambda:g},rpo={config.span_dpo.rpo_nll_weight:g}"
         f"{rpo_g_desc},bnd={config.span_dpo.boundary_weight:g},"
-        f"hunk_norm={config.span_dpo.normalize_by_hunks})"
+        f"hunk_norm={config.span_dpo.normalize_by_hunks}{comp_w_desc})"
         if config.span_dpo.enabled
+        else "False"
+    )
+    luffy_desc = (
+        f"True(diff_g={config.off_policy_guidance.mask_shared_tokens_with_greedy},"
+        f"gamma={config.off_policy_guidance.shaping_gamma})"
+        if config.off_policy_guidance.enabled
         else "False"
     )
     _emit_terminal_log(
@@ -2673,7 +2749,7 @@ def run_grpo_training(
         f"sym_ex={config.span_credit.symmetric_extra_presence_credit},"
         f"pos_w={config.span_credit.span_positive_weight:g},"
         f"soft={config.span_credit.enable_soft_partial_spans}) "
-        f"luffy={config.off_policy_guidance.enabled} "
+        f"luffy={luffy_desc} "
         f"span_dpo={span_dpo_desc}",
         enabled=terminal_logs_enabled,
     )
@@ -2781,6 +2857,7 @@ def run_grpo_training(
                             rollouts=rollouts,
                             task=task,
                             config=config,
+                            tokenizer=tokenizer,
                         )
                         if selected is None:
                             skipped_zero_var += 1
