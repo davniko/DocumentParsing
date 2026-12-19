@@ -23,6 +23,11 @@ from document_ocr.label_schemas.bill_of_lading_r34 import (
     order_r34_prompt_schema,
     order_r34_target,
 )
+from document_ocr.label_schemas.bill_of_lading_r35 import (
+    BillOfLadingR35DirectTarget,
+    order_r35_prompt_schema,
+    order_r35_target,
+)
 from document_ocr.label_schemas.bill_of_lading_v3 import (
     BillOfLadingRelationExplicitLabel,
     CategoryToken,
@@ -42,6 +47,7 @@ _V7_DIRECT_TASK = "bill_of_lading_extraction_v7_reduced_direct"
 _R32_DIRECT_TASK = "bill_of_lading_extraction_r32_reduced_direct"
 _R33_DIRECT_TASK = "bill_of_lading_extraction_r33_reduced_direct"
 _R34_DIRECT_TASK = "bill_of_lading_extraction_r34_reduced_direct"
+_R35_DIRECT_TASK = "bill_of_lading_extraction_r35_reduced_direct"
 _V7_REDUCED_TASKS = {
     "bill_of_lading_extraction_v7_reduced",
     _V7_DIRECT_TASK,
@@ -50,7 +56,7 @@ _V7_REDUCED_TASKS = {
     _R34_DIRECT_TASK,
 }
 _V7_TASKS = {"bill_of_lading_extraction_v7", *_V7_REDUCED_TASKS}
-_MPCI_ALIGNED_TASKS = {"bill_of_lading_mpci_aligned_v6", *_V7_TASKS}
+_MPCI_ALIGNED_TASKS = {"bill_of_lading_mpci_aligned_v6", *_V7_TASKS, _R35_DIRECT_TASK}
 _V7_REDUCED_FIELDS = {
     "BillOfLadingDocumentPatchV7": "forwardingAndExportReferences",
     "ExtractionPartiesV7": "carrier",
@@ -143,7 +149,9 @@ class TrainingTask:
         return cast(
             dict[str, Any],
             _sparse_prompt_schema(
-                self.target_schema(), preserve_instruction_nulls=self.name in _V7_TASKS
+                self.target_schema(),
+                preserve_instruction_nulls=self.name in _V7_TASKS
+                or self.name == _R35_DIRECT_TASK,
             ),
         )
 
@@ -199,6 +207,8 @@ class TrainingTask:
             ordered = order_r33_prompt_schema(schema)
         elif self.name == _R34_DIRECT_TASK:
             ordered = order_r34_prompt_schema(schema)
+        elif self.name == _R35_DIRECT_TASK:
+            ordered = order_r35_prompt_schema(schema)
         else:
             ordered = _sorted_json_value(schema)
             if self.name == "bill_of_lading_relation_explicit_v5":
@@ -308,7 +318,8 @@ def _sparse_prompt_schema(
                         or (key == "properties" and name == "negotiability")
                     ),
                     preserve_instruction_nulls=preserve_instruction_nulls,
-                    notify_definition=key == "$defs" and name == "NotifyPartyV7",
+                    notify_definition=key == "$defs"
+                    and name in {"NotifyPartyV7", "NotifyPartyR35"},
                 )
                 for name, child_schema in item.items()
             }
@@ -361,6 +372,8 @@ def canonical_json(
         ordered = order_r33_target(value)
     elif task == _R34_DIRECT_TASK:
         ordered = order_r34_target(value)
+    elif task == _R35_DIRECT_TASK:
+        ordered = order_r35_target(value)
     else:
         ordered = _sorted_json_value(value)
         if value.get("schemaVersion") == "5.0.0-experimental":
@@ -480,6 +493,18 @@ def _canonicalize_bill_of_lading_extraction_v7_reduced_direct(
     return canonical
 
 
+def _canonicalize_bill_of_lading_extraction_r35_direct(
+    value: dict[str, Any],
+) -> dict[str, Any]:
+    label = BillOfLadingR35DirectTarget.model_validate_json(
+        canonical_json(value), strict=True
+    )
+    canonical = label.canonical_target()
+    if canonical != value:
+        raise ValueError("target differs from the task schema's canonical sparse representation")
+    return canonical
+
+
 _TASKS = {
     "bill_of_lading_semantic_v2": TrainingTask(
         name="bill_of_lading_semantic_v2",
@@ -544,6 +569,12 @@ _TASKS = {
             value, BillOfLadingR34DirectTarget
         ),
         target_model=BillOfLadingR34DirectTarget,
+        document_field=None,
+    ),
+    _R35_DIRECT_TASK: TrainingTask(
+        name=_R35_DIRECT_TASK,
+        canonicalizer=_canonicalize_bill_of_lading_extraction_r35_direct,
+        target_model=BillOfLadingR35DirectTarget,
         document_field=None,
     ),
 }

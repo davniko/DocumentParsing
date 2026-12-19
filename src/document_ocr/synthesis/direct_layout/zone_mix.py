@@ -116,7 +116,7 @@ _CARRIER_BRANDS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("ZIM", re.compile(r"\bZIM\s+INTEGRATED\b", re.I)),
     ("WAN_HAI", re.compile(r"\bWAN\s+HAI\b", re.I)),
     ("PIL", re.compile(r"\bPACIFIC\s+INTERNATIONAL\s+LINES\b", re.I)),
-    ("EMIRATES_SHIPPING", re.compile(r"\bEMIRATES\s+SHIPPING\b", re.I)),
+    ("EMIRATES_SHIPPING", re.compile(r"(?<!ARAB\s)\bEMIRATES\s+SHIPPING\b", re.I)),
     ("VASCO_MARITIME", re.compile(r"\bVASCO\s*MARITIME\b|VASCOMARITIME", re.I)),
     ("TRANSOCEAN_LINES", re.compile(r"\bTRANSOCEAN\s+LINES\b", re.I)),
     ("SEA_LEAD", re.compile(r"\bSEA\s*LEAD\b", re.I)),
@@ -280,8 +280,9 @@ def has_exporter_country_conflict(
 _EGYPT_CORRIDOR_RE = re.compile(
     r"(?:\bACID\s*(?:NO\.?|NUMBER|CODE|:)?\s*:?\s*\d{10,}|"
     r"\bACID\s*(?:NO\.?|NUMBER|CODE|:)\s*\d|"
-    r"\b(?:EGYPT\w*\s+IMPORTER|SOKHNA|ALEXANDRIA|DAMIETTA|"
-    r"PORT\s+SAID|DEKHEILA|EGYPT)\b)",
+    r"\b(?:EGYPT\w*[ \t]+IMPORTER|S[OU]KHNA|ALEXANDRIA|DAMIETTA|"
+    r"PORT[ \t]+SAID(?!\s+TO\s+CONTAIN)|DEKHEILA|ADABIYA|SAFAGA|SUEZ|"
+    r"PORT[ \t]+TAWFIQ|ABU[ \t]+QIR|EGYPT)\b)",
     re.I,
 )
 _UAE_CORRIDOR_RE = re.compile(
@@ -294,8 +295,9 @@ _NON_NEG_FOOTER_RE = re.compile(
 )
 _EXPLICIT_NEG_FOOTER_RE = re.compile(r"(?<!NON[- ])(?<!NOT\s)\bNEGOTIABLE\s+BILL\b", re.I)
 _STALE_BL_LABEL_RE = re.compile(
-    r"\b(?:B/L|BL|BILL\s+OF\s+LADING|WAYBILL)[\s\-]*(?:NO\.?|NUMBER|#)?\s*[:.]?\s*"
-    r"((?=[A-Z0-9\-]*\d)[A-Z0-9][A-Z0-9\-]{4,})\b",
+    r"\b(?:B/L|BILL\s+OF\s+LADING|WAYBILL|BL(?:\s*(?:NO\.?|NUMBER|#)|[\s\-:.]+))"
+    r"[\s\-]*(?:NO\.?|NUMBER|#)?\s*[:.]?\s*"
+    r"((?=[A-Z0-9\-/]*\d)[A-Z0-9][A-Z0-9\-/]{3,}[A-Z0-9])\b",
     re.I,
 )
 _ISO_OR_DMY_DATE_RE = re.compile(r"(?:\d{4}-\d{2}-\d{2}|\d{1,2}-\d{1,2}-\d{2,4})")
@@ -1305,17 +1307,31 @@ def _median_box_height_norm(regions: list[PaddleRegion], height: float) -> float
 def _upper_destination_corridor(target_a: dict[str, Any]) -> str:
     parts: list[str] = []
     route = target_a.get("route") or {}
-    for k in ("portOfDischarge", "placeOfDelivery"):
+    for k in ("portOfDischarge", "placeOfDelivery", "finalDestination"):
         loc = route.get(k)
         if isinstance(loc, dict):
             parts.extend(str(loc.get(f) or "") for f in ("name", "country"))
-    cons = (target_a.get("parties") or {}).get("consignee")
+    parties = target_a.get("parties") or {}
+    cons = parties.get("consignee")
     if isinstance(cons, dict):
         parts.extend(str(cons.get(f) or "") for f in ("addressLine", "country"))
     blob = " ".join(parts)
     if _EGYPT_CORRIDOR_RE.search(blob):
         return "egypt"
     if _UAE_CORRIDOR_RE.search(blob):
+        return "uae"
+    # TO ORDER consignees omit address/country; fall back to notifyParties/deliveryAgent.
+    fallback_parts: list[str] = []
+    for np_item in parties.get("notifyParties") or ():
+        if isinstance(np_item, dict):
+            fallback_parts.extend(str(np_item.get(f) or "") for f in ("addressLine", "country"))
+    da = parties.get("deliveryAgent")
+    if isinstance(da, dict):
+        fallback_parts.extend(str(da.get(f) or "") for f in ("addressLine", "country"))
+    fb_blob = " ".join(fallback_parts)
+    if _EGYPT_CORRIDOR_RE.search(fb_blob):
+        return "egypt"
+    if _UAE_CORRIDOR_RE.search(fb_blob):
         return "uae"
     return "other"
 

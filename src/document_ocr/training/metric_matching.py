@@ -20,6 +20,7 @@ _IDENTITY_FIELDS = (
     "packageId",
     "groupId",
     "unNumber",
+    "sealNumber",
     "description",
     "name",
 )

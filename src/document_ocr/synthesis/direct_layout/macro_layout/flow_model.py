@@ -585,7 +585,7 @@ def sample_flow_blueprints(
     conditions: list[LayoutCondition],
     *,
     n_steps: int = 24,
-    cfg_scale: float = 1.35,
+    cfg_scale: float = 1.0,
     noise_scale: float = 1.0,
     seed: int = 3651,
     device: str = "cpu",
@@ -941,9 +941,9 @@ class MacroLayoutDiTConfig:
     weight_decay: float = 1e-4
     cond_drop_prob: float = 0.15
     use_minibatch_ot: bool = True
-    overlap_weight: float = 3.5
-    hierarchy_weight: float = 1.5
-    col_order_weight: float = 2.5
+    overlap_weight: float = 0.0
+    hierarchy_weight: float = 0.0
+    col_order_weight: float = 0.5
     gold_sample_weight: float = 1.0
     silver_sample_weight: float = 1.0
     unlabeled_sample_weight: float = 1.0
@@ -1277,22 +1277,19 @@ def _fine_hierarchy_penalty(
     slot_tokens_hat: torch.Tensor,
     gt_present: torch.Tensor,
 ) -> torch.Tensor:
-    """Penalize vertical band ordering inversions across the 21 fine-grained B/L slots."""
+    """Penalize only universal physical band inversions across Page-0 fine slots.
+
+    Do NOT force `header_banner` above `shipper` (43.5% of real B/Ls place the carrier banner
+    in the upper-right column alongside Shipper) or force route slots strictly below `consignee`
+    (15% of real B/Ls place route fields beside Consignee/Notify). Enforce only the universal
+    structural ordering: `cargo_header` above `cargo_body` and `cargo_body` above footer slots.
+    """
     cy = slot_tokens_hat[:, :, 2]
     h = torch.clamp(slot_tokens_hat[:, :, 4], min=0.008)
     y1 = cy - 0.5 * h
     y2 = cy + 0.5 * h
 
-    ordered_pairs: list[tuple[str, str]] = [
-        ("header_banner", "shipper"),
-        ("header_banner", "bl_number"),
-        ("shipper", "consignee"),
-        ("consignee", "notify"),
-        ("cargo_header", "cargo_body"),
-    ]
-    for r_slot in FINE_ROUTE_SLOTS:
-        ordered_pairs.append(("consignee", r_slot))
-        ordered_pairs.append((r_slot, "cargo_body"))
+    ordered_pairs: list[tuple[str, str]] = [("cargo_header", "cargo_body")]
     for f_slot in FINE_FOOTER_SLOTS:
         ordered_pairs.append(("cargo_body", f_slot))
 
@@ -1300,7 +1297,7 @@ def _fine_hierarchy_penalty(
     for above, below in ordered_pairs:
         ia, ib = FINE_SLOT_INDEX[above], FINE_SLOT_INDEX[below]
         both = gt_present[:, ia] * gt_present[:, ib]
-        pen = pen + both * F.relu(y2[:, ia] - y1[:, ib] + 0.004)
+        pen = pen + both * F.relu(y2[:, ia] - y1[:, ib] + 0.003)
     return pen / float(len(ordered_pairs))
 
 
@@ -1815,7 +1812,7 @@ def sample_dit_flow_blueprints(
     conditions: list[LayoutCondition],
     *,
     n_steps: int = 24,
-    cfg_scale: float = 1.35,
+    cfg_scale: float = 1.0,
     noise_scale: float = 1.0,
     seed: int = 3751,
     device: str = "cpu",
@@ -1926,7 +1923,7 @@ def inpaint_dit_flow_blueprints(
     pin_global: bool = False,
     pin_cargo_columns: bool = False,
     n_steps: int = 24,
-    cfg_scale: float = 1.35,
+    cfg_scale: float = 1.0,
     noise_scale: float = 1.0,
     seed: int = 3761,
     device: str = "cpu",

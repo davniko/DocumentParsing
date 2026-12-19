@@ -464,3 +464,101 @@ Before atomically writing a candidate:
    exclusion with `BillOfLadingExclusion`.
 10. Confirm evidence paths equal all and only canonical target leaves and every excerpt occurs
     verbatim on the cited page.
+
+---
+
+## 17. R35 Schema & Policy Addendum (Locked 2026-12-10)
+
+The rules below govern R35 dataset curation, relabeling, and donor-free synthesis (superseding
+conflicting legacy v2/R34 defaults where explicitly noted; full empirical evidence in
+`docs/analysis/r35-schema-ontology-and-completeness-audit-2026-12-10.md`). All categorical
+enums use full, self-explanatory semantic names (no raw EDIFACT numeric codes or cryptic
+abbreviations).
+
+### 17.1 Three-Axis Compositional Package Representation (`numberAndTypeOfPackages[]`)
+Replace flat UN/ECE Rec. 21 tokens with three orthogonal semantic axes plus a strict fallback:
+- `packageFamily`: closed 44-value semantic maritime enum (`PACKAGE`, `PALLET`, `CARTON`, `BAG`,
+  `DRUM`, `PIECE`, `BOX`, `ROLL`, `BUNDLE`, `UNIT`, `UNPACKAGED`, `CASE`,
+  `INTERMEDIATE_BULK_CONTAINER`, `BALE`, `BULK`, `VEHICLE`, `REEL`, `CRATE`, `LOT`, `SET`,
+  `FLEXITANK`, `FLEXIBAG`, `COIL`, `SKID`, `SACK`, `SLAB`, `BLOCK`, `OCTABIN`, `BIN`, `RACK`,
+  `TANK`, `BARREL`, `BOTTLE`, `BUCKET`, `CAN`, `CASK`, `CYLINDER`, `INGOT`, `JERRICAN`, `PARCEL`,
+  `SHEET`, `TRAY`, `TUBE`, `OTHER_PACKAGE_TYPE`). Map European `COLLI`/`COLLIES` → `PACKAGE` and
+  `SPOOL` → `REEL`.
+- `packageMaterial` (optional, omit when unprinted): `WOOD`, `PLASTIC`, `STEEL`, `METAL`,
+  `ALUMINIUM`, `PAPER`, `CARDBOARD`, `FIBREBOARD`, `FIBRE`, `TEXTILE`, `PLYWOOD`, `GLASS`.
+  Exclude ISPM-15 compliance boilerplate (`WOODEN PACKAGE: NOT APPLICABLE`) and commodity nouns
+  (`Plastic reels, automotive wire`).
+- `packageQualifiers` (optional sorted unique list, omit when absent): `MULTI_WALL`, `FLEXIBLE`,
+  `RIGID`, `JUMBO`, `SUPER_BULK`, `OPEN_HEAD`, `CLOSED_HEAD`, `SOLID_BULK`, `LIQUID_BULK`,
+  `COMPRESSED`, `NON_COMPRESSED`, `SINGLE_UNIT`.
+- `typeOfPackages` (strict mutually exclusive fallback): **MUST be `null`/omitted** whenever
+  `packageFamily != "OTHER_PACKAGE_TYPE"`; **MUST be populated** with the verbatim uppercase
+  printed package noun whenever `packageFamily == "OTHER_PACKAGE_TYPE"`. Never duplicate raw
+  package text alongside a recognized family.
+
+### 17.2 Marks and Numbers (`goodsItemDetails[].marksAndNumbers`)
+- Extract strictly package-level shipping marks (stenciled consignee/buyer abbreviations, brands,
+  order/lot/carton/pallet ranges `01 TO 252`, `MADE IN <COUNTRY>`, destination stencils, vehicle
+  chassis/VIN marks) per UN Layout Key (UNECE Rec. 1), UNECE Rec. 15, DCSA eBL 3.0, and CUSCAR
+  `SG14 PCI 7102`.
+- **Strictly exclude** container numbers (ISO 6346), seal numbers, equipment sizes (`1 x 40HC`),
+  FCL/LCL terms, tare weights, party tax/VAT/ACID registrations, and `S.T.C.`/legal boilerplate
+  even when printed inside the Marks & Numbers column (layout convenience only).
+- **Verbatim `"N/M"` policy:** Because MPCI `shippingMarksDescription` (`PCI C210 7102`) is a
+  free-text field, preserve explicitly printed no-marks wording verbatim (`["N/M"]`,
+  `["NO MARKS"]`) when printed under Marks context. When the Marks column is blank or contains
+  only container/seal/equipment/tax/boilerplate lines, emit `null` — never fabricate `"N/M"`.
+
+### 17.3 Typed Party Identifiers (`parties.<role>.partyIdentifiers[]`)
+- Supersedes §16 rule 4 for R35: extract explicit party-owned tax, VAT, customs, commercial, or
+  personal registration IDs onto the owning party (`shipper`, `consignee`, `notifyParties`,
+  `forwardingAgent`) as `{identifierType, value}` — regardless of whether printed inside the party
+  box or in the cargo description/remarks (`EXPORTER VAT NUMBER`, `IMPORTER TAX NUMBER`).
+- Closed 10-value semantic `identifierType` enum: `VALUE_ADDED_TAX_NUMBER`,
+  `TAX_REGISTRATION_NUMBER` (e.g., UAE `TRN`, `GST`/`GSTIN`), `TAX_IDENTIFICATION_NUMBER`
+  (`Tax ID`, `TIN`, `EIN`, `CNPJ`, `CPF`, `RFC`, `RUC`, `NIF`, `CIF`, `NIP`, `ABN`, `PAN`),
+  `UNIFIED_SOCIAL_CREDIT_CODE` (China 18-char `USCI`), `ECONOMIC_OPERATOR_REGISTRATION_NUMBER`
+  (`EORI`), `IMPORTER_EXPORTER_REGISTRATION_NUMBER` (`Exporter ID`, `Importer ID`, `IEC`),
+  `COMMERCIAL_REGISTRATION_NUMBER` (`C.R. No.`, `Trade License`), `NATIONAL_IDENTITY_NUMBER`
+  (`Emirates ID`, `National ID`), `PASSPORT_NUMBER`, `OTHER_PARTY_IDENTIFIER`.
+- **Exclude** shipment-level customs pre-declaration numbers such as Egypt `ACID` (19-digit
+  shipment filing ID, not a party identifier).
+
+### 17.4 Document Type, Carrier Identity & Sealing Party
+- `documentType` (5-value semantic enum, grounded in Page-0 title banner; maps to CUSCAR `BGM 1001`
+  downstream): `BILL_OF_LADING`, `SEA_WAYBILL`, `HOUSE_BILL_OF_LADING`, `MASTER_BILL_OF_LADING`,
+  `MULTIMODAL_TRANSPORT_DOCUMENT`.
+- `transport.carrierName` (+ optional `transport.carrierCode`): extract verbatim OCR-grounded
+  carrier/line/NVOCC name from letterhead, footer, or signature block (`SIGNED FOR THE CARRIER`).
+  Populate `carrierCode` ONLY when an explicit SCAC code is printed under a `SCAC` heading; emit
+  `null` on true logo-only/unbranded forms (never guess from layout).
+- `containerInformation[].seals[]`: upgrade `sealNumbers: list[str]` to structured
+  `{sealNumber, sealingParty?}` where optional nullable `sealingParty` uses the 5-value semantic
+  enum `CARRIER`, `SHIPPER`, `CUSTOMS`, `TERMINAL_OR_AGENT`, `INSPECTION_AGENCY`. Populate
+  `sealingParty` ONLY when explicitly stated in OCR (`Carrier Seal`, `Shipper Seal`, `Customs
+  Seal`, `Agent Seal`, `Veterinary Seal`); emit `null`/omit for bare `"SEAL: ..."` lines.
+
+### 17.5 Tightened Physical Handling Instructions (`goodsItemDetails[].handlingInstructions`)
+- Restrict strictly to **UN/EDIFACT `SG14 HAN` physical cargo handling, stowage & non-temperature
+  environment settings**:
+  1. Physical care, stackability & storage (`HANDLE WITH CARE`, `FRAGILE`, `NON STACKABLE` /
+     `UNSTACKABLE`, `KEEP DRY` / `STORE IN DRY PLACE`, `STORE IN COOL & CLEAN PLACE`, `NO HOOKS`,
+     `THIS SIDE UP`);
+  2. Vessel stowage, deck/hold placement & DG segregation (`CARGO LOADED ON DECK`, `SHIPPED ON
+     DECK AT SHIPPER'S SOLE RISK`, `STOWED INTO HOLDS ...`, `STOWAGE CATEGORY A`, `IMDG
+     SEGREGATION GROUP`, `EmS F-A, S-B`, `NO SEGREGATION AS TO PARCELS`);
+  3. Reefer ventilation & humidity settings (`VENTILATION: 20 CBM/HR`, `VENT 15`, `VENTILATION
+     CLOSED`, `HUMIDITY 85%`, `COLD TREATMENT`) — strictly excluding pure numeric carrying-temperature
+     restatements already represented in `containerInformation[].temperatureSetpoint`.
+- **Strictly exclude** (strip in R35 relabeling): bonded-warehouse / free-zone customs transit
+  notes, free-out discharging / container-cleaning / empty-return cost clauses, documentary
+  express-release / multi-B/L surrender / freight-lien clauses, ETA advisory notices, vessel-age
+  clauses, VGM legal disclaimers, and generic carrier Terms & Conditions (`Clause 18`, `USD 500`
+  liability limits).
+
+### 17.6 Explicit R35 Schema Exclusions
+Keep excluded from direct model extraction: `container.fullOrEmpty` (redundant with
+`serviceMode.loadMode`; heavy empty-return boilerplate trap), `container.seals[].sealType`
+(`<0.3%` OCR presence), `forwardingAndExportReferences[]` (superseded by `bookingNumber` +
+`partyIdentifiers[]`), `parties.<role>.city` (parse downstream from `addressLine` + `country`),
+`transport.vesselFlagCountry`, `ETA`/`ETD`, and `freight.monetaryAmount`.

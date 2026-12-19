@@ -84,7 +84,7 @@ def extract_ipf_features(target: Mapping[str, Any]) -> frozenset[str]:
     for container in containers:
         if not isinstance(container, Mapping):
             continue
-        if not container.get("sealNumbers"):
+        if not (container.get("seals") or container.get("sealNumbers")):
             features.add("unsealed_container")
         if container.get("temperatureSetpoint") is not None:
             features.add("thermal_reefer")

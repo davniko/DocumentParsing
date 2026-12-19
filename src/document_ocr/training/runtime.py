@@ -848,6 +848,34 @@ def _final_evaluation_policy_callback(run_final_evaluation: bool) -> Any:
     return FinalEvaluationPolicyCallback()
 
 
+def _epoch_checkpoint_callback(*, enabled: bool) -> Any:
+    """Save an epoch-boundary checkpoint when step checkpointing did not already save it."""
+
+    from transformers import TrainerCallback
+
+    class EpochCheckpointCallback(TrainerCallback):
+        def __init__(self) -> None:
+            self._last_saved_step: int | None = None
+
+        def on_save(
+            self, args: Any, state: Any, control: Any, **kwargs: Any
+        ) -> None:
+            self._last_saved_step = state.global_step
+
+        def on_epoch_end(
+            self, args: Any, state: Any, control: Any, **kwargs: Any
+        ) -> Any:
+            if (
+                enabled
+                and state.global_step > 0
+                and self._last_saved_step != state.global_step
+            ):
+                control.should_save = True
+            return control
+
+    return EpochCheckpointCallback()
+
+
 def _early_stopping_callback(config: TrainingConfig) -> Any | None:
     patience = config.evaluation.early_stopping_patience
     threshold = config.evaluation.early_stopping_threshold
@@ -1165,6 +1193,7 @@ def _source_code_identity(project_root: Path) -> list[dict[str, Any]]:
         "document_ocr.label_schemas.bill_of_lading",
         "document_ocr.label_schemas.bill_of_lading_r33",
         "document_ocr.label_schemas.bill_of_lading_r34",
+        "document_ocr.label_schemas.bill_of_lading_r35",
         "document_ocr.training.cli",
         "document_ocr.training.checkpoints",
         "document_ocr.training.collator",
@@ -1181,6 +1210,9 @@ def _source_code_identity(project_root: Path) -> list[dict[str, Any]]:
         "document_ocr.training.runtime",
         "document_ocr.training.samplers",
         "document_ocr.training.schedule_free",
+        "document_ocr.training.spatial_alignment",
+        "document_ocr.training.spatial_config",
+        "document_ocr.training.spatial_embeddings",
         "document_ocr.training.splitting",
         "document_ocr.training.t5gemma2_inference",
         "document_ocr.training.tasks",
@@ -1558,6 +1590,9 @@ def run_training(
                     "document_ocr.spatial_projection_type": (
                         config.model.spatial_embeddings.projection_type
                     ),
+                    "document_ocr.spatial_page_encoder_type": (
+                        config.model.spatial_embeddings.page_encoder_type
+                    ),
                     "document_ocr.spatial_activation": config.model.spatial_embeddings.activation,
                     "document_ocr.spatial_output_init": config.model.spatial_embeddings.output_init,
                     "document_ocr.spatial_lr_multiplier": str(
@@ -1595,6 +1630,7 @@ def run_training(
                 enabled=config.evaluation.on_start and trainer_checkpoint is None
             ),
             _final_evaluation_policy_callback(config.evaluation.run_final_evaluation),
+            _epoch_checkpoint_callback(enabled=config.checkpoint.save_on_epoch_end),
             _cumulative_loss_callback(history_start_step=fork.global_step if fork else 0),
             *([_fork_session_metrics_callback(len(prepared.datasets["train"]))] if fork else []),
             _evaluation_memory_cleanup_callback(),
@@ -1695,6 +1731,29 @@ def run_training(
                     )
                     self.optimizer = opt_cls(grouped, **opt_kwargs)
                     return self.optimizer
+
+                def _save_checkpoint(self, *args: Any, **kwargs: Any) -> None:
+                    super()._save_checkpoint(*args, **kwargs)  # type: ignore[misc]
+                    if not self.args.should_save:  # type: ignore[attr-defined]
+                        return
+                    from document_ocr.training.spatial_embeddings import (
+                        export_spatial_encoder_sidecar,
+                    )
+
+                    checkpoint_dir = (
+                        Path(self.args.output_dir)  # type: ignore[attr-defined]
+                        / f"checkpoint-{self.state.global_step}"  # type: ignore[attr-defined]
+                    )
+                    if not checkpoint_dir.is_dir():
+                        raise RuntimeError(
+                            "saved checkpoint directory missing for spatial export: "
+                            f"{checkpoint_dir}"
+                        )
+                    unwrapped = self.accelerator.unwrap_model(  # type: ignore[attr-defined]
+                        self.model,  # type: ignore[attr-defined]
+                        keep_torch_compile=False,
+                    )
+                    export_spatial_encoder_sidecar(unwrapped, checkpoint_dir)
 
             trainer_type = type(
                 "SpatialAwareTrainer",

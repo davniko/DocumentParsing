@@ -391,6 +391,9 @@ class DatasetFieldsConfig(_StrictModel):
 class PreprocessingConfig(_StrictModel):
     target_format: Literal["compact", "pretty"] = "compact"
     max_source_length: PositiveInteger
+    # Optional live-serving per-page token cap (e.g. 6140): clips trailing whole
+    # Paddle lines per page while retaining exact 2D boxes of what fits.
+    max_page_tokens: PositiveInteger | None = None
     # Complete training targets above this inclusive token/EOS limit are excluded.
     # Held-out overflows remain errors so evaluation membership cannot change silently.
     max_target_length: PositiveInteger
@@ -736,6 +739,7 @@ class ObjectiveForkConfig(_StrictModel):
 class CheckpointConfig(_StrictModel):
     strategy: Literal["no", "steps", "epoch", "best"]
     steps: PositiveInteger | None
+    save_on_epoch_end: bool = False
     total_limit: PositiveInteger | None
     load_best_model_at_end: bool
     metric_for_best_model: NonEmptyString | None
@@ -754,6 +758,10 @@ class CheckpointConfig(_StrictModel):
             raise ValueError("step checkpointing requires checkpoint.steps")
         if self.strategy != "steps" and self.steps is not None:
             raise ValueError("checkpoint.steps is only valid for strategy='steps'")
+        if self.save_on_epoch_end and self.strategy in {"no", "epoch"}:
+            raise ValueError(
+                "checkpoint.save_on_epoch_end=true requires strategy='steps' or 'best'"
+            )
         if self.load_best_model_at_end and self.metric_for_best_model is None:
             raise ValueError("best-model loading requires metric_for_best_model")
         if not self.load_best_model_at_end and (

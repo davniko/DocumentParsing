@@ -29,6 +29,8 @@ from typing import Any, cast
 from document_ocr.atomic import atomic_publish_bytes, atomic_publish_json, atomic_write_bytes
 from document_ocr.hashing import canonical_json_bytes, sha256_file
 from document_ocr.spatial_inputs.paddle import pages_from_record
+from document_ocr.spatial_inputs.paddle import serialize as serialize_paddle
+from document_ocr.spatial_inputs.page_budget import clip_paddle_pages_to_token_budget
 from document_ocr.training.config import resolve_config_path
 from document_ocr.training.data import NormalizedRecord, inspect_dataset
 from document_ocr.training.grpo_config import (
@@ -422,6 +424,18 @@ def build_grpo_prompt_pool(
             if rec.pages_json is None:
                 raise RuntimeError(f"missing spatial pages_json on record {rec.document_id!r}")
             pages_obj = pages_from_record({"pages": json.loads(rec.pages_json)})
+            input_text_for_example = rec.input_text
+            if prep.max_page_tokens is not None:
+                bounded_pages = clip_paddle_pages_to_token_budget(
+                    pages_obj,
+                    tokenizer=tokenizer,
+                    max_page_tokens=prep.max_page_tokens,
+                    add_special_tokens=prep.source_add_special_tokens,
+                )
+                pages_obj = bounded_pages.pages
+                if bounded_pages.cuts:
+                    raw_source_text = serialize_paddle(pages_obj, geometry="none")
+                    input_text_for_example = f"{prefix}{raw_source_text}{suffix}"
             aligned = align_paddle_pages_to_tokens(
                 pages_obj,
                 tokenizer=tokenizer,
@@ -437,7 +451,7 @@ def build_grpo_prompt_pool(
                 GrpoPromptExample(
                     document_id=rec.document_id,
                     raw_source_text=raw_source_text,
-                    input_text=rec.input_text,
+                    input_text=input_text_for_example,
                     reference_text=rec.target_text,
                     input_ids=tuple(aligned.input_ids),
                     attention_mask=tuple(aligned.attention_mask),

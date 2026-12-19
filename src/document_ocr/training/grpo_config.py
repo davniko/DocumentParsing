@@ -323,11 +323,12 @@ class GrpoTrainingConfig(_StrictModel):
         "bill_of_lading_extraction_r32_reduced_direct",
         "bill_of_lading_extraction_r33_reduced_direct",
         "bill_of_lading_extraction_r34_reduced_direct",
+        "bill_of_lading_extraction_r35_reduced_direct",
     ]
     run: RunConfig
     model: ModelConfig
     prompt: PromptConfig
-    task_constraints: TaskConstraintsConfig
+    task_constraints: TaskConstraintsConfig | None = None
     dataset: DatasetConfig
     init: GrpoInitConfig
     peft: LoraConfig
@@ -348,6 +349,12 @@ class GrpoTrainingConfig(_StrictModel):
 
     @model_validator(mode="after")
     def validate_grpo_invariants(self) -> GrpoTrainingConfig:
+        requires_constraints = self.task != "bill_of_lading_extraction_r35_reduced_direct"
+        if requires_constraints != (self.task_constraints is not None):
+            raise ValueError(
+                "GRPO tasks V7-R34 require task_constraints, while R35 uses self-contained "
+                "closed enums and must set task_constraints=null"
+            )
         if self.peft.init_lora_weights == "eva":
             raise ValueError(
                 "GRPO RL LoRA should use standard zero-B initialization (init_lora_weights=true), "

@@ -10,6 +10,7 @@ import torch
 from document_ocr.training.runtime import (
     _base_model_on_start_evaluation_callback,
     _cumulative_loss_callback,
+    _epoch_checkpoint_callback,
     _evaluation_memory_cleanup_callback,
     _evaluation_metrics_at_step,
     _final_evaluation_policy_callback,
@@ -229,3 +230,30 @@ def test_evaluation_metrics_at_step_selects_latest_matching_eval() -> None:
         "eval_runtime": 3.0,
     }
     assert _evaluation_metrics_at_step(state, 8) is None
+
+
+def test_epoch_checkpoint_callback_saves_unsaved_epochs_without_duplicates() -> None:
+    cb = _epoch_checkpoint_callback(enabled=True)
+
+    # Global step 0 must never save.
+    ctrl0 = SimpleNamespace(should_save=False)
+    cb.on_epoch_end(None, SimpleNamespace(global_step=0), ctrl0)
+    assert ctrl0.should_save is False
+
+    # Epoch 1 ends at step 209 (not an eval/save step) -> triggers save.
+    ctrl1 = SimpleNamespace(should_save=False)
+    cb.on_epoch_end(None, SimpleNamespace(global_step=209), ctrl1)
+    assert ctrl1.should_save is True
+    cb.on_save(None, SimpleNamespace(global_step=209), ctrl1)
+
+    # Epoch 3 ends at step 627 where step-checkpointing ALREADY saved -> must NOT double-save.
+    ctrl3 = SimpleNamespace(should_save=False)
+    cb.on_save(None, SimpleNamespace(global_step=627), ctrl3)
+    cb.on_epoch_end(None, SimpleNamespace(global_step=627), ctrl3)
+    assert ctrl3.should_save is False
+
+    # Disabled callback never sets should_save.
+    disabled = _epoch_checkpoint_callback(enabled=False)
+    ctrl_off = SimpleNamespace(should_save=False)
+    disabled.on_epoch_end(None, SimpleNamespace(global_step=209), ctrl_off)
+    assert ctrl_off.should_save is False

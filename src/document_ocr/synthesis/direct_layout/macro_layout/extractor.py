@@ -59,6 +59,7 @@ from document_ocr.synthesis.direct_layout.macro_layout.schema import (
     PageBucket,
     RowSharingHints,
     UpperTopology,
+    project_fine_slots_minimal,
 )
 from document_ocr.synthesis.direct_layout.quadrant_mix import (
     QuadrantMixConfig,
@@ -1123,13 +1124,61 @@ def _find_enclosing_small_cell(
     return best_idx
 
 
+def _prune_slot_outliers(
+    items: list[tuple[tuple[float, float, float, float], str]],
+    *,
+    anchor_re: re.Pattern[str] | None = None,
+    max_dx: float = 0.24,
+    max_dy: float = 0.12,
+) -> list[tuple[tuple[float, float, float, float], str]]:
+    """Keep spatially coherent OCR cluster anchored on caption matches to prevent stray cross-page
+    needle hits from inflating a single slot's hull across the full page width."""
+    if len(items) <= 1:
+        return items
+    seeds = [it for it in items if anchor_re is not None and anchor_re.search(it[1])]
+    if seeds:
+        best_seed = max(
+            seeds,
+            key=lambda s: (
+                sum(
+                    1
+                    for b, _ in items
+                    if abs(0.5 * (b[0] + b[2]) - 0.5 * (s[0][0] + s[0][2])) <= max_dx
+                    and -0.025 <= (0.5 * (b[1] + b[3]) - 0.5 * (s[0][1] + s[0][3])) <= max_dy
+                ),
+                -s[0][1],
+            ),
+        )
+        sx = 0.5 * (best_seed[0][0] + best_seed[0][2])
+        sy = 0.5 * (best_seed[0][1] + best_seed[0][3])
+        kept = [
+            it
+            for it in items
+            if abs(0.5 * (it[0][0] + it[0][2]) - sx) <= max_dx
+            and -0.025 <= (0.5 * (it[0][1] + it[0][3]) - sy) <= max_dy
+        ]
+        return kept or [best_seed]
+
+    cxs = np.array([0.5 * (b[0] + b[2]) for b, _ in items], dtype=np.float64)
+    cys = np.array([0.5 * (b[1] + b[3]) for b, _ in items], dtype=np.float64)
+    mx, my = float(np.median(cxs)), float(np.median(cys))
+    kept = [
+        it
+        for it in items
+        if abs(0.5 * (it[0][0] + it[0][2]) - mx) <= max_dx
+        and abs(0.5 * (it[0][1] + it[0][3]) - my) <= max_dy
+    ]
+    return kept or items
+
+
 def _partition_band_to_fine_slots(
     items: list[tuple[tuple[float, float, float, float], str]],
     slot_specs: Sequence[tuple[str, re.Pattern[str]]],
     fine_needles: dict[str, list[str]],
     visual_cells: tuple[tuple[float, float, float, float], ...],
     *,
-    default_slot: str,
+    default_slot: str | None,
+    max_attach_dist: float = 0.18,
 ) -> dict[str, list[tuple[tuple[float, float, float, float], str]]]:
     """Partition OCR items inside a coarse band across fine slots via captions, needles & cells."""
     slot_names = [s for s, _ in slot_specs]
@@ -1180,18 +1229,18 @@ def _partition_band_to_fine_slots(
                 # Strongly prefer values directly below a caption (dy >= 0) or inline to the right.
                 dy = cy - ay
                 dx = cx - ax
-                if -0.008 <= dy <= 0.055 and abs(dx) <= 0.24:
+                if -0.008 <= dy <= 0.055 and abs(dx) <= 0.22:
                     d = max(0.0, dy) * 2.0 + abs(dx) * 0.7
-                elif abs(dy) <= 0.014 and 0.0 <= dx <= 0.30:
+                elif abs(dy) <= 0.014 and 0.0 <= dx <= 0.26:
                     d = abs(dy) * 2.5 + dx * 0.6
                 else:
-                    d = abs(dy) * 3.0 + abs(dx) * 1.2 + 0.15
+                    d = abs(dy) * 3.0 + abs(dx) * 1.4 + 0.15
                 if d < best_dist:
                     best_dist = d
                     best_slot = sname
-        if best_slot is not None and best_dist < 0.32:
+        if best_slot is not None and best_dist <= max_attach_dist:
             out[best_slot].append((b, t))
-        else:
+        elif default_slot is not None and not out[default_slot]:
             out[default_slot].append((b, t))
 
     return out
@@ -1202,22 +1251,35 @@ def _assign_fine_slots(
     target: dict[str, Any],
     visual_cells: tuple[tuple[float, float, float, float], ...],
 ) -> dict[str, list[tuple[tuple[float, float, float, float], str]]]:
-    """Split coarse Page-0 zone items into all 21 fine-grained macro field slots."""
+    """Split coarse Page-0 zone items into all 21 clean, outlier-pruned fine-grained slots."""
     fine_needles = _collect_fine_slot_needles(target)
     fine_items: dict[str, list[tuple[tuple[float, float, float, float], str]]] = {
         s: [] for s in FINE_SLOT_NAMES
     }
 
-    # Direct 1-to-1 slots inherit their parent coarse zone items directly.
-    for direct_slot in (
-        "header_banner",
-        "shipper",
-        "consignee",
-        "notify",
-        "cargo_header",
-        "cargo_body",
-    ):
-        fine_items[direct_slot] = list(assigned_coarse[direct_slot])
+    # Clean cargo_header vs cargo_body separation so cargo_body never starts above cargo_header.
+    ch_items = list(assigned_coarse["cargo_header"])
+    cb_items = list(assigned_coarse["cargo_body"])
+    if ch_items and cb_items:
+        ch_y2 = max(b[3] for b, _ in ch_items)
+        cb_below = [(b, t) for b, t in cb_items if 0.5 * (b[1] + b[3]) >= ch_y2 - 0.004]
+        if cb_below:
+            cb_items = cb_below
+
+    fine_items["header_banner"] = _prune_slot_outliers(
+        assigned_coarse["header_banner"], max_dx=0.35, max_dy=0.075
+    )
+    fine_items["shipper"] = _prune_slot_outliers(
+        assigned_coarse["shipper"], anchor_re=_SHIPPER_CAP_RE, max_dx=0.26, max_dy=0.14
+    )
+    fine_items["consignee"] = _prune_slot_outliers(
+        assigned_coarse["consignee"], anchor_re=_CONSIGNEE_CAP_RE, max_dx=0.26, max_dy=0.14
+    )
+    fine_items["notify"] = _prune_slot_outliers(
+        assigned_coarse["notify"], anchor_re=_NOTIFY_CAP_RE, max_dx=0.26, max_dy=0.13
+    )
+    fine_items["cargo_header"] = ch_items
+    fine_items["cargo_body"] = cb_items
 
     # Split `bl_number` into pure `bl_number` vs `booking_export_ref`.
     bl_split = _partition_band_to_fine_slots(
@@ -1229,8 +1291,14 @@ def _assign_fine_slots(
         fine_needles,
         visual_cells,
         default_slot="bl_number",
+        max_attach_dist=0.18,
     )
-    fine_items.update(bl_split)
+    fine_items["bl_number"] = _prune_slot_outliers(
+        bl_split["bl_number"], anchor_re=_BL_PURE_CAP_RE, max_dx=0.25, max_dy=0.09
+    )
+    fine_items["booking_export_ref"] = _prune_slot_outliers(
+        bl_split["booking_export_ref"], anchor_re=_BOOKING_REF_CAP_RE, max_dx=0.25, max_dy=0.08
+    )
 
     # Split `delivery_agent` into `delivery_agent` vs `forwarding_agent`.
     da_split = _partition_band_to_fine_slots(
@@ -1242,10 +1310,16 @@ def _assign_fine_slots(
         fine_needles,
         visual_cells,
         default_slot="delivery_agent",
+        max_attach_dist=0.20,
     )
-    fine_items.update(da_split)
+    fine_items["forwarding_agent"] = _prune_slot_outliers(
+        da_split["forwarding_agent"], anchor_re=_FORWARDING_AGENT_CAP_RE, max_dx=0.26, max_dy=0.12
+    )
+    fine_items["delivery_agent"] = _prune_slot_outliers(
+        da_split["delivery_agent"], anchor_re=_DELIVERY_CAP_RE, max_dx=0.26, max_dy=0.14
+    )
 
-    # Split `route_vessel` across all 6 route/vessel field cells.
+    # Split `route_vessel` across all 6 route/vessel field cells (no fallback dumping into vessel).
     route_specs = [
         ("pre_carriage", _PRE_CARRIAGE_CAP_RE),
         ("place_of_receipt", _POR_CAP_RE),
@@ -1260,11 +1334,16 @@ def _assign_fine_slots(
         route_specs,
         fine_needles,
         visual_cells,
-        default_slot="vessel_voyage",
+        default_slot=None,
+        max_attach_dist=0.15,
     )
-    fine_items.update(route_split)
+    for sname, cre in route_specs:
+        fine_items[sname] = _prune_slot_outliers(
+            route_split[sname], anchor_re=cre, max_dx=0.22, max_dy=0.065
+        )
 
-    # Split `footer_issue` across all 5 freight/totals/issue/date/signature cells.
+    # Split `footer_issue` across all 5 footer cells WITHOUT dumping unmatched left-side boilerplate
+    # into `signature_stamp` (root cause of 59% raw footer overlap in v4 blueprints).
     footer_specs = [
         ("freight_terms", _FREIGHT_TERMS_CAP_RE),
         ("declared_totals", _TOTALS_CAP_RE),
@@ -1278,9 +1357,22 @@ def _assign_fine_slots(
         footer_specs,
         fine_needles,
         visual_cells,
-        default_slot="signature_stamp",
+        default_slot=None,
+        max_attach_dist=0.16,
     )
-    fine_items.update(footer_split)
+    if not footer_split["signature_stamp"] and assigned_coarse["footer_issue"]:
+        sig_cands = [
+            it for it in assigned_coarse["footer_issue"] if it[0][1] >= 0.84 and it[0][0] >= 0.40
+        ]
+        if not sig_cands:
+            sig_cands = sorted(assigned_coarse["footer_issue"], key=lambda it: -it[0][3])[:4]
+        footer_split["signature_stamp"] = sig_cands
+    for sname, cre in footer_specs:
+        dx = 0.28 if sname in ("freight_terms", "signature_stamp") else 0.22
+        dy = 0.13 if sname in ("freight_terms", "signature_stamp") else 0.08
+        fine_items[sname] = _prune_slot_outliers(
+            footer_split[sname], anchor_re=cre, max_dx=dx, max_dy=dy
+        )
 
     return fine_items
 
@@ -1394,12 +1486,14 @@ def extract_macro_blueprint(
         zname: _zone_box_from_items(assigned[zname], visual_cells) for zname in MACRO_ZONE_NAMES
     }
     fine_assigned = _assign_fine_slots(assigned, target, visual_cells)
-    fine_slots: dict[str, MacroZoneBox] = {
-        sname: _zone_box_from_items(
-            fine_assigned[sname], visual_cells, compact_fine_slot=True
-        )
-        for sname in FINE_SLOT_NAMES
-    }
+    claimed_cells: set[tuple[float, float, float, float]] = set()
+    fine_slots: dict[str, MacroZoneBox] = {}
+    for sname in FINE_SLOT_NAMES:
+        avail_cells = tuple(c for c in visual_cells if c not in claimed_cells)
+        box = _zone_box_from_items(fine_assigned[sname], avail_cells, compact_fine_slot=True)
+        if box.present and box.visual_cell_snapped:
+            claimed_cells.add((round(box.x1, 4), round(box.y1, 4), round(box.x2, 4), round(box.y2, 4)))
+        fine_slots[sname] = box
 
     cargo_cols = _extract_cargo_columns(
         assigned["cargo_header"], assigned["cargo_body"], visual_form
@@ -1478,7 +1572,7 @@ def extract_macro_blueprint(
         else "unified_upper"
     )
     doc_id = str(rec.get("documentId") or "unknown")
-    return MacroLayoutBlueprint(
+    raw_bp = MacroLayoutBlueprint(
         blueprint_id=blueprint_id or f"bp_{label_source}_{doc_id}",
         source_document_id=doc_id,
         label_source=label_source,
@@ -1498,6 +1592,7 @@ def extract_macro_blueprint(
         ),
         visual_cell_count=len(visual_cells),
     )
+    return project_fine_slots_minimal(raw_bp)
 
 
 def build_doc_to_raster_id_map(r30_sources_dir: Path) -> dict[str, str]:

@@ -7,6 +7,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol, cast
 
+from document_ocr.label_schemas.bill_of_lading_r35 import BillOfLadingR35DirectTarget
 from document_ocr.label_schemas.bill_of_lading_v3 import RelationExplicitDocumentPatch
 from document_ocr.label_schemas.bill_of_lading_v4 import RelationExplicitDocumentPatchV4
 from document_ocr.label_schemas.bill_of_lading_v5 import RelationExplicitDocumentPatchV5
@@ -61,7 +62,10 @@ def _relation_metric_profile(task: TrainingTask) -> _RelationMetricProfile:
 
     patch_model = task.document_model()
     v5_schema = issubclass(patch_model, RelationExplicitDocumentPatchV5)
-    v6_schema = issubclass(patch_model, (BillOfLadingDocumentPatchV6, BillOfLadingDocumentPatchV7))
+    v6_schema = issubclass(
+        patch_model,
+        (BillOfLadingDocumentPatchV6, BillOfLadingDocumentPatchV7, BillOfLadingR35DirectTarget),
+    )
     return _RelationMetricProfile(
         supported=issubclass(patch_model, RelationExplicitDocumentPatch) or v6_schema,
         dangerous_goods_categories=(
@@ -226,6 +230,49 @@ def _mpci_aligned_facts(
         return frozenset(), frozenset()
     relations: set[tuple[str, ...]] = set()
     categories: set[tuple[str, ...]] = set()
+    document_type = patch.get("documentType")
+    if isinstance(document_type, str):
+        categories.add(("document_type", document_type))
+    parties = patch.get("parties")
+    if isinstance(parties, dict):
+        for role in (
+            "shipper",
+            "consignee",
+            "forwardingAgent",
+            "deliveryAgent",
+            "consolidator",
+        ):
+            party = parties.get(role)
+            if not isinstance(party, dict):
+                continue
+            for pid in party.get("partyIdentifiers") or ():
+                if (
+                    isinstance(pid, dict)
+                    and isinstance(pid.get("identifierType"), str)
+                    and isinstance(pid.get("value"), str)
+                ):
+                    categories.add(
+                        ("party_identifier_type", role, pid["value"], pid["identifierType"])
+                    )
+        notify_parties = parties.get("notifyParties")
+        if isinstance(notify_parties, list):
+            for notify_index, party in enumerate(notify_parties):
+                if not isinstance(party, dict):
+                    continue
+                for pid in party.get("partyIdentifiers") or ():
+                    if (
+                        isinstance(pid, dict)
+                        and isinstance(pid.get("identifierType"), str)
+                        and isinstance(pid.get("value"), str)
+                    ):
+                        categories.add(
+                            (
+                                "party_identifier_type",
+                                f"notifyParties[{notify_index}]",
+                                pid["value"],
+                                pid["identifierType"],
+                            )
+                        )
     containers = patch.get("containerInformation")
     if not isinstance(containers, list):
         containers = []
@@ -242,6 +289,17 @@ def _mpci_aligned_facts(
             value = container.get(field)
             if isinstance(value, str):
                 categories.add((metric_name, identifier, value))
+        seals = container.get("seals")
+        if isinstance(seals, list):
+            for seal in seals:
+                if (
+                    isinstance(seal, dict)
+                    and isinstance(seal.get("sealNumber"), str)
+                    and isinstance(seal.get("sealingParty"), str)
+                ):
+                    categories.add(
+                        ("sealing_party", identifier, seal["sealNumber"], seal["sealingParty"])
+                    )
     goods_items = patch.get("goodsItemDetails")
     if not isinstance(goods_items, list):
         goods_items = []
@@ -253,10 +311,27 @@ def _mpci_aligned_facts(
         if not isinstance(packages, list):
             packages = []
         for package_index, package in enumerate(packages):
-            if isinstance(package, dict) and isinstance(package.get("typeCategory"), str):
+            if not isinstance(package, dict):
+                continue
+            if isinstance(package.get("typeCategory"), str):
                 categories.add(
                     ("package_type", anchor, str(package_index), package["typeCategory"])
                 )
+            if isinstance(package.get("packageFamily"), str):
+                categories.add(
+                    ("package_family", anchor, str(package_index), package["packageFamily"])
+                )
+            if isinstance(package.get("packageMaterial"), str):
+                categories.add(
+                    ("package_material", anchor, str(package_index), package["packageMaterial"])
+                )
+            qualifiers = package.get("packageQualifiers")
+            if isinstance(qualifiers, list):
+                for qualifier in qualifiers:
+                    if isinstance(qualifier, str):
+                        categories.add(
+                            ("package_qualifier", anchor, str(package_index), qualifier)
+                        )
         dangerous_goods = goods.get("dangerousGoods")
         if not isinstance(dangerous_goods, list):
             dangerous_goods = []
@@ -507,6 +582,25 @@ def structured_metrics(
             [row.predicted_category_values for row in assessments],
             [row.reference_category_values for row in assessments],
         )
+        ref_relation_facts = sum(len(row.reference_cargo_relation_facts) for row in assessments)
+        pred_relation_facts = sum(len(row.predicted_cargo_relation_facts) for row in assessments)
+        ref_category_facts = sum(len(row.reference_category_values) for row in assessments)
+        pred_category_facts = sum(len(row.predicted_category_values) for row in assessments)
+        zero_rel_ref_rows = [
+            row for row in assessments if not row.reference_cargo_relation_facts
+        ]
+        cargo_relation_fp_docs_fraction = (
+            sum(bool(row.predicted_cargo_relation_facts) for row in zero_rel_ref_rows)
+            / len(zero_rel_ref_rows)
+            if zero_rel_ref_rows
+            else 0.0
+        )
+        supported_components = [metrics["field_value_f1"]]
+        if ref_relation_facts > 0 or pred_relation_facts > 0:
+            supported_components.append(relation_f1)
+        if ref_category_facts > 0 or pred_category_facts > 0:
+            supported_components.append(category_f1)
+        supported_composite_f1 = sum(supported_components) / len(supported_components)
         metrics.update(
             {
                 "cargo_relation_precision": relation_precision,
@@ -523,12 +617,16 @@ def structured_metrics(
                     bool(row.reference_cargo_relation_facts) for row in assessments
                 )
                 / count,
+                "cargo_relation_reference_facts": float(ref_relation_facts),
+                "cargo_relation_predicted_facts": float(pred_relation_facts),
+                "cargo_relation_fp_docs_fraction": float(cargo_relation_fp_docs_fraction),
                 "category_value_precision": category_precision,
                 "category_value_recall": category_recall,
                 "category_value_f1": category_f1,
                 "extraction_composite_f1": (
                     metrics["field_value_f1"] + relation_f1 + category_f1
                 ) / 3,
+                "extraction_supported_composite_f1": float(supported_composite_f1),
                 "category_value_accuracy": category_accuracy,
                 "category_value_exact_match": sum(
                     row.json_valid

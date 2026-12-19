@@ -7,9 +7,15 @@ from tokenizers import AddedToken, Tokenizer, models, pre_tokenizers, processors
 
 from document_ocr.hashing import canonical_json_bytes, sha256_bytes, sha256_file
 from document_ocr.spatial_inputs.paddle import pages_from_record, serialize, serialize_pages
-from document_ocr.spatial_inputs.page_budget import PageBudget
+from document_ocr.spatial_inputs.page_budget import (
+    DEFAULT_SPATIAL_PAGE_TOKEN_LIMIT,
+    PageBudget,
+    clip_paddle_pages_to_token_budget,
+)
 from document_ocr.spatial_inputs.prepare_page_view import prepare
 from document_ocr.training.config import TrainingConfig, load_training_config
+from document_ocr.training.spatial_alignment import align_paddle_pages_to_tokens
+from document_ocr.training.spatial_config import SpatialEmbeddingConfig
 
 
 def tokenizer():
@@ -194,3 +200,109 @@ def test_two_clipped_pages_can_resolve_document_overflow_without_hiding_later_ev
     assert affected["view_sha256"] == sha256_bytes(expected.encode())
     assert affected["tokens"] == doc_limit
     assert [(c["page"], c["first_removed_region"]) for c in affected["cuts"]] == [(1, 1), (2, 1)]
+
+
+def test_clip_paddle_pages_preserves_exact_boxes_and_matches_exhaustive_raw_prefixes():
+    assert DEFAULT_SPATIAL_PAGE_TOKEN_LIMIT == 6140
+    t = tokenizer()
+    row = record([["ALPHA", "BETA GAMMA", "", " ", "DELTA", "EPSILON"], ["TAIL"]])
+    # Give each region distinct coordinates to prove kept boxes stay bit-exact.
+    for idx, reg in enumerate(row["pages"][0]["regions"]):
+        reg["box"] = [10 + idx * 5, 20 + idx * 10, 50 + idx * 5, 35 + idx * 10]
+    pages = pages_from_record(row)
+    raw_pages = serialize_pages(pages, geometry="none")
+    header, *lines = raw_pages[0].split("\n")
+    prefixes = [header + "\n" + "\n".join(lines[:i]) for i in range(len(lines) + 1)]
+    min_cap = len(t.encode(prefixes[0]).ids)
+    max_cap = len(t.encode(raw_pages[0]).ids) + 2
+
+    for cap in range(min_cap, max_cap):
+        bounded = clip_paddle_pages_to_token_budget(pages, tokenizer=t, max_page_tokens=cap)
+        expected_keep = max(i for i, p in enumerate(prefixes) if len(t.encode(p).ids) <= cap)
+        assert len(bounded.pages[0].regions) == expected_keep
+        assert bounded.pages[0].regions == pages[0].regions[:expected_keep]
+        p2_fits = len(t.encode(raw_pages[1]).ids) <= cap
+        assert bounded.pages[1] == (
+            pages[1] if p2_fits else pages[1].__class__(1, 200, 400, ())
+        )
+        if expected_keep < len(pages[0].regions):
+            cut = bounded.cuts[0]
+            assert cut.page == 1
+            assert cut.first_removed_region == expected_keep
+            assert cut.removed_regions == len(pages[0].regions) - expected_keep
+            assert cut.kept_tokens <= cap
+        elif p2_fits:
+            assert bounded.cuts == ()
+
+    with pytest.raises(ValueError, match="header"):
+        clip_paddle_pages_to_token_budget(pages, tokenizer=t, max_page_tokens=1)
+    with pytest.raises(ValueError, match="positive int"):
+        clip_paddle_pages_to_token_budget(pages, tokenizer=t, max_page_tokens=0)
+
+
+def test_align_paddle_pages_to_tokens_clips_overlong_page_and_preserves_later_pages():
+    class _FastWrapper:
+        """Minimal HuggingFace-style wrapper around a Rust Tokenizer."""
+
+        def __init__(self, backend):
+            self.backend_tokenizer = backend
+
+        def __call__(
+            self,
+            text,
+            *,
+            add_special_tokens=True,
+            padding=False,
+            truncation=False,
+            max_length=None,
+            return_attention_mask=True,
+            return_offsets_mapping=False,
+        ):
+            if isinstance(text, list):
+                encs = self.backend_tokenizer.encode_batch(
+                    text, add_special_tokens=add_special_tokens
+                )
+                return {"input_ids": [list(e.ids) for e in encs]}
+            enc = self.backend_tokenizer.encode(text, add_special_tokens=add_special_tokens)
+            ids = list(enc.ids)
+            offsets = list(enc.offsets)
+            if truncation and max_length is not None and len(ids) > max_length:
+                ids = ids[:max_length]
+                offsets = offsets[:max_length]
+            out = {"input_ids": ids}
+            if return_attention_mask:
+                out["attention_mask"] = [1] * len(ids)
+            if return_offsets_mapping:
+                out["offset_mapping"] = offsets
+            return out
+
+    hf_tok = _FastWrapper(tokenizer())
+    row = record([["KEEP_HEAD", "DROP_A DROP_B DROP_C DROP_D DROP_E"], ["PAGE_TWO_FACT"]])
+    row["pages"][0]["regions"][0]["box"] = [20, 40, 100, 80]
+    row["pages"][1]["regions"][0]["box"] = [30, 60, 120, 100]
+    pages = pages_from_record(row)
+
+    # Set per-page cap so page 1 keeps only region 0 ("KEEP_HEAD") and drops region 1.
+    p1_keep1 = "--- PAGE 1 ---\nKEEP_HEAD"
+    cap = len(hf_tok(p1_keep1, add_special_tokens=True)["input_ids"])
+    cfg = SpatialEmbeddingConfig(page_encoder_type="hybrid_continuous")
+    aligned = align_paddle_pages_to_tokens(
+        pages,
+        tokenizer=hf_tok,
+        config=cfg,
+        max_length=cap + 20,
+        truncation=False,
+        max_page_tokens=cap,
+    )
+    assert aligned.page_clipped is True
+    assert aligned.truncated is False
+    assert 2 in aligned.spatial_pages  # Page 2 survived cleanly!
+    # Page 1 region 0 kept exact normalized x1 = 20 / 200 = 0.1
+    p1_region_x1 = [
+        feat[0]
+        for feat, pg, role in zip(
+            aligned.spatial_features, aligned.spatial_pages, aligned.spatial_roles, strict=True
+        )
+        if pg == 1 and role in (3, 4, 5, 6)
+    ]
+    assert p1_region_x1 and all(abs(x - 0.1) < 1e-6 for x in p1_region_x1)

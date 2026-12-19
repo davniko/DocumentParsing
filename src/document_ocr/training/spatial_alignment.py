@@ -14,6 +14,7 @@ from enum import IntEnum
 from typing import Any
 
 from document_ocr.spatial_inputs.paddle import PaddlePage, serialize, validate
+from document_ocr.spatial_inputs.page_budget import clip_paddle_pages_to_token_budget
 from document_ocr.training.spatial_config import SpatialEmbeddingConfig
 
 SPATIAL_FEATURE_NAMES: tuple[str, ...] = (
@@ -87,6 +88,7 @@ class AlignedSpatialTokens:
     spatial_roles: list[int]
     original_length: int
     truncated: bool
+    page_clipped: bool = False
 
 
 def _clamp01(value: float) -> float:
@@ -107,7 +109,7 @@ def _norm_log_size(size: float) -> float:
 def build_paddle_character_layout(
     pages: tuple[PaddlePage, ...],
     *,
-    max_pages: int = 16,
+    max_pages: int | None = 16,
 ) -> tuple[str, list[CharSpanGeometry]]:
     """Serialize Paddle pages as raw text while recording exact region character spans."""
 
@@ -117,7 +119,8 @@ def build_paddle_character_layout(
     cursor = 0
 
     for page_pos, page in enumerate(pages):
-        page_id = min(page.index + 1, max_pages)
+        raw_page_id = page.index + 1
+        page_id = raw_page_id if max_pages is None else min(raw_page_id, max_pages)
         if page_pos > 0:
             sep = "\n\n"
             parts.append(sep)
@@ -326,10 +329,23 @@ def align_paddle_pages_to_tokens(
     add_special_tokens: bool = True,
     max_length: int | None = None,
     truncation: bool = False,
+    max_page_tokens: int | None = None,
 ) -> AlignedSpatialTokens:
     """Tokenize raw Paddle pages and align every BPE token to its exact 2D bbox geometry."""
 
-    raw_text, raw_spans = build_paddle_character_layout(pages, max_pages=config.max_pages)
+    page_clipped = False
+    if max_page_tokens is not None:
+        bounded = clip_paddle_pages_to_token_budget(
+            pages,
+            tokenizer=tokenizer,
+            max_page_tokens=max_page_tokens,
+            add_special_tokens=add_special_tokens,
+        )
+        pages = bounded.pages
+        page_clipped = bool(bounded.cuts)
+
+    clamp_pages = None if config.page_encoder_type == "hybrid_continuous" else config.max_pages
+    raw_text, raw_spans = build_paddle_character_layout(pages, max_pages=clamp_pages)
     prefix_len = len(prompt_prefix)
     full_text = f"{prompt_prefix}{raw_text}{prompt_suffix}"
 
@@ -437,6 +453,7 @@ def align_paddle_pages_to_tokens(
         spatial_roles=spatial_roles,
         original_length=original_length,
         truncated=was_truncated,
+        page_clipped=page_clipped,
     )
 
 

@@ -173,18 +173,54 @@ def _place_line_box(
     return (round(bx1, 3), round(by1, 3), round(bx2, 3), round(by2, 3))
 
 
-def verify_target_grounding(raw_text: str, target: dict[str, Any]) -> list[str]:
-    """Gate 0 check: verify critical target leaf values are grounded in realized OCR text."""
+def verify_target_grounding(
+    raw_text: str,
+    target: dict[str, Any],
+    *,
+    pages: list[dict[str, Any]] | None = None,
+) -> list[str]:
+    """Gate 0/B check: verify critical target leaf values are grounded in realized OCR text.
 
-    haystack = _norm_alnum(raw_text)
+    When `pages` with region coordinates are provided, also checks column-coherent vertical
+    streams so multi-line wrapped names/descriptions in multi-column B/L tables are not
+    falsely flagged as ungrounded due to cross-column OCR reading-order interleaving.
+    """
+
+    haystacks = [_norm_alnum(raw_text)]
+    if pages:
+        for pg in pages:
+            pw = max(float(pg.get("width") or 1000.0), 1.0)
+            regs = [r for r in (pg.get("regions") or []) if str(r.get("text") or "").strip()]
+            if not regs:
+                continue
+            # Build 4 overlapping horizontal column bands so narrow wrapped columns join cleanly
+            bands = [(0.0, 0.55), (0.45, 1.01), (0.0, 0.38), (0.28, 0.72), (0.62, 1.01)]
+            for bx1, bx2 in bands:
+                band_txts = []
+                for rg in regs:
+                    bb = rg.get("box") or rg.get("bbox")
+                    if isinstance(bb, (list, tuple)) and len(bb) >= 4:
+                        cx = 0.5 * (float(bb[0]) + float(bb[2]))
+                        cx_n = cx / pw if cx > 1.5 else cx
+                        if bx1 <= cx_n <= bx2:
+                            band_txts.append(str(rg.get("text") or ""))
+                if band_txts:
+                    haystacks.append(_norm_alnum(" ".join(band_txts)))
     missing: list[str] = []
 
     def _req(path: str, val: Any) -> None:
         if val is None:
             return
         needle = _norm_alnum(str(val))
-        if len(needle) >= 3 and needle not in haystack:
-            missing.append(f"{path}:{val}")
+        if len(needle) < 3:
+            return
+        if any(needle in hs for hs in haystacks):
+            return
+        # Fallback for narrow 3+ line column wraps where all constituent words (>=3 chars) survive
+        words = [w for w in re.findall(r"[A-Za-z0-9]{3,}", str(val).upper())]
+        if len(words) >= 2 and all(w in haystacks[0] for w in words):
+            return
+        missing.append(f"{path}:{val}")
 
     _req("billOfLadingNumber", target.get("billOfLadingNumber"))
     _req("originalBillOfLadingNumber", target.get("originalBillOfLadingNumber"))

@@ -271,3 +271,118 @@ def test_export_guard_rejects_wrong_weights(tmp_path, defect):
         verify_best_adapter_export(
             checkpoint=tmp_path / "best", exported=tmp_path / "final", adapter_name="named"
         )
+
+
+def test_epoch_checkpoint_callback_saves_every_epoch_at_decoupled_eval_rate(tmp_path):
+    """Real multi-epoch Trainer test: save every epoch while evaluating every 2 epochs."""
+    from transformers import TrainerCallback
+
+    from document_ocr.training.runtime import _epoch_checkpoint_callback
+
+    torch.manual_seed(77)
+    adapter = "named_r35"
+    model = get_peft_model(
+        _tiny_t5gemma2(),
+        LoraConfig(
+            r=2, lora_alpha=2, target_modules=["q_proj", "v_proj"], task_type=TaskType.SEQ_2_SEQ_LM
+        ),
+        adapter_name=adapter,
+    )
+    trainer_type = type(
+        "DecoupledEpochSaveTrainer",
+        (
+            SamplerAwarePredictionMixin,
+            ScheduleFreeTrainerMixin,
+            PeftBestCheckpointMixin,
+            Seq2SeqTrainer,
+        ),
+        {
+            "schedule_free_adamw": ScheduleFreeAdamWConfig(
+                warmup_steps=1, r=0.0, weight_lr_power=2.0, foreach=True
+            )
+        },
+    )
+
+    eval_steps_seen: list[int] = []
+    save_steps_seen: list[int] = []
+
+    class _RecorderCallback(TrainerCallback):
+        def on_evaluate(self, args, state, control, **kwargs):
+            eval_steps_seen.append(state.global_step)
+
+        def on_save(self, args, state, control, **kwargs):
+            save_steps_seen.append(state.global_step)
+
+    evaluations = 0
+
+    def metrics(_):
+        nonlocal evaluations
+        evaluations += 1
+        # Make the first evaluation (step 4 = ep 2) strictly better than step 8 = ep 4.
+        return {"selection": -evaluations}
+
+    # 2 examples, bs=1 -> 2 optimizer steps/epoch; 4 epochs -> 8 steps total.
+    # Eval every 4 steps (epochs 2 & 4); save_on_epoch_end saves ALL 4 epochs (steps 2, 4, 6, 8).
+    data = [
+        dict(
+            input_ids=torch.tensor([2, 3 + i, 1]),
+            attention_mask=torch.ones(3, dtype=torch.long),
+            labels=torch.tensor([7, 8 + i, 1]),
+        )
+        for i in range(2)
+    ]
+    trainer = trainer_type(
+        model=model,
+        args=Seq2SeqTrainingArguments(
+            output_dir=str(tmp_path),
+            num_train_epochs=4.0,
+            max_steps=-1,
+            per_device_train_batch_size=1,
+            per_device_eval_batch_size=1,
+            learning_rate=0.01,
+            optim="schedule_free_adamw",
+            lr_scheduler_type="constant",
+            warmup_steps=1,
+            eval_strategy="steps",
+            eval_steps=4,
+            save_strategy="steps",
+            save_steps=4,
+            save_total_limit=None,
+            load_best_model_at_end=True,
+            metric_for_best_model="selection",
+            greater_is_better=True,
+            logging_strategy="no",
+            report_to=[],
+            use_cpu=True,
+            disable_tqdm=True,
+            label_names=["labels"],
+        ),
+        train_dataset=data,
+        eval_dataset=data,
+        compute_metrics=metrics,
+        data_collator=default_data_collator,
+        callbacks=[_epoch_checkpoint_callback(enabled=True), _RecorderCallback()],
+    )
+    result = trainer.train()
+    assert result.global_step == 8
+    # Eval ran ONLY at steps 4 & 8 (decoupled rate), NEVER at unsaved/epoch-only steps 2 & 6.
+    assert eval_steps_seen == [4, 8]
+    # Save fired EXACTLY ONCE at every epoch (steps 2, 4, 6, 8) — zero duplicate saves!
+    assert save_steps_seen == [2, 4, 6, 8]
+    assert sorted(p.name for p in tmp_path.glob("checkpoint-*")) == [
+        "checkpoint-2",
+        "checkpoint-4",
+        "checkpoint-6",
+        "checkpoint-8",
+    ]
+    # Every epoch checkpoint has clean Schedule-Free eval-mode optimizer state.
+    for path in tmp_path.glob("checkpoint-*"):
+        state = torch.load(path / "optimizer.pt", weights_only=False)
+        assert state["param_groups"][0]["train_mode"] is False
+    # Best model selected & exported from evaluated step 4 (ep 2).
+    assert Path(trainer.state.best_model_checkpoint) == tmp_path / "checkpoint-4"
+    trainer.save_model(str(tmp_path / "final"))
+    receipt = verify_best_adapter_export(
+        checkpoint=tmp_path / "checkpoint-4", exported=tmp_path / "final", adapter_name=adapter
+    )
+    assert receipt["status"] == "verified"

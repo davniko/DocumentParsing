@@ -174,7 +174,7 @@ def test_parametric_grammar_realizes_all_archetypes_passing_gate0() -> None:
         assert len(rec["pages"]) >= 1
         assert "MAEU778899001" in rec["joinedRawText"]
         feats, fp = extract_spatial_audit_features(rec)
-        assert feats.shape == (19,)
+        assert feats.shape == (26,)
         assert fp.shape == (174,)
         generated.append(rec)
 

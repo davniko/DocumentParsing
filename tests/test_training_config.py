@@ -371,3 +371,28 @@ def test_prompt_schema_is_sparse_and_derived_from_latest_target_model() -> None:
     assert '"default"' not in schema_text
     assert '"description":"' not in schema_text
     assert '"title"' not in schema_text
+
+
+def test_checkpoint_save_on_epoch_end_validation() -> None:
+    raw = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
+    raw["checkpoint"]["save_on_epoch_end"] = True
+    config = TrainingConfig.model_validate(raw, strict=True)
+    assert config.checkpoint.save_on_epoch_end is True
+
+    # Reject contradictory save_on_epoch_end under strategy='no' or redundant strategy='epoch'.
+    for bad_strategy in ("no", "epoch"):
+        bad = yaml.safe_load(CONFIG_PATH.read_text(encoding="utf-8"))
+        bad["evaluation"]["early_stopping_patience"] = None
+        bad["evaluation"]["early_stopping_threshold"] = None
+        bad["checkpoint"].update(
+            {
+                "strategy": bad_strategy,
+                "steps": None,
+                "save_on_epoch_end": True,
+                "load_best_model_at_end": False,
+                "metric_for_best_model": None,
+                "greater_is_better": None,
+            }
+        )
+        with pytest.raises(ValidationError, match="save_on_epoch_end"):
+            TrainingConfig.model_validate(bad, strict=True)

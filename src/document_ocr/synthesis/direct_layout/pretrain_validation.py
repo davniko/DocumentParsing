@@ -263,8 +263,20 @@ def run_forensic_purity_audit(
                 break
 
         # 5. Egypt ACID corridor conflict on non-Egypt destination document.
+        # Join with newlines so adjacent OCR boxes (e.g. `KHALIFA PORT` + `SAID TO CONTAIN`)
+        # never fuse into `PORT SAID`, and strip `vesselName` (e.g. `MV ANGLO ALEXANDRIA`).
         corridor = _upper_destination_corridor(target)
-        if corridor != "egypt" and _EGYPT_CORRIDOR_RE.search(all_text):
+        corridor_text = "\n".join(
+            str(r.get("text") or "") for p in pages for r in p.get("regions") or []
+        )
+        if vessel and len(vessel) >= 4:
+            corridor_text = re.sub(re.escape(vessel), " ", corridor_text, flags=re.I)
+        # Strip Carrier Head Office / Registered Office corporate lines (e.g. Transmar HQ in Cairo, Egypt
+        # on a legitimate UAE Jebel Ali shipment is NOT an Egypt destination corridor conflict!).
+        corridor_text = re.sub(
+            r"(?:Head|Registered)\s+Office\s*:[^\n]*?Cairo,\s*Egypt", " ", corridor_text, flags=re.I
+        )
+        if corridor != "egypt" and _EGYPT_CORRIDOR_RE.search(corridor_text):
             _flag("corridor_conflict", doc_id, f"corridor={corridor} but Egypt/ACID cue found")
 
         # 6. Negotiability conflict.
@@ -287,9 +299,9 @@ def run_forensic_purity_audit(
                         _flag("rider_bl_conflict", doc_id, f"{m_bl.group(0)!r} != {host_bl!r}")
                         break
 
-        # 8. Strict target-to-OCR grounding.
+        # 8. Strict target-to-OCR grounding (column-wrap aware when page boxes are present).
         raw_text = str(rec.get("joinedRawText") or all_text)
-        missing = verify_target_grounding(raw_text, target)
+        missing = verify_target_grounding(raw_text, target, pages=pages)
         if missing:
             _flag("grounding_failure", doc_id, ", ".join(missing[:3]))
 

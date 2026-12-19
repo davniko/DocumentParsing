@@ -143,6 +143,80 @@ class _DiscreteBBoxLookup(nn.Module):
         )
 
 
+class _HybridContinuousPageEncoder(nn.Module):
+    """Hybrid discrete-anchor + smooth continuous page encoder for arbitrary page depths.
+
+    Combines:
+      1. Discrete semantic anchors for ``pad=0``, ``p1..p(K-1)``, and ``pK+`` (default ``K=5``,
+         giving a shared deep-continuation rider bucket trained directly on 5+ page docs).
+      2. Continuous extrapolation projection over
+         ``[rel_page, log_page, is_first, is_last, sin/cos(log_page * pi * 2^k)]``
+         derived directly from ``spatial_pages`` (preserving the exact 3-tensor contract).
+    """
+
+    def __init__(
+        self,
+        *,
+        embed_dim: int,
+        anchor_count: int,
+        fourier_bands: int,
+        max_pages: int,
+    ) -> None:
+        super().__init__()
+        self.embed_dim = embed_dim
+        self.anchor_count = anchor_count
+        self.fourier_bands = fourier_bands
+        self.log_norm_denom = math.log1p(float(max_pages))
+        self.anchor_embed = nn.Embedding(anchor_count + 1, embed_dim, padding_idx=0)
+        nn.init.normal_(self.anchor_embed.weight, mean=0.0, std=0.05)
+        with torch.no_grad():
+            self.anchor_embed.weight[0].zero_()
+
+        cont_in_dim = 4 + 2 * fourier_bands
+        self.continuous_proj = nn.Linear(cont_in_dim, embed_dim, bias=True)
+        nn.init.normal_(self.continuous_proj.weight, mean=0.0, std=0.05 / math.sqrt(cont_in_dim))
+        nn.init.zeros_(self.continuous_proj.bias)
+
+        freqs = (
+            torch.logspace(0.0, float(fourier_bands - 1), steps=fourier_bands, base=2.0) * math.pi
+        )
+        self.register_buffer("freqs", freqs, persistent=False)
+
+    def forward(self, spatial_pages: torch.Tensor) -> torch.Tensor:
+        pages = spatial_pages.clamp(min=0).long()
+        valid = pages > 0
+        total_pages = pages.max(dim=-1, keepdim=True).values.clamp(min=1)
+
+        p_f = pages.clamp(min=1).float()
+        n_f = total_pages.float()
+        rel_page = torch.where(
+            n_f > 1.0,
+            (p_f - 1.0) / (n_f - 1.0).clamp(min=1.0),
+            torch.zeros_like(p_f),
+        )
+        log_page = torch.log1p(p_f - 1.0) / self.log_norm_denom
+        is_first = (pages == 1).float()
+        is_last = (pages == total_pages).float()
+
+        angles = log_page.unsqueeze(-1) * self.freqs.to(device=pages.device, dtype=torch.float32)
+        cont_features = torch.cat(
+            (
+                rel_page.unsqueeze(-1),
+                log_page.unsqueeze(-1),
+                is_first.unsqueeze(-1),
+                is_last.unsqueeze(-1),
+                torch.sin(angles),
+                torch.cos(angles),
+            ),
+            dim=-1,
+        )
+
+        anchor = self.anchor_embed(pages.clamp(max=self.anchor_count))
+        cont = self.continuous_proj(cont_features.to(dtype=self.continuous_proj.weight.dtype))
+        out = anchor + cont
+        return out.masked_fill(~valid.unsqueeze(-1), 0.0)
+
+
 class SpatialBBoxEncoder(nn.Module):
     """Configurable 2D bbox + local-gap + page + token-role spatial residual encoder."""
 
@@ -184,15 +258,25 @@ class SpatialBBoxEncoder(nn.Module):
 
         # 2. Optional page & token-role embeddings (small std=0.05 init avoids drowning Fourier
         # coordinates at step 0 and stays well-conditioned alongside fp32 master weights).
-        self.page_embed: nn.Embedding | None = (
-            nn.Embedding(config.max_pages + 1, config.page_embed_dim, padding_idx=0)
-            if config.page_embed_dim > 0
-            else None
-        )
-        if self.page_embed is not None:
-            nn.init.normal_(self.page_embed.weight, mean=0.0, std=0.05)
-            with torch.no_grad():
-                self.page_embed.weight[0].zero_()
+        self.page_embed: nn.Embedding | None = None
+        self.page_encoder: _HybridContinuousPageEncoder | None = None
+        if config.page_embed_dim > 0:
+            if config.page_encoder_type == "learned":
+                self.page_embed = nn.Embedding(
+                    config.max_pages + 1, config.page_embed_dim, padding_idx=0
+                )
+                nn.init.normal_(self.page_embed.weight, mean=0.0, std=0.05)
+                with torch.no_grad():
+                    self.page_embed.weight[0].zero_()
+            elif config.page_encoder_type == "hybrid_continuous":
+                self.page_encoder = _HybridContinuousPageEncoder(
+                    embed_dim=config.page_embed_dim,
+                    anchor_count=config.page_anchor_count,
+                    fourier_bands=config.page_fourier_bands,
+                    max_pages=config.max_pages,
+                )
+            else:
+                raise ValueError(f"unsupported page_encoder_type: {config.page_encoder_type!r}")
             in_dim += config.page_embed_dim
 
         self.role_embed: nn.Embedding | None = (
@@ -268,6 +352,10 @@ class SpatialBBoxEncoder(nn.Module):
                 raise ValueError("spatial_pages is required when page_embed_dim > 0")
             clamped_pages = spatial_pages.clamp(0, self.config.max_pages).long()
             parts.append(self.page_embed(clamped_pages).to(dtype=target_dtype))
+        elif self.page_encoder is not None:
+            if spatial_pages is None:
+                raise ValueError("spatial_pages is required when page_embed_dim > 0")
+            parts.append(self.page_encoder(spatial_pages).to(dtype=target_dtype))
         if self.role_embed is not None:
             if spatial_roles is None:
                 raise ValueError("spatial_roles is required when role_embed_dim > 0")
@@ -328,15 +416,14 @@ class SpatialBBoxEncoder(nn.Module):
         meta = json.loads((source_dir / SPATIAL_CONFIG_FILENAME).read_text(encoding="utf-8"))
         config = SpatialEmbeddingConfig.model_validate(meta["config"], strict=True)
         module = cls(hidden_size=int(meta["hidden_size"]), config=config)
-        state = load_file(str(source_dir / SPATIAL_WEIGHTS_FILENAME), device=str(device))
+        state = load_file(str(source_dir / SPATIAL_WEIGHTS_FILENAME), device="cpu")
         incompatible = module.load_state_dict(state, strict=True)
         if incompatible.missing_keys or incompatible.unexpected_keys:
             raise RuntimeError(
                 f"spatial encoder load mismatch from {source_dir}: "
                 f"missing={incompatible.missing_keys}, unexpected={incompatible.unexpected_keys}"
             )
-        if dtype is not None:
-            module = module.to(dtype=dtype)
+        module = module.to(device=device, dtype=dtype)
         return module
 
 

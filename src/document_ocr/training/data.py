@@ -449,6 +449,7 @@ def _tokenize_batch(
                 add_special_tokens=preprocessing.source_add_special_tokens,
                 max_length=preprocessing.max_source_length,
                 truncation=preprocessing.source_overflow == "truncate",
+                max_page_tokens=preprocessing.max_page_tokens,
             )
             validate_aligned_spatial_tokens(aligned)
             source_ids.append(aligned.input_ids)
@@ -600,12 +601,15 @@ def prepare_datasets(
     )
     tokenizer_identity = _tokenizer_identity(tokenizer, config)
     decoder_target_contract = _decoder_target_contract(tokenizer)
+    preprocessing_identity = config.dataset.preprocessing.model_dump(mode="json")
+    if preprocessing_identity.get("max_page_tokens") is None:
+        preprocessing_identity.pop("max_page_tokens", None)
     identity_payload = {
         "schema_version": config.schema_version,
         "task": config.task,
         "prompt_sha256": prompt.sha256,
         "fields": config.dataset.fields.model_dump(mode="json"),
-        "preprocessing": config.dataset.preprocessing.model_dump(mode="json"),
+        "preprocessing": preprocessing_identity,
         "tokenizer": {
             key: value
             for key, value in tokenizer_identity.items()

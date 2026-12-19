@@ -208,6 +208,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--p0-batch-size", type=int, default=64)
     p.add_argument("--p0-lr", type=float, default=8.0e-4)
     p.add_argument("--p0-weight-decay", type=float, default=1.0e-4)
+    p.add_argument("--p0-overlap-weight", type=float, default=0.8)
+    p.add_argument("--p0-hierarchy-weight", type=float, default=0.5)
     p.add_argument("--p0-seed", type=int, default=3741)
     # Stage 2b (Continuation 14-slot DiT)
     p.add_argument("--cont-epochs", type=int, default=500)
@@ -217,6 +219,8 @@ def _build_parser() -> argparse.ArgumentParser:
     p.add_argument("--cont-batch-size", type=int, default=64)
     p.add_argument("--cont-lr", type=float, default=8.0e-4)
     p.add_argument("--cont-weight-decay", type=float, default=1.0e-4)
+    p.add_argument("--cont-overlap-weight", type=float, default=0.8)
+    p.add_argument("--cont-hierarchy-weight", type=float, default=0.4)
     p.add_argument("--cont-seed", type=int, default=3811)
     # Optional evaluation
     p.add_argument("--run-eval", action="store_true")
@@ -338,6 +342,8 @@ def main(argv: list[str] | None = None) -> int:
             batch_size=args.p0_batch_size,
             learning_rate=args.p0_lr,
             weight_decay=args.p0_weight_decay,
+            overlap_weight=args.p0_overlap_weight,
+            hierarchy_weight=args.p0_hierarchy_weight,
             val_t_grid_size=args.val_t_grid_size,
             inpaint_conditioning=inpaint_mode,
             inpaint_mask=p0_mask_cfg,
@@ -397,6 +403,8 @@ def main(argv: list[str] | None = None) -> int:
             batch_size=args.cont_batch_size,
             learning_rate=args.cont_lr,
             weight_decay=args.cont_weight_decay,
+            overlap_weight=args.cont_overlap_weight,
+            hierarchy_weight=args.cont_hierarchy_weight,
             val_t_grid_size=args.val_t_grid_size,
             inpaint_conditioning=inpaint_mode,
             inpaint_mask=cont_mask_cfg,

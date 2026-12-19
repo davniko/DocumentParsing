@@ -432,3 +432,147 @@ def test_install_spatial_encoder_bf16_base_keeps_fp32_weights_and_updates_all_pa
     # Padding rows (index 0) must stay strictly zero.
     assert torch.equal(sp.page_embed.weight[0], torch.zeros(32))
     assert torch.equal(sp.role_embed.weight[0], torch.zeros(16))
+
+
+def test_hybrid_continuous_page_encoder_extrapolates_and_preserves_backward_compat(
+    tmp_path: Path,
+) -> None:
+    import json
+
+    from document_ocr.training.spatial_embeddings import SPATIAL_CONFIG_FILENAME
+
+    # 1. Config validation guards.
+    with pytest.raises(ValueError, match="page_embed_dim > 0"):
+        SpatialEmbeddingConfig(page_encoder_type="hybrid_continuous", page_embed_dim=0)
+    with pytest.raises(ValueError, match="page_anchor_count must not exceed max_pages"):
+        SpatialEmbeddingConfig(
+            page_encoder_type="hybrid_continuous",
+            max_pages=4,
+            page_anchor_count=5,
+        )
+
+    # 2. Exact parameter delta (+128 params vs learned at 640/64/32, 8 bands).
+    learned_sp = SpatialBBoxEncoder(hidden_size=640, config=SpatialEmbeddingConfig())
+    hybrid_cfg = SpatialEmbeddingConfig(
+        page_encoder_type="hybrid_continuous",
+        page_anchor_count=5,
+        page_fourier_bands=4,
+    )
+    hybrid_sp = SpatialBBoxEncoder(hidden_size=640, config=hybrid_cfg)
+    learned_params = sum(p.numel() for p in learned_sp.parameters())
+    hybrid_params = sum(p.numel() for p in hybrid_sp.parameters())
+    assert learned_params == 1_662_176
+    assert hybrid_params == 1_662_304
+    assert hybrid_params - learned_params == 128
+
+    # 3. Unclamped alignment preserves exact 1..20 page IDs under hybrid_continuous.
+    twenty_pages = tuple(
+        PaddlePage(
+            index=idx,
+            width=1000.0,
+            height=1400.0,
+            regions=(PaddleRegion(0, f"PAGE_{idx + 1}_LINE", (100.0, 100.0, 400.0, 130.0)),),
+        )
+        for idx in range(20)
+    )
+    tok = _OffsetMockTokenizer()
+    aligned_hybrid = align_paddle_pages_to_tokens(twenty_pages, tokenizer=tok, config=hybrid_cfg)
+    validate_aligned_spatial_tokens(aligned_hybrid)
+    assert max(aligned_hybrid.spatial_pages) == 20
+    assert sorted({p for p in aligned_hybrid.spatial_pages if p > 0}) == list(range(1, 21))
+
+    aligned_learned = align_paddle_pages_to_tokens(
+        twenty_pages, tokenizer=tok, config=SpatialEmbeddingConfig()
+    )
+    assert max(aligned_learned.spatial_pages) == 16
+
+    # 4. Page encoder behavior: zero on page=0 & all-pad rows, distinct across unseen pages 5..20,
+    #    and distinct is_last / rel_page for page 2 of a 2p doc vs page 2 of a 10p doc.
+    assert hybrid_sp.page_embed is None and hybrid_sp.page_encoder is not None
+    pe = hybrid_sp.page_encoder
+    with torch.no_grad():
+        seq_20 = torch.tensor([[0, *range(1, 21), 0]], dtype=torch.long)
+        emb_20 = pe(seq_20)
+        assert emb_20.shape == (1, 22, 64)
+        assert torch.isfinite(emb_20).all()
+        assert torch.equal(emb_20[0, 0], torch.zeros(64))
+        assert torch.equal(emb_20[0, -1], torch.zeros(64))
+        # Pages 5..20 share anchor row 5, yet continuous branch separates every single page!
+        for page_a in range(5, 20):
+            diff = (emb_20[0, page_a] - emb_20[0, page_a + 1]).abs().max().item()
+            assert diff > 1e-4, f"pages {page_a} and {page_a + 1} collapsed"
+
+        # Mixed batch: 1p doc, 2p doc, 10p doc, and all-pad edge case.
+        mixed = torch.tensor(
+            [
+                [0, 1, 0, 0],
+                [0, 1, 2, 0],
+                [0, 1, 2, 10],
+                [0, 0, 0, 0],
+            ],
+            dtype=torch.long,
+        )
+        emb_mixed = pe(mixed)
+        assert torch.equal(emb_mixed[3], torch.zeros(4, 64))
+        # Page 2 in 2p doc (is_last=1, rel=1.0) differs from page 2 in 10p doc (is_last=0, rel=1/9).
+        assert (emb_mixed[1, 2] - emb_mixed[2, 2]).abs().max().item() > 1e-4
+        # Page 1 in 1p doc (is_last=1) differs from page 1 in 2p doc (is_last=0).
+        assert (emb_mixed[0, 1] - emb_mixed[1, 1]).abs().max().item() > 1e-4
+
+    # 5. Gradient flow updates anchor rows AND continuous_proj while keeping row 0 exact zero.
+    torch.manual_seed(19)
+    small_cfg = SpatialEmbeddingConfig(
+        hidden_dim=64,
+        num_layers=2,
+        page_embed_dim=32,
+        page_encoder_type="hybrid_continuous",
+        page_anchor_count=5,
+        page_fourier_bands=4,
+        role_embed_dim=16,
+    )
+    sp = SpatialBBoxEncoder(hidden_size=32, config=small_cfg)
+    assert sp.page_encoder is not None
+    assert torch.equal(sp.page_encoder.anchor_embed.weight[0], torch.zeros(32))
+    feats = torch.rand(1, 7, SPATIAL_FEATURE_DIM, dtype=torch.float32)
+    pages = torch.tensor([[0, 1, 2, 3, 4, 6, 0]], dtype=torch.long)
+    roles = torch.tensor([[1, 3, 4, 4, 4, 5, 0]], dtype=torch.long)
+    init_weights = {name: p.detach().clone() for name, p in sp.named_parameters()}
+    opt = torch.optim.AdamW(sp.parameters(), lr=5e-4)
+    for _ in range(3):
+        opt.zero_grad(set_to_none=True)
+        out = sp(feats, spatial_pages=pages, spatial_roles=roles)
+        loss = (out - 1.0).pow(2).mean()
+        loss.backward()
+        opt.step()
+    for name, p in sp.named_parameters():
+        assert (p.detach() - init_weights[name]).abs().max().item() > 0.0, f"{name} did not update"
+    assert torch.equal(sp.page_encoder.anchor_embed.weight[0], torch.zeros(32))
+
+    # 6. save_pretrained / from_pretrained bit-exact round-trip.
+    sp_dir = tmp_path / "hybrid-spatial"
+    sp.save_pretrained(sp_dir)
+    reloaded = SpatialBBoxEncoder.from_pretrained(sp_dir)
+    sp.eval()
+    reloaded.eval()
+    with torch.no_grad():
+        assert torch.equal(
+            sp(feats, spatial_pages=pages, spatial_roles=roles),
+            reloaded(feats, spatial_pages=pages, spatial_roles=roles),
+        )
+
+    # 7. Backward compatibility: legacy R34 spatial_encoder_config.json lacking page_encoder_type
+    #    still loads cleanly as page_encoder_type="learned".
+    legacy_dir = tmp_path / "legacy-learned"
+    legacy_sp = SpatialBBoxEncoder(
+        hidden_size=32,
+        config=SpatialEmbeddingConfig(hidden_dim=64, page_embed_dim=16, role_embed_dim=8),
+    )
+    legacy_sp.save_pretrained(legacy_dir)
+    cfg_path = legacy_dir / SPATIAL_CONFIG_FILENAME
+    meta = json.loads(cfg_path.read_text(encoding="utf-8"))
+    for key in ("page_encoder_type", "page_anchor_count", "page_fourier_bands"):
+        meta["config"].pop(key, None)
+    cfg_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    reloaded_legacy = SpatialBBoxEncoder.from_pretrained(legacy_dir)
+    assert reloaded_legacy.config.page_encoder_type == "learned"
+    assert reloaded_legacy.page_embed is not None and reloaded_legacy.page_encoder is None

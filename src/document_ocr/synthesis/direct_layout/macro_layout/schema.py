@@ -802,14 +802,14 @@ class MacroLayoutBlueprint(BaseModel):
                     n_lines_est=0,
                 )
                 continue
-            w_min = 0.06 if sname in FINE_ROUTE_SLOTS or sname in FINE_FOOTER_SLOTS else 0.08
-            h_min = 0.016 if sname in FINE_ROUTE_SLOTS or sname in FINE_FOOTER_SLOTS else 0.020
-            w = _clamp(w, w_min, 0.94)
-            h = _clamp(h, h_min, 0.55)
-            x1 = _clamp(cx - 0.5 * w, 0.015, 0.985 - w)
-            y1 = _clamp(cy - 0.5 * h, 0.012, 0.985 - h)
-            x2 = _clamp(x1 + w, x1 + 0.03, 0.985)
-            y2 = _clamp(y1 + h, y1 + 0.012, 0.985)
+            w_min = 0.020
+            h_min = 0.010
+            w = _clamp(w, w_min, 0.96)
+            h = _clamp(h, h_min, 0.60)
+            x1 = _clamp(cx - 0.5 * w, 0.004, 0.996 - w)
+            y1 = _clamp(cy - 0.5 * h, 0.004, 0.996 - h)
+            x2 = _clamp(x1 + w, x1 + 0.020, 0.996)
+            y2 = _clamp(y1 + h, y1 + 0.010, 0.996)
             n_lines = max(1, min(60, round((y2 - y1) / max(lp, 0.008))))
             fine_slots[sname] = MacroZoneBox(
                 present=True,
@@ -926,7 +926,7 @@ class MacroLayoutBlueprint(BaseModel):
         )
         if not project:
             return raw_bp
-        return project_fine_slots(project_blueprint(raw_bp), pinned_slots=pinned_slots)
+        return project_fine_slots_minimal(raw_bp, pinned_slots=pinned_slots)
 
 
 def _project_cargo_columns(raw_spans: np.ndarray) -> tuple[float, ...]:
@@ -1372,6 +1372,271 @@ def project_fine_slots(
                     }
                 )
     return blueprint.model_copy(update={"fine_slots": updated})
+
+
+def _fine_box_overlap(a: MacroZoneBox, b: MacroZoneBox) -> float:
+    if not (a.present and b.present):
+        return 0.0
+    return max(0.0, min(a.x2, b.x2) - max(a.x1, b.x1)) * max(
+        0.0, min(a.y2, b.y2) - max(a.y1, b.y1)
+    )
+
+
+def _clamp_fine_box(
+    box: MacroZoneBox,
+    *,
+    x1: float | None = None,
+    y1: float | None = None,
+    x2: float | None = None,
+    y2: float | None = None,
+) -> MacroZoneBox:
+    if not box.present:
+        return box
+    nx1 = _clamp(box.x1 if x1 is None else x1, 0.004, 0.972)
+    ny1 = _clamp(box.y1 if y1 is None else y1, 0.004, 0.980)
+    nx2 = _clamp(box.x2 if x2 is None else x2, nx1 + 0.020, 0.996)
+    ny2 = _clamp(box.y2 if y2 is None else y2, ny1 + 0.010, 0.996)
+    return box.model_copy(
+        update={
+            "x1": round(nx1, 5),
+            "y1": round(ny1, 5),
+            "x2": round(nx2, 5),
+            "y2": round(ny2, 5),
+        }
+    )
+
+
+def _active_fine_overlap_area(
+    slots: dict[str, MacroZoneBox],
+    pinned_slots: frozenset[str],
+) -> float:
+    present = [(n, slots[n]) for n in FINE_SLOT_NAMES if n in slots and slots[n].present]
+    total = 0.0
+    for i in range(len(present)):
+        na, a = present[i]
+        for j in range(i + 1, len(present)):
+            nb, b = present[j]
+            if na in pinned_slots and nb in pinned_slots:
+                continue
+            total += _fine_box_overlap(a, b)
+    return total
+
+
+def _resolve_fine_pair_overlap(
+    boxes: dict[str, MacroZoneBox],
+    name_a: str,
+    name_b: str,
+    *,
+    gap: float = 0.0005,
+    pinned_slots: frozenset[str] = frozenset(),
+) -> None:
+    """Resolve pairwise fine-slot overlap along the smallest penetration axis without stretching."""
+    a, b = boxes[name_a], boxes[name_b]
+    if _fine_box_overlap(a, b) <= 1e-10:
+        return
+
+    a_pin = name_a in pinned_slots
+    b_pin = name_b in pinned_slots
+    if a_pin and b_pin:
+        return
+
+    if a_pin or b_pin:
+        pin_n, free_n = (name_a, name_b) if a_pin else (name_b, name_a)
+        pb, fb = boxes[pin_n], boxes[free_n]
+        ov_x = min(pb.x2, fb.x2) - max(pb.x1, fb.x1)
+        ov_y = min(pb.y2, fb.y2) - max(pb.y1, fb.y1)
+        if ov_x < ov_y and abs(fb.cx - pb.cx) > 0.03:
+            if fb.cx <= pb.cx and pb.x1 - gap >= 0.024:
+                nx2 = pb.x1 - gap
+                boxes[free_n] = _clamp_fine_box(fb, x1=min(fb.x1, nx2 - 0.020), x2=nx2)
+                return
+            if pb.x2 + gap <= 0.976:
+                nx1 = pb.x2 + gap
+                boxes[free_n] = _clamp_fine_box(fb, x1=nx1, x2=max(fb.x2, nx1 + 0.020))
+                return
+        if fb.cy <= pb.cy and pb.y1 - gap >= 0.016:
+            ny2 = pb.y1 - gap
+            boxes[free_n] = _clamp_fine_box(fb, y1=min(fb.y1, ny2 - 0.012), y2=ny2)
+            return
+        if pb.y2 + gap <= 0.984:
+            ny1 = pb.y2 + gap
+            boxes[free_n] = _clamp_fine_box(fb, y1=ny1, y2=max(fb.y2, ny1 + 0.012))
+            return
+        if pb.y1 - gap >= 0.016:
+            ny2 = pb.y1 - gap
+            boxes[free_n] = _clamp_fine_box(fb, y1=min(fb.y1, ny2 - 0.012), y2=ny2)
+        return
+
+    ov_x = min(a.x2, b.x2) - max(a.x1, b.x1)
+    ov_y = min(a.y2, b.y2) - max(a.y1, b.y1)
+    if ov_x < ov_y and abs(a.cx - b.cx) > 0.04:
+        left_n, right_n = (name_a, name_b) if a.cx <= b.cx else (name_b, name_a)
+        lb, rb = boxes[left_n], boxes[right_n]
+        mid_x = 0.5 * (lb.x2 + rb.x1)
+        if lb.x1 + 0.022 < mid_x - 0.5 * gap and mid_x + 0.5 * gap < rb.x2 - 0.022:
+            boxes[left_n] = _clamp_fine_box(lb, x2=mid_x - 0.5 * gap)
+            boxes[right_n] = _clamp_fine_box(rb, x1=mid_x + 0.5 * gap)
+            if _fine_box_overlap(boxes[left_n], boxes[right_n]) <= 1e-7:
+                return
+
+    top_n, bot_n = (name_a, name_b) if a.cy <= b.cy else (name_b, name_a)
+    tb, bb = boxes[top_n], boxes[bot_n]
+    mid_y = 0.5 * (tb.y2 + bb.y1)
+    if tb.y1 + 0.012 < mid_y - 0.5 * gap and mid_y + 0.5 * gap < bb.y2 - 0.012:
+        boxes[top_n] = _clamp_fine_box(tb, y2=mid_y - 0.5 * gap)
+        boxes[bot_n] = _clamp_fine_box(bb, y1=mid_y + 0.5 * gap)
+        if _fine_box_overlap(boxes[top_n], boxes[bot_n]) <= 1e-7:
+            return
+
+    if tb.y2 + gap + 0.012 <= 0.996:
+        ny1 = tb.y2 + gap
+        boxes[bot_n] = _clamp_fine_box(bb, y1=ny1, y2=max(bb.y2, ny1 + 0.012))
+        if _fine_box_overlap(boxes[top_n], boxes[bot_n]) <= 1e-7:
+            return
+    if bb.y1 - gap - 0.012 >= 0.004:
+        ny2 = bb.y1 - gap
+        boxes[top_n] = _clamp_fine_box(tb, y1=min(tb.y1, ny2 - 0.012), y2=ny2)
+        if _fine_box_overlap(boxes[top_n], boxes[bot_n]) <= 1e-7:
+            return
+
+    left_n, right_n = (name_a, name_b) if a.cx <= b.cx else (name_b, name_a)
+    lb, rb = boxes[left_n], boxes[right_n]
+    split_x = _clamp(0.5 * (lb.cx + rb.cx), 0.04, 0.96)
+    boxes[left_n] = _clamp_fine_box(
+        lb, x1=min(lb.x1, split_x - 0.024), x2=max(0.024, split_x - 0.5 * gap)
+    )
+    boxes[right_n] = _clamp_fine_box(
+        rb, x1=min(0.972, split_x + 0.5 * gap), x2=max(rb.x2, split_x + 0.024)
+    )
+
+
+def project_fine_slots_minimal(
+    blueprint: MacroLayoutBlueprint,
+    *,
+    gap: float = 0.0005,
+    pinned_slots: frozenset[str] = frozenset(),
+) -> MacroLayoutBlueprint:
+    """Geometry-preserving minimal-displacement overlap resolver for 21 Page-0 fine slots.
+
+    Unlike legacy `project_blueprint` + `_pack_slots_into_container`, this preserves Flow's exact
+    sampled page margins, right-rail headers, column widths, and left/right footer bimodality
+    without stretching lone rows to full width or clamping to hardcoded `[0.018, 0.982]` columns.
+    """
+    if not blueprint.fine_slots:
+        return blueprint
+
+    boxes: dict[str, MacroZoneBox] = {
+        name: (
+            blueprint.fine_slots[name]
+            if name in pinned_slots
+            else _clamp_fine_box(blueprint.fine_slots[name])
+        )
+        for name in FINE_SLOT_NAMES
+    }
+
+    # 1. If a wide unpinned `signature_stamp` wraps smaller footer cells, trim `signature_stamp`
+    #    along its least-area-loss side instead of displacing or stretching the smaller cells.
+    if boxes["signature_stamp"].present and "signature_stamp" not in pinned_slots:
+        sg = boxes["signature_stamp"]
+        for k in ("freight_terms", "declared_totals", "place_of_issue", "issue_sob_date"):
+            fb = boxes[k]
+            if not fb.present or _fine_box_overlap(sg, fb) <= 1e-6:
+                continue
+            cands: list[tuple[float, MacroZoneBox]] = []
+            if sg.y2 - (fb.y2 + gap) >= 0.022:
+                nsg = _clamp_fine_box(sg, y1=fb.y2 + gap)
+                cands.append((sg.width * sg.height - nsg.width * nsg.height, nsg))
+            if sg.x2 - (fb.x2 + gap) >= 0.12:
+                nsg = _clamp_fine_box(sg, x1=fb.x2 + gap)
+                cands.append((sg.width * sg.height - nsg.width * nsg.height, nsg))
+            if (fb.x1 - gap) - sg.x1 >= 0.12:
+                nsg = _clamp_fine_box(sg, x2=fb.x1 - gap)
+                cands.append((sg.width * sg.height - nsg.width * nsg.height, nsg))
+            if (fb.y1 - gap) - sg.y1 >= 0.022:
+                nsg = _clamp_fine_box(sg, y2=fb.y1 - gap)
+                cands.append((sg.width * sg.height - nsg.width * nsg.height, nsg))
+            if cands:
+                cands.sort(key=lambda item: item[0])
+                sg = cands[0][1]
+        boxes["signature_stamp"] = sg
+
+    # 2. Enforce universal physical invariant: `cargo_header` cleanly above `cargo_body`.
+    if (
+        boxes["cargo_header"].present
+        and boxes["cargo_body"].present
+        and "cargo_header" not in pinned_slots
+        and "cargo_body" not in pinned_slots
+    ):
+        ch, cb = boxes["cargo_header"], boxes["cargo_body"]
+        if ch.y2 + gap > cb.y1:
+            sep_y = _clamp(ch.y2, ch.y1 + 0.012, max(ch.y1 + 0.012, cb.y2 - 0.045))
+            boxes["cargo_header"] = _clamp_fine_box(ch, y2=sep_y)
+            boxes["cargo_body"] = _clamp_fine_box(cb, y1=sep_y + gap)
+
+    # 3. Iteratively resolve residual pairwise overlaps with minimal displacement.
+    names = list(FINE_SLOT_NAMES)
+    for _ in range(24):
+        if _active_fine_overlap_area(boxes, pinned_slots) <= 1e-10:
+            break
+        for i in range(len(names)):
+            na = names[i]
+            if not boxes[na].present:
+                continue
+            for j in range(i + 1, len(names)):
+                nb = names[j]
+                if boxes[nb].present:
+                    _resolve_fine_pair_overlap(
+                        boxes, na, nb, gap=gap, pinned_slots=pinned_slots
+                    )
+
+    # 4. Guaranteed-feasible vertical fallback ONLY for extreme degenerate/random inputs.
+    if not pinned_slots and compute_fine_slot_overlap_area(boxes) > 1e-6:
+        active = sorted(
+            [n for n in names if boxes[n].present],
+            key=lambda n: (boxes[n].cy, boxes[n].cx),
+        )
+        n_act = len(active)
+        slot_h = max(0.012, (0.96 - 0.003 * max(n_act - 1, 0)) / max(n_act, 1))
+        for k, n in enumerate(active):
+            y1 = 0.015 + k * (slot_h + 0.003)
+            y2 = min(0.994, y1 + slot_h)
+            boxes[n] = _clamp_fine_box(boxes[n], y1=y1, y2=y2)
+
+    zones = derive_coarse_zones_from_fine_slots(boxes)
+    seam_y = (
+        boxes["cargo_header"].y1
+        if boxes["cargo_header"].present
+        else (boxes["cargo_body"].y1 if boxes["cargo_body"].present else blueprint.row_hints.seam_y)
+    )
+    footer_present_y1s = [boxes[k].y1 for k in FINE_FOOTER_SLOTS if boxes[k].present]
+    footer_y = (
+        min(footer_present_y1s)
+        if footer_present_y1s
+        else (
+            min(0.96, boxes["cargo_body"].y2 + 0.01)
+            if boxes["cargo_body"].present
+            else blueprint.row_hints.footer_y
+        )
+    )
+    realized_pairs: list[tuple[str, str]] = []
+    for a, b in SAME_ROW_CANDIDATE_PAIRS:
+        if zones[a].present and zones[b].present:
+            za, zb = zones[a], zones[b]
+            ov = min(za.y2, zb.y2) - max(za.y1, zb.y1)
+            shorter = min(za.height, zb.height)
+            if shorter > 0 and ov >= 0.35 * shorter:
+                realized_pairs.append((a, b))
+
+    updated_hints = blueprint.row_hints.model_copy(
+        update={
+            "seam_y": round(_clamp(seam_y, 0.20, 0.68), 4),
+            "footer_y": round(_clamp(footer_y, 0.58, 0.98), 4),
+            "same_row_zone_pairs": tuple(realized_pairs),
+        }
+    )
+    return blueprint.model_copy(
+        update={"fine_slots": boxes, "zones": zones, "row_hints": updated_hints}
+    )
 
 
 def compute_zone_overlap_area(zones: dict[str, MacroZoneBox]) -> float:

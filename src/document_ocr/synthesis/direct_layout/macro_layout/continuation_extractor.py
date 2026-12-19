@@ -27,6 +27,7 @@ from document_ocr.synthesis.direct_layout.macro_layout.continuation_schema impor
     PrevPageSummary,
     RiderArchetype,
     _clamp,
+    project_continuation_blueprint,
 )
 from document_ocr.synthesis.direct_layout.macro_layout.extractor import (
     _BL_CAP_RE,
@@ -464,7 +465,7 @@ def extract_continuation_blueprint(
         prev_summary=prev_summary,
     )
     doc_id = str(rec.get("documentId") or p0_blueprint.source_document_id)
-    return ContinuationPageBlueprint(
+    raw_cbp = ContinuationPageBlueprint(
         blueprint_id=blueprint_id or f"cbp_{label_source}_{doc_id}_p{page_index}",
         source_document_id=doc_id,
         page_index=page_index,
@@ -488,6 +489,7 @@ def extract_continuation_blueprint(
         gutter_x=round(_clamp(gutter_x, 0.25, 0.75), 4),
         visual_cell_count=len(visual_cells),
     )
+    return project_continuation_blueprint(raw_cbp)
 
 
 def extract_document_continuation_blueprints(

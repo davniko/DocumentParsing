@@ -29,6 +29,7 @@ SpatialOutputInit = Literal[
     "small_normal",
 ]
 SpatialOutputScaleMode = Literal["embed_scale", "unit"]
+SpatialPageEncoderType = Literal["learned", "hybrid_continuous"]
 
 
 class SpatialEmbeddingConfig(BaseModel):
@@ -50,6 +51,9 @@ class SpatialEmbeddingConfig(BaseModel):
     discrete_dim_per_coord: Annotated[int, Field(ge=8, le=256)] = 64
     max_pages: Annotated[int, Field(ge=2, le=64)] = 16
     page_embed_dim: Annotated[int, Field(ge=0, le=256)] = 64
+    page_encoder_type: SpatialPageEncoderType = "learned"
+    page_anchor_count: Annotated[int, Field(ge=2, le=16)] = 5
+    page_fourier_bands: Annotated[int, Field(ge=1, le=8)] = 4
     role_embed_dim: Annotated[int, Field(ge=0, le=128)] = 32
     subtoken_x_interpolation: bool = True
     include_local_deltas: bool = True
@@ -70,4 +74,11 @@ class SpatialEmbeddingConfig(BaseModel):
     def dimensions_are_coherent(self) -> SpatialEmbeddingConfig:
         if self.projection_type == "discrete_lookup" and self.discrete_bins < 32:
             raise ValueError("discrete_lookup requires at least 32 bins")
+        if self.page_encoder_type == "hybrid_continuous":
+            if self.page_embed_dim <= 0:
+                raise ValueError(
+                    "page_encoder_type='hybrid_continuous' requires page_embed_dim > 0"
+                )
+            if self.page_anchor_count > self.max_pages:
+                raise ValueError("page_anchor_count must not exceed max_pages")
         return self

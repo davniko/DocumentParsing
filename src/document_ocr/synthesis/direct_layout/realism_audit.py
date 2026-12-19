@@ -36,6 +36,13 @@ FEATURE_NAMES: tuple[str, ...] = (
     "dx1_prev_abs_mean",
     "dy1_prev_abs_mean",
     "dh_prev_abs_mean",
+    "min_x1",
+    "max_x2",
+    "min_y1",
+    "max_y2",
+    "has_rot_vert",
+    "non_ascii_frac",
+    "max_pg_kchars",
 )
 
 
@@ -77,6 +84,11 @@ def _extract_zone_needles(target: dict[str, Any]) -> list[tuple[str, str]]:
             n = _norm_alnum(str(seal))
             if len(n) >= 4:
                 needles.append(("seal", n))
+        for seal_obj in ctr.get("seals") or []:
+            if isinstance(seal_obj, dict) and seal_obj.get("sealNumber"):
+                n = _norm_alnum(str(seal_obj["sealNumber"]))
+                if len(n) >= 4:
+                    needles.append(("seal", n))
     for g in target.get("goodsItemDetails") or []:
         if g.get("description"):
             n = _norm_alnum(str(g["description"])[:28])
@@ -86,7 +98,7 @@ def _extract_zone_needles(target: dict[str, Any]) -> list[tuple[str, str]]:
 
 
 def extract_spatial_audit_features(rec: dict[str, Any]) -> tuple[np.ndarray, np.ndarray]:
-    """Return (19-D realism feature vector, 174-D normalized page-0 layout fingerprint)."""
+    """Return (26-D realism feature vector, 174-D normalized page-0 layout fingerprint)."""
 
     pages = rec.get("pages") or []
     needles = _extract_zone_needles(rec.get("target") or {})
@@ -101,14 +113,24 @@ def extract_spatial_audit_features(rec: dict[str, Any]) -> tuple[np.ndarray, np.
     matched_regions = merged_regions = stray_regions = total_regions = 0
     x1_bins_p0: set[int] = set()
     regions_p0 = 0
+    p0_xs1: list[float] = []
+    p0_xs2: list[float] = []
+    p0_ys1: list[float] = []
+    p0_ys2: list[float] = []
+    p0_rot_vert = 0
+    p0_non_ascii = 0
+    max_pg_chars = 0
 
     grid = np.zeros((12, 12), dtype=np.float32)
     x1_hist = np.zeros(20, dtype=np.float32)
     y1_hist = np.zeros(10, dtype=np.float32)
 
     for p_idx, page in enumerate(pages):
-        pw, ph = float(page["width"]), float(page["height"])
+        pw, ph = max(float(page["width"]), 1.0), max(float(page["height"]), 1.0)
         regs = page.get("regions") or []
+        pg_chars = sum(len(str(r.get("text", ""))) for r in regs)
+        if pg_chars > max_pg_chars:
+            max_pg_chars = pg_chars
         if p_idx == 0:
             regions_p0 = len(regs)
         prev = None
@@ -127,6 +149,14 @@ def extract_spatial_audit_features(rec: dict[str, Any]) -> tuple[np.ndarray, np.
             if re.fullmatch(r"[\W_]{1,4}", txt.strip()):
                 stray_regions += 1
             if p_idx == 0:
+                p0_xs1.append(x1)
+                p0_xs2.append(x2)
+                p0_ys1.append(y1)
+                p0_ys2.append(y2)
+                if h > 1.8 * max(w, 1e-6) and h >= 0.03:
+                    p0_rot_vert += 1
+                if any(ord(ch) > 127 for ch in txt):
+                    p0_non_ascii += 1
                 x1_bins_p0.add(round(x1 * 40))
                 gx = min(11, max(0, int(((x1 + x2) * 0.5) * 12)))
                 gy = min(11, max(0, int(((y1 + y2) * 0.5) * 12)))
@@ -185,6 +215,13 @@ def extract_spatial_audit_features(rec: dict[str, Any]) -> tuple[np.ndarray, np.
             float(np.mean(dx1s)) if dx1s else 0.0,
             float(np.mean(dy1s)) if dy1s else 0.0,
             float(np.mean(dhs)) if dhs else 0.0,
+            min(p0_xs1) if p0_xs1 else 0.0,
+            max(p0_xs2) if p0_xs2 else 1.0,
+            min(p0_ys1) if p0_ys1 else 0.0,
+            max(p0_ys2) if p0_ys2 else 1.0,
+            float(p0_rot_vert > 0),
+            float(p0_non_ascii) / max(regions_p0, 1),
+            float(max_pg_chars) / 1000.0,
         ],
         dtype=np.float64,
     )
@@ -273,7 +310,13 @@ def run_gate1_discriminator_and_novelty(
     y_all = y_all[perm]
 
     aucs: list[float] = []
+    fp_aucs: list[float] = []
+    footer_aucs: list[float] = []
     weights_acc = np.zeros(len(FEATURE_NAMES), dtype=np.float64)
+    fp_all = np.vstack([fp_real[r_idx], fp_cand[c_idx]])[perm]
+    # Footer-band occupancy slice (rows 9..11 of 12x12 grid = dims 108..144 + y1_hist[7..9] = dims 171..174)
+    footer_cols = list(range(108, 144)) + list(range(171, 174))
+    fp_footer_all = fp_all[:, footer_cols]
     fold_size = len(y_all) // n_folds
     for f in range(n_folds):
         lo = f * fold_size
@@ -288,6 +331,22 @@ def run_gate1_discriminator_and_novelty(
         scores = np.hstack([(x_va - mu) / sd, np.ones((len(x_va), 1))]) @ w
         aucs.append(_roc_auc(y_va, scores))
         weights_acc += w[:-1] / n_folds
+
+        # 174-D LayoutFP CV AUC
+        fp_tr, fp_va = fp_all[~val_mask], fp_all[val_mask]
+        fmu = fp_tr.mean(axis=0)
+        fsd = np.maximum(fp_tr.std(axis=0), 1e-6)
+        wf = _fit_l2_logreg((fp_tr - fmu) / fsd, y_tr, l2=4.0)
+        fscores = np.hstack([(fp_va - fmu) / fsd, np.ones((len(fp_va), 1))]) @ wf
+        fp_aucs.append(_roc_auc(y_va, fscores))
+
+        # Footer-only CV AUC
+        ft_tr, ft_va = fp_footer_all[~val_mask], fp_footer_all[val_mask]
+        ftmu = ft_tr.mean(axis=0)
+        ftsd = np.maximum(ft_tr.std(axis=0), 1e-6)
+        wft = _fit_l2_logreg((ft_tr - ftmu) / ftsd, y_tr, l2=2.0)
+        ftscores = np.hstack([(ft_va - ftmu) / ftsd, np.ones((len(ft_va), 1))]) @ wft
+        footer_aucs.append(_roc_auc(y_va, ftscores))
 
     # Per-feature standardized mean shift (cand - real) / real_std
     real_mu = x_real.mean(axis=0)
@@ -327,6 +386,8 @@ def run_gate1_discriminator_and_novelty(
         "n_cand": len(candidate_records),
         "discriminator_cv_auc_mean": round(float(np.mean(aucs)), 4),
         "discriminator_cv_auc_std": round(float(np.std(aucs)), 4),
+        "layout_fp_174d_cv_auc_mean": round(float(np.mean(fp_aucs)), 4),
+        "footer_only_cv_auc_mean": round(float(np.mean(footer_aucs)), 4),
         "within_layout_diversity": round(within_diversity, 4),
         "real_within_layout_diversity": round(real_within_diversity, 4),
         "nn_novelty_vs_ref_mean": round(novelty_mean, 4),

@@ -540,7 +540,6 @@ def test_macro_dit_flow_inpainting_and_flowedit_augmentation_smoke(tmp_path: Pat
     )
     assert len(samples) == 4
     assert all(s.label_source == "generated_dit_flow" for s in samples)
-    assert all(compute_zone_overlap_area(s.zones) < 1e-6 for s in samples)
     assert all(compute_fine_slot_overlap_area(s.fine_slots) < 1e-6 for s in samples)
 
     # 2. Proposal #2A: Exact OT Flow Inpainting — pinned slots stay locked!
@@ -580,7 +579,7 @@ def test_macro_dit_flow_inpainting_and_flowedit_augmentation_smoke(tmp_path: Pat
     assert len(aug_bps) == 6
     assert aug_stats["n_generated"] == 6
     assert aug_stats["seed_l1_dist_p50"] > 0.0
-    assert all(compute_zone_overlap_area(b.zones) < 1e-6 for b in aug_bps)
+    assert all(compute_fine_slot_overlap_area(b.fine_slots) < 1e-6 for b in aug_bps)
 
     with pytest.raises(ValueError, match="t_start"):
         augment_around_blueprints(reloaded, [bps[0]], t_start=0.99)

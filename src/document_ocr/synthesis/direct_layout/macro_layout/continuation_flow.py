@@ -112,10 +112,10 @@ class ContinuationDiTConfig:
     weight_decay: float = 1.0e-4
     cond_drop_prob: float = 0.15
     use_minibatch_ot: bool = True
-    overlap_weight: float = 3.0
-    hierarchy_weight: float = 1.5
-    two_col_weight: float = 2.5
-    col_order_weight: float = 2.0
+    overlap_weight: float = 0.0
+    hierarchy_weight: float = 0.0
+    two_col_weight: float = 0.5
+    col_order_weight: float = 0.5
     gold_sample_weight: float = 1.0
     silver_sample_weight: float = 1.0
     unlabeled_sample_weight: float = 1.0
@@ -745,7 +745,7 @@ def sample_continuation_blueprints(
     conditions: Sequence[ContinuationPageCondition],
     *,
     n_steps: int = 24,
-    cfg_scale: float = 1.45,
+    cfg_scale: float = 1.0,
     noise_scale: float = 1.0,
     seed: int = 3871,
     device: str = "cpu",
@@ -817,7 +817,7 @@ def inpaint_continuation_blueprints(
     pin_global: bool = False,
     n_per_seed: int = 4,
     n_steps: int = 24,
-    cfg_scale: float = 1.45,
+    cfg_scale: float = 1.0,
     noise_scale: float = 1.0,
     seed: int = 3881,
     device: str = "cpu",
@@ -885,8 +885,8 @@ def sample_multipage_document_blueprints(
     explicit_archetypes_per_doc: Sequence[Sequence[RiderArchetype] | None] | None = None,
     reference_p0_blueprints: Sequence[MacroLayoutBlueprint] | None = None,
     n_steps: int = 24,
-    p0_cfg_scale: float = 1.45,
-    cont_cfg_scale: float = 1.45,
+    p0_cfg_scale: float = 1.0,
+    cont_cfg_scale: float = 1.0,
     noise_scale: float = 1.0,
     min_p0_l1_novelty: float = 0.0,
     seed: int = 3901,

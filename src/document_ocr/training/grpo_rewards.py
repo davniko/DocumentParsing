@@ -55,7 +55,15 @@ _MPCI_CTR_LEAF_RE = re.compile(
     r"^(containerInformation\[\d+\])\.(equipmentIdentifier|sizeCategory|typeCategory)$"
 )
 _MPCI_PKG_CAT_RE = re.compile(
-    r"^goodsItemDetails\[\d+\]\.numberAndTypeOfPackages\[\d+\]\.typeCategory$"
+    r"^goodsItemDetails\[\d+\]\.numberAndTypeOfPackages\[\d+\]\."
+    r"(typeCategory|packageFamily|packageMaterial|packageQualifiers\[\d+\])$"
+)
+_MPCI_R35_SEAL_LEAF_RE = re.compile(
+    r"^(containerInformation\[\d+\]\.seals\[\d+\])\.(sealNumber|sealingParty)$"
+)
+_MPCI_R35_PID_LEAF_RE = re.compile(
+    r"^(parties\.(?:shipper|consignee|forwardingAgent|deliveryAgent|consolidator|"
+    r"notifyParties\[\d+\])\.partyIdentifiers\[\d+\])\.(identifierType|value)$"
 )
 _MPCI_DG_LEAF_RE = re.compile(
     r"^(goodsItemDetails\[\d+\]\.dangerousGoods\[\d+\])\."
@@ -81,6 +89,9 @@ _GROUNDED_LEAF_SUFFIXES = (
     ".bookingNumber",
     ".equipmentIdentifier",
     ".sealNumbers[",
+    ".sealNumber",
+    ".partyIdentifiers[",
+    ".carrierCode",
     ".hsCodes[",
     ".packageQuantity",
     ".grossWeight.value",
@@ -89,7 +100,7 @@ _GROUNDED_LEAF_SUFFIXES = (
     ".verifiedGrossMass.value",
     ".vesselImoNumber",
 )
-# Schema-verified R34 free-text OCR string leaf names eligible for ANLS-style Normalized Edit
+# Schema-verified R34/R35 free-text OCR string leaf names eligible for ANLS-style Normalized Edit
 # Similarity (NED) partial credit in training rewards. All atomic fields (numbers, dates, enums,
 # categories, countries, container/BL/booking/seal/HS/IMO/UN/voyage codes) remain strictly binary.
 _SOFT_STRING_LEAF_NAMES = frozenset(
@@ -98,6 +109,8 @@ _SOFT_STRING_LEAF_NAMES = frozenset(
         "addressLine",
         "description",
         "handlingInstructions",
+        "marksAndNumbers",
+        "carrierName",
         "contactName",
         "phoneNumbers",
         "emailAddresses",
@@ -401,13 +414,22 @@ def _key_aligned_fact_accuracy(
 
 _SINGLE_VALUED_CATEGORY_KINDS = frozenset(
     {
+        "document_type",
         "container_size",
         "container_type",
+        "sealing_party",
         "package_type",
+        "package_family",
+        "package_material",
         "hazardCategory",
         "packingGroupCategory",
     }
 )
+# Intentionally multi-valued (excluded from _SINGLE_VALUED_CATEGORY_KINDS):
+# - `subsidiaryHazardCategory` (list per DG item)
+# - `package_qualifier` (list per package row)
+# - `party_identifier_type` (one `(role, value)` can legitimately carry dual types,
+#   e.g. India PAN + IEC)
 _SINGLE_VALUED_RELATION_KINDS = frozenset({"container_package_quantity"})
 
 
@@ -1063,16 +1085,37 @@ def _leaf_metric_fact_counts(
     """
 
     if mpci_aligned_v6:
+        if stripped_path == "documentType":
+            return 0, 1
         m_ctr = _MPCI_CTR_LEAF_RE.match(stripped_path)
         if m_ctr is not None:
             prefix, field = m_ctr.group(1), m_ctr.group(2)
             if field in ("sizeCategory", "typeCategory"):
                 return 0, 1
-            # `equipmentIdentifier` anchors `container_size` and/or `container_type`.
-            k_cat = int(f"{prefix}.sizeCategory" in observed_stripped) + int(
-                f"{prefix}.typeCategory" in observed_stripped
+            # `equipmentIdentifier` anchors `container_size`, `container_type`, & `sealing_party`.
+            seal_sp_count = sum(
+                1
+                for p in observed_stripped
+                if p.startswith(f"{prefix}.seals[") and p.endswith(".sealingParty")
+            )
+            k_cat = (
+                int(f"{prefix}.sizeCategory" in observed_stripped)
+                + int(f"{prefix}.typeCategory" in observed_stripped)
+                + seal_sp_count
             )
             return 0, k_cat
+        m_seal = _MPCI_R35_SEAL_LEAF_RE.match(stripped_path)
+        if m_seal is not None:
+            prefix, field = m_seal.group(1), m_seal.group(2)
+            if field == "sealingParty":
+                return 0, 1
+            return 0, int(f"{prefix}.sealingParty" in observed_stripped)
+        m_pid = _MPCI_R35_PID_LEAF_RE.match(stripped_path)
+        if m_pid is not None:
+            prefix, field = m_pid.group(1), m_pid.group(2)
+            if field == "identifierType":
+                return 0, 1
+            return 0, int(f"{prefix}.identifierType" in observed_stripped)
         if _MPCI_PKG_CAT_RE.match(stripped_path) is not None:
             return 0, 1
         m_dg = _MPCI_DG_LEAF_RE.match(stripped_path)
@@ -1922,7 +1965,11 @@ def _populate_zero_discovery_extra_key_contrast(
             else:
                 break
         prev_m = zero_disc_branches.get(cur, 1.0)
-        mult = path_metric_multipliers.get(aligned_path, 1.0) if guidance_config.include_metric_multipliers else 1.0
+        mult = (
+            path_metric_multipliers.get(aligned_path, 1.0)
+            if guidance_config.include_metric_multipliers
+            else 1.0
+        )
         zero_disc_branches[cur] = max(prev_m, mult)
 
     if not zero_disc_branches:
@@ -2043,7 +2090,7 @@ def _collect_leaf_pair_token_indices(
     tok_lim: int,
     extra_char_ranges: Sequence[tuple[int, int]] = (),
 ) -> set[int]:
-    """Return every token index overlapping `[span.pair_start, span.pair_end)` or `extra_char_ranges`."""
+    """Return tokens overlapping `[span.pair_start, span.pair_end)` or `extra_char_ranges`."""
 
     if (not spans and not extra_char_ranges) or tok_lim <= 0:
         return set()
@@ -2067,7 +2114,7 @@ def _collect_extra_branch_char_ranges(
     parsed_res: JsonSpanParseResult,
     ref_paths: frozenset[str],
 ) -> list[tuple[int, int]]:
-    """Collect full char spans covering every `extra` leaf AND any non-GT enclosing wrapper branch."""
+    """Collect full char spans for every `extra` leaf and any non-GT enclosing wrapper branch."""
 
     ranges: list[tuple[int, int]] = []
     seen_branches: set[str] = set()
