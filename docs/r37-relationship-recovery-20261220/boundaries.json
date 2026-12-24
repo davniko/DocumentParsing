@@ -1,0 +1,117 @@
+{
+  "challenge": {
+    "adjacent": {
+      "anchor_missing": 0,
+      "exact": 12,
+      "records": 31
+    },
+    "delivery": {
+      "body": 41,
+      "covered_given_selected_captions": 5,
+      "covered_given_true_captions": 5,
+      "extra_body": 6,
+      "extra_heads": 0,
+      "heads": 9,
+      "missed_in_proposal": 0,
+      "missed_in_selection": 0,
+      "missing_body": 13,
+      "missing_inside_proposed_scope": 0,
+      "missing_outside_proposed_scope": 13,
+      "positive_pages": 8,
+      "unavailable_even_with_true_captions": 13
+    },
+    "interrupted": {
+      "anchor_missing": 0,
+      "exact": 0,
+      "records": 1
+    },
+    "members": {
+      "assigned_to_another": 4,
+      "extra": 29,
+      "from_another": 4,
+      "missing": 14,
+      "unassigned": 10,
+      "uncertain": 0,
+      "unowned_other_line": 9,
+      "unowned_same_line": 16
+    },
+    "multiple": {
+      "anchor_missing": 0,
+      "exact": 27,
+      "records": 50
+    },
+    "positive_weight": {
+      "correct": 36,
+      "outside_members": 5,
+      "wrong_role": 7
+    },
+    "single_line": {
+      "anchor_missing": 0,
+      "exact": 15,
+      "records": 18
+    }
+  },
+  "code_sha256": "dca502a1c30bc7e41868c4c1a83c0109bd3843b8cffb858ac0f0c0d1cfe10a4d",
+  "proposals_sha256": "20472cfccc1664c3599ec27f900c6ea2ba4133e3cee19a2b8d0a14209f77f9b5",
+  "reviews_sha256": "01e75767e9fa46a9890b89bb1d4b5f1a332ce738828ee1278b8b4dfb01bbf269",
+  "routine": {
+    "absent_weight": {
+      "spurious": 2
+    },
+    "adjacent": {
+      "anchor_missing": 0,
+      "exact": 7,
+      "records": 22
+    },
+    "delivery": {
+      "body": 75,
+      "covered_given_selected_captions": 10,
+      "covered_given_true_captions": 10,
+      "extra_body": 0,
+      "extra_heads": 2,
+      "heads": 16,
+      "missed_in_proposal": 0,
+      "missed_in_selection": 1,
+      "missing_body": 19,
+      "missing_inside_proposed_scope": 2,
+      "missing_outside_proposed_scope": 17,
+      "positive_pages": 15,
+      "unavailable_even_with_true_captions": 16
+    },
+    "interrupted": {
+      "anchor_missing": 0,
+      "exact": 0,
+      "records": 1
+    },
+    "members": {
+      "assigned_to_another": 3,
+      "extra": 78,
+      "from_another": 3,
+      "missing": 25,
+      "unassigned": 22,
+      "uncertain": 6,
+      "unowned_other_line": 56,
+      "unowned_same_line": 13
+    },
+    "multiple": {
+      "anchor_missing": 0,
+      "exact": 14,
+      "records": 20
+    },
+    "positive_weight": {
+      "correct": 30
+    },
+    "single_line": {
+      "anchor_missing": 0,
+      "exact": 10,
+      "records": 16
+    },
+    "sole": {
+      "anchor_missing": 0,
+      "exact": 3,
+      "records": 19
+    }
+  },
+  "schema": "r37-link-boundaries-v1",
+  "training_authorized": false
+}

@@ -1,0 +1,1360 @@
+{
+  "definition": "Calibration only. All numeric addresses are zero-based. Address lists begin with the page ordinal followed by native region indices. Record pairs are page ordinal and ID position. Review agreement compares both complete role sets and uncertainty. Manual categories describe observed material, without attributing model intent.",
+  "delivery": {
+    "categories": {
+      "caption_unusable_in_ocr": {
+        "count": 2,
+        "definition": "Contact details with no usable OCR caption. The overprinted caption is absent on 4 and merged with address text in the uncertain region on 22.",
+        "extra_body": 0,
+        "extra_heads": 0,
+        "missed_body": 14,
+        "missed_heads": 0,
+        "pages": [
+          4,
+          22
+        ]
+      },
+      "eligible_body_missed": {
+        "count": 1,
+        "definition": "Every reviewed body line reached the membership stage. Three address or phone positions failed selection.",
+        "extra_body": 0,
+        "extra_heads": 0,
+        "missed_body": 3,
+        "missed_heads": 0,
+        "pages": [
+          47
+        ]
+      },
+      "heading_not_selected": {
+        "count": 2,
+        "definition": "Two-region caption. One region passes the actor screen without the scope cue. Neither is selected.",
+        "extra_body": 0,
+        "extra_heads": 0,
+        "missed_body": 5,
+        "missed_heads": 4,
+        "pages": [
+          33,
+          46
+        ]
+      },
+      "left_edge_rejected": {
+        "count": 5,
+        "definition": "Heading selected. Every reviewed body left edge differs from the caption by more than the maximum of their two heights. The candidate builder returns no body.",
+        "extra_body": 0,
+        "extra_heads": 0,
+        "missed_body": 29,
+        "missed_heads": 0,
+        "pages": [
+          14,
+          24,
+          26,
+          27,
+          41
+        ]
+      },
+      "legal_clause_added": {
+        "count": 1,
+        "definition": "A second heading and two additional lines belong to a legal clause. All reviewed positions were also selected.",
+        "extra_body": 2,
+        "extra_heads": 1,
+        "missed_body": 0,
+        "missed_heads": 0,
+        "pages": [
+          44
+        ]
+      },
+      "no_heading_candidate": {
+        "count": 2,
+        "definition": "Two-region agency and location caption. Neither region passes the actor screen.",
+        "extra_body": 0,
+        "extra_heads": 0,
+        "missed_body": 12,
+        "missed_heads": 4,
+        "pages": [
+          52,
+          80
+        ]
+      }
+    },
+    "definition": "Expanded delivery classifier. One decision per positive page, requiring exact equality of both caption and contact region sets.",
+    "empty_predictions_among_misses": 6,
+    "exact": 17,
+    "maximum_margin_definition": "A margin of one is the maximum reported support. It also occurs with no proposals. Denominator here includes only pages with positive review decisions.",
+    "maximum_margin_positive_references": 14,
+    "missed": 13,
+    "misses_with_maximum_margin": [
+      4,
+      14,
+      22,
+      24,
+      26,
+      27,
+      33,
+      41,
+      46,
+      52,
+      80
+    ],
+    "proposed": 24,
+    "record_columns": "Page ordinal, reviewed captions, missed captions, extra captions, missed body positions, extra body positions.",
+    "records": [
+      [
+        4,
+        [],
+        [],
+        [],
+        [
+          30,
+          33,
+          36,
+          37,
+          40,
+          42,
+          44
+        ],
+        []
+      ],
+      [
+        14,
+        [
+          98
+        ],
+        [],
+        [],
+        [
+          100,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        []
+      ],
+      [
+        22,
+        [],
+        [],
+        [],
+        [
+          22,
+          26,
+          27,
+          28,
+          29,
+          30,
+          31
+        ],
+        []
+      ],
+      [
+        24,
+        [
+          86
+        ],
+        [],
+        [],
+        [
+          88,
+          89,
+          90,
+          91
+        ],
+        []
+      ],
+      [
+        26,
+        [
+          32
+        ],
+        [],
+        [],
+        [
+          35,
+          37,
+          39,
+          41,
+          43
+        ],
+        []
+      ],
+      [
+        27,
+        [
+          97
+        ],
+        [],
+        [],
+        [
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107
+        ],
+        []
+      ],
+      [
+        33,
+        [
+          65,
+          66
+        ],
+        [
+          65,
+          66
+        ],
+        [],
+        [
+          67,
+          68,
+          69,
+          70,
+          71
+        ],
+        []
+      ],
+      [
+        41,
+        [
+          12
+        ],
+        [],
+        [],
+        [
+          16,
+          18,
+          20,
+          21
+        ],
+        []
+      ],
+      [
+        44,
+        [
+          29
+        ],
+        [],
+        [
+          105
+        ],
+        [],
+        [
+          106,
+          108
+        ]
+      ],
+      [
+        46,
+        [
+          30,
+          31
+        ],
+        [
+          30,
+          31
+        ],
+        [],
+        [],
+        []
+      ],
+      [
+        47,
+        [
+          79
+        ],
+        [],
+        [],
+        [
+          90,
+          92,
+          98
+        ],
+        []
+      ],
+      [
+        52,
+        [
+          64,
+          65
+        ],
+        [
+          64,
+          65
+        ],
+        [],
+        [
+          66,
+          67,
+          68,
+          69,
+          70,
+          71
+        ],
+        []
+      ],
+      [
+        80,
+        [
+          68,
+          69
+        ],
+        [
+          68,
+          69
+        ],
+        [],
+        [
+          70,
+          71,
+          72,
+          73,
+          74,
+          75
+        ],
+        []
+      ]
+    ],
+    "region_counts": {
+      "body": {
+        "accepted": 99,
+        "fn": 63,
+        "fp": 2,
+        "tp": 97,
+        "truth": 160
+      },
+      "head": {
+        "accepted": 26,
+        "fn": 8,
+        "fp": 1,
+        "tp": 25,
+        "truth": 33
+      }
+    },
+    "review_agreement_cases": 11,
+    "review_differences": [
+      4,
+      22
+    ],
+    "review_disagreement_cases": 2,
+    "same_incorrect_assignments_as_original": 12,
+    "targets": 30,
+    "uncertain_caption_overlap": [
+      [
+        22,
+        24
+      ]
+    ]
+  },
+  "equipment": {
+    "added_categories": {
+      "column_or_section_heading": {
+        "addresses": [
+          [
+            10,
+            77
+          ],
+          [
+            71,
+            56
+          ]
+        ],
+        "count": 2,
+        "definition": "A printed field caption separate from its value.",
+        "pages": 2
+      },
+      "marks_and_addresses": {
+        "addresses": [
+          [
+            42,
+            64,
+            66,
+            68
+          ],
+          [
+            44,
+            60,
+            62,
+            65,
+            67,
+            68,
+            70,
+            72
+          ]
+        ],
+        "count": 10,
+        "definition": "A separate shipping marks or address column.",
+        "pages": 2
+      },
+      "other_instructions_and_declarations": {
+        "addresses": [
+          [
+            4,
+            61
+          ],
+          [
+            19,
+            63
+          ],
+          [
+            46,
+            73
+          ],
+          [
+            47,
+            55,
+            57,
+            60,
+            69,
+            71,
+            72,
+            73
+          ],
+          [
+            66,
+            69,
+            70,
+            72,
+            74,
+            75,
+            76,
+            79
+          ],
+          [
+            67,
+            100
+          ],
+          [
+            69,
+            55,
+            56,
+            57,
+            62
+          ],
+          [
+            75,
+            66
+          ]
+        ],
+        "count": 23,
+        "definition": "Separate filing, commercial, freight, loading, contact or destination instructions and references.",
+        "pages": 8
+      },
+      "shared_goods": {
+        "addresses": [
+          [
+            0,
+            69
+          ],
+          [
+            4,
+            52,
+            53,
+            58,
+            60
+          ],
+          [
+            44,
+            61,
+            63,
+            66
+          ],
+          [
+            75,
+            56,
+            59,
+            61,
+            63
+          ]
+        ],
+        "count": 12,
+        "definition": "General goods descriptions, packing, item or order text outside the reviewed entry.",
+        "pages": 4
+      },
+      "stamp": {
+        "addresses": [
+          [
+            41,
+            82
+          ]
+        ],
+        "count": 1,
+        "definition": "An unrelated overprinted stamp.",
+        "pages": 1
+      },
+      "summary_measures": {
+        "addresses": [
+          [
+            4,
+            54,
+            57,
+            59
+          ],
+          [
+            33,
+            80
+          ],
+          [
+            47,
+            63,
+            64,
+            65
+          ],
+          [
+            75,
+            58,
+            62,
+            65
+          ]
+        ],
+        "count": 10,
+        "definition": "Summary quantity or weight labels and values outside the occurrence, including the final measurement row.",
+        "pages": 4
+      },
+      "transport_fields": {
+        "addresses": [
+          [
+            0,
+            53,
+            54
+          ],
+          [
+            42,
+            51
+          ]
+        ],
+        "count": 3,
+        "definition": "Origin or destination fields outside the equipment scope.",
+        "pages": 2
+      }
+    },
+    "added_members": 61,
+    "added_members_owned_by_another_record": 0,
+    "definition": "Capped expanded classifier. Match whole unordered native ID sets within a page. Each record here has a single ID region. Membership and weight compare unordered sets. Exact records require every role.",
+    "exact": 34,
+    "exclusive_failure_definition": "Compare all sets after matching the ID exactly. A missing ID is separated before comparing the two other roles.",
+    "exclusive_failures": {
+      "membership_and_weight": 8,
+      "membership_only": 14,
+      "owner_missing": 1,
+      "weight_only": 1
+    },
+    "membership": {
+      "added_only": {
+        "count": 15,
+        "records": [
+          [
+            0,
+            56
+          ],
+          [
+            4,
+            51
+          ],
+          [
+            10,
+            78
+          ],
+          [
+            19,
+            57
+          ],
+          [
+            33,
+            78
+          ],
+          [
+            41,
+            81
+          ],
+          [
+            42,
+            57
+          ],
+          [
+            44,
+            54
+          ],
+          [
+            46,
+            65
+          ],
+          [
+            66,
+            61
+          ],
+          [
+            67,
+            91
+          ],
+          [
+            69,
+            48
+          ],
+          [
+            71,
+            57
+          ],
+          [
+            75,
+            53
+          ],
+          [
+            75,
+            60
+          ]
+        ]
+      },
+      "membership_equal": {
+        "count": 1,
+        "records": [
+          [
+            53,
+            92
+          ]
+        ]
+      },
+      "mixed": {
+        "count": 1,
+        "records": [
+          [
+            47,
+            45
+          ]
+        ]
+      },
+      "omitted_only": {
+        "count": 6,
+        "records": [
+          [
+            3,
+            86
+          ],
+          [
+            12,
+            46
+          ],
+          [
+            26,
+            96
+          ],
+          [
+            27,
+            83
+          ],
+          [
+            58,
+            82
+          ],
+          [
+            59,
+            55
+          ]
+        ]
+      },
+      "owner_missing": {
+        "count": 1,
+        "records": [
+          [
+            38,
+            59
+          ]
+        ]
+      }
+    },
+    "membership_definition": "Added only and omitted only are proper superset and subset cases. Mixed means differences in both directions. The missing owner contributes two omitted regions but is counted separately at record level.",
+    "missed": 24,
+    "multiple_misses": 4,
+    "omitted_categories": {
+      "equipment_or_seal": {
+        "addresses": [
+          [
+            3,
+            89,
+            93
+          ],
+          [
+            47,
+            50
+          ],
+          [
+            58,
+            83
+          ]
+        ],
+        "count": 4,
+        "definition": "Equipment size, seal caption or seal value omitted with the ID retained.",
+        "pages": 3
+      },
+      "goods_or_packing": {
+        "addresses": [
+          [
+            3,
+            90
+          ],
+          [
+            12,
+            49
+          ],
+          [
+            26,
+            103,
+            104,
+            105
+          ],
+          [
+            27,
+            93,
+            95
+          ],
+          [
+            47,
+            43,
+            46
+          ],
+          [
+            58,
+            84,
+            85
+          ],
+          [
+            59,
+            61
+          ]
+        ],
+        "count": 12,
+        "definition": "Record-specific cargo, quantity, packing, tariff or hazard details.",
+        "pages": 7
+      },
+      "measurement": {
+        "addresses": [
+          [
+            47,
+            44,
+            49,
+            54,
+            58
+          ],
+          [
+            58,
+            86
+          ]
+        ],
+        "count": 5,
+        "definition": "Separate measure captions or unit positions, plus one actual value on a lower line.",
+        "pages": 2
+      },
+      "no_anchor": {
+        "addresses": [
+          [
+            38,
+            59,
+            60
+          ]
+        ],
+        "count": 2,
+        "definition": "Both positions in the only record without a proposed ID. The printed separator before the check digit is an unsupported letter in OCR.",
+        "pages": 1
+      }
+    },
+    "omitted_members": 23,
+    "pages_with_misses": 23,
+    "proposed": 57,
+    "record_columns": "Page ordinal, ID region, missed members, extra members, reviewed weight, predicted weight. An absent owner has no predicted weight.",
+    "records": [
+      [
+        0,
+        56,
+        [],
+        [
+          53,
+          54,
+          69
+        ],
+        [],
+        []
+      ],
+      [
+        3,
+        86,
+        [
+          89,
+          90,
+          93
+        ],
+        [],
+        [
+          88
+        ],
+        [
+          88
+        ]
+      ],
+      [
+        4,
+        51,
+        [],
+        [
+          52,
+          53,
+          54,
+          57,
+          58,
+          59,
+          60,
+          61
+        ],
+        [],
+        [
+          54
+        ]
+      ],
+      [
+        10,
+        78,
+        [],
+        [
+          77
+        ],
+        [
+          82
+        ],
+        [
+          82
+        ]
+      ],
+      [
+        12,
+        46,
+        [
+          49
+        ],
+        [],
+        [
+          50
+        ],
+        [
+          50
+        ]
+      ],
+      [
+        19,
+        57,
+        [],
+        [
+          63
+        ],
+        [
+          59
+        ],
+        []
+      ],
+      [
+        26,
+        96,
+        [
+          103,
+          104,
+          105
+        ],
+        [],
+        [
+          98
+        ],
+        [
+          98
+        ]
+      ],
+      [
+        27,
+        83,
+        [
+          93,
+          95
+        ],
+        [],
+        [
+          85
+        ],
+        []
+      ],
+      [
+        33,
+        78,
+        [],
+        [
+          80
+        ],
+        [
+          77
+        ],
+        [
+          77
+        ]
+      ],
+      [
+        38,
+        59,
+        [
+          59,
+          60
+        ],
+        [],
+        [],
+        []
+      ],
+      [
+        41,
+        81,
+        [],
+        [
+          82
+        ],
+        [],
+        []
+      ],
+      [
+        42,
+        57,
+        [],
+        [
+          51,
+          64,
+          66,
+          68
+        ],
+        [
+          60
+        ],
+        [
+          60
+        ]
+      ],
+      [
+        44,
+        54,
+        [],
+        [
+          60,
+          61,
+          62,
+          63,
+          65,
+          66,
+          67,
+          68,
+          70,
+          72
+        ],
+        [
+          57
+        ],
+        [
+          57
+        ]
+      ],
+      [
+        46,
+        65,
+        [],
+        [
+          73
+        ],
+        [
+          69
+        ],
+        [
+          69
+        ]
+      ],
+      [
+        47,
+        45,
+        [
+          43,
+          44,
+          46,
+          49,
+          50,
+          54,
+          58
+        ],
+        [
+          55,
+          57,
+          60,
+          63,
+          64,
+          65,
+          69,
+          71,
+          72,
+          73
+        ],
+        [
+          47
+        ],
+        [
+          47
+        ]
+      ],
+      [
+        53,
+        92,
+        [],
+        [],
+        [
+          94
+        ],
+        [
+          95
+        ]
+      ],
+      [
+        58,
+        82,
+        [
+          83,
+          84,
+          85,
+          86
+        ],
+        [],
+        [
+          86
+        ],
+        []
+      ],
+      [
+        59,
+        55,
+        [
+          61
+        ],
+        [],
+        [
+          56
+        ],
+        [
+          56
+        ]
+      ],
+      [
+        66,
+        61,
+        [],
+        [
+          69,
+          70,
+          72,
+          74,
+          75,
+          76,
+          79
+        ],
+        [
+          64
+        ],
+        [
+          64
+        ]
+      ],
+      [
+        67,
+        91,
+        [],
+        [
+          100
+        ],
+        [
+          93
+        ],
+        []
+      ],
+      [
+        69,
+        48,
+        [],
+        [
+          55,
+          56,
+          57,
+          62
+        ],
+        [
+          51
+        ],
+        []
+      ],
+      [
+        71,
+        57,
+        [],
+        [
+          56
+        ],
+        [],
+        []
+      ],
+      [
+        75,
+        53,
+        [],
+        [
+          56,
+          58,
+          59
+        ],
+        [],
+        [
+          58
+        ]
+      ],
+      [
+        75,
+        60,
+        [],
+        [
+          61,
+          62,
+          63,
+          65,
+          66
+        ],
+        [],
+        [
+          65
+        ]
+      ]
+    ],
+    "region_counts": {
+      "id": {
+        "accepted": 57,
+        "fn": 1,
+        "fp": 0,
+        "tp": 57,
+        "truth": 58
+      },
+      "members": {
+        "accepted": 314,
+        "fn": 23,
+        "fp": 61,
+        "tp": 253,
+        "truth": 276
+      },
+      "weight": {
+        "accepted": 45,
+        "fn": 6,
+        "fp": 4,
+        "tp": 41,
+        "truth": 47
+      }
+    },
+    "review_agreement_cases": 20,
+    "review_differences": [
+      12,
+      41,
+      47,
+      69
+    ],
+    "review_disagreement_cases": 4,
+    "singleton_misses": 20,
+    "targets": 58,
+    "upper_bound_definition": "With current ID and membership sets frozen, correcting every weight could recover only one more complete record.",
+    "weight": {
+      "different_weight": {
+        "count": 1,
+        "records": [
+          [
+            53,
+            92
+          ]
+        ]
+      },
+      "missing_weight_member": {
+        "count": 1,
+        "records": [
+          [
+            58,
+            82
+          ]
+        ]
+      },
+      "missing_weight_role": {
+        "count": 4,
+        "records": [
+          [
+            19,
+            57
+          ],
+          [
+            27,
+            83
+          ],
+          [
+            67,
+            91
+          ],
+          [
+            69,
+            48
+          ]
+        ]
+      },
+      "owner_missing": {
+        "count": 1,
+        "records": [
+          [
+            38,
+            59
+          ]
+        ]
+      },
+      "unattributed_weight": {
+        "count": 3,
+        "records": [
+          [
+            4,
+            51
+          ],
+          [
+            75,
+            53
+          ],
+          [
+            75,
+            60
+          ]
+        ]
+      },
+      "weight_equal": {
+        "count": 14,
+        "records": [
+          [
+            0,
+            56
+          ],
+          [
+            3,
+            86
+          ],
+          [
+            10,
+            78
+          ],
+          [
+            12,
+            46
+          ],
+          [
+            26,
+            96
+          ],
+          [
+            33,
+            78
+          ],
+          [
+            41,
+            81
+          ],
+          [
+            42,
+            57
+          ],
+          [
+            44,
+            54
+          ],
+          [
+            46,
+            65
+          ],
+          [
+            47,
+            45
+          ],
+          [
+            59,
+            55
+          ],
+          [
+            66,
+            61
+          ],
+          [
+            71,
+            57
+          ]
+        ]
+      }
+    },
+    "weight_comparison_definition": "Equal weight sets include empty sets. A record without a predicted ID is isolated from this comparison.",
+    "weight_context": {
+      "absent_weight_with_member_lost": [
+        [
+          58,
+          80,
+          86
+        ]
+      ],
+      "absent_weight_with_member_retained": [
+        [
+          19,
+          54,
+          59
+        ],
+        [
+          27,
+          79,
+          85
+        ],
+        [
+          67,
+          87,
+          93
+        ],
+        [
+          69,
+          47,
+          51
+        ]
+      ],
+      "borrowed_summary_weight": [
+        [
+          4,
+          49,
+          54
+        ],
+        [
+          75,
+          51,
+          58
+        ],
+        [
+          75,
+          62,
+          65
+        ]
+      ],
+      "definition": "Addresses supporting the role diagnosis. The first number in each row is the calibration page ordinal.",
+      "separate_weight_versus_fused_tare_and_gross": [
+        [
+          53,
+          86,
+          87,
+          88,
+          94,
+          95
+        ]
+      ]
+    },
+    "weight_correction_upper_bound_for_complete_records": 35,
+    "weight_definition": "A missing role leaves the correct weight inside the predicted members. A missing weight member drops that position entirely. Unattributed weight assigns a number where the final review links none. Different weight chooses the wrong region."
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "plan": "f813d50ee9f859427e13a6698f7de2020518a87c51aeff67bbed83fdbf7f5f5d",
+  "scope": "Descriptive diagnosis of JSON failure only. Subsets selected on output outcomes.",
+  "arms": {
+    "baseline": {
+      "invalid_by_panel": {
+        "slice_a_novel_layout_60": 7,
+        "val60": 3,
+        "slice_b_major_carrier_stress_30": 5
+      },
+      "full": 0.7679182557835732,
+      "parseable_only": 0.8021696332237659,
+      "perfect_on_invalid_only": 0.818840612768951,
+      "missing_reference_facts_on_invalid": {
+        "field_value_f1": 850,
+        "cargo_relation_f1": 58,
+        "category_value_f1": 119
+      },
+      "missing_reference_facts_on_valid": {
+        "field_value_f1": 2117,
+        "cargo_relation_f1": 94,
+        "category_value_f1": 308
+      }
+    }
+  }
+}

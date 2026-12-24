@@ -3,8 +3,9 @@
 Replaces hardcoded `3%/7%/94%` continuation wrappers, synthetic `SUMMARY ITEM / DECLARED
 PARTICULAR` rider tables, and sparse 10-clause legal pages with a Stage-2b Flow-faithful
 renderer honoring:
-  - `ContinuationPageBlueprint` margins (`left_margin`, `right_margin`, `top_margin`,
-    `bottom_margin`), `median_font_h`, `n_regions`, `is_two_column`, and all 14 fine slots.
+  - `ContinuationPageBlueprint` normalized ink edges, `median_font_h`, `n_regions`,
+    `is_two_column`, repeat-header hints, legal columns and signature placement.
+    Body content and row layout come from the supplied continuation context.
   - Authentic dense 2-column / 3-column duplex Terms & Conditions reverse sheets
     (`15k-27k` chars, `220-320` OCR regions at `4.1-4.9pt`) matching real carrier T&C pages.
   - Authentic multi-page container manifests (including `ALL-containers-on-rider` mode and
@@ -15,11 +16,17 @@ renderer honoring:
 from __future__ import annotations
 
 import html as html_lib
+import math
 import random
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from document_ocr.synthesis.direct_layout.continuation_bounds import (
+    BOTTOM_CLEARANCE,
+    CONTINUATION_MARKER,
+    SIDE_AND_TOP_CLEARANCE,
+)
 from document_ocr.synthesis.direct_layout.macro_layout.continuation_schema import (
     ContinuationPageBlueprint,
 )
@@ -27,6 +34,7 @@ from document_ocr.synthesis.direct_layout.open_vocab_entities import (
     PROCEDURAL_FREIGHT_CHARGE_ITEMS,
     sample_modular_legal_clauses,
 )
+from document_ocr.synthesis.direct_layout.seal_ownership import neutral_seal_text
 
 # Synthetic donor-free maritime T&C sub-paragraphs combined dynamically to produce authentic
 # 16k-27k character dense reverse-side Terms & Conditions pages (zero repeated boilerplate!).
@@ -226,7 +234,7 @@ class ContinuationRenderContext:
     gw_str_unit: str
     vol_str_unit: str
     pkg_summary_bits: Sequence[str]
-    primary_pkg_noun: str
+    primary_pkg_noun: str | None
     all_ctrs: Sequence[Mapping[str, Any]]
     split_qty_by_ctr: Mapping[str, int]
     per_ctr_measures: Mapping[str, Mapping[str, Any]]
@@ -256,6 +264,46 @@ def _nw(val: Any) -> str:
     return f'<span class="nw">{html_lib.escape(str(val or ""))}</span>'
 
 
+def allocation_count_html(quantity: int | None, noun: str | None, *, in_column: bool) -> str:
+    """Keep family-less allocations numeric in cells, labelled in free text."""
+    if quantity is None:
+        return ""
+    if noun is None:
+        return str(quantity) if in_column else f"QTY: {quantity:d}"
+    return f"{quantity:d} {_esc(noun)}"
+
+
+def _manifest_row(
+    cells: Sequence[str], *, inline: bool, header: bool = False, total_span: int = 1
+) -> str:
+    """Keep the same ordered fields and owner in a ruled table or a running list."""
+    if inline:
+        # A visible placeholder keeps a missing quantity distinct from a
+        # following mass. A total is a separate line outside the last record.
+        text = " | ".join(value or "-" for value in cells)
+        if header:
+            return f'<div class="cap-inl"><b>{text}</b></div>'
+        kind = "cont-total" if total_span > 1 else "cont-record"
+        return f'<div class="{kind}" style="break-inside:avoid;">{text}</div>'
+    tag = "th" if header else "td"
+    span = f" colspan='{total_span}'" if total_span > 1 else ""
+    tail = "".join(f"<{tag}>{value}</{tag}>" for value in cells[1:])
+    return f"<tr><{tag}{span}>{cells[0]}</{tag}>{tail}</tr>"
+
+
+def _setpoint_text(container: Mapping[str, Any], use_non_ascii: bool) -> str:
+    setpoint = container.get("temperatureSetpoint")
+    if setpoint is None:
+        return ""
+    if setpoint["unit"] == "celsius":
+        unit = "°C" if use_non_ascii else "DEG C"
+    elif setpoint["unit"] == "fahrenheit":
+        unit = "DEG F"
+    else:
+        raise ValueError(f"Unknown temperature scale: {setpoint['unit']!r}")
+    return f"{float(setpoint['value']):+} {unit}"
+
+
 def _build_dense_legal_clauses(
     rng: random.Random,
     *,
@@ -264,14 +312,20 @@ def _build_dense_legal_clauses(
     target_chars: int,
     use_non_ascii: bool,
     bare_waybill: bool = False,
+    has_containers: bool = True,
 ) -> list[tuple[str, str]]:
     """Assemble authentic 14k-27k-char reverse-side maritime T&C clauses without copy-paste."""
     clauses: list[tuple[str, str]] = []
     # Shuffle optional clause order slightly while keeping Clause 1 (Definitions) first
-    rest = list(_DENSE_TC_ARTICLES[1:])
+    rest = [
+        art
+        for art in _DENSE_TC_ARTICLES[1:]
+        if has_containers
+        or ("CONTAINER" not in art[0].upper() and "VGM" not in art[0].upper())
+    ]
     if rng.random() < 0.35:
         rng.shuffle(rest)
-    ordered = [_DENSE_TC_ARTICLES[0]] + rest
+    ordered = [_DENSE_TC_ARTICLES[0], *rest]
 
     num_fmt = rng.choice(["num_dot", "clause_n", "art_n", "sec_n"])
     sec_sym = "§ " if (use_non_ascii and rng.random() < 0.50) else ""
@@ -317,6 +371,7 @@ def _build_dense_legal_clauses(
             is_waybill=(doc_type == "SEA_WAYBILL"),
             is_negotiable=(neg == "negotiable"),
             bare_waybill=bare_waybill,
+            has_containers=has_containers,
         )
         for mod in extra_mod:
             clause_idx += 1
@@ -349,20 +404,75 @@ def _format_ctr_id_cell_html(
     return f"<b>{_nw(raw)}</b>"
 
 
+@dataclass(frozen=True, slots=True)
+class ContinuationFrame:
+    """Preferred writable edges, in fractions of the enclosing physical sheet.
+
+    The historical margin fields are OCR extrema. The right and bottom values
+    are already end coordinates. Preserve the renderer's minimum print clearance
+    (1.4% on the sides and top, 1.8% below). Taller content can extend past the
+    preferred bottom in normal flow. Never clip to a sparse observation.
+    """
+
+    left: float
+    top: float
+    right: float
+    bottom: float
+
+    @classmethod
+    def from_blueprint(cls, bp: ContinuationPageBlueprint) -> ContinuationFrame:
+        return cls(
+            max(SIDE_AND_TOP_CLEARANCE, bp.left_margin),
+            max(SIDE_AND_TOP_CLEARANCE, bp.top_margin),
+            min(1 - SIDE_AND_TOP_CLEARANCE, bp.right_margin),
+            min(1 - BOTTOM_CLEARANCE, bp.bottom_margin),
+        )
+
+    def horizontal(self, x1: float, x2: float) -> tuple[float, float]:
+        """Return the visible slot's leading offset and width as frame percentages."""
+        left, right = max(self.left, x1), min(self.right, x2)
+        if right <= left:
+            raise ValueError("continuation slot is outside the writable frame")
+        scale = 100.0 / (self.right - self.left)
+        return (left - self.left) * scale, (right - left) * scale
+
+    def opening(self, bp: ContinuationPageBlueprint) -> str:
+        # A flexible leading spacer lets taller content reclaim the space above
+        # the proposed top. The frame cannot shrink below its intrinsic content
+        # height. Report any remaining overflow through the print-time observer.
+        printable = 1 - SIDE_AND_TOP_CLEARANCE - BOTTOM_CLEARANCE
+        leading = (self.top - SIDE_AND_TOP_CLEARANCE) / printable
+        height = (self.bottom - self.top) / printable
+        return (
+            f'<div class="page"><div style="position:absolute;display:flex;flex-direction:column;'
+            f'left:{self.left:.4%};width:{self.right-self.left:.4%};'
+            f'top:{SIDE_AND_TOP_CLEARANCE:.4%};bottom:{BOTTOM_CLEARANCE:.4%};">'
+            f'<div style="flex:0 1 {leading:.4%};"></div>'
+            f'<div class="cont-frame" {CONTINUATION_MARKER} '
+            f'data-ink-edges="{bp.left_margin} {bp.top_margin} '
+            f'{bp.right_margin} {bp.bottom_margin}" '
+            f'data-preferred-edges="{self.left} {self.top} {self.right} {self.bottom}" '
+            f'style="position:relative;display:flex;flex-direction:column;flex:none;'
+            f'min-height:{height:.4%};">'
+        )
+
+
+# Inline rules supersede the shared stylesheet's absolute placeholders. The
+# body consumes remaining space, expanding to its natural height when needed.
+_BODY_STYLE = "position:static;width:auto;height:auto;flex:1 0 auto;"
+# The short conditions block ends at the proposed bottom edge. Auto space
+# above it yields to actual lines before the frame itself needs to grow.
+_CONDITIONS_STYLE = "position:static;width:auto;height:auto;flex:none;margin-top:auto;"
+
+
 def _render_cont_header(
     cbp: ContinuationPageBlueprint,
     ctx: ContinuationRenderContext,
     *,
     pg_num: int,
-    left_pct: float,
-    top_pct: float,
-    width_pct: float,
     rng: random.Random,
-) -> tuple[str, float]:
-    """Render continuation page header honoring Stage-2b margins & header slots.
-
-    Returns `(header_html, body_top_pct)`.
-    """
+) -> str:
+    """Reserve each header's preferred height but allow wrapped content to grow."""
     c_slots = cbp.slots
     hdr_brand = (
         f"<b>{_esc(ctx.carrier_name)}</b><br/>"
@@ -386,6 +496,12 @@ def _render_cont_header(
 
     parts: list[str] = []
     style_mode = ctx.cont_page_style
+    header_band = {"cma_repeat_hdr": 0.046, "maersk_minimal": 0.038, "hapag_table": 0.044}
+    hdr_mm = (header_band.get(style_mode, 0.048) + 0.006) * ctx.page_h_mm
+    parts.append(
+        f'<div style="min-height:{hdr_mm:.4f}mm;flex:none;">'
+        f'<div class="cont-hdr" style="position:static;width:auto;font-size:{hdr_font_pt:.2f}pt;">'
+    )
     if style_mode == "cma_repeat_hdr":
         cma_stat = (
             "WAYBILL"
@@ -397,7 +513,6 @@ def _render_cont_header(
             )
         )
         parts.append(
-            f'<div class="cont-hdr" style="left:{left_pct:.2f}%;top:{top_pct:.2f}%;width:{width_pct:.2f}%;font-size:{hdr_font_pt:.2f}pt;">'
             f'<div style="width:28%;"><span class="cap-inl" style="font-size:5.2pt;">VOYAGE NUMBER</span><br/>'
             f"<b>{_esc(ctx.voyage_num)}</b></div>"
             f'<div style="width:36%;text-align:center;">{hdr_brand}'
@@ -406,29 +521,23 @@ def _render_cont_header(
             f"<b>{_nw(ctx.bl_num)}</b> <span style='font-size:5.6pt;'>{_esc(pg_tag)}</span></div>"
             f"</div>"
         )
-        hdr_h_pct = 4.6
     elif style_mode == "maersk_minimal":
         parts.append(
-            f'<div class="cont-hdr" style="left:{left_pct:.2f}%;top:{top_pct:.2f}%;width:{width_pct:.2f}%;font-size:{hdr_font_pt:.2f}pt;">'
             f'<div style="width:28%;">{_esc(pg_tag)}</div>'
             f'<div style="width:38%;text-align:center;"><b>{_esc(ctx.carrier_name if (ctx.carrier_name and not ctx.hide_carrier_in_hdr) else "")}</b></div>'
             f'<div style="width:32%;text-align:right;">{_esc(bl_lbl)} <b>{_nw(ctx.bl_num)}</b></div>'
             f"</div>"
         )
-        hdr_h_pct = 3.8
     elif style_mode == "hapag_table":
         parts.append(
-            f'<div class="cont-hdr" style="left:{left_pct:.2f}%;top:{top_pct:.2f}%;width:{width_pct:.2f}%;font-size:{hdr_font_pt:.2f}pt;">'
             f'<div style="width:42%;">{hdr_brand}'
             f'<span style="font-size:5.8pt;color:#444;">ATTACHED SHEET</span></div>'
             f'<div style="width:24%;text-align:center;">{_esc(pg_tag)}</div>'
             f'<div style="width:32%;text-align:right;">{_esc(bl_lbl)} <b>{_nw(ctx.bl_num)}</b></div>'
             f"</div>"
         )
-        hdr_h_pct = 4.4
     else:
         parts.append(
-            f'<div class="cont-hdr" style="left:{left_pct:.2f}%;top:{top_pct:.2f}%;width:{width_pct:.2f}%;font-size:{hdr_font_pt:.2f}pt;">'
             f'<div style="width:34%;">{hdr_brand}'
             f'<span style="font-size:6.0pt;color:#444;">ATTACHED SHEET - {_esc(ctx.title_text)}</span></div>'
             f'<div style="width:36%;"><span class="cap-inl" style="font-size:5.2pt;">VESSEL / VOYAGE</span><br/>'
@@ -437,27 +546,24 @@ def _render_cont_header(
             f"<b>{_nw(ctx.bl_num)}</b></div>"
             f"</div>"
         )
-        hdr_h_pct = 4.8
-
-    cur_top = top_pct + hdr_h_pct + 0.6
+    parts.append("</div>")
 
     # Honor Stage-2b `party_repeat_header` and `vessel_route_repeat` when Flow places them!
     pr_slot = c_slots.get("party_repeat_header")
     vr_slot = c_slots.get("vessel_route_repeat")
     if pr_slot is not None and pr_slot.present and cbp.condition.archetype != "legal_terms":
-        sub_h = max(3.6, min(7.0, pr_slot.height * 100.0))
+        sub_mm = (pr_slot.height + 0.005) * ctx.page_h_mm
         parts.append(
-            f'<div style="position:absolute;left:{left_pct:.2f}%;top:{cur_top:.2f}%;width:{width_pct:.2f}%;'
+            f'<div style="min-height:{sub_mm:.4f}mm;flex:none;'
             f'border-bottom:0.6px solid {ctx.theme_border};padding-bottom:2px;display:flex;gap:3%;'
             f'font-size:{max(5.8, hdr_font_pt - 0.8):.2f}pt;line-height:1.18;">'
             f'<div style="flex:1;"><span class="cap-inl" style="font-size:4.8pt;">SHIPPER</span><br/>{_esc(ctx.shipper_name)}</div>'
             f'<div style="flex:1;"><span class="cap-inl" style="font-size:4.8pt;">CONSIGNEE</span><br/>{_esc(ctx.consignee_name)}</div>'
             f"</div>"
         )
-        cur_top += sub_h + 0.5
     elif vr_slot is not None and vr_slot.present and cbp.condition.archetype != "legal_terms":
         parts.append(
-            f'<div style="position:absolute;left:{left_pct:.2f}%;top:{cur_top:.2f}%;width:{width_pct:.2f}%;'
+            f'<div style="min-height:{vr_slot.height * ctx.page_h_mm:.4f}mm;flex:none;'
             f'border-bottom:0.6px solid {ctx.theme_border};padding-bottom:2px;display:flex;justify-content:space-between;'
             f'font-size:{max(5.8, hdr_font_pt - 0.6):.2f}pt;">'
             f'<span><span class="cap-inl" style="font-size:4.8pt;">VESSEL/VOYAGE:</span> {ctx.vessel_joined_html}</span>'
@@ -465,9 +571,7 @@ def _render_cont_header(
             f'<span><span class="cap-inl" style="font-size:4.8pt;">POD:</span> {_esc(ctx.pod_str)}</span>'
             f"</div>"
         )
-        cur_top += 3.0
-
-    return "".join(parts), cur_top
+    return "".join(parts)
 
 
 def render_continuation_page_html(
@@ -486,6 +590,7 @@ def render_continuation_page_html(
     word_trunc_fn: Callable[[str, int], str],
     rng: random.Random,
     spillover_r_idx: int = 0,
+    section_seal_fn: Callable[[str, random.Random], str] | None = None,
 ) -> str:
     """Compile a single Stage-2b `ContinuationPageBlueprint` into print-grade HTML."""
     pg_num = r_idx + 2
@@ -494,25 +599,18 @@ def render_continuation_page_html(
     rider_titles = ctx.phrase_bank.get("rider_titles") or {}
     legal_sets_pb = ctx.phrase_bank.get("legal_clause_sets") or []
 
-    # Honor Stage-2b's actual learned margins (`left_margin`, `right_margin`, `top_margin`, `bottom_margin`)
-    left_m = max(0.014, min(0.095, float(cbp.left_margin)))
-    right_m = max(0.014, min(0.095, float(cbp.right_margin)))
-    top_m = max(0.014, min(0.070, float(cbp.top_margin)))
-    bot_m = max(0.014, min(0.110, float(cbp.bottom_margin)))
-    left_pct = left_m * 100.0
-    width_pct = max(78.0, (1.0 - left_m - right_m) * 100.0)
-    top_pct = top_m * 100.0
-    bot_limit_pct = min(98.2, (1.0 - bot_m) * 100.0)
-
-    c_parts: list[str] = []
+    if not math.isfinite(ctx.page_h_mm) or ctx.page_h_mm <= 0:
+        raise ValueError("continuation sheet height must be positive in millimetres")
+    frame = ContinuationFrame.from_blueprint(cbp)
+    c_parts = [frame.opening(cbp)]
     if ctx.show_page_frame and arch != "legal_terms":
-        frame_l = max(0.8, left_pct - 0.6)
-        frame_t = max(0.8, top_pct - 0.6)
-        frame_w = min(98.4, width_pct + 1.2)
-        frame_h = min(98.0 - frame_t, (bot_limit_pct - top_pct) + 1.2)
+        # Expand the decorative rule around the actual frame, including any
+        # extra height required by the contents. It does not consume writable space.
+        border_x = 0.006 / (frame.right - frame.left)
+        border_y = 0.006 * ctx.page_h_mm
         c_parts.append(
-            f'<div class="page-frame" style="left:{frame_l:.2f}%;top:{frame_t:.2f}%;'
-            f'width:{frame_w:.2f}%;height:{frame_h:.2f}%;"></div>'
+            f'<div class="page-frame" style="inset:-{border_y:.4f}mm -{border_x:.4%};'
+            'width:auto;height:auto;"></div>'
         )
 
     # Dense duplex Terms & Conditions reverse sheet (matches REAL-749's 5.9% cont-page / 3.2% doc rate!)
@@ -534,6 +632,7 @@ def render_continuation_page_html(
             target_chars=target_chars,
             use_non_ascii=ctx.use_non_ascii_glyphs,
             bare_waybill=ctx.bare_waybill,
+            has_containers=bool(ctx.all_ctrs),
         )
         legal_hdr_txt = _esc(
             rng.choice(
@@ -542,59 +641,31 @@ def render_continuation_page_html(
             )
         )
         # Optional compact carrier/title bar at very top (~45% of real T&C reverse pages)
-        tc_top = top_pct
         if rng.random() < 0.45:
             tc_hdr_brand = f"{_esc(ctx.carrier_name)} - " if (ctx.carrier_name and not ctx.hide_carrier_in_hdr) else ""
             c_parts.append(
-                f'<div style="position:absolute;left:{left_pct:.2f}%;top:{tc_top:.2f}%;width:{width_pct:.2f}%;'
+                f'<div style="min-height:{0.022 * ctx.page_h_mm:.4f}mm;flex:none;'
                 f'font-size:6.2pt;font-weight:700;border-bottom:0.8px solid {ctx.theme_accent};'
                 f'padding-bottom:1.5px;display:flex;justify-content:space-between;color:{ctx.theme_accent};">'
                 f"<span>{tc_hdr_brand}{legal_hdr_txt}</span>"
                 f"<span>{_esc(ctx.bl_num) if rng.random() < 0.40 else ''}</span></div>"
             )
-            tc_top += 2.2
-        tc_h = max(84.0, bot_limit_pct - tc_top)
         tc_font = round(rng.uniform(4.55, 5.05), 2) if use_three_col else round(rng.uniform(4.75, 5.35), 2)
         tc_lh = round(rng.uniform(1.18, 1.24), 2)
-        if use_three_col:
-            t1 = max(1, len(clauses_seq) // 3)
-            t2 = max(t1 + 1, (2 * len(clauses_seq)) // 3)
-            tc1 = "".join(f"<p><b>{_esc(h)}.</b> {_esc(t)}</p>" for h, t in clauses_seq[:t1])
-            tc2 = "".join(f"<p><b>{_esc(h)}.</b> {_esc(t)}</p>" for h, t in clauses_seq[t1:t2])
-            tc3 = "".join(f"<p><b>{_esc(h)}.</b> {_esc(t)}</p>" for h, t in clauses_seq[t2:])
-            c_parts.append(
-                f'<div style="position:absolute;left:{left_pct:.2f}%;top:{tc_top:.2f}%;width:{width_pct:.2f}%;'
-                f'height:{tc_h:.2f}%;overflow:hidden;display:flex;gap:2.4%;font-family:{ctx.theme_body_font};'
-                f'font-size:{tc_font:.2f}pt;line-height:{tc_lh:.2f};color:#1c1c1c;text-align:justify;">'
-                f'<div style="flex:1;">{tc1}</div>'
-                f'<div style="flex:1;">{tc2}</div>'
-                f'<div style="flex:1;">{tc3}</div></div>'
-            )
-        else:
-            mid_pt = max(1, len(clauses_seq) // 2)
-            c1_html = "".join(f"<p><b>{_esc(h)}.</b> {_esc(t)}</p>" for h, t in clauses_seq[:mid_pt])
-            c2_html = "".join(f"<p><b>{_esc(h)}.</b> {_esc(t)}</p>" for h, t in clauses_seq[mid_pt:])
-            c_parts.append(
-                f'<div style="position:absolute;left:{left_pct:.2f}%;top:{tc_top:.2f}%;width:{width_pct:.2f}%;'
-                f'height:{tc_h:.2f}%;overflow:hidden;display:flex;gap:2.8%;font-family:{ctx.theme_body_font};'
-                f'font-size:{tc_font:.2f}pt;line-height:{tc_lh:.2f};color:#1c1c1c;text-align:justify;">'
-                f'<div style="flex:1;">{c1_html}</div>'
-                f'<div style="flex:1;">{c2_html}</div></div>'
-            )
-        return f'<div class="page">{"".join(c_parts)}</div>'
+        # Let the browser balance measured lines. Equal paragraph counts can
+        # leave one column well beyond the physical page while its neighbor is empty.
+        clauses = "".join(f"<p><b>{_esc(h)}.</b> {_esc(t)}</p>" for h, t in clauses_seq)
+        columns, gap = (3, 2.4) if use_three_col else (2, 2.8)
+        c_parts.append(
+            f'<div class="cont-legal" style="flex:none;column-count:{columns};'
+            f'column-gap:{gap}%;font-family:{ctx.theme_body_font};'
+            f'font-size:{tc_font:.2f}pt;line-height:{tc_lh:.2f};color:#1c1c1c;'
+            f'text-align:justify;">{clauses}</div></div></div></div>'
+        )
+        return "".join(c_parts)
 
     # Render continuation header for non-dense pages
-    hdr_html, body_top_pct = _render_cont_header(
-        cbp,
-        ctx,
-        pg_num=pg_num,
-        left_pct=left_pct,
-        top_pct=top_pct,
-        width_pct=width_pct,
-        rng=rng,
-    )
-    c_parts.append(hdr_html)
-    body_h_pct = max(50.0, bot_limit_pct - body_top_pct)
+    c_parts.append(_render_cont_header(cbp, ctx, pg_num=pg_num, rng=rng))
     base_pt = round(max(6.2, min(8.6, (cbp.median_font_h * ctx.page_h_mm * 2.83465) / 1.25)), 2)
 
     # Spillover block on first non-legal continuation page — ZERO synthetic crutch banner!
@@ -634,6 +705,7 @@ def render_continuation_page_html(
                 is_waybill=(ctx.doc_type == "SEA_WAYBILL"),
                 is_negotiable=(ctx.neg == "negotiable"),
                 bare_waybill=ctx.bare_waybill,
+                has_containers=bool(ctx.all_ctrs),
             )
             clauses_seq = [(str(cl["heading"]), str(cl["body"])) for cl in mod_set]
         else:
@@ -649,25 +721,23 @@ def render_continuation_page_html(
         c1_html = "".join(f"<p><b>{_esc(h)}.</b> {_esc(t)}</p>" for h, t in clauses_seq[:mid_pt])
         c2_html = "".join(f"<p><b>{_esc(h)}.</b> {_esc(t)}</p>" for h, t in clauses_seq[mid_pt:])
         if c1 is not None and c1.present and c2 is not None and c2.present:
-            c1_l = max(left_pct, c1.x1 * 100.0)
-            c1_w = max(32.0, min(46.0, c1.width * 100.0))
-            c2_l = max(c1_l + c1_w + 1.8, c2.x1 * 100.0)
-            c2_w = max(30.0, min(98.5 - c2_l, c2.width * 100.0))
-            col_top = max(body_top_pct, c1.y1 * 100.0)
-            col_h = max(40.0, min(bot_limit_pct - col_top, max(c1.height, c2.height) * 100.0))
+            c1_l, c1_w = frame.horizontal(c1.x1, c1.x2)
+            _, c2_w = frame.horizontal(c2.x1, c2.x2)
+            # Compare touching edges in their source coordinates before conversion.
+            if c2.x1 < c1.x2:
+                raise ValueError("continuation legal columns overlap in the writable frame")
+            gap = (c2.x1 - c1.x2) * 100.0 / (frame.right - frame.left)
             c_parts.append(
-                f'<div class="legal-col" style="left:{c1_l:.2f}%;top:{col_top:.2f}%;'
-                f'width:{c1_w:.2f}%;height:{col_h:.2f}%;font-size:5.6pt;">'
+                f'<div class="cont-legal" style="display:grid;grid-template-columns:'
+                f'{c1_l:.4f}% {c1_w:.4f}% {gap:.4f}% {c2_w:.4f}%;{_CONDITIONS_STYLE}">'
+                f'<div class="legal-col" style="position:static;grid-column:2;font-size:5.6pt;">'
                 f'<div class="legal-hdr">{legal_hdr_txt}</div>{c1_html}</div>'
-            )
-            c_parts.append(
-                f'<div class="legal-col" style="left:{c2_l:.2f}%;top:{col_top:.2f}%;'
-                f'width:{c2_w:.2f}%;height:{col_h:.2f}%;font-size:5.6pt;">{c2_html}</div>'
+                f'<div class="legal-col" style="position:static;grid-column:4;font-size:5.6pt;">'
+                f'{c2_html}</div></div>'
             )
         else:
             c_parts.append(
-                f'<div class="legal-two-col" style="left:{left_pct:.2f}%;top:{body_top_pct:.2f}%;'
-                f'width:{width_pct:.2f}%;height:{body_h_pct:.2f}%;">'
+                f'<div class="legal-two-col" style="{_CONDITIONS_STYLE}">'
                 f'<div class="lcol"><div class="legal-hdr">{legal_hdr_txt}</div>{c1_html}</div>'
                 f'<div class="lcol">{c2_html}</div></div>'
             )
@@ -682,7 +752,7 @@ def render_continuation_page_html(
                 str(it.get("description") or "OCEAN FREIGHT"),
                 f"PER {it.get('basis') or 'CNTR'}",
                 rng.choice(rate_vals),
-                ctx.frt_arr or "PREPAID",
+                ctx.frt_arr,
             )
             for it in picks
         ]
@@ -696,8 +766,7 @@ def render_continuation_page_html(
         neg_notes = rng.sample(list(ctx.coherent_neg_pool), k=min(4, len(ctx.coherent_neg_pool)))
         half_n = max(1, len(neg_notes) // 2)
         c_parts.append(
-            f'<div class="cont-body" style="left:{left_pct:.2f}%;top:{body_top_pct:.2f}%;'
-            f'width:{width_pct:.2f}%;height:{body_h_pct:.2f}%;font-size:{base_pt:.2f}pt;">'
+            f'<div class="cont-body" style="{_BODY_STYLE}font-size:{base_pt:.2f}pt;">'
             f'<div class="section-bar">{fs_hdr}</div>'
             '<table class="rider-tbl"><thead><tr>'
             "<th>CHARGE DESCRIPTION</th><th>BASIS</th>"
@@ -713,8 +782,28 @@ def render_continuation_page_html(
             + "</div></div>"
         )
     elif ctrs_here:
-        # Container / cargo continuation sheet (supports ALL-containers-on-rider + 2-box split IDs!)
-        pkg_short = word_trunc_fn(" + ".join(ctx.pkg_summary_bits) or "STC AS PER B/L", 34)
+        # The cover may carry the shipment declaration alone. Where a rider
+        # summary is requested, keep it on the final equipment sheet, including
+        # when only some equipment has printed allocations. Nested package
+        # levels describe the same goods and must not be added together.
+        show_totals = r_idx == last_ctr_rider_idx and (
+            ctx.has_per_ctr_m or ctx.eff_per_ctr_p0_rider_total or ctx.all_ctrs_on_rider
+        )
+        shipment_packages = _esc(" / ".join(ctx.pkg_summary_bits)) if show_totals else ""
+
+        def row_seals(c: Mapping[str, Any], separator: str, *, running: bool) -> str:
+            seals = c.get("seals") or ()
+            # Only the single unassigned seal slot is exchangeable between
+            # records. Named issuers and secondary seals carry distinct roles.
+            if (
+                running
+                and section_seal_fn is not None
+                and len(seals) == 1
+                and seals[0].get("sealingParty") is None
+            ):
+                return section_seal_fn(str(seals[0]["sealNumber"]), rng)
+            return separator.join(format_seal_fn(s, rng) for s in seals)
+
         if ctx.cont_page_style == "maersk_minimal":
             flat_lines: list[str] = []
             if spill_block_html:
@@ -724,35 +813,34 @@ def render_continuation_page_html(
                 "Container No. &nbsp; Seal No. &nbsp; Size/Type &nbsp; Packages &nbsp; Gross Weight</div>"
             )
             for c in ctrs_here:
-                seals_flat = " / ".join(format_seal_fn(s, rng) for s in (c.get("seals") or []))
-                temp_f = ""
-                if c.get("temperatureSetpoint"):
-                    ts = c["temperatureSetpoint"]
-                    u_sym = "°C" if (ctx.use_non_ascii_glyphs and ts["unit"] == "celsius") else ("DEG C" if ts["unit"] == "celsius" else "DEG F")
-                    temp_f = f"TEMP: {ts['value']:+.1f} {u_sym}"
+                equipment_id = str(c["equipmentIdentifier"])
+                seals_flat = row_seals(c, " / ", running=True)
+                temp_f = _setpoint_text(c, ctx.use_non_ascii_glyphs)
                 vgm_f = (
                     f"VGM: {format_measure_fn(c['verifiedGrossMass'], rng, style='space')}"
                     if c.get("verifiedGrossMass")
                     else ""
                 )
                 eq_sz_r = row_eq_sz_fn(c)
-                q_c = ctx.split_qty_by_ctr.get(str(c["equipmentIdentifier"]))
-                row_pkg = f"{q_c} {ctx.primary_pkg_noun}" if q_c is not None else pkg_short
-                cm_r = ctx.per_ctr_measures.get(str(c["equipmentIdentifier"])) or {}
+                quantity = ctx.split_qty_by_ctr.get(equipment_id)
+                row_pkg = allocation_count_html(quantity, ctx.primary_pkg_noun, in_column=False)
+                cm_r = ctx.per_ctr_measures.get(equipment_id) or {}
                 cw_r = format_measure_fn(cm_r.get("grossWeight"), rng, style="space")
                 cv_r = format_measure_fn(cm_r.get("volume"), rng, style="space")
                 id_html = _format_ctr_id_cell_html(eq_disp_fn(c), split_2box=ctx.split_ctr_id_2box)
-                parts_f = [id_html, seals_flat, _esc(eq_sz_r), _esc(row_pkg)]
+                # Flat columns collapse empty strings. A dash separates an
+                # unreported package count from the following measurement.
+                parts_f = [id_html, seals_flat, _esc(eq_sz_r), row_pkg or "-"]
                 if cw_r:
                     parts_f.append(_esc(cw_r))
                 if cv_r:
                     parts_f.append(_esc(cv_r))
                 if temp_f:
-                    parts_f.append(_esc(temp_f))
+                    parts_f.append(f"TEMP: {temp_f}")
                 if vgm_f:
                     parts_f.append(_esc(vgm_f))
                 if ctx.include_ctr_tare:
-                    t_kg = ctx.ctr_tare_by_id.get(str(c["equipmentIdentifier"]))
+                    t_kg = ctx.ctr_tare_by_id.get(equipment_id)
                     if t_kg:
                         parts_f.append(f"TARE {t_kg}")
                 row_pad_v = 6 if len(ctrs_here) <= 6 else (4 if len(ctrs_here) <= 12 else 2.5)
@@ -774,9 +862,10 @@ def render_continuation_page_html(
                     + desc_sub_f
                     + "</div>"
                 )
-            if (ctx.has_per_ctr_m or ctx.eff_per_ctr_p0_rider_total or ctx.all_ctrs_on_rider) and r_idx == last_ctr_rider_idx:
-                tot_pkg_s = " + ".join(ctx.pkg_summary_bits) or "AS DECLARED"
-                tot_m_parts = [f"<b>TOTAL NO. OF PACKAGES: {_esc(tot_pkg_s)}</b>"]
+            if show_totals and (shipment_packages or ctx.gw_str_unit or ctx.vol_str_unit):
+                tot_m_parts = []
+                if shipment_packages:
+                    tot_m_parts.append(f"<b>TOTAL NO. OF PACKAGES: {shipment_packages}</b>")
                 if ctx.gw_str_unit:
                     tot_m_parts.append(f"<b>TOTAL GROSS WEIGHT: {_esc(ctx.gw_str_unit)}</b>")
                 if ctx.vol_str_unit:
@@ -788,28 +877,35 @@ def render_continuation_page_html(
                     + "</div>"
                 )
             c_parts.append(
-                f'<div class="cont-body" style="left:{left_pct:.2f}%;top:{body_top_pct:.2f}%;'
-                f'width:{width_pct:.2f}%;height:{body_h_pct:.2f}%;">' + "".join(flat_lines) + "</div>"
+                f'<div class="cont-body" style="{_BODY_STYLE}">' + "".join(flat_lines) + "</div>"
             )
         else:
-            rows_html = ""
+            # The Flow header slot supplies the distinction between aligned
+            # columns and a schedule continuing as consecutive cargo records.
+            # Keep all formatting draws shared so this choice cannot re-sample
+            # seals, numbers, notes, later pages or the cover's stylesheet.
+            inline = (
+                c_slots["cargo_goods_body"].present
+                and not c_slots["cargo_col_headers"].present
+                and not cbp.cargo_columns.has_dedicated_seal_col
+            )
+            records = []
+            separator = " / " if inline else "<br/>"
             for c in ctrs_here:
-                seals_s = "<br/>".join(format_seal_fn(s, rng) for s in (c.get("seals") or []))
-                temp_s = ""
-                if c.get("temperatureSetpoint"):
-                    ts = c["temperatureSetpoint"]
-                    u_sym = "°C" if (ctx.use_non_ascii_glyphs and ts["unit"] == "celsius") else ("DEG C" if ts["unit"] == "celsius" else "DEG F")
-                    temp_s = f"{ts['value']:+.1f} {u_sym}"
+                equipment_id = str(c["equipmentIdentifier"])
+                seals_s = row_seals(c, separator, running=inline)
+                temp_s = _setpoint_text(c, ctx.use_non_ascii_glyphs)
                 vgm_r = (
                     f"VGM: {format_measure_fn(c['verifiedGrossMass'], rng, style='space')}"
                     if c.get("verifiedGrossMass")
                     else ""
                 )
                 if vgm_r:
-                    seals_s = f"{seals_s}<br/>{_esc(vgm_r)}" if seals_s else _esc(vgm_r)
-                q_c = ctx.split_qty_by_ctr.get(str(c["equipmentIdentifier"]))
-                row_pkg = f"{q_c} {ctx.primary_pkg_noun}" if q_c is not None else pkg_short
-                row_pkg_html = _esc(row_pkg)
+                    seals_s = f"{seals_s}{separator}{_esc(vgm_r)}" if seals_s else _esc(vgm_r)
+                quantity = ctx.split_qty_by_ctr.get(equipment_id)
+                row_pkg_html = allocation_count_html(
+                    quantity, ctx.primary_pkg_noun, in_column=not inline
+                )
                 if ctx.repeat_desc_in_rider_rows and ctx.goods_desc_full and len(ctx.goods_desc_full) <= 130:
                     hs_rep_td = (
                         f"<br/><span>{_esc(ctx.hs_label)} {ctx.hs_codes_formatted}</span>"
@@ -817,86 +913,81 @@ def render_continuation_page_html(
                         else ""
                     )
                     row_pkg_html = (
-                        f"<b>{_esc(row_pkg)}</b><br/>"
+                        f"<b>{row_pkg_html or '-'}</b><br/>"
                         f"<span>{_esc(ctx.goods_desc_full)}</span>{hs_rep_td}"
                     )
                 eq_sz_r = row_eq_sz_fn(c)
-                tare_td = (
-                    f"<td>{ctx.ctr_tare_by_id.get(str(c['equipmentIdentifier']), 3700)}</td>"
-                    if ctx.include_ctr_tare
-                    else ""
-                )
                 id_cell = _format_ctr_id_cell_html(eq_disp_fn(c), split_2box=ctx.split_ctr_id_2box)
                 if ctx.has_per_ctr_m:
-                    cm_r = ctx.per_ctr_measures.get(str(c["equipmentIdentifier"])) or {}
+                    # The measured table has no SERVICE / TEMP column. Keep
+                    # the setpoint in the same row as its size and equipment.
+                    size_cell = _esc(eq_sz_r)
+                    if temp_s:
+                        if size_cell:
+                            size_cell += separator
+                        size_cell += f'<span class="nw">TEMP: {temp_s}</span>'
+                    cm_r = ctx.per_ctr_measures.get(equipment_id) or {}
                     cw_r = format_measure_fn(cm_r.get("grossWeight"), rng, style="space") or "-"
                     cv_r = format_measure_fn(cm_r.get("volume"), rng, style="space") or "-"
-                    rows_html += (
-                        f"<tr>"
-                        f"<td>{id_cell}</td>"
-                        f"<td>{_esc(eq_sz_r or '-')}</td>"
-                        f"<td>{seals_s or '-'}</td>"
-                        f"<td>{row_pkg_html}</td>"
-                        f"<td>{_esc(cw_r)}</td>"
-                        f"<td>{_esc(cv_r)}</td>"
-                        f"{tare_td}"
-                        f"</tr>"
-                    )
+                    cells = [
+                        id_cell,
+                        size_cell or "-",
+                        seals_s or "-",
+                        row_pkg_html,
+                        _esc(cw_r),
+                        _esc(cv_r),
+                    ]
                 else:
-                    rows_html += (
-                        f"<tr>"
-                        f"<td>{id_cell}</td>"
-                        f"<td>{_esc(eq_sz_r or '-')}</td>"
-                        f"<td>{seals_s or '-'}</td>"
-                        f"<td>{_esc(temp_s or ctx.sm_str or 'AS PER B/L')}</td>"
-                        f"<td>{row_pkg_html}</td>"
-                        f"{tare_td}"
-                        f"</tr>"
-                    )
-            if (ctx.has_per_ctr_m or ctx.eff_per_ctr_p0_rider_total or ctx.all_ctrs_on_rider) and r_idx == last_ctr_rider_idx:
-                tot_pkg_s = " + ".join(ctx.pkg_summary_bits) or "AS DECLARED"
-                tare_tot_td = "<td>-</td>" if ctx.include_ctr_tare else ""
+                    cells = [
+                        id_cell,
+                        _esc(eq_sz_r or "-"),
+                        seals_s or "-",
+                        temp_s or _esc(ctx.sm_str or "AS PER B/L"),
+                        row_pkg_html,
+                    ]
+                if ctx.include_ctr_tare:
+                    tare = ctx.ctr_tare_by_id[equipment_id]
+                    cells.append(f"TARE: {tare} KG" if inline else str(tare))
+                records.append(_manifest_row(cells, inline=inline))
+            if show_totals and (
+                shipment_packages or (ctx.has_per_ctr_m and (ctx.gw_str_unit or ctx.vol_str_unit))
+            ):
+                total_packages = f"<b>{shipment_packages}</b>" if shipment_packages else ""
                 tot_lbl_r = rng.choice(
                     [
                         f"TOTAL ({len(ctx.all_ctrs)} CONTAINERS)",
-                        "TOTAL NO. OF PACKAGES / WEIGHT",
+                        "TOTAL NO. OF PACKAGES / WEIGHT" if shipment_packages else "TOTAL",
                         f"GRAND TOTAL ({len(ctx.all_ctrs)} CTRS)",
                     ]
                 )
+                totals = [f"<b>{_esc(tot_lbl_r)}</b>", total_packages]
                 if ctx.has_per_ctr_m:
-                    rows_html += (
-                        f"<tr>"
-                        f"<td colspan='3'><b>{_esc(tot_lbl_r)}</b></td>"
-                        f"<td><b>{_esc(tot_pkg_s)}</b></td>"
-                        f"<td><b>{_esc(ctx.gw_str_unit or '-')}</b></td>"
-                        f"<td><b>{_esc(ctx.vol_str_unit or '-')}</b></td>"
-                        f"{tare_tot_td}"
-                        f"</tr>"
+                    totals.extend(
+                        (
+                            f"<b>{_esc(ctx.gw_str_unit or '-')}</b>",
+                            f"<b>{_esc(ctx.vol_str_unit or '-')}</b>",
+                        )
                     )
-                else:
-                    rows_html += (
-                        f"<tr>"
-                        f"<td colspan='4'><b>{_esc(tot_lbl_r)}</b></td>"
-                        f"<td><b>{_esc(tot_pkg_s)}</b></td>"
-                        f"{tare_tot_td}"
-                        f"</tr>"
-                    )
-            cl_hdr = _esc(
-                rng.choice(
-                    rider_titles.get("container_list")
-                    or ["CONTAINER AND SEAL MANIFEST CONTINUATION"]
+                if ctx.include_ctr_tare:
+                    totals.append("-")
+                records.append(
+                    _manifest_row(totals, inline=inline, total_span=3 if ctx.has_per_ctr_m else 4)
                 )
+            list_title = rng.choice(
+                rider_titles.get("container_list") or ["CONTAINER AND SEAL MANIFEST CONTINUATION"]
             )
-            tare_th = "<th>TARE</th>" if ctx.include_ctr_tare else ""
+            cl_hdr = _esc(neutral_seal_text(list_title))
             # ZERO synthetic `"PACKAGE BASIS"` column header! Use authentic real-B/L `"NO. & KIND OF PACKAGES"` / `"PACKAGES"`!
             pkg_th = rng.choice(["NO. & KIND OF PACKAGES", "PACKAGES", "NO. OF PKGS"])
-            tbl_hdr_html = (
-                f"<th>CONTAINER NO.</th><th>SIZE / TYPE</th><th>SEAL NUMBER(S)</th>"
-                f"<th>{pkg_th}</th><th>GROSS WEIGHT</th><th>MEASUREMENT</th>{tare_th}"
-                if ctx.has_per_ctr_m
-                else f"<th>CONTAINER NO.</th><th>SIZE / TYPE</th><th>SEAL NUMBER(S)</th>"
-                f"<th>SERVICE / TEMP</th><th>{pkg_th}</th>{tare_th}"
-            )
+            headings = ["CONTAINER NO.", "SIZE / TYPE", "SEAL NUMBER(S)"]
+            if ctx.has_per_ctr_m:
+                headings.extend((pkg_th, "GROSS WEIGHT", "MEASUREMENT"))
+            else:
+                headings.extend(("SERVICE / TEMP", pkg_th))
+            if ctx.include_ctr_tare:
+                headings.append("TARE")
+            header = _manifest_row(headings, inline=inline, header=True)
+            rows_html = "".join(records)
             rider_notes_html = ""
             if rng.random() < 0.45 and ctx.coherent_neg_pool:
                 extra_clauses = rng.sample(list(ctx.coherent_neg_pool), k=min(4, len(ctx.coherent_neg_pool)))
@@ -908,14 +999,29 @@ def render_continuation_page_html(
                     "</div>"
                 )
             rider_tbl_pt = round(max(7.2, base_pt + (0.4 if len(ctrs_here) <= 8 else 0.0)), 2)
-            rider_cell_pad = "6px 5px" if len(ctrs_here) <= 6 else ("4px 4px" if len(ctrs_here) <= 12 else "2.5px 3px")
+            if len(ctrs_here) <= 6:
+                pad_y, pad_x = "6px", "5px"
+            elif len(ctrs_here) <= 12:
+                pad_y, pad_x = "4px", "4px"
+            else:
+                pad_y, pad_x = "2.5px", "3px"
+            if inline:
+                schedule = (
+                    f'<div class="cont-schedule" style="font-size:{rider_tbl_pt:.2f}pt;'
+                    f'display:flex;flex-direction:column;gap:{pad_y};line-height:1.34;">'
+                    f"{header}{rows_html}</div>"
+                )
+            else:
+                schedule = (
+                    f'<table class="rider-tbl" style="font-size:{rider_tbl_pt:.2f}pt;">'
+                    f"<thead>{header}</thead><tbody>{rows_html}</tbody></table>"
+                )
             c_parts.append(
-                f'<div class="cont-body" style="left:{left_pct:.2f}%;top:{body_top_pct:.2f}%;'
-                f'width:{width_pct:.2f}%;height:{body_h_pct:.2f}%;font-size:{base_pt:.2f}pt;">'
+                f'<div class="cont-body" style="{_BODY_STYLE}font-size:{base_pt:.2f}pt;">'
                 f'<div class="section-bar">{cl_hdr}</div>'
-                f'<style>.rider-tbl td, .rider-tbl th {{ padding:{rider_cell_pad}; line-height:1.34; }}</style>'
-                f'<table class="rider-tbl" style="font-size:{rider_tbl_pt:.2f}pt;">'
-                f"<thead><tr>{tbl_hdr_html}</tr></thead><tbody>{rows_html}</tbody></table>"
+                f"<style>.rider-tbl td, .rider-tbl th {{ padding:{pad_y} {pad_x}; "
+                "line-height:1.34; }</style>"
+                + schedule
                 + spill_block_html
                 + rider_notes_html
                 + "</div>"
@@ -942,6 +1048,7 @@ def render_continuation_page_html(
                 is_waybill=(ctx.doc_type == "SEA_WAYBILL"),
                 is_negotiable=(ctx.neg == "negotiable"),
                 bare_waybill=ctx.bare_waybill,
+                has_containers=bool(ctx.all_ctrs),
             )
             if (rng.random() < 0.78 or not legal_sets_pb)
             else rng.choice(legal_sets_pb)
@@ -982,8 +1089,7 @@ def render_continuation_page_html(
         if arch == "sparse_overflow" and cbp.n_regions < 55:
             notes_html = "".join(f"<p style='margin:3px 0;'>{_esc(nc)}</p>" for nc in neg_sample[:2])
             c_parts.append(
-                f'<div class="cont-body" style="left:{left_pct:.2f}%;top:{body_top_pct:.2f}%;'
-                f'width:{width_pct:.2f}%;height:{body_h_pct:.2f}%;font-size:{base_pt:.2f}pt;">'
+                f'<div class="cont-body" style="{_BODY_STYLE}font-size:{base_pt:.2f}pt;">'
                 f'<div class="section-bar">{gc_hdr}</div>'
                 f"{cargo_ref_html}{spill_block_html}"
                 f'<div style="font-size:{max(5.8, base_pt - 0.8):.2f}pt;color:#2a2a2a;margin-top:8px;max-width:74%;">'
@@ -991,53 +1097,79 @@ def render_continuation_page_html(
                 f"</div>"
             )
         else:
-            mid_e = max(1, len(chosen_set) // 2)
-            cl_left = "".join(
-                f"<p><b>{_esc(cl.get('heading') or '')}.</b> {_esc(cl.get('body') or '')}</p>"
-                for cl in chosen_set[:mid_e]
-            )
-            cl_right = "".join(
-                f"<p><b>{_esc(cl.get('heading') or '')}.</b> {_esc(cl.get('body') or '')}</p>"
-                for cl in chosen_set[mid_e:]
-            )
             cl_pt_cont = round(rng.uniform(6.4, 7.3), 2)
             cl_lh_cont = round(rng.uniform(1.30, 1.44), 2)
+            # A cargo grid can make the page multi-column without requesting
+            # parallel paragraphs. Keep a single reading run in the cargo body.
+            continuous = (
+                c_slots["cargo_goods_body"].present
+                and not c_slots["legal_clauses_col1"].present
+                and not c_slots["legal_clauses_col2"].present
+            )
+            # One track now carries both sequences of paragraph gaps. Share the
+            # two-column layout's vertical allowance without reducing type size.
+            paragraph = '<p style="margin:0.5em 0;">' if continuous else "<p>"
+            remarks = [
+                f"{paragraph}<b>{_esc(cl.get('heading') or '')}.</b> "
+                f"{_esc(cl.get('body') or '')}</p>"
+                for cl in chosen_set
+            ]
+            split = max(1, len(remarks) // 2)
+            remarks.append(f"{paragraph}<b>{end_mk}</b></p>")
+            style = (
+                f"font-size:{cl_pt_cont:.2f}pt;line-height:{cl_lh_cont:.2f};"
+                "color:#222;margin-top:8px;"
+            )
+            if continuous:
+                body = f'<div class="cont-remarks" style="{style}">{"".join(remarks)}</div>'
+            else:
+                body = (
+                    f'<div class="two-col-mid" style="display:flex;gap:2.5%;{style}">'
+                    f'<div style="flex:1;">{"".join(remarks[:split])}</div>'
+                    f'<div style="flex:1;">{"".join(remarks[split:])}</div></div>'
+                )
             c_parts.append(
-                f'<div class="cont-body" style="left:{left_pct:.2f}%;top:{body_top_pct:.2f}%;'
-                f'width:{width_pct:.2f}%;height:{body_h_pct:.2f}%;font-size:{base_pt:.2f}pt;">'
+                f'<div class="cont-body" style="{_BODY_STYLE}font-size:{base_pt:.2f}pt;">'
                 f'<div class="section-bar">{gc_hdr}</div>'
-                f"{cargo_ref_html}{spill_block_html}"
-                f'<div class="two-col-mid" style="display:flex;gap:2.5%;font-size:{cl_pt_cont:.2f}pt;line-height:{cl_lh_cont:.2f};color:#222;margin-top:8px;">'
-                f'<div style="flex:1;">{cl_left}</div>'
-                f'<div style="flex:1;">{cl_right}<p><b>{end_mk}</b></p></div>'
-                "</div></div>"
+                f"{cargo_ref_html}{spill_block_html}{body}</div>"
             )
 
-    # Honor Stage-2b `signature_endorsement` slot OR emit authentic continuation bottom footer bar
-    # so continuation sheets match REAL-749's vertical extent (`p1+_y2 ~ 0.82`, `p1+_dy ~ 0.019`)!
-    sig_slot = c_slots.get("signature_endorsement")
-    if sig_slot is not None and sig_slot.present and not is_pure_legal:
-        sig_l = max(left_pct, min(62.0, sig_slot.x1 * 100.0))
-        sig_t = max(78.0, min(91.0, sig_slot.y1 * 100.0))
-        sig_w = max(24.0, min(98.5 - sig_l, sig_slot.width * 100.0))
+    # Sample the ordinary footer independently of slot presence. Substituting
+    # a signature must not change later pages or the shared document CSS.
+    ordinary_footer = not is_pure_legal and rng.random() < 0.84
+    if ordinary_footer:
+        preferred_bottom = rng.uniform(0.86, 0.935)
+        name_footer = bool(ctx.carrier_name and rng.random() < 0.55)
+    sig_slot = c_slots["signature_stamp"]
+    if sig_slot.present and not is_pure_legal:
+        sig_l, sig_w = frame.horizontal(sig_slot.x1, sig_slot.x2)
+        top, bottom = max(frame.top, sig_slot.y1), min(frame.bottom, sig_slot.y2)
+        if bottom <= top:
+            raise ValueError("continuation signature is outside the writable frame")
+        # Reserve the proposed stamp region below the flow body. If the
+        # lettering needs more room it can grow, displacing the preferred top.
+        height = (bottom - top) * ctx.page_h_mm
+        below = (frame.bottom - bottom) * ctx.page_h_mm
         c_parts.append(
-            f'<div style="position:absolute;left:{sig_l:.2f}%;top:{sig_t:.2f}%;width:{sig_w:.2f}%;'
+            f'<div class="cont-signature" style="flex:none;margin-left:{sig_l:.4f}%;'
+            f'width:{sig_w:.4f}%;min-height:{height:.4f}mm;margin-bottom:{below:.4f}mm;'
+            f'overflow-wrap:anywhere;'
             f'border-top:0.7px solid {ctx.theme_border};padding-top:2px;font-size:6.2pt;color:#333;">'
             f"<b>{_esc(ctx.carrier_name or 'CARRIER')}</b><br/>AUTHORIZED SIGNATURE - ATTACHED SHEET"
             f"</div>"
         )
-    elif not is_pure_legal and rng.random() < 0.84:
-        ftr_t = round(rng.uniform(86.0, 93.5), 2)
+    elif ordinary_footer:
+        below = max(0.0, frame.bottom - preferred_bottom) * ctx.page_h_mm
         ftr_doc_lbl = "WAYBILL NO." if (ctx.doc_type == "SEA_WAYBILL" and ctx.bare_waybill) else ("SEA WAYBILL NO." if ctx.doc_type == "SEA_WAYBILL" else "B/L NO.")
         ftr_left = f"{ftr_doc_lbl} {_esc(ctx.bl_num)}" if ctx.bl_num else "ATTACHED CONTINUATION SHEET"
         ftr_mid = (
             f"{_esc(ctx.carrier_name)} - AS AGENT FOR THE CARRIER"
-            if (ctx.carrier_name and rng.random() < 0.55)
+            if name_footer
             else "ALL TERMS AND CONDITIONS OF PAGE 1 APPLY"
         )
         ftr_right = f"PAGE {pg_num} OF {ctx.total_pages}"
         c_parts.append(
-            f'<div style="position:absolute;left:{left_pct:.2f}%;top:{ftr_t:.2f}%;width:{width_pct:.2f}%;'
+            f'<div class="cont-footer" style="flex:none;margin-bottom:{below:.4f}mm;'
             f'border-top:0.7px solid {ctx.theme_border};padding-top:3px;font-size:6.4pt;color:#222;'
             f'display:flex;justify-content:space-between;align-items:baseline;">'
             f"<span><b>{ftr_left}</b></span>"
@@ -1046,4 +1178,4 @@ def render_continuation_page_html(
             f"</div>"
         )
 
-    return f'<div class="page">{"".join(c_parts)}</div>'
+    return "".join(c_parts) + "</div></div></div>"

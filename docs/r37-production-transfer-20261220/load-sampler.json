@@ -1,0 +1,657 @@
+{
+  "capacity_definitions": {
+    "after": "Candidate sampler, loads helper and open-vocabulary module from the after directory.",
+    "all": "Counts are by document. Guard findings can overlap. The independent current guard was applied to both synthetic cohorts after schema validation. No such judgment was applied to historical labels.",
+    "before": "Archived sampler and open-vocabulary module from the before directory.",
+    "gp": "General purpose only. Group by R35 volume limit in cubic metres. 33.2 covers both 20 ft height codes. 67.7 covers 40 ft standard. 68.0 covers 40 ft and 45 ft high cube.",
+    "multi": "Shipment field for more than one listed container. at_28000_per_count tests the shipment mass against 28000 times the listed container count. at_sum_*_limits uses the sum of corresponding nominal limits. with_rows and with_row_volumes require explicit per-ID amounts.",
+    "nominal_limits": "Per-ID equipment_capacity with production dry-equipment policy numbers and zero margin, plus R35 sample ceilings of 28000 kg and 68 cubic metres. Actual tare-specific headroom may be smaller. No claim these are universal engineering or carrier limits.",
+    "numeric_equality": "Decimal value from the wire representation. A metric tonne is 1000 kg and a pound is 0.45359237 kg. No tolerance for endpoint comparisons. Authored violation codes use the independent guard and its own tolerances.",
+    "real": "All 600 historical R34 real training targets. Each has one goods item. Placements carry equipment IDs and sometimes quantities. They contain no individual masses or volumes. No row amounts were inferred.",
+    "row": "Authored amounts among multi-container proposals that disclose them. Repetition during rendering is outside this audit.",
+    "singleton": "Shipment field for exactly one listed container. Only disclosed measures enter the relevant denominator."
+  },
+  "capacity_findings": [
+    "Concentrations at 28000 kg were already high for synthetic singleton and aggregate masses. Preserving the underlying per-ID loads makes this concentration explicit on multi-container rows.",
+    "Applying nominal limits by clipping produces a new strong concentration at 33.2 cubic metres on twenty-foot general-purpose units and a smaller concentration at 67.7 on forty-foot standard units.",
+    "Raw frequency comparisons are descriptive. The historical typed singleton populations are small and differ from synthetic corridors and equipment mix. The real training set does include masses above 28000 kg.",
+    "This is evidence of a possible training shortcut, not an estimate of extraction error. The source does not establish a fitted joint distribution of quantities, packing, mass and volume."
+  ],
+  "capacity_rates": {
+    "multi": {
+      "all_28000": {
+        "after": {
+          "hits": 440,
+          "n": 3144,
+          "pct": 13.995
+        },
+        "before": {
+          "hits": 0,
+          "n": 3144,
+          "pct": 0.0
+        }
+      },
+      "all_equal_mass": {
+        "after": {
+          "hits": 641,
+          "n": 3144,
+          "pct": 20.388
+        },
+        "before": {
+          "hits": 0,
+          "n": 3144,
+          "pct": 0.0
+        }
+      },
+      "all_equal_volume": {
+        "after": {
+          "hits": 484,
+          "n": 1939,
+          "pct": 24.961
+        },
+        "before": {
+          "hits": 0,
+          "n": 1939,
+          "pct": 0.0
+        }
+      },
+      "any_28000": {
+        "after": {
+          "hits": 829,
+          "n": 3144,
+          "pct": 26.368
+        },
+        "before": {
+          "hits": 0,
+          "n": 3144,
+          "pct": 0.0
+        }
+      },
+      "at_28000_per_count": {
+        "after": {
+          "hits": 571,
+          "n": 4128,
+          "pct": 13.832
+        },
+        "before": {
+          "hits": 615,
+          "n": 4128,
+          "pct": 14.898
+        },
+        "real": {
+          "hits": 0,
+          "n": 185,
+          "pct": 0.0
+        }
+      },
+      "at_68_per_count": {
+        "after": {
+          "hits": 212,
+          "n": 2631,
+          "pct": 8.058
+        },
+        "before": {
+          "hits": 503,
+          "n": 2631,
+          "pct": 19.118
+        },
+        "real": {
+          "hits": 2,
+          "n": 102,
+          "pct": 1.961
+        }
+      },
+      "at_sum_mass_limits": {
+        "after": {
+          "hits": 606,
+          "n": 4128,
+          "pct": 14.68
+        },
+        "before": {
+          "hits": 581,
+          "n": 4128,
+          "pct": 14.075
+        },
+        "real": {
+          "hits": 0,
+          "n": 185,
+          "pct": 0.0
+        }
+      },
+      "at_sum_volume_limits": {
+        "after": {
+          "hits": 533,
+          "n": 2631,
+          "pct": 20.258
+        },
+        "before": {
+          "hits": 282,
+          "n": 2631,
+          "pct": 10.718
+        },
+        "real": {
+          "hits": 2,
+          "n": 102,
+          "pct": 1.961
+        }
+      }
+    },
+    "row": {
+      "at_mass_limit": {
+        "after": {
+          "hits": 4345,
+          "n": 19509,
+          "pct": 22.272
+        },
+        "before": {
+          "hits": 0,
+          "n": 19509,
+          "pct": 0.0
+        }
+      },
+      "at_volume_limit": {
+        "after": {
+          "hits": 3255,
+          "n": 12029,
+          "pct": 27.06
+        },
+        "before": {
+          "hits": 6,
+          "n": 12029,
+          "pct": 0.05
+        }
+      },
+      "equal_28000": {
+        "after": {
+          "hits": 4058,
+          "n": 19509,
+          "pct": 20.801
+        },
+        "before": {
+          "hits": 0,
+          "n": 19509,
+          "pct": 0.0
+        }
+      },
+      "gp_at_33.2": {
+        "after": {
+          "hits": 1382,
+          "n": 2920,
+          "pct": 47.329
+        },
+        "before": {
+          "hits": 2,
+          "n": 2920,
+          "pct": 0.068
+        }
+      },
+      "gp_at_67.7": {
+        "after": {
+          "hits": 103,
+          "n": 661,
+          "pct": 15.582
+        },
+        "before": {
+          "hits": 0,
+          "n": 661,
+          "pct": 0.0
+        }
+      },
+      "gp_at_68.0": {
+        "after": {
+          "hits": 1258,
+          "n": 6620,
+          "pct": 19.003
+        },
+        "before": {
+          "hits": 2,
+          "n": 6620,
+          "pct": 0.03
+        }
+      },
+      "over_28000": {
+        "after": {
+          "hits": 0,
+          "n": 19509,
+          "pct": 0.0
+        },
+        "before": {
+          "hits": 2722,
+          "n": 19509,
+          "pct": 13.953
+        }
+      }
+    },
+    "singleton": {
+      "at_mass_limit": {
+        "after": {
+          "hits": 950,
+          "n": 4315,
+          "pct": 22.016
+        },
+        "before": {
+          "hits": 900,
+          "n": 4315,
+          "pct": 20.857
+        },
+        "real": {
+          "hits": 1,
+          "n": 367,
+          "pct": 0.272
+        }
+      },
+      "at_volume_limit": {
+        "after": {
+          "hits": 736,
+          "n": 2725,
+          "pct": 27.009
+        },
+        "before": {
+          "hits": 296,
+          "n": 2725,
+          "pct": 10.862
+        },
+        "real": {
+          "hits": 21,
+          "n": 241,
+          "pct": 8.714
+        }
+      },
+      "equal_28000": {
+        "after": {
+          "hits": 890,
+          "n": 4315,
+          "pct": 20.626
+        },
+        "before": {
+          "hits": 960,
+          "n": 4315,
+          "pct": 22.248
+        },
+        "real": {
+          "hits": 1,
+          "n": 367,
+          "pct": 0.272
+        }
+      },
+      "gp_at_33.2": {
+        "after": {
+          "hits": 351,
+          "n": 697,
+          "pct": 50.359
+        },
+        "before": {
+          "hits": 2,
+          "n": 696,
+          "pct": 0.287
+        },
+        "real": {
+          "hits": 0,
+          "n": 60,
+          "pct": 0.0
+        }
+      },
+      "gp_at_67.7": {
+        "after": {
+          "hits": 20,
+          "n": 118,
+          "pct": 16.949
+        },
+        "before": {
+          "hits": 0,
+          "n": 118,
+          "pct": 0.0
+        },
+        "real": {
+          "hits": 0,
+          "n": 15,
+          "pct": 0.0
+        }
+      },
+      "gp_at_68.0": {
+        "after": {
+          "hits": 264,
+          "n": 1536,
+          "pct": 17.188
+        },
+        "before": {
+          "hits": 264,
+          "n": 1537,
+          "pct": 17.176
+        },
+        "real": {
+          "hits": 21,
+          "n": 134,
+          "pct": 15.672
+        }
+      },
+      "over_28000": {
+        "after": {
+          "hits": 0,
+          "n": 4315,
+          "pct": 0.0
+        },
+        "before": {
+          "hits": 0,
+          "n": 4315,
+          "pct": 0.0
+        },
+        "real": {
+          "hits": 21,
+          "n": 367,
+          "pct": 5.722
+        }
+      }
+    }
+  },
+  "environment": {
+    "device": "CPU",
+    "python": "3.12.13",
+    "sample_call": "sample_r35_document_spec(seed=seed)"
+  },
+  "isolated_sampler_comparison": {
+    "after": {
+      "containers": 31121,
+      "equal": 7737,
+      "equal_unquantified_secondary": 234,
+      "kilogram": 18176,
+      "large": 642,
+      "level_0": 554,
+      "level_1": 474,
+      "metric_tonne": 1003,
+      "mixed": 558,
+      "neither": 444,
+      "nested_different": 1028,
+      "non_gp": 4107,
+      "pound": 330,
+      "rows": 19509,
+      "rows_only": 397,
+      "total_only": 160,
+      "vgmRows": 409,
+      "vgms": 610,
+      "vol_rows": 12029
+    },
+    "baseline": "Before sampler with only the logistics role keyword forwarded. Both arms share the same current open-vocabulary module to isolate load and date changes. Baseline snapshot load-reference-sampler.py.",
+    "before": {
+      "cargo_gross_exceeds_total_vgm": 67,
+      "cargo_volume_exceeds_iso_exterior": 557,
+      "containers": 31121,
+      "ctx_fam": 571,
+      "equal": 7659,
+      "equal_unquantified_secondary": 247,
+      "kilogram": 18176,
+      "large": 642,
+      "level_0": 604,
+      "level_1": 489,
+      "metric_tonne": 1003,
+      "mixed": 558,
+      "neither": 444,
+      "nested_different": 1093,
+      "non_gp": 4107,
+      "over_28": 2722,
+      "over_ext": 1262,
+      "over_vgm": 184,
+      "post": 550,
+      "pound": 330,
+      "production_after_shipment": 69,
+      "row_gross_exceeds_sampler_cap": 1080,
+      "row_gross_exceeds_vgm": 53,
+      "row_volume_exceeds_iso_exterior": 301,
+      "rows": 19509,
+      "rows_only": 397,
+      "total_only": 160,
+      "vgmRows": 409,
+      "vgms": 610,
+      "vol_rows": 12029,
+      "wrong_vgm": 409
+    },
+    "benchmark": {
+      "after_mean_us": 1580.1334039,
+      "after_peak_traced_bytes": 135534,
+      "after_per_second": 632.86,
+      "before_mean_us": 1585.7137379,
+      "before_peak_traced_bytes": 135562,
+      "before_per_second": 630.63,
+      "combined_process_peak_rss_kib": 77560,
+      "interpretation": "Mean and paired median move in opposite directions below one percent. No material sampler timing change was resolved amid concurrent CPU work.",
+      "median_paired_latency_ratio": 1.00480276420094,
+      "workload": "CPU sampling only. Both functions loaded in the same process, warmed for 500 seeds each, then alternating order for 100 paired batches of 100 seeds. No validation, rendering or serialization inside timing. Peak traced bytes measured separately over 1000 warmed seeds per arm after garbage collection."
+    },
+    "changed_spec_counts": {
+      "bl_number_and_issue_date": 25,
+      "equipment_count": 0,
+      "full_spec": 5433,
+      "layout_condition_and_scan_profile_and_dpi": 48,
+      "ordered_equipment_ids_sizes_types_seals": 0,
+      "per_ctr_measures_and_tares": 3258,
+      "placement_rows_and_ordered_ids": 815,
+      "quantity_mode": 78,
+      "seed": 0,
+      "shipment_gross_and_volume": 1394,
+      "target": 3401
+    },
+    "notes": [
+      "Keeping the originally sampled package level changes nested counts and can alter later optional fields through branch-dependent random draws.",
+      "Sorted ID tie priorities replace random redistribution. Only final steps of declared precision move between eligible loads.",
+      "post counts disclosed on-board dates later than disclosed issue dates. ctx_fam counts package families inconsistent with the allocated level in linguistic context. over_28, over_ext and over_vgm count raw decimal row comparisons.",
+      "large counts documents with at least twelve containers. non_gp counts equipment with an explicit type other than general purpose. mixed counts documents with multiple size or type combinations. Missing event counts are zero."
+    ],
+    "quantity_mode_changes": {
+      "equal_unquantified_secondary->equal": 13,
+      "nested_different->equal": 65
+    },
+    "replay": {
+      "full_spec_digest_sequence_sha256": "629eb091c6e2fbad7608797e0265fef005acd22c89eba2604d70d7e53c6f03c9",
+      "hash_seeds": [
+        123,
+        456
+      ],
+      "serialization": "sha256(json.dumps([condition.model_dump(mode=\"json\"), scenario, render_meta], sort_keys=True, ensure_ascii=False).encode()) comparison per seed",
+      "spec_mismatches": 0,
+      "specs_checked": 10000
+    }
+  },
+  "observed_capacity_counts": {
+    "after": {
+      "all": {
+        "containerized": 8791,
+        "documents": 10000,
+        "flagged_documents": 0
+      },
+      "multi": {
+        "all_28000": 440,
+        "all_equal_mass": 641,
+        "all_equal_volume": 484,
+        "any_28000": 829,
+        "at_28000_per_count": 571,
+        "at_68_per_count": 212,
+        "at_sum_mass_limits": 606,
+        "at_sum_volume_limits": 533,
+        "items": 4314,
+        "masses": 4128,
+        "over_sum_volume_limits": 0,
+        "volumes": 2631,
+        "with_row_volumes": 1939,
+        "with_rows": 3144
+      },
+      "row": {
+        "above_mass_limit": 0,
+        "above_volume_limit": 0,
+        "at_mass_limit": 4345,
+        "at_volume_limit": 3255,
+        "equal_28000": 4058,
+        "equal_33.2": 1462,
+        "equal_67.7": 103,
+        "equal_68": 1460,
+        "gp_at_33.2": 1382,
+        "gp_at_67.7": 103,
+        "gp_at_68.0": 1258,
+        "gp_n_33.2": 2920,
+        "gp_n_67.7": 661,
+        "gp_n_68.0": 6620,
+        "gp_over_33.2": 0,
+        "gp_over_67.7": 0,
+        "gp_over_68.0": 0,
+        "items": 19509,
+        "masses": 19509,
+        "over_28000": 0,
+        "volumes": 12029
+      },
+      "singleton": {
+        "above_mass_limit": 0,
+        "above_volume_limit": 0,
+        "at_mass_limit": 950,
+        "at_volume_limit": 736,
+        "equal_28000": 890,
+        "equal_33.2": 364,
+        "equal_67.7": 21,
+        "equal_68": 294,
+        "gp_at_33.2": 351,
+        "gp_at_67.7": 20,
+        "gp_at_68.0": 264,
+        "gp_n_33.2": 697,
+        "gp_n_67.7": 118,
+        "gp_n_68.0": 1536,
+        "gp_over_33.2": 0,
+        "gp_over_67.7": 0,
+        "gp_over_68.0": 0,
+        "items": 4477,
+        "masses": 4315,
+        "over_28000": 0,
+        "volumes": 2725
+      }
+    },
+    "before": {
+      "all": {
+        "cargo_gross_exceeds_total_vgm": 67,
+        "cargo_volume_exceeds_iso_exterior": 556,
+        "containerized": 8791,
+        "documents": 10000,
+        "flagged_documents": 1702,
+        "production_after_shipment": 69,
+        "row_gross_exceeds_sampler_cap": 1080,
+        "row_gross_exceeds_vgm": 53,
+        "row_volume_exceeds_iso_exterior": 301
+      },
+      "multi": {
+        "all_28000": 0,
+        "all_equal_mass": 0,
+        "all_equal_volume": 0,
+        "any_28000": 0,
+        "at_28000_per_count": 615,
+        "at_68_per_count": 503,
+        "at_sum_mass_limits": 581,
+        "at_sum_volume_limits": 282,
+        "items": 4314,
+        "masses": 4128,
+        "over_sum_volume_limits": 431,
+        "volumes": 2631,
+        "with_row_volumes": 1939,
+        "with_rows": 3144
+      },
+      "row": {
+        "above_mass_limit": 2757,
+        "above_volume_limit": 2612,
+        "at_mass_limit": 0,
+        "at_volume_limit": 6,
+        "equal_28000": 0,
+        "equal_33.2": 12,
+        "equal_67.7": 9,
+        "equal_68": 4,
+        "gp_at_33.2": 2,
+        "gp_at_67.7": 0,
+        "gp_at_68.0": 2,
+        "gp_n_33.2": 2920,
+        "gp_n_67.7": 661,
+        "gp_n_68.0": 6620,
+        "gp_over_33.2": 1403,
+        "gp_over_67.7": 77,
+        "gp_over_68.0": 777,
+        "items": 19509,
+        "masses": 19509,
+        "over_28000": 2722,
+        "volumes": 12029
+      },
+      "singleton": {
+        "above_mass_limit": 63,
+        "above_volume_limit": 439,
+        "at_mass_limit": 900,
+        "at_volume_limit": 296,
+        "equal_28000": 960,
+        "equal_33.2": 4,
+        "equal_67.7": 1,
+        "equal_68": 487,
+        "gp_at_33.2": 2,
+        "gp_at_67.7": 0,
+        "gp_at_68.0": 264,
+        "gp_n_33.2": 696,
+        "gp_n_67.7": 118,
+        "gp_n_68.0": 1537,
+        "gp_over_33.2": 348,
+        "gp_over_67.7": 20,
+        "gp_over_68.0": 0,
+        "items": 4477,
+        "masses": 4315,
+        "over_28000": 0,
+        "volumes": 2725
+      }
+    },
+    "real": {
+      "all": {
+        "containerized": 564,
+        "documents": 600
+      },
+      "multi": {
+        "at_28000_per_count": 0,
+        "at_68_per_count": 2,
+        "at_sum_mass_limits": 0,
+        "at_sum_volume_limits": 2,
+        "items": 194,
+        "masses": 185,
+        "over_sum_volume_limits": 7,
+        "volumes": 102
+      },
+      "singleton": {
+        "above_mass_limit": 21,
+        "above_volume_limit": 6,
+        "at_mass_limit": 1,
+        "at_volume_limit": 21,
+        "equal_28000": 1,
+        "equal_33.2": 0,
+        "equal_67.7": 0,
+        "equal_68": 21,
+        "gp_at_33.2": 0,
+        "gp_at_67.7": 0,
+        "gp_at_68.0": 21,
+        "gp_n_33.2": 60,
+        "gp_n_67.7": 15,
+        "gp_n_68.0": 134,
+        "gp_over_33.2": 0,
+        "gp_over_67.7": 0,
+        "gp_over_68.0": 6,
+        "items": 370,
+        "masses": 367,
+        "over_28000": 21,
+        "volumes": 241
+      }
+    }
+  },
+  "scope": "R35 proposal sampler before rendering, acceptance or OCR. No rejection or repair of generated records.",
+  "seed_end_exclusive": 49380000,
+  "seed_start_inclusive": 49370000,
+  "source_sha256": {
+    "artifacts/r37-production-20261220/after/html_realizer.py": "621de078b73524a4a94a175c46da769e0dc282c1d16b750593d6fb8b82d06952",
+    "artifacts/r37-production-20261220/after/large_carrier_profiles.py": "f41deb0ff87ac21be4fabe2c03d7b593f49569200a5d5888e9470a19423338b0",
+    "artifacts/r37-production-20261220/after/open_vocab_entities.py": "bf52f3fe274352d017123b050e741f67d80babc276aa2cba9c49f7ba54509e23",
+    "artifacts/r37-production-20261220/after/party_language.py": "21db0aac55bf814337530de87401c6e60a46bc6c756b7ec2e171716b23107f30",
+    "artifacts/r37-production-20261220/after/plausibility.py": "e318edd3319f296568425eb89bd7b6e127cb790cc30f318527d8987be1efe4ac",
+    "artifacts/r37-production-20261220/after/r35_loads.py": "d39f5ca4ff37e513e39538dc271f3a1ad67e5eebfd799a154d3415862c0c6abd",
+    "artifacts/r37-production-20261220/after/r35_scenario_sampler.py": "8c7c1f7bfc9fd9e49f6d9766b4be1a002f1f69e781abae6ec4a55e4c9049e8ff",
+    "artifacts/r37-production-20261220/before/open_vocab_entities.py": "e8b2672c4e5ffbd17787836bc1a126b5a37f967da164e5a9e57e8aac4d50f0fc",
+    "artifacts/r37-production-20261220/before/r35_scenario_sampler.py": "adf60881e5bb108c6a74abc29a7369f1084154c03deca77c8f39bdf4fa0917f6",
+    "artifacts/r37-production-20261220/load-reference-sampler.py": "7d2ac94ab7c26d173e29c6a4280f9825e4630c7fde25013ed64cc3577dcdaa2e",
+    "configs/synthesis/production/mpci_bl_diversified_cargo_sampling_v1.json": "2761c1cbe590de6cc69914087417a2a126929c29c811c72f67fe8ff36e91d9d6",
+    "data/curated/mpci-bl-r34-paddle-spatial-v1/real-train.jsonl": "ad917e7b5fbbe3e30be5dd7eae580a187d57d3df26620c2be115bc43cf23f07e",
+    "src/document_ocr/synthesis/transport_capacity.py": "a548eb13a32c5574946fccdf4d1f08b851d40b4486aad9cc90a588004a01ed24"
+  }
+}

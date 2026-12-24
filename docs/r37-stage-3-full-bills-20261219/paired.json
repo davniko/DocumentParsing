@@ -1,0 +1,2110 @@
+{
+  "baseline": {
+    "cases_sha256": "fd7647318f84bba04438fec4aeda2d7ccda58573800049d4b018f49a2fef699c",
+    "changes": {},
+    "counts": {
+      "contradicted": 6,
+      "supported": 2636,
+      "unresolved": 3504
+    },
+    "decisions_sha256": "7ab92374eccc2b4a18ed5865f65dbe5974c75b90ca47e4ef00e914d0e84ec8b4",
+    "dispositions": {
+      "conflict": 4,
+      "review": 92
+    },
+    "fields": {
+      "billOfLadingNumber": {
+        "supported": 51,
+        "unresolved": 44
+      },
+      "bookingNumber": {
+        "supported": 5,
+        "unresolved": 41
+      },
+      "containerInformation[].equipmentIdentifier": {
+        "contradicted": 2,
+        "supported": 186,
+        "unresolved": 118
+      },
+      "containerInformation[].seals[].sealNumber": {
+        "supported": 106,
+        "unresolved": 251
+      },
+      "containerInformation[].seals[].sealingParty": {
+        "supported": 33,
+        "unresolved": 35
+      },
+      "containerInformation[].sizeCategory": {
+        "supported": 80,
+        "unresolved": 190
+      },
+      "containerInformation[].temperatureSetpoint.unit": {
+        "supported": 4,
+        "unresolved": 20
+      },
+      "containerInformation[].temperatureSetpoint.value": {
+        "supported": 4,
+        "unresolved": 20
+      },
+      "containerInformation[].typeCategory": {
+        "supported": 80,
+        "unresolved": 190
+      },
+      "containerInformation[].verifiedGrossMass.unit": {
+        "supported": 1
+      },
+      "containerInformation[].verifiedGrossMass.value": {
+        "supported": 1
+      },
+      "documentType": {
+        "supported": 55,
+        "unresolved": 41
+      },
+      "freight.paymentArrangement": {
+        "supported": 74,
+        "unresolved": 8
+      },
+      "freight.paymentPlace.country": {
+        "supported": 2,
+        "unresolved": 7
+      },
+      "freight.paymentPlace.name": {
+        "supported": 25,
+        "unresolved": 15
+      },
+      "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.unit": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.value": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].hazardCategory": {
+        "supported": 4,
+        "unresolved": 4
+      },
+      "goodsItemDetails[].dangerousGoods[].packingGroupCategory": {
+        "supported": 1,
+        "unresolved": 3
+      },
+      "goodsItemDetails[].dangerousGoods[].subsidiaryHazardCategories[]": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].unNumber": {
+        "supported": 4,
+        "unresolved": 4
+      },
+      "goodsItemDetails[].description": {
+        "supported": 9,
+        "unresolved": 86
+      },
+      "goodsItemDetails[].grossWeight.unit": {
+        "supported": 7,
+        "unresolved": 87
+      },
+      "goodsItemDetails[].grossWeight.value": {
+        "supported": 7,
+        "unresolved": 87
+      },
+      "goodsItemDetails[].handlingInstructions[]": {
+        "supported": 9,
+        "unresolved": 24
+      },
+      "goodsItemDetails[].hsCodes[]": {
+        "supported": 27,
+        "unresolved": 66
+      },
+      "goodsItemDetails[].marksAndNumbers[]": {
+        "supported": 3,
+        "unresolved": 119
+      },
+      "goodsItemDetails[].netWeight.unit": {
+        "supported": 5,
+        "unresolved": 22
+      },
+      "goodsItemDetails[].netWeight.value": {
+        "supported": 5,
+        "unresolved": 22
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageFamily": {
+        "supported": 52,
+        "unresolved": 51
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageMaterial": {
+        "supported": 3,
+        "unresolved": 5
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageQualifiers[]": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageQuantity": {
+        "supported": 34,
+        "unresolved": 65
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].typeOfPackages": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].origin.identifier": {
+        "unresolved": 3
+      },
+      "goodsItemDetails[].origin.name": {
+        "unresolved": 20
+      },
+      "goodsItemDetails[].splitGoodsPlacement[].equipmentIdentifier": {
+        "contradicted": 2,
+        "supported": 276,
+        "unresolved": 28
+      },
+      "goodsItemDetails[].splitGoodsPlacement[].packageQuantity": {
+        "supported": 217,
+        "unresolved": 74
+      },
+      "goodsItemDetails[].volume.unit": {
+        "unresolved": 60
+      },
+      "goodsItemDetails[].volume.value": {
+        "unresolved": 60
+      },
+      "issueDate": {
+        "unresolved": 90
+      },
+      "masterBillOfLadingNumber": {
+        "supported": 1
+      },
+      "negotiability": {
+        "supported": 22,
+        "unresolved": 74
+      },
+      "numberOfOriginals": {
+        "supported": 2,
+        "unresolved": 71
+      },
+      "originalBillOfLadingNumber": {
+        "unresolved": 2
+      },
+      "parties.consignee.addressLine": {
+        "supported": 62,
+        "unresolved": 24
+      },
+      "parties.consignee.contactDetails.contactName": {
+        "supported": 3,
+        "unresolved": 3
+      },
+      "parties.consignee.contactDetails.emailAddresses[]": {
+        "supported": 11,
+        "unresolved": 5
+      },
+      "parties.consignee.contactDetails.phoneNumbers[]": {
+        "supported": 15,
+        "unresolved": 23
+      },
+      "parties.consignee.contactDetails.websiteUrls[]": {
+        "supported": 1
+      },
+      "parties.consignee.country": {
+        "supported": 58,
+        "unresolved": 16
+      },
+      "parties.consignee.name": {
+        "supported": 75,
+        "unresolved": 17
+      },
+      "parties.consignee.partyIdentifiers[].identifierType": {
+        "supported": 64,
+        "unresolved": 33
+      },
+      "parties.consignee.partyIdentifiers[].value": {
+        "supported": 64,
+        "unresolved": 33
+      },
+      "parties.deliveryAgent.addressLine": {
+        "supported": 25,
+        "unresolved": 19
+      },
+      "parties.deliveryAgent.contactDetails.contactName": {
+        "supported": 6,
+        "unresolved": 12
+      },
+      "parties.deliveryAgent.contactDetails.emailAddresses[]": {
+        "supported": 12,
+        "unresolved": 6
+      },
+      "parties.deliveryAgent.contactDetails.phoneNumbers[]": {
+        "supported": 13,
+        "unresolved": 32
+      },
+      "parties.deliveryAgent.contactDetails.websiteUrls[]": {
+        "supported": 3,
+        "unresolved": 1
+      },
+      "parties.deliveryAgent.country": {
+        "supported": 22,
+        "unresolved": 16
+      },
+      "parties.deliveryAgent.name": {
+        "supported": 36,
+        "unresolved": 8
+      },
+      "parties.deliveryAgent.partyIdentifiers[].identifierType": {
+        "supported": 7,
+        "unresolved": 2
+      },
+      "parties.deliveryAgent.partyIdentifiers[].value": {
+        "supported": 7,
+        "unresolved": 2
+      },
+      "parties.forwardingAgent.addressLine": {
+        "supported": 5,
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.contactDetails.emailAddresses[]": {
+        "supported": 2
+      },
+      "parties.forwardingAgent.contactDetails.phoneNumbers[]": {
+        "supported": 1,
+        "unresolved": 2
+      },
+      "parties.forwardingAgent.contactDetails.websiteUrls[]": {
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.country": {
+        "supported": 2,
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.name": {
+        "supported": 5,
+        "unresolved": 3
+      },
+      "parties.notifyParties[].addressLine": {
+        "supported": 46,
+        "unresolved": 20
+      },
+      "parties.notifyParties[].contactDetails.contactName": {
+        "supported": 1,
+        "unresolved": 2
+      },
+      "parties.notifyParties[].contactDetails.emailAddresses[]": {
+        "supported": 13,
+        "unresolved": 3
+      },
+      "parties.notifyParties[].contactDetails.phoneNumbers[]": {
+        "supported": 10,
+        "unresolved": 23
+      },
+      "parties.notifyParties[].contactDetails.websiteUrls[]": {
+        "supported": 2
+      },
+      "parties.notifyParties[].country": {
+        "supported": 40,
+        "unresolved": 15
+      },
+      "parties.notifyParties[].name": {
+        "supported": 51,
+        "unresolved": 16
+      },
+      "parties.notifyParties[].partyIdentifiers[].identifierType": {
+        "contradicted": 1,
+        "supported": 20,
+        "unresolved": 13
+      },
+      "parties.notifyParties[].partyIdentifiers[].value": {
+        "contradicted": 1,
+        "supported": 20,
+        "unresolved": 13
+      },
+      "parties.notifyParties[].sameAs": {
+        "supported": 26,
+        "unresolved": 1
+      },
+      "parties.shipper.addressLine": {
+        "supported": 43,
+        "unresolved": 49
+      },
+      "parties.shipper.contactDetails.contactName": {
+        "supported": 5,
+        "unresolved": 3
+      },
+      "parties.shipper.contactDetails.emailAddresses[]": {
+        "supported": 6,
+        "unresolved": 3
+      },
+      "parties.shipper.contactDetails.phoneNumbers[]": {
+        "supported": 11,
+        "unresolved": 26
+      },
+      "parties.shipper.contactDetails.websiteUrls[]": {
+        "unresolved": 1
+      },
+      "parties.shipper.country": {
+        "supported": 28,
+        "unresolved": 40
+      },
+      "parties.shipper.name": {
+        "supported": 59,
+        "unresolved": 37
+      },
+      "parties.shipper.partyIdentifiers[].identifierType": {
+        "supported": 45,
+        "unresolved": 58
+      },
+      "parties.shipper.partyIdentifiers[].value": {
+        "supported": 45,
+        "unresolved": 58
+      },
+      "placeOfIssue.country": {
+        "unresolved": 16
+      },
+      "placeOfIssue.name": {
+        "unresolved": 86
+      },
+      "route.finalDestination.country": {
+        "unresolved": 4
+      },
+      "route.finalDestination.name": {
+        "supported": 2,
+        "unresolved": 8
+      },
+      "route.placeOfDelivery.country": {
+        "supported": 1,
+        "unresolved": 17
+      },
+      "route.placeOfDelivery.name": {
+        "supported": 2,
+        "unresolved": 29
+      },
+      "route.placeOfReceipt.country": {
+        "supported": 2,
+        "unresolved": 19
+      },
+      "route.placeOfReceipt.name": {
+        "supported": 3,
+        "unresolved": 36
+      },
+      "route.portOfDischarge.country": {
+        "supported": 6,
+        "unresolved": 32
+      },
+      "route.portOfDischarge.name": {
+        "supported": 17,
+        "unresolved": 75
+      },
+      "route.portOfLoading.country": {
+        "supported": 6,
+        "unresolved": 33
+      },
+      "route.portOfLoading.name": {
+        "supported": 14,
+        "unresolved": 82
+      },
+      "route.transshipmentPort.country": {
+        "unresolved": 2
+      },
+      "route.transshipmentPort.name": {
+        "unresolved": 7
+      },
+      "serviceMode.destinationHandover": {
+        "supported": 41,
+        "unresolved": 6
+      },
+      "serviceMode.loadMode": {
+        "supported": 43,
+        "unresolved": 1
+      },
+      "serviceMode.originHandover": {
+        "supported": 41,
+        "unresolved": 6
+      },
+      "shippedOnBoardDate": {
+        "supported": 25,
+        "unresolved": 45
+      },
+      "transport.carrierCode": {
+        "supported": 13,
+        "unresolved": 19
+      },
+      "transport.carrierName": {
+        "supported": 20,
+        "unresolved": 75
+      },
+      "transport.vesselImoNumber": {
+        "unresolved": 9
+      },
+      "transport.vesselName": {
+        "unresolved": 94
+      },
+      "transport.voyageNumber": {
+        "supported": 35,
+        "unresolved": 50
+      }
+    },
+    "paired_vs_baseline": {
+      "contradicted->contradicted": 6,
+      "supported->supported": 2636,
+      "unresolved->unresolved": 3504
+    }
+  },
+  "conditioned": {
+    "cases_sha256": "1e52895e81f07a4f4a9bc5dd78bc2577598240ea68cea4629553b64c9c9d5218",
+    "changes": {
+      "contradicted->supported": 6,
+      "supported->contradicted": 1,
+      "supported->unresolved": 215,
+      "unresolved->contradicted": 2,
+      "unresolved->supported": 2805
+    },
+    "counts": {
+      "contradicted": 3,
+      "supported": 5231,
+      "unresolved": 912
+    },
+    "decisions_sha256": "7e62e0d44b9c6d48985db325d078ee24d9bd78135290087940b45d357ce5b152",
+    "dispositions": {
+      "conflict": 3,
+      "review": 93
+    },
+    "fields": {
+      "billOfLadingNumber": {
+        "supported": 95
+      },
+      "bookingNumber": {
+        "supported": 46
+      },
+      "containerInformation[].equipmentIdentifier": {
+        "supported": 290,
+        "unresolved": 16
+      },
+      "containerInformation[].seals[].sealNumber": {
+        "supported": 337,
+        "unresolved": 20
+      },
+      "containerInformation[].seals[].sealingParty": {
+        "supported": 68
+      },
+      "containerInformation[].sizeCategory": {
+        "supported": 116,
+        "unresolved": 154
+      },
+      "containerInformation[].temperatureSetpoint.unit": {
+        "supported": 24
+      },
+      "containerInformation[].temperatureSetpoint.value": {
+        "supported": 24
+      },
+      "containerInformation[].typeCategory": {
+        "supported": 116,
+        "unresolved": 154
+      },
+      "containerInformation[].verifiedGrossMass.unit": {
+        "supported": 1
+      },
+      "containerInformation[].verifiedGrossMass.value": {
+        "supported": 1
+      },
+      "documentType": {
+        "supported": 92,
+        "unresolved": 4
+      },
+      "freight.paymentArrangement": {
+        "supported": 76,
+        "unresolved": 6
+      },
+      "freight.paymentPlace.country": {
+        "supported": 8,
+        "unresolved": 1
+      },
+      "freight.paymentPlace.name": {
+        "supported": 37,
+        "unresolved": 3
+      },
+      "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.unit": {
+        "supported": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.value": {
+        "supported": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].hazardCategory": {
+        "supported": 8
+      },
+      "goodsItemDetails[].dangerousGoods[].packingGroupCategory": {
+        "supported": 4
+      },
+      "goodsItemDetails[].dangerousGoods[].subsidiaryHazardCategories[]": {
+        "supported": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].unNumber": {
+        "supported": 8
+      },
+      "goodsItemDetails[].description": {
+        "contradicted": 1,
+        "supported": 94
+      },
+      "goodsItemDetails[].grossWeight.unit": {
+        "supported": 92,
+        "unresolved": 2
+      },
+      "goodsItemDetails[].grossWeight.value": {
+        "supported": 92,
+        "unresolved": 2
+      },
+      "goodsItemDetails[].handlingInstructions[]": {
+        "supported": 12,
+        "unresolved": 21
+      },
+      "goodsItemDetails[].hsCodes[]": {
+        "supported": 93
+      },
+      "goodsItemDetails[].marksAndNumbers[]": {
+        "supported": 122
+      },
+      "goodsItemDetails[].netWeight.unit": {
+        "supported": 25,
+        "unresolved": 2
+      },
+      "goodsItemDetails[].netWeight.value": {
+        "supported": 25,
+        "unresolved": 2
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageFamily": {
+        "supported": 99,
+        "unresolved": 4
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageMaterial": {
+        "supported": 8
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageQualifiers[]": {
+        "supported": 1
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageQuantity": {
+        "supported": 99
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].typeOfPackages": {
+        "supported": 1
+      },
+      "goodsItemDetails[].origin.identifier": {
+        "unresolved": 3
+      },
+      "goodsItemDetails[].origin.name": {
+        "supported": 20
+      },
+      "goodsItemDetails[].splitGoodsPlacement[].equipmentIdentifier": {
+        "supported": 300,
+        "unresolved": 6
+      },
+      "goodsItemDetails[].splitGoodsPlacement[].packageQuantity": {
+        "supported": 275,
+        "unresolved": 16
+      },
+      "goodsItemDetails[].volume.unit": {
+        "supported": 51,
+        "unresolved": 9
+      },
+      "goodsItemDetails[].volume.value": {
+        "supported": 51,
+        "unresolved": 9
+      },
+      "issueDate": {
+        "supported": 90
+      },
+      "masterBillOfLadingNumber": {
+        "supported": 1
+      },
+      "negotiability": {
+        "supported": 24,
+        "unresolved": 72
+      },
+      "numberOfOriginals": {
+        "supported": 73
+      },
+      "originalBillOfLadingNumber": {
+        "supported": 2
+      },
+      "parties.consignee.addressLine": {
+        "supported": 78,
+        "unresolved": 8
+      },
+      "parties.consignee.contactDetails.contactName": {
+        "supported": 6
+      },
+      "parties.consignee.contactDetails.emailAddresses[]": {
+        "supported": 12,
+        "unresolved": 4
+      },
+      "parties.consignee.contactDetails.phoneNumbers[]": {
+        "supported": 27,
+        "unresolved": 11
+      },
+      "parties.consignee.contactDetails.websiteUrls[]": {
+        "unresolved": 1
+      },
+      "parties.consignee.country": {
+        "supported": 68,
+        "unresolved": 6
+      },
+      "parties.consignee.name": {
+        "supported": 83,
+        "unresolved": 9
+      },
+      "parties.consignee.partyIdentifiers[].identifierType": {
+        "supported": 85,
+        "unresolved": 12
+      },
+      "parties.consignee.partyIdentifiers[].value": {
+        "supported": 85,
+        "unresolved": 12
+      },
+      "parties.deliveryAgent.addressLine": {
+        "supported": 39,
+        "unresolved": 5
+      },
+      "parties.deliveryAgent.contactDetails.contactName": {
+        "supported": 16,
+        "unresolved": 2
+      },
+      "parties.deliveryAgent.contactDetails.emailAddresses[]": {
+        "supported": 13,
+        "unresolved": 5
+      },
+      "parties.deliveryAgent.contactDetails.phoneNumbers[]": {
+        "supported": 30,
+        "unresolved": 15
+      },
+      "parties.deliveryAgent.contactDetails.websiteUrls[]": {
+        "supported": 4
+      },
+      "parties.deliveryAgent.country": {
+        "supported": 35,
+        "unresolved": 3
+      },
+      "parties.deliveryAgent.name": {
+        "contradicted": 1,
+        "supported": 40,
+        "unresolved": 3
+      },
+      "parties.deliveryAgent.partyIdentifiers[].identifierType": {
+        "supported": 8,
+        "unresolved": 1
+      },
+      "parties.deliveryAgent.partyIdentifiers[].value": {
+        "supported": 8,
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.addressLine": {
+        "supported": 5,
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.contactDetails.emailAddresses[]": {
+        "supported": 2
+      },
+      "parties.forwardingAgent.contactDetails.phoneNumbers[]": {
+        "supported": 2,
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.contactDetails.websiteUrls[]": {
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.country": {
+        "supported": 2,
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.name": {
+        "supported": 6,
+        "unresolved": 2
+      },
+      "parties.notifyParties[].addressLine": {
+        "supported": 45,
+        "unresolved": 21
+      },
+      "parties.notifyParties[].contactDetails.contactName": {
+        "supported": 3
+      },
+      "parties.notifyParties[].contactDetails.emailAddresses[]": {
+        "supported": 10,
+        "unresolved": 6
+      },
+      "parties.notifyParties[].contactDetails.phoneNumbers[]": {
+        "supported": 15,
+        "unresolved": 18
+      },
+      "parties.notifyParties[].contactDetails.websiteUrls[]": {
+        "unresolved": 2
+      },
+      "parties.notifyParties[].country": {
+        "supported": 45,
+        "unresolved": 10
+      },
+      "parties.notifyParties[].name": {
+        "supported": 51,
+        "unresolved": 16
+      },
+      "parties.notifyParties[].partyIdentifiers[].identifierType": {
+        "supported": 25,
+        "unresolved": 9
+      },
+      "parties.notifyParties[].partyIdentifiers[].value": {
+        "supported": 25,
+        "unresolved": 9
+      },
+      "parties.notifyParties[].sameAs": {
+        "supported": 18,
+        "unresolved": 9
+      },
+      "parties.shipper.addressLine": {
+        "supported": 79,
+        "unresolved": 13
+      },
+      "parties.shipper.contactDetails.contactName": {
+        "supported": 6,
+        "unresolved": 2
+      },
+      "parties.shipper.contactDetails.emailAddresses[]": {
+        "supported": 9
+      },
+      "parties.shipper.contactDetails.phoneNumbers[]": {
+        "supported": 28,
+        "unresolved": 9
+      },
+      "parties.shipper.contactDetails.websiteUrls[]": {
+        "supported": 1
+      },
+      "parties.shipper.country": {
+        "supported": 61,
+        "unresolved": 7
+      },
+      "parties.shipper.name": {
+        "supported": 88,
+        "unresolved": 8
+      },
+      "parties.shipper.partyIdentifiers[].identifierType": {
+        "supported": 86,
+        "unresolved": 17
+      },
+      "parties.shipper.partyIdentifiers[].value": {
+        "supported": 86,
+        "unresolved": 17
+      },
+      "placeOfIssue.country": {
+        "supported": 16
+      },
+      "placeOfIssue.name": {
+        "supported": 82,
+        "unresolved": 4
+      },
+      "route.finalDestination.country": {
+        "supported": 2,
+        "unresolved": 2
+      },
+      "route.finalDestination.name": {
+        "supported": 8,
+        "unresolved": 2
+      },
+      "route.placeOfDelivery.country": {
+        "supported": 14,
+        "unresolved": 4
+      },
+      "route.placeOfDelivery.name": {
+        "contradicted": 1,
+        "supported": 26,
+        "unresolved": 4
+      },
+      "route.placeOfReceipt.country": {
+        "supported": 11,
+        "unresolved": 10
+      },
+      "route.placeOfReceipt.name": {
+        "supported": 28,
+        "unresolved": 11
+      },
+      "route.portOfDischarge.country": {
+        "supported": 21,
+        "unresolved": 17
+      },
+      "route.portOfDischarge.name": {
+        "supported": 69,
+        "unresolved": 23
+      },
+      "route.portOfLoading.country": {
+        "supported": 28,
+        "unresolved": 11
+      },
+      "route.portOfLoading.name": {
+        "supported": 81,
+        "unresolved": 15
+      },
+      "route.transshipmentPort.country": {
+        "supported": 1,
+        "unresolved": 1
+      },
+      "route.transshipmentPort.name": {
+        "supported": 6,
+        "unresolved": 1
+      },
+      "serviceMode.destinationHandover": {
+        "supported": 47
+      },
+      "serviceMode.loadMode": {
+        "supported": 44
+      },
+      "serviceMode.originHandover": {
+        "supported": 47
+      },
+      "shippedOnBoardDate": {
+        "supported": 70
+      },
+      "transport.carrierCode": {
+        "supported": 32
+      },
+      "transport.carrierName": {
+        "supported": 80,
+        "unresolved": 15
+      },
+      "transport.vesselImoNumber": {
+        "unresolved": 9
+      },
+      "transport.vesselName": {
+        "supported": 94
+      },
+      "transport.voyageNumber": {
+        "supported": 85
+      }
+    },
+    "joint": {
+      "not_registered_contradicted": 3,
+      "not_registered_supported": 93,
+      "not_registered_unresolved": 62,
+      "registered_supported": 5138,
+      "registered_unresolved": 850
+    },
+    "paired_vs_baseline": {
+      "contradicted->supported": 6,
+      "supported->contradicted": 1,
+      "supported->supported": 2420,
+      "supported->unresolved": 215,
+      "unresolved->contradicted": 2,
+      "unresolved->supported": 2805,
+      "unresolved->unresolved": 697
+    }
+  },
+  "landed": {
+    "cases_sha256": "da7948188d6affb1b21bd062722a94561f00c03f1b182d33320908127dd1b800",
+    "changes": {
+      "supported->unresolved": 34,
+      "unresolved->supported": 21
+    },
+    "changes_detail": [
+      [
+        9501391,
+        "parties.notifyParties[0].name",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501391,
+        "parties.notifyParties[0].addressLine",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501391,
+        "parties.notifyParties[0].country",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501493,
+        "parties.shipper.name",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501493,
+        "parties.consignee.partyIdentifiers[0].identifierType",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501493,
+        "parties.consignee.partyIdentifiers[0].value",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501544,
+        "goodsItemDetails[0].description",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501544,
+        "freight.paymentPlace.name",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501561,
+        "containerInformation[0].sizeCategory",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501561,
+        "containerInformation[0].typeCategory",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501561,
+        "goodsItemDetails[0].description",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501561,
+        "shippedOnBoardDate",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501731,
+        "parties.deliveryAgent.contactDetails.phoneNumbers[0]",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501731,
+        "parties.deliveryAgent.contactDetails.emailAddresses[0]",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501731,
+        "containerInformation[0].seals[0].sealNumber",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501731,
+        "goodsItemDetails[0].numberAndTypeOfPackages[0].packageFamily",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501731,
+        "goodsItemDetails[0].splitGoodsPlacement[0].packageQuantity",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501850,
+        "billOfLadingNumber",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501850,
+        "parties.shipper.partyIdentifiers[0].identifierType",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501850,
+        "parties.shipper.partyIdentifiers[0].value",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501850,
+        "freight.paymentPlace.name",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "parties.shipper.name",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "parties.shipper.addressLine",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "parties.shipper.country",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "containerInformation[2].sizeCategory",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "containerInformation[2].typeCategory",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "containerInformation[2].seals[0].sealNumber",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "goodsItemDetails[0].numberAndTypeOfPackages[0].packageQuantity",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "goodsItemDetails[0].handlingInstructions[0]",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "goodsItemDetails[0].handlingInstructions[1]",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501867,
+        "goodsItemDetails[0].splitGoodsPlacement[1].packageQuantity",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501918,
+        "parties.shipper.addressLine",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501918,
+        "parties.shipper.country",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501918,
+        "parties.shipper.partyIdentifiers[0].identifierType",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501918,
+        "parties.shipper.partyIdentifiers[0].value",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9501986,
+        "freight.paymentPlace.name",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9501986,
+        "freight.paymentPlace.country",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502326,
+        "route.portOfLoading.name",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502479,
+        "containerInformation[0].seals[0].sealNumber",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502547,
+        "billOfLadingNumber",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9502547,
+        "containerInformation[2].sizeCategory",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9502547,
+        "containerInformation[2].typeCategory",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9502547,
+        "containerInformation[3].equipmentIdentifier",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502547,
+        "goodsItemDetails[0].numberAndTypeOfPackages[0].packageQuantity",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502547,
+        "goodsItemDetails[0].numberAndTypeOfPackages[0].packageFamily",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502547,
+        "goodsItemDetails[0].splitGoodsPlacement[2].packageQuantity",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502547,
+        "goodsItemDetails[0].splitGoodsPlacement[3].equipmentIdentifier",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502547,
+        "goodsItemDetails[0].splitGoodsPlacement[3].packageQuantity",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502615,
+        "parties.consignee.partyIdentifiers[0].identifierType",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9502615,
+        "parties.consignee.partyIdentifiers[0].value",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9502700,
+        "containerInformation[0].seals[0].sealNumber",
+        "supported",
+        "unresolved"
+      ],
+      [
+        9502734,
+        "parties.consignee.partyIdentifiers[0].identifierType",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9502734,
+        "parties.consignee.partyIdentifiers[0].value",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9502734,
+        "parties.notifyParties[0].partyIdentifiers[0].identifierType",
+        "unresolved",
+        "supported"
+      ],
+      [
+        9502734,
+        "parties.notifyParties[0].partyIdentifiers[0].value",
+        "unresolved",
+        "supported"
+      ]
+    ],
+    "counts": {
+      "contradicted": 6,
+      "supported": 2623,
+      "unresolved": 3517
+    },
+    "decisions_sha256": "c324d6e708593bf837d9cd31bf9e01b8f06dd52f02cc0e4160181e6e5075e75f",
+    "dispositions": {
+      "conflict": 4,
+      "review": 92
+    },
+    "fields": {
+      "billOfLadingNumber": {
+        "supported": 51,
+        "unresolved": 44
+      },
+      "bookingNumber": {
+        "supported": 5,
+        "unresolved": 41
+      },
+      "containerInformation[].equipmentIdentifier": {
+        "contradicted": 2,
+        "supported": 185,
+        "unresolved": 119
+      },
+      "containerInformation[].seals[].sealNumber": {
+        "supported": 102,
+        "unresolved": 255
+      },
+      "containerInformation[].seals[].sealingParty": {
+        "supported": 33,
+        "unresolved": 35
+      },
+      "containerInformation[].sizeCategory": {
+        "supported": 79,
+        "unresolved": 191
+      },
+      "containerInformation[].temperatureSetpoint.unit": {
+        "supported": 4,
+        "unresolved": 20
+      },
+      "containerInformation[].temperatureSetpoint.value": {
+        "supported": 4,
+        "unresolved": 20
+      },
+      "containerInformation[].typeCategory": {
+        "supported": 79,
+        "unresolved": 191
+      },
+      "containerInformation[].verifiedGrossMass.unit": {
+        "supported": 1
+      },
+      "containerInformation[].verifiedGrossMass.value": {
+        "supported": 1
+      },
+      "documentType": {
+        "supported": 55,
+        "unresolved": 41
+      },
+      "freight.paymentArrangement": {
+        "supported": 74,
+        "unresolved": 8
+      },
+      "freight.paymentPlace.country": {
+        "supported": 1,
+        "unresolved": 8
+      },
+      "freight.paymentPlace.name": {
+        "supported": 24,
+        "unresolved": 16
+      },
+      "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.unit": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.value": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].hazardCategory": {
+        "supported": 4,
+        "unresolved": 4
+      },
+      "goodsItemDetails[].dangerousGoods[].packingGroupCategory": {
+        "supported": 1,
+        "unresolved": 3
+      },
+      "goodsItemDetails[].dangerousGoods[].subsidiaryHazardCategories[]": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].unNumber": {
+        "supported": 4,
+        "unresolved": 4
+      },
+      "goodsItemDetails[].description": {
+        "supported": 7,
+        "unresolved": 88
+      },
+      "goodsItemDetails[].grossWeight.unit": {
+        "supported": 7,
+        "unresolved": 87
+      },
+      "goodsItemDetails[].grossWeight.value": {
+        "supported": 7,
+        "unresolved": 87
+      },
+      "goodsItemDetails[].handlingInstructions[]": {
+        "supported": 7,
+        "unresolved": 26
+      },
+      "goodsItemDetails[].hsCodes[]": {
+        "supported": 27,
+        "unresolved": 66
+      },
+      "goodsItemDetails[].marksAndNumbers[]": {
+        "supported": 3,
+        "unresolved": 119
+      },
+      "goodsItemDetails[].netWeight.unit": {
+        "supported": 5,
+        "unresolved": 22
+      },
+      "goodsItemDetails[].netWeight.value": {
+        "supported": 5,
+        "unresolved": 22
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageFamily": {
+        "supported": 50,
+        "unresolved": 53
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageMaterial": {
+        "supported": 3,
+        "unresolved": 5
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageQualifiers[]": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageQuantity": {
+        "supported": 32,
+        "unresolved": 67
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].typeOfPackages": {
+        "unresolved": 1
+      },
+      "goodsItemDetails[].origin.identifier": {
+        "unresolved": 3
+      },
+      "goodsItemDetails[].origin.name": {
+        "unresolved": 20
+      },
+      "goodsItemDetails[].splitGoodsPlacement[].equipmentIdentifier": {
+        "contradicted": 2,
+        "supported": 275,
+        "unresolved": 29
+      },
+      "goodsItemDetails[].splitGoodsPlacement[].packageQuantity": {
+        "supported": 213,
+        "unresolved": 78
+      },
+      "goodsItemDetails[].volume.unit": {
+        "unresolved": 60
+      },
+      "goodsItemDetails[].volume.value": {
+        "unresolved": 60
+      },
+      "issueDate": {
+        "unresolved": 90
+      },
+      "masterBillOfLadingNumber": {
+        "supported": 1
+      },
+      "negotiability": {
+        "supported": 22,
+        "unresolved": 74
+      },
+      "numberOfOriginals": {
+        "supported": 2,
+        "unresolved": 71
+      },
+      "originalBillOfLadingNumber": {
+        "unresolved": 2
+      },
+      "parties.consignee.addressLine": {
+        "supported": 62,
+        "unresolved": 24
+      },
+      "parties.consignee.contactDetails.contactName": {
+        "supported": 3,
+        "unresolved": 3
+      },
+      "parties.consignee.contactDetails.emailAddresses[]": {
+        "supported": 11,
+        "unresolved": 5
+      },
+      "parties.consignee.contactDetails.phoneNumbers[]": {
+        "supported": 15,
+        "unresolved": 23
+      },
+      "parties.consignee.contactDetails.websiteUrls[]": {
+        "supported": 1
+      },
+      "parties.consignee.country": {
+        "supported": 58,
+        "unresolved": 16
+      },
+      "parties.consignee.name": {
+        "supported": 75,
+        "unresolved": 17
+      },
+      "parties.consignee.partyIdentifiers[].identifierType": {
+        "supported": 65,
+        "unresolved": 32
+      },
+      "parties.consignee.partyIdentifiers[].value": {
+        "supported": 65,
+        "unresolved": 32
+      },
+      "parties.deliveryAgent.addressLine": {
+        "supported": 25,
+        "unresolved": 19
+      },
+      "parties.deliveryAgent.contactDetails.contactName": {
+        "supported": 6,
+        "unresolved": 12
+      },
+      "parties.deliveryAgent.contactDetails.emailAddresses[]": {
+        "supported": 13,
+        "unresolved": 5
+      },
+      "parties.deliveryAgent.contactDetails.phoneNumbers[]": {
+        "supported": 14,
+        "unresolved": 31
+      },
+      "parties.deliveryAgent.contactDetails.websiteUrls[]": {
+        "supported": 3,
+        "unresolved": 1
+      },
+      "parties.deliveryAgent.country": {
+        "supported": 22,
+        "unresolved": 16
+      },
+      "parties.deliveryAgent.name": {
+        "supported": 36,
+        "unresolved": 8
+      },
+      "parties.deliveryAgent.partyIdentifiers[].identifierType": {
+        "supported": 7,
+        "unresolved": 2
+      },
+      "parties.deliveryAgent.partyIdentifiers[].value": {
+        "supported": 7,
+        "unresolved": 2
+      },
+      "parties.forwardingAgent.addressLine": {
+        "supported": 5,
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.contactDetails.emailAddresses[]": {
+        "supported": 2
+      },
+      "parties.forwardingAgent.contactDetails.phoneNumbers[]": {
+        "supported": 1,
+        "unresolved": 2
+      },
+      "parties.forwardingAgent.contactDetails.websiteUrls[]": {
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.country": {
+        "supported": 2,
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.name": {
+        "supported": 5,
+        "unresolved": 3
+      },
+      "parties.notifyParties[].addressLine": {
+        "supported": 47,
+        "unresolved": 19
+      },
+      "parties.notifyParties[].contactDetails.contactName": {
+        "supported": 1,
+        "unresolved": 2
+      },
+      "parties.notifyParties[].contactDetails.emailAddresses[]": {
+        "supported": 13,
+        "unresolved": 3
+      },
+      "parties.notifyParties[].contactDetails.phoneNumbers[]": {
+        "supported": 10,
+        "unresolved": 23
+      },
+      "parties.notifyParties[].contactDetails.websiteUrls[]": {
+        "supported": 2
+      },
+      "parties.notifyParties[].country": {
+        "supported": 41,
+        "unresolved": 14
+      },
+      "parties.notifyParties[].name": {
+        "supported": 52,
+        "unresolved": 15
+      },
+      "parties.notifyParties[].partyIdentifiers[].identifierType": {
+        "contradicted": 1,
+        "supported": 21,
+        "unresolved": 12
+      },
+      "parties.notifyParties[].partyIdentifiers[].value": {
+        "contradicted": 1,
+        "supported": 21,
+        "unresolved": 12
+      },
+      "parties.notifyParties[].sameAs": {
+        "supported": 26,
+        "unresolved": 1
+      },
+      "parties.shipper.addressLine": {
+        "supported": 43,
+        "unresolved": 49
+      },
+      "parties.shipper.contactDetails.contactName": {
+        "supported": 5,
+        "unresolved": 3
+      },
+      "parties.shipper.contactDetails.emailAddresses[]": {
+        "supported": 6,
+        "unresolved": 3
+      },
+      "parties.shipper.contactDetails.phoneNumbers[]": {
+        "supported": 11,
+        "unresolved": 26
+      },
+      "parties.shipper.contactDetails.websiteUrls[]": {
+        "unresolved": 1
+      },
+      "parties.shipper.country": {
+        "supported": 28,
+        "unresolved": 40
+      },
+      "parties.shipper.name": {
+        "supported": 57,
+        "unresolved": 39
+      },
+      "parties.shipper.partyIdentifiers[].identifierType": {
+        "supported": 47,
+        "unresolved": 56
+      },
+      "parties.shipper.partyIdentifiers[].value": {
+        "supported": 47,
+        "unresolved": 56
+      },
+      "placeOfIssue.country": {
+        "unresolved": 16
+      },
+      "placeOfIssue.name": {
+        "unresolved": 86
+      },
+      "route.finalDestination.country": {
+        "unresolved": 4
+      },
+      "route.finalDestination.name": {
+        "supported": 2,
+        "unresolved": 8
+      },
+      "route.placeOfDelivery.country": {
+        "supported": 1,
+        "unresolved": 17
+      },
+      "route.placeOfDelivery.name": {
+        "supported": 2,
+        "unresolved": 29
+      },
+      "route.placeOfReceipt.country": {
+        "supported": 2,
+        "unresolved": 19
+      },
+      "route.placeOfReceipt.name": {
+        "supported": 3,
+        "unresolved": 36
+      },
+      "route.portOfDischarge.country": {
+        "supported": 6,
+        "unresolved": 32
+      },
+      "route.portOfDischarge.name": {
+        "supported": 17,
+        "unresolved": 75
+      },
+      "route.portOfLoading.country": {
+        "supported": 6,
+        "unresolved": 33
+      },
+      "route.portOfLoading.name": {
+        "supported": 13,
+        "unresolved": 83
+      },
+      "route.transshipmentPort.country": {
+        "unresolved": 2
+      },
+      "route.transshipmentPort.name": {
+        "unresolved": 7
+      },
+      "serviceMode.destinationHandover": {
+        "supported": 41,
+        "unresolved": 6
+      },
+      "serviceMode.loadMode": {
+        "supported": 43,
+        "unresolved": 1
+      },
+      "serviceMode.originHandover": {
+        "supported": 41,
+        "unresolved": 6
+      },
+      "shippedOnBoardDate": {
+        "supported": 24,
+        "unresolved": 46
+      },
+      "transport.carrierCode": {
+        "supported": 13,
+        "unresolved": 19
+      },
+      "transport.carrierName": {
+        "supported": 20,
+        "unresolved": 75
+      },
+      "transport.vesselImoNumber": {
+        "unresolved": 9
+      },
+      "transport.vesselName": {
+        "unresolved": 94
+      },
+      "transport.voyageNumber": {
+        "supported": 35,
+        "unresolved": 50
+      }
+    },
+    "paired_vs_baseline": {
+      "contradicted->contradicted": 6,
+      "supported->supported": 2602,
+      "supported->unresolved": 34,
+      "unresolved->supported": 21,
+      "unresolved->unresolved": 3483
+    }
+  },
+  "reference": {
+    "cases_sha256": "fd5fba122fadac5a2e4ee5e6f2420a5977fb47dd4d6938b52570c5dd044953d1",
+    "changes": {
+      "contradicted->supported": 6,
+      "supported->unresolved": 282,
+      "unresolved->contradicted": 2,
+      "unresolved->supported": 2624
+    },
+    "counts": {
+      "contradicted": 2,
+      "supported": 4984,
+      "unresolved": 1160
+    },
+    "decisions_sha256": "1c24bc4960ac63df0b70b8eead32b7404afaf57c0e47e79d8c1d6253766fa91b",
+    "dispositions": {
+      "conflict": 2,
+      "review": 94
+    },
+    "fields": {
+      "billOfLadingNumber": {
+        "supported": 95
+      },
+      "bookingNumber": {
+        "supported": 46
+      },
+      "containerInformation[].equipmentIdentifier": {
+        "supported": 247,
+        "unresolved": 59
+      },
+      "containerInformation[].seals[].sealNumber": {
+        "supported": 247,
+        "unresolved": 110
+      },
+      "containerInformation[].seals[].sealingParty": {
+        "supported": 58,
+        "unresolved": 10
+      },
+      "containerInformation[].sizeCategory": {
+        "supported": 169,
+        "unresolved": 101
+      },
+      "containerInformation[].temperatureSetpoint.unit": {
+        "supported": 23,
+        "unresolved": 1
+      },
+      "containerInformation[].temperatureSetpoint.value": {
+        "supported": 23,
+        "unresolved": 1
+      },
+      "containerInformation[].typeCategory": {
+        "supported": 169,
+        "unresolved": 101
+      },
+      "containerInformation[].verifiedGrossMass.unit": {
+        "unresolved": 1
+      },
+      "containerInformation[].verifiedGrossMass.value": {
+        "unresolved": 1
+      },
+      "documentType": {
+        "supported": 92,
+        "unresolved": 4
+      },
+      "freight.paymentArrangement": {
+        "supported": 76,
+        "unresolved": 6
+      },
+      "freight.paymentPlace.country": {
+        "supported": 7,
+        "unresolved": 2
+      },
+      "freight.paymentPlace.name": {
+        "supported": 36,
+        "unresolved": 4
+      },
+      "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.unit": {
+        "supported": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.value": {
+        "supported": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].hazardCategory": {
+        "supported": 8
+      },
+      "goodsItemDetails[].dangerousGoods[].packingGroupCategory": {
+        "supported": 4
+      },
+      "goodsItemDetails[].dangerousGoods[].subsidiaryHazardCategories[]": {
+        "supported": 1
+      },
+      "goodsItemDetails[].dangerousGoods[].unNumber": {
+        "supported": 8
+      },
+      "goodsItemDetails[].description": {
+        "contradicted": 1,
+        "supported": 94
+      },
+      "goodsItemDetails[].grossWeight.unit": {
+        "supported": 92,
+        "unresolved": 2
+      },
+      "goodsItemDetails[].grossWeight.value": {
+        "supported": 92,
+        "unresolved": 2
+      },
+      "goodsItemDetails[].handlingInstructions[]": {
+        "supported": 12,
+        "unresolved": 21
+      },
+      "goodsItemDetails[].hsCodes[]": {
+        "supported": 93
+      },
+      "goodsItemDetails[].marksAndNumbers[]": {
+        "supported": 122
+      },
+      "goodsItemDetails[].netWeight.unit": {
+        "supported": 25,
+        "unresolved": 2
+      },
+      "goodsItemDetails[].netWeight.value": {
+        "supported": 25,
+        "unresolved": 2
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageFamily": {
+        "supported": 99,
+        "unresolved": 4
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageMaterial": {
+        "supported": 8
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageQualifiers[]": {
+        "supported": 1
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].packageQuantity": {
+        "supported": 99
+      },
+      "goodsItemDetails[].numberAndTypeOfPackages[].typeOfPackages": {
+        "supported": 1
+      },
+      "goodsItemDetails[].origin.identifier": {
+        "unresolved": 3
+      },
+      "goodsItemDetails[].origin.name": {
+        "supported": 20
+      },
+      "goodsItemDetails[].splitGoodsPlacement[].equipmentIdentifier": {
+        "supported": 300,
+        "unresolved": 6
+      },
+      "goodsItemDetails[].splitGoodsPlacement[].packageQuantity": {
+        "supported": 271,
+        "unresolved": 20
+      },
+      "goodsItemDetails[].volume.unit": {
+        "supported": 51,
+        "unresolved": 9
+      },
+      "goodsItemDetails[].volume.value": {
+        "supported": 51,
+        "unresolved": 9
+      },
+      "issueDate": {
+        "supported": 89,
+        "unresolved": 1
+      },
+      "masterBillOfLadingNumber": {
+        "supported": 1
+      },
+      "negotiability": {
+        "supported": 24,
+        "unresolved": 72
+      },
+      "numberOfOriginals": {
+        "supported": 73
+      },
+      "originalBillOfLadingNumber": {
+        "supported": 2
+      },
+      "parties.consignee.addressLine": {
+        "supported": 73,
+        "unresolved": 13
+      },
+      "parties.consignee.contactDetails.contactName": {
+        "supported": 6
+      },
+      "parties.consignee.contactDetails.emailAddresses[]": {
+        "supported": 13,
+        "unresolved": 3
+      },
+      "parties.consignee.contactDetails.phoneNumbers[]": {
+        "supported": 26,
+        "unresolved": 12
+      },
+      "parties.consignee.contactDetails.websiteUrls[]": {
+        "unresolved": 1
+      },
+      "parties.consignee.country": {
+        "supported": 65,
+        "unresolved": 9
+      },
+      "parties.consignee.name": {
+        "supported": 77,
+        "unresolved": 15
+      },
+      "parties.consignee.partyIdentifiers[].identifierType": {
+        "supported": 75,
+        "unresolved": 22
+      },
+      "parties.consignee.partyIdentifiers[].value": {
+        "supported": 75,
+        "unresolved": 22
+      },
+      "parties.deliveryAgent.addressLine": {
+        "supported": 36,
+        "unresolved": 8
+      },
+      "parties.deliveryAgent.contactDetails.contactName": {
+        "supported": 16,
+        "unresolved": 2
+      },
+      "parties.deliveryAgent.contactDetails.emailAddresses[]": {
+        "supported": 13,
+        "unresolved": 5
+      },
+      "parties.deliveryAgent.contactDetails.phoneNumbers[]": {
+        "supported": 30,
+        "unresolved": 15
+      },
+      "parties.deliveryAgent.contactDetails.websiteUrls[]": {
+        "supported": 3,
+        "unresolved": 1
+      },
+      "parties.deliveryAgent.country": {
+        "supported": 33,
+        "unresolved": 5
+      },
+      "parties.deliveryAgent.name": {
+        "supported": 38,
+        "unresolved": 6
+      },
+      "parties.deliveryAgent.partyIdentifiers[].identifierType": {
+        "supported": 6,
+        "unresolved": 3
+      },
+      "parties.deliveryAgent.partyIdentifiers[].value": {
+        "supported": 6,
+        "unresolved": 3
+      },
+      "parties.forwardingAgent.addressLine": {
+        "supported": 4,
+        "unresolved": 2
+      },
+      "parties.forwardingAgent.contactDetails.emailAddresses[]": {
+        "supported": 1,
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.contactDetails.phoneNumbers[]": {
+        "supported": 1,
+        "unresolved": 2
+      },
+      "parties.forwardingAgent.contactDetails.websiteUrls[]": {
+        "unresolved": 1
+      },
+      "parties.forwardingAgent.country": {
+        "supported": 1,
+        "unresolved": 2
+      },
+      "parties.forwardingAgent.name": {
+        "supported": 5,
+        "unresolved": 3
+      },
+      "parties.notifyParties[].addressLine": {
+        "supported": 39,
+        "unresolved": 27
+      },
+      "parties.notifyParties[].contactDetails.contactName": {
+        "supported": 3
+      },
+      "parties.notifyParties[].contactDetails.emailAddresses[]": {
+        "supported": 9,
+        "unresolved": 7
+      },
+      "parties.notifyParties[].contactDetails.phoneNumbers[]": {
+        "supported": 14,
+        "unresolved": 19
+      },
+      "parties.notifyParties[].contactDetails.websiteUrls[]": {
+        "unresolved": 2
+      },
+      "parties.notifyParties[].country": {
+        "supported": 38,
+        "unresolved": 17
+      },
+      "parties.notifyParties[].name": {
+        "supported": 43,
+        "unresolved": 24
+      },
+      "parties.notifyParties[].partyIdentifiers[].identifierType": {
+        "supported": 22,
+        "unresolved": 12
+      },
+      "parties.notifyParties[].partyIdentifiers[].value": {
+        "supported": 22,
+        "unresolved": 12
+      },
+      "parties.notifyParties[].sameAs": {
+        "supported": 17,
+        "unresolved": 10
+      },
+      "parties.shipper.addressLine": {
+        "supported": 68,
+        "unresolved": 24
+      },
+      "parties.shipper.contactDetails.contactName": {
+        "supported": 5,
+        "unresolved": 3
+      },
+      "parties.shipper.contactDetails.emailAddresses[]": {
+        "supported": 7,
+        "unresolved": 2
+      },
+      "parties.shipper.contactDetails.phoneNumbers[]": {
+        "supported": 25,
+        "unresolved": 12
+      },
+      "parties.shipper.contactDetails.websiteUrls[]": {
+        "supported": 1
+      },
+      "parties.shipper.country": {
+        "supported": 50,
+        "unresolved": 18
+      },
+      "parties.shipper.name": {
+        "supported": 77,
+        "unresolved": 19
+      },
+      "parties.shipper.partyIdentifiers[].identifierType": {
+        "supported": 79,
+        "unresolved": 24
+      },
+      "parties.shipper.partyIdentifiers[].value": {
+        "supported": 79,
+        "unresolved": 24
+      },
+      "placeOfIssue.country": {
+        "supported": 16
+      },
+      "placeOfIssue.name": {
+        "supported": 82,
+        "unresolved": 4
+      },
+      "route.finalDestination.country": {
+        "supported": 2,
+        "unresolved": 2
+      },
+      "route.finalDestination.name": {
+        "supported": 8,
+        "unresolved": 2
+      },
+      "route.placeOfDelivery.country": {
+        "supported": 4,
+        "unresolved": 14
+      },
+      "route.placeOfDelivery.name": {
+        "contradicted": 1,
+        "supported": 16,
+        "unresolved": 14
+      },
+      "route.placeOfReceipt.country": {
+        "supported": 5,
+        "unresolved": 16
+      },
+      "route.placeOfReceipt.name": {
+        "supported": 22,
+        "unresolved": 17
+      },
+      "route.portOfDischarge.country": {
+        "supported": 10,
+        "unresolved": 28
+      },
+      "route.portOfDischarge.name": {
+        "supported": 59,
+        "unresolved": 33
+      },
+      "route.portOfLoading.country": {
+        "supported": 23,
+        "unresolved": 16
+      },
+      "route.portOfLoading.name": {
+        "supported": 76,
+        "unresolved": 20
+      },
+      "route.transshipmentPort.country": {
+        "unresolved": 2
+      },
+      "route.transshipmentPort.name": {
+        "supported": 5,
+        "unresolved": 2
+      },
+      "serviceMode.destinationHandover": {
+        "supported": 47
+      },
+      "serviceMode.loadMode": {
+        "supported": 44
+      },
+      "serviceMode.originHandover": {
+        "supported": 47
+      },
+      "shippedOnBoardDate": {
+        "supported": 70
+      },
+      "transport.carrierCode": {
+        "supported": 32
+      },
+      "transport.carrierName": {
+        "supported": 80,
+        "unresolved": 15
+      },
+      "transport.vesselImoNumber": {
+        "unresolved": 9
+      },
+      "transport.vesselName": {
+        "supported": 94
+      },
+      "transport.voyageNumber": {
+        "supported": 85
+      }
+    },
+    "joint": {
+      "not_registered_contradicted": 2,
+      "not_registered_supported": 82,
+      "not_registered_unresolved": 75,
+      "registered_supported": 4902,
+      "registered_unresolved": 1085
+    },
+    "paired_vs_baseline": {
+      "contradicted->supported": 6,
+      "supported->supported": 2354,
+      "supported->unresolved": 282,
+      "unresolved->contradicted": 2,
+      "unresolved->supported": 2624,
+      "unresolved->unresolved": 878
+    }
+  }
+}

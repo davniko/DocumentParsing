@@ -34,6 +34,7 @@ import unicodedata
 import zlib
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 
@@ -53,8 +54,9 @@ from document_ocr.synthesis.direct_layout.open_vocab_entities import (
     sample_carrier_local_office_distractor,
 )
 from document_ocr.synthesis.direct_layout.zone_mix import _EGYPT_CORRIDOR_RE, _detect_brands
+from document_ocr.synthesis.evidence.plausibility import _production_after
 
-PROMPT_VERSION = "r35_llm_ling_v15"
+PROMPT_VERSION = "r35_llm_ling_v16"
 OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_LLM_MODEL = "openai/gpt-6-luna"
 DEFAULT_REASONING_EFFORT = "medium"
@@ -304,7 +306,15 @@ _SPECIFIC_PKG_NOUN_FAMILIES: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("BOTTLE", re.compile(r"\b(?:BOTTLES?)\b", re.I)),
     ("INTERMEDIATE_BULK_CONTAINER", re.compile(r"\b(?:IBCS?|IBC\s+TOTES?)\b", re.I)),
     ("COIL", re.compile(r"\b(?:COILS?)\b", re.I)),
-    ("CAN", re.compile(r"\b(?:TINS?|CANS?)\b", re.I)),
+    (
+        "CAN",
+        re.compile(
+            r"\b(?:TINS|CANS|"
+            r"TIN(?!\s*[-]?\s*(?:PLATED|COATED|ALLOY|FREE|SOLDER|OXIDE|INGOTS?|WIRE|SHEET|FOIL|BRONZE|STEEL|PLATE|LEAD|COPPER|NICKEL|ZINC))|"
+            r"CAN(?!\s+(?:BE|WITHSTAND|HANDLE|SUPPORT|OPERATE|RUN|USE|FIT|SERVE|CARRY|HOLD|RESIST|ABSORB|PROVIDE|ENSURE|DELIVER|REACH|WORK)))\b",
+            re.I,
+        ),
+    ),
     ("PAIL", re.compile(r"\b(?:PAILS?|BUCKETS?)\b", re.I)),
 )
 
@@ -438,6 +448,7 @@ class R35LinguisticRequest(BaseModel):
 
     docSeed: int
     corridor: str
+    shippedOnBoardDate: str | None = None
     originCountry: str
     originPort: str
     destinationCountry: str
@@ -677,11 +688,11 @@ You receive ONE structured JSON shipment skeleton and MUST return ONE strictly v
 
 3. SHIPPING MARKS (`marksAndNumbers`):
    - If `marksMode` is `"none"` or `"verbatim_nm"`: return `null`.
-   - If `marksMode` is `"substantive"`: return `marksLineCount` (1 to 8) concise ASCII stencil lines (<=52 chars each) strictly matching `marksArchetype` and coupled to THIS document's consignee/cargo/destination:
-     * `single_brand_or_ref` (1 line, 4-48 chars): full consignee short/brand name, product brand, `JEBEL ALI FREEZONE`, `ORDER 742815`, or `AS ADDRESSED`.
+   - If `marksMode` is `"substantive"`: return `marksLineCount` (1 to 8) concise single-line ASCII stencil items (prefer <=38 chars, strictly <=48 chars each so each array item stays on one visual OCR line without wrapping!) strictly matching `marksArchetype` and coupled to THIS document's consignee/cargo/destination:
+     * `single_brand_or_ref` (1 line, 4-44 chars): full consignee short/brand name, product brand, `JEBEL ALI FREEZONE`, `ORDER 742815`, or `AS ADDRESSED`.
      * `brand_dest_range` (2-3 lines): brand/consignee + destination/carton range (`DUBAI 1-120` / `C/NO. 1-420`) + optional `MADE IN <originCountry>` (ONLY if `allowOriginMark` is true!).
      * `industrial_po_lot` (2-3 lines): consignee/brand + `PO NO: ...` + `LOT NO: ...` / `ITEM NO: ...`.
-     * `batch_prod_exp_dates` (3 lines): `BATCH NO: ...`, `PROD DATE: DD/MM/2026`, `EXP DATE: DD/MM/2028` (or `MADE IN <originCountry>` if `allowOriginMark` is true).
+     * `batch_prod_exp_dates` (3 lines): `BATCH NO: ...`, `PROD DATE: DD/MM/YYYY`, `EXP DATE: DD/MM/YYYY` (CRITICAL: `PROD DATE` / `MFG DATE` MUST be strictly ON OR BEFORE `shippedOnBoardDate` — typically 1 to 10 months earlier — and `EXP DATE` strictly AFTER `shippedOnBoardDate`; optionally add `MADE IN <originCountry>` if `allowOriginMark` is true).
      * `chassis_serial` (1 line): `CHASSIS NO: <17-char fictional VIN>` or `SERIAL NO: <12-char serial>`.
      * `order_supplier_ref` (2-4 lines): consignee, `ORDER NO: ...`, `SUPPLIER: ...`, `MODEL: ...`.
      * `multi_line_export` (3-4 lines): consignee/brand, item/ref, destination city, `C/NO. 001-240` or `MADE IN <originCountry>` (if `allowOriginMark` is true).
@@ -1264,6 +1275,9 @@ def build_linguistic_request(
     return R35LinguisticRequest(
         docSeed=doc_seed,
         corridor=str(ctx.get("corridor") or "other"),
+        shippedOnBoardDate=(
+            str(tgt.get("shippedOnBoardDate") or tgt.get("issueDate") or "").strip() or None
+        ),
         originCountry=str(ctx.get("orig_country") or ""),
         originPort=str(ctx.get("pol_name") or ""),
         destinationCountry=str(ctx.get("dest_country") or ""),
@@ -1891,9 +1905,19 @@ def validate_r35_linguistic_output(
                 errors.append(
                     f"marksAndNumbers must have >=5 lines for marksArchetype={req.marksArchetype!r}; got {len(mks)}"
                 )
+            shipment_dt: date | None = None
+            if req.shippedOnBoardDate:
+                try:
+                    shipment_dt = date.fromisoformat(req.shippedOnBoardDate)
+                except ValueError:
+                    shipment_dt = None
             for mk in mks:
-                if not (2 <= len(mk) <= 58):
-                    errors.append(f"marksAndNumbers line length {len(mk)} outside [2, 58]: {mk!r}")
+                if not (2 <= len(mk) <= 50):
+                    errors.append(f"marksAndNumbers line length {len(mk)} outside [2, 50]: {mk!r}")
+                if shipment_dt is not None and _production_after(mk, shipment_dt):
+                    errors.append(
+                        f"marksAndNumbers production date is after shippedOnBoardDate {req.shippedOnBoardDate}: {mk!r}"
+                    )
                 if _NO_MARKS_RE.fullmatch(mk):
                     errors.append(f"substantive marksAndNumbers cannot be no-marks token: {mk!r}")
                 if _ISO_CTR_RE.search(mk) or re.search(r"\bSEAL\b", mk, re.I):
@@ -2131,6 +2155,9 @@ def apply_r35_linguistic_output(
                 addr_override=quirked_addr_by_role["consignee"],
                 role_rng=role_rng_by_role["consignee"],
             )
+            # Never leave an orphaned country on repeated notify if consignee omitted its country/address.
+            if not (pts.get("consignee") or {}).get("country") and notify_list[0].get("addressLine"):
+                notify_list[0].pop("country", None)
         elif "notify" in by_role:
             _merge_party_obj(
                 notify_list[0],

@@ -49,6 +49,7 @@ from document_ocr.synthesis.direct_layout.macro_layout.optimizers import (
 )
 from document_ocr.synthesis.direct_layout.macro_layout.schema import (
     CONDITION_DIM,
+    CONDITION_DIM_NO_CORRIDOR,
     DIT_FLOW_DIM,
     FINE_FOOTER_SLOTS,
     FINE_ROUTE_SLOTS,
@@ -613,7 +614,12 @@ def sample_flow_blueprints(
 
     out: list[tuple[int, MacroLayoutBlueprint]] = []
     n_target = len(conditions)
-    c_mat = np.stack([c.to_vector() for c in conditions], axis=0)
+    inc_corr = bool(getattr(model, "include_corridor", model.cond_dim == CONDITION_DIM))
+    c_mat = np.stack([c.to_vector(include_corridor=inc_corr) for c in conditions], axis=0)
+    if c_mat.shape[1] != model.cond_dim:
+        raise ValueError(
+            f"Condition dim ({c_mat.shape[1]}) != model.cond_dim ({model.cond_dim})"
+        )
     total_rounds = max(1, max_oversample_factor) if ref_geom is not None else 1
     needed_indices = list(range(n_target))
 
@@ -950,6 +956,7 @@ class MacroLayoutDiTConfig:
     val_t_grid_size: int = 8
     inpaint_conditioning: bool = False
     inpaint_mask: InpaintMaskConfig = field(default_factory=InpaintMaskConfig)
+    include_corridor: bool = True
     warm_start_checkpoint: str | None = None
     optimizer: FlowOptimizerConfig = field(default_factory=FlowOptimizerConfig)
     seed: int = 3741
@@ -1026,6 +1033,7 @@ class MacroLayoutDiTFlow(nn.Module):
         cond_embed_dim: int = 64,
         dropout: float = 0.05,
         inpaint_conditioning: bool = False,
+        include_corridor: bool | None = None,
     ) -> None:
         super().__init__()
         self.n_slots = n_slots
@@ -1040,6 +1048,11 @@ class MacroLayoutDiTFlow(nn.Module):
         self.time_embed_dim = time_embed_dim
         self.cond_embed_dim = cond_embed_dim
         self.inpaint_conditioning = bool(inpaint_conditioning)
+        self.include_corridor = (
+            bool(include_corridor)
+            if include_corridor is not None
+            else (cond_dim != CONDITION_DIM_NO_CORRIDOR)
+        )
 
         self.time_embed = _SinusoidalTimeEmbedding(time_embed_dim)
         self.cond_encoder = nn.Sequential(
@@ -1167,6 +1180,7 @@ def warm_start_inpaint_dit_from_base[DiTModelT: MacroLayoutDiTFlow](
         cond_embed_dim=base_model.cond_embed_dim,
         dropout=eff_dropout,
         inpaint_conditioning=True,
+        include_corridor=base_model.include_corridor,
     )
     base_sd = base_model.state_dict()
     if base_model.inpaint_conditioning:
@@ -1397,6 +1411,7 @@ def train_macro_dit_flow(
     *,
     config: MacroLayoutDiTConfig | None = None,
     device: str = "cpu",
+    val_doc_ids: frozenset[str] | None = None,
 ) -> tuple[MacroLayoutDiTFlow, dict[str, Any]]:
     """Train `MacroLayoutDiTFlow` (base OT-CFM or warm-started mask-conditioned Inpainting)."""
     if len(blueprints) < 8:
@@ -1412,7 +1427,13 @@ def train_macro_dit_flow(
     dev = torch.device(device)
 
     x_np = np.stack([bp.to_dit_flow_vector() for bp in blueprints], axis=0)
-    c_np = np.stack([bp.condition.to_vector() for bp in blueprints], axis=0)
+    c_np = np.stack(
+        [bp.condition.to_vector(include_corridor=cfg.include_corridor) for bp in blueprints],
+        axis=0,
+    )
+    eff_cond_dim = CONDITION_DIM if cfg.include_corridor else CONDITION_DIM_NO_CORRIDOR
+    if c_np.shape[1] != eff_cond_dim:
+        raise ValueError(f"Condition dim mismatch: got {c_np.shape[1]}, expected {eff_cond_dim}")
     source_w = {
         "gold_real": cfg.gold_sample_weight,
         "silver_r33": cfg.silver_sample_weight,
@@ -1426,10 +1447,25 @@ def train_macro_dit_flow(
     )
 
     n = len(blueprints)
-    perm = np.random.default_rng(cfg.seed).permutation(n)
-    n_val = max(2, min(110, round(0.10 * n)))
-    val_idx = perm[:n_val]
-    tr_idx = perm[n_val:]
+    if val_doc_ids is not None:
+        val_idx = np.asarray(
+            [i for i, bp in enumerate(blueprints) if bp.source_document_id in val_doc_ids],
+            dtype=np.int64,
+        )
+        tr_idx = np.asarray(
+            [i for i, bp in enumerate(blueprints) if bp.source_document_id not in val_doc_ids],
+            dtype=np.int64,
+        )
+        if len(val_idx) < 2 or len(tr_idx) < 4:
+            raise ValueError(
+                f"val_doc_ids split invalid for Page-0 blueprints: tr={len(tr_idx)}, val={len(val_idx)}"
+            )
+        n_val = len(val_idx)
+    else:
+        perm = np.random.default_rng(cfg.seed).permutation(n)
+        n_val = max(2, min(110, round(0.10 * n)))
+        val_idx = perm[:n_val]
+        tr_idx = perm[n_val:]
 
     x_tr = torch.from_numpy(x_np[tr_idx]).to(dev)
     c_tr = torch.from_numpy(c_np[tr_idx]).to(dev)
@@ -1443,13 +1479,17 @@ def train_macro_dit_flow(
         base_model = load_macro_dit_flow_checkpoint(
             Path(cfg.warm_start_checkpoint).resolve(), device="cpu"
         )
+        if base_model.cond_dim != eff_cond_dim:
+            raise ValueError(
+                f"Warm-start cond_dim ({base_model.cond_dim}) != target ({eff_cond_dim})"
+            )
         model = warm_start_inpaint_dit_from_base(base_model, dropout=cfg.dropout).to(dev)
     else:
         model = MacroLayoutDiTFlow(
             n_slots=NUM_FINE_SLOTS,
             slot_dim=FINE_SLOT_TOKEN_DIM,
             global_dim=GLOBAL_TOKEN_DIM,
-            cond_dim=CONDITION_DIM,
+            cond_dim=eff_cond_dim,
             d_model=cfg.d_model,
             n_heads=cfg.n_heads,
             n_layers=cfg.n_layers,
@@ -1458,6 +1498,7 @@ def train_macro_dit_flow(
             cond_embed_dim=cfg.cond_embed_dim,
             dropout=cfg.dropout,
             inpaint_conditioning=cfg.inpaint_conditioning,
+            include_corridor=cfg.include_corridor,
         ).to(dev)
 
     t0 = time.perf_counter()
@@ -1639,6 +1680,8 @@ def train_macro_dit_flow(
             else "MacroLayoutDiTFlow_21Slot_OT_CFM"
         ),
         "inpaint_conditioning": cfg.inpaint_conditioning,
+        "include_corridor": cfg.include_corridor,
+        "cond_dim": int(model.cond_dim),
         "warm_start_checkpoint": cfg.warm_start_checkpoint,
         "n_blueprints_total": len(blueprints),
         "n_gold": sum(1 for bp in blueprints if bp.label_source == "gold_real"),
@@ -1702,6 +1745,7 @@ def save_macro_dit_flow_checkpoint(
                 "time_embed_dim": model.time_embed_dim,
                 "cond_embed_dim": model.cond_embed_dim,
                 "inpaint_conditioning": model.inpaint_conditioning,
+                "include_corridor": model.include_corridor,
             },
         },
         ckpt_path,
@@ -1728,6 +1772,9 @@ def load_macro_dit_flow_checkpoint(ckpt_path: Path, *, device: str = "cpu") -> M
         time_embed_dim=int(arch["time_embed_dim"]),
         cond_embed_dim=int(arch["cond_embed_dim"]),
         inpaint_conditioning=bool(arch.get("inpaint_conditioning", False)),
+        include_corridor=bool(
+            arch.get("include_corridor", int(arch["cond_dim"]) == CONDITION_DIM)
+        ),
     ).to(device)
     model.load_state_dict(payload["state_dict"])
     model.eval()
@@ -1841,7 +1888,12 @@ def sample_dit_flow_blueprints(
 
     out: list[tuple[int, MacroLayoutBlueprint]] = []
     n_target = len(conditions)
-    c_mat = np.stack([c.to_vector() for c in conditions], axis=0)
+    inc_corr = bool(getattr(model, "include_corridor", model.cond_dim == CONDITION_DIM))
+    c_mat = np.stack([c.to_vector(include_corridor=inc_corr) for c in conditions], axis=0)
+    if c_mat.shape[1] != model.cond_dim:
+        raise ValueError(
+            f"Condition dim ({c_mat.shape[1]}) != model.cond_dim ({model.cond_dim})"
+        )
     total_rounds = max(1, max_oversample_factor) if ref_geom is not None else 1
     needed_indices = list(range(n_target))
 
@@ -1961,7 +2013,13 @@ def inpaint_dit_flow_blueprints(
     x1_seed = torch.from_numpy(
         np.stack([bp.to_dit_flow_vector() for bp in expanded_seeds], axis=0)
     ).to(dev)
-    cond_t = torch.from_numpy(np.stack([c.to_vector() for c in expanded_conds], axis=0)).to(dev)
+    inc_corr = bool(getattr(model, "include_corridor", model.cond_dim == CONDITION_DIM))
+    c_mat = np.stack([c.to_vector(include_corridor=inc_corr) for c in expanded_conds], axis=0)
+    if c_mat.shape[1] != model.cond_dim:
+        raise ValueError(
+            f"Condition dim ({c_mat.shape[1]}) != model.cond_dim ({model.cond_dim})"
+        )
+    cond_t = torch.from_numpy(c_mat).to(dev)
     pin_mask = torch.from_numpy(pin_mask_np).unsqueeze(0).to(dev)
 
     eps = torch.randn(x1_seed.shape, generator=gen, dtype=torch.float32).to(dev)
@@ -2053,7 +2111,12 @@ def augment_around_blueprints(
 
     n_total = len(expanded_seeds)
     x1_all = np.stack(expanded_seed_vecs, axis=0)
-    c_all = np.stack([c.to_vector() for c in expanded_conds], axis=0)
+    inc_corr = bool(getattr(model, "include_corridor", model.cond_dim == CONDITION_DIM))
+    c_all = np.stack([c.to_vector(include_corridor=inc_corr) for c in expanded_conds], axis=0)
+    if c_all.shape[1] != model.cond_dim:
+        raise ValueError(
+            f"Condition dim ({c_all.shape[1]}) != model.cond_dim ({model.cond_dim})"
+        )
     seed_geoms = np.stack([_dit_slot_geom_slice(v) for v in x1_all], axis=0)
 
     out: list[tuple[int, MacroLayoutBlueprint, float]] = []

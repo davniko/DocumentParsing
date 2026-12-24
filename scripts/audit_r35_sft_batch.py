@@ -1,8 +1,8 @@
 """Per-Batch Quality & Distribution Audit for 100% Donor-Free R35 SFT Shards.
 
-Audits any completed 1,000-doc shard (`<shard_dir>/batch_records.jsonl`) on CPU (~5-10s):
+Audits completed shards (`<shard_dir>/batch_records.jsonl`) on CPU.
   1. Strict `BillOfLadingR35DirectTarget` Pydantic canonicalization + Paddle geometry validation.
-  2. Gate-0 post-OCR exact leaf survival rate & 100%-clean doc yield + miss breakdown.
+  2. Assembly eligibility, leaf survival among rows reaching that check, and reasons.
   3. Gate-B forensic purity (brand, country, corridor, negotiability, rider B/L, collisions).
   4. Production import mix (UAE 60-70% commercial ports / Egypt 15-20% / Global Other 15-20%).
   5. Complete rare & core R35 feature floors (transshipment, DG + classes, reefer C/F, container
@@ -17,13 +17,13 @@ from __future__ import annotations
 
 import argparse
 import collections
-import hashlib
 import json
 import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from pydantic import ValidationError
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "src") not in sys.path:
@@ -31,11 +31,12 @@ if str(REPO_ROOT / "src") not in sys.path:
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from run_pillar1_validation_batch import _adapt_r35, _audit_gate0_r35  # noqa: E402
+from r37_acceptance import InvalidPages, Policy, assess_record, eligibility_receipt  # noqa: E402
+from run_pillar1_validation_batch import _adapt_r35  # noqa: E402
 
-from document_ocr.spatial_inputs.paddle import pages_from_record  # noqa: E402
-from document_ocr.spatial_inputs.paddle import serialize as serialize_paddle  # noqa: E402
-from document_ocr.spatial_inputs.paddle import validate as validate_paddle  # noqa: E402
+from document_ocr.atomic import atomic_write_json  # noqa: E402
+from document_ocr.hashing import sha256_bytes  # noqa: E402
+from document_ocr.spatial_inputs.paddle import pages_from_record, serialize  # noqa: E402
 from document_ocr.synthesis.direct_layout.pretrain_validation import (  # noqa: E402
     run_forensic_purity_audit,
 )
@@ -59,10 +60,6 @@ def _load_jsonl(path: Path) -> list[dict[str, Any]]:
     return rows
 
 
-def _sha256_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
 def audit_shard(
     shard_dir: Path,
     *,
@@ -77,15 +74,16 @@ def audit_shard(
     raw_rows = _load_jsonl(records_path)
     val_paths = [val_path]
     if extra_val_paths is None:
-        if DEFAULT_EXT_VAL_PATH.is_file() and DEFAULT_EXT_VAL_PATH != val_path:
+        if DEFAULT_EXT_VAL_PATH.is_file() and val_path != DEFAULT_EXT_VAL_PATH:
             val_paths.append(DEFAULT_EXT_VAL_PATH)
     else:
         val_paths.extend(p for p in extra_val_paths if p != val_path)
     val_rows: list[dict[str, Any]] = []
     for vp in val_paths:
-        if vp.is_file():
-            val_rows.extend(_load_jsonl(vp))
-    val_shas = {str(r.get("joinedRawTextSha256") or "") for r in val_rows if r.get("joinedRawTextSha256")}
+        val_rows.extend(_load_jsonl(vp))
+    val_shas = {
+        str(r.get("joinedRawTextSha256") or "") for r in val_rows if r.get("joinedRawTextSha256")
+    }
     val_bls = {
         str((r.get("target") or {}).get("billOfLadingNumber") or "").strip().upper()
         for r in val_rows
@@ -103,40 +101,52 @@ def audit_shard(
     confs_all: list[float] = []
     p0_reg_counts: list[int] = []
 
+    decisions = []
+    before_leaves = 0
     for rec in raw_rows:
-        did = str(rec.get("documentId") or "UNKNOWN")
+        did = rec["documentId"]
+        entry: dict[str, Any] = {"documentId": did}
+        decisions.append(entry)
         try:
-            pages_obj = pages_from_record({"pages": rec["pages"]})
-            validate_paddle(pages_obj)
-            canon_text = serialize_paddle(pages_obj, geometry="none")
-        except Exception as exc:
+            decision = assess_record(rec, r35_task)
+        except InvalidPages as exc:
             paddle_errors.append(f"{did}: {exc}")
+            entry.update(error_type=type(exc).__name__, reason=str(exc))
             continue
-
-        try:
-            canon_tgt = r35_task.canonicalize(rec["target"])
-        except Exception as exc:
+        except ValidationError as exc:
             schema_errors.append(f"{did}: {exc}")
+            entry.update(
+                error_type=type(exc).__name__,
+                errors=exc.errors(include_context=False, include_input=False, include_url=False),
+            )
             continue
-
-        sha = _sha256_text(canon_text)
-        bl_u = str(canon_tgt.get("billOfLadingNumber") or "").strip().upper()
+        outcome = decision.record
+        leaves = decision.leaf_checks
+        entry["eligibility"] = eligibility_receipt(outcome, decision.reason)
+        sha = (
+            outcome["joinedRawTextSha256"]
+            if outcome
+            else sha256_bytes(serialize(pages_from_record(rec), geometry="none").encode())
+        )
+        bl_u = str(rec["target"].get("billOfLadingNumber") or "").strip().upper()
         if sha in val_shas or (bl_u and bl_u in val_bls):
             val_overlaps += 1
-
         for pg in rec["pages"]:
             for rg in pg["regions"]:
                 confs_all.append(float(rg["score"]))
         p0_reg_counts.append(len(rec["pages"][0]["regions"]))
 
-        probe_rec = {**rec, "joinedRawText": canon_text, "target": canon_tgt}
-        g0 = _audit_gate0_r35(probe_rec)
-        tot_leaves += g0["total"]
-        passed_leaves += g0["passed"]
-        if not g0["missed"]:
-            clean_rows.append(probe_rec)
+        if leaves is not None:
+            tot_leaves += leaves["total"]
+            passed_leaves += leaves["passed"]
+            misses = leaves["missed"]
         else:
-            for field_p, _val in g0["missed"]:
+            before_leaves += 1
+            misses = [(decision.reason, "")]
+        if outcome is not None:
+            clean_rows.append(outcome)
+        else:
+            for field_p, _val in misses:
                 miss_by_field[field_p.split("[")[0]] += 1
             if len(miss_examples) < 10:
                 miss_examples.append(
@@ -144,7 +154,7 @@ def audit_shard(
                         "documentId": did,
                         "scan": (rec.get("render_meta") or {}).get("scan_profile"),
                         "dpi": (rec.get("render_meta") or {}).get("dpi"),
-                        "missed": g0["missed"][:4],
+                        "missed": misses[:4],
                     }
                 )
 
@@ -364,6 +374,8 @@ def audit_shard(
 
     report = {
         "shard_dir": str(shard_dir),
+        "assembly_policy": Policy.CURRENT.value,
+        "decisions": decisions,
         "verdict": "FAIL" if hard_failures else ("WARN" if warnings else "PASS"),
         "hard_failures": hard_failures,
         "warnings": warnings,
@@ -371,6 +383,7 @@ def audit_shard(
             "raw_docs": n_raw,
             "clean_docs": n_clean,
             "clean_yield_pct": round(clean_pct, 2),
+            "rejected_before_leaf_checks": before_leaves,
             "gate0_leaf_passed": passed_leaves,
             "gate0_leaf_total": tot_leaves,
             "gate0_leaf_survival_pct": round(leaf_pct, 3),
@@ -441,9 +454,7 @@ def audit_shard(
     }
 
     report_path = shard_dir / "batch_audit_report.json"
-    report_path.write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
+    atomic_write_json(report_path, report)
 
     # Compact console summary
     ocr_h = report["ocr_health"]
@@ -458,12 +469,14 @@ def audit_shard(
     )
     print(
         f"  Import Mix: UAE={uae_pct:.1f}% ({len(uae_ports)} ports, oil={oil_terminals}) | "
-        f"Egypt={eg_pct:.1f}% (oil={eg_oil_terminals}) | Other={oth_pct:.1f}% ({len(dest_cc_cnt)} dest CCs)"
+        f"Egypt={eg_pct:.1f}% (oil={eg_oil_terminals}) | "
+        f"Other={oth_pct:.1f}% ({len(dest_cc_cnt)} dest CCs)"
     )
     print(
         f"  OCR/Layout: conf={ocr_h['mean_conf']:.4f} (p10={ocr_h['p10_conf']:.4f}) | "
         f"p0_regs_med={ocr_h['p0_regs_median']} | "
-        f"themes={len(themes)}/24 | jinja_tpls={len(jinja_templates)} | pages={ocr_h['pages_distribution']}"
+        f"themes={len(themes)}/24 | jinja_tpls={len(jinja_templates)} | "
+        f"pages={ocr_h['pages_distribution']}"
     )
     print(
         f"  Gate-B (%): brand={gb_rates.get('brand_conflict', 0):.2f} "
@@ -481,7 +494,8 @@ def audit_shard(
         f"lb={pound_docs} mt={mt_docs} bk==bl={bk_eq_bl} mbl={mbl_docs}"
     )
     print(
-        f"  R35 New   : pid={pid_docs}({len(pid_enums)}/10, multi={report['feature_coverage']['multi_pid_party_pct']:.1f}%) "
+        f"  R35 New   : pid={pid_docs}({len(pid_enums)}/10, "
+        f"multi={report['feature_coverage']['multi_pid_party_pct']:.1f}%) "
         f"sp={sp_docs}({len(sp_enums)}/5) "
         f"marks={marks_docs}(NM={nm_docs}) han={han_docs} | "
         f"pkg={len(pkg_fams)}/44 fam, {len(pkg_mats)}/12 mat, {len(pkg_quals)}/12 qual"
@@ -509,7 +523,7 @@ def main() -> None:
         type=Path,
         nargs="*",
         default=None,
-        help="Additional real validation JSONL files checked for zero overlap (defaults to Val-Ext-89 if present).",
+        help="Additional validation files checked for overlap (defaults to Val-Ext-89).",
     )
     args = parser.parse_args()
     rep = audit_shard(

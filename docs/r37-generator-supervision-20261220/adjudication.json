@@ -1,0 +1,33 @@
+{
+  "equipment": [
+    {
+      "i": 1,
+      "reason": "The raster shows blank identifier and seal slots. Regions 56–61 describe an unanchored shipment row, with no partly recognized identifier."
+    },
+    {
+      "i": 9,
+      "reason": "Only 57 and 60 form the equipment entry. The separate shipment totals, net measure and goods description in 54, 58, 59, 61 and 62 do not establish local ownership."
+    },
+    {
+      "i": 14,
+      "reason": "A dashed rule separates the identifier row from 73 and 74. These measures align with the following goods entry and repeat in the totals."
+    },
+    {
+      "i": 25,
+      "reason": "Region 48 gives the sole unit’s type and size immediately above the aligned identifier, packages and weight in one continuous entry."
+    },
+    {
+      "i": 38,
+      "reason": "The rotated raster confirms an identifier at 79, but only a fragment survives in OCR. Retain 79 as uncertain without assigning a record."
+    },
+    {
+      "i": 50,
+      "reason": "Region 53 is self-contained. The service term in 54 could extend it or belong to the separate goods row aligned beside it. Leave 54 uncertain."
+    },
+    {
+      "i": 58,
+      "reason": "The service term in 61 stands apart from the cargo details in the description column, with blank space on both sides and no equipment-specific designation."
+    }
+  ],
+  "delivery": []
+}

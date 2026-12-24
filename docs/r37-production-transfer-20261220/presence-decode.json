@@ -1,0 +1,3637 @@
+{
+  "analysis_sha256": "eefdb4858a888d3f1bbf0d9720bf9a902cfd0c6f4f48429d3324bda52f017886",
+  "checkpoints": {
+    "baseline": {
+      "all": {
+        "cargo_relation_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.024391037998543474,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.012156209657316735,
+              0.04152478034444061
+            ],
+            "se": 0.007561500903815977
+          },
+          "candidate_minus_control": {
+            "delta": 0.01842402967726242,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.00927842164161696,
+              0.030751946983604225
+            ],
+            "se": 0.0055293218410509175
+          },
+          "counts": {
+            "baseline": [
+              647,
+              751,
+              799
+            ],
+            "candidate": [
+              647,
+              707,
+              799
+            ],
+            "control": [
+              647,
+              740,
+              799
+            ]
+          },
+          "scores": {
+            "baseline": 0.8348387096774194,
+            "candidate": 0.8592297476759628,
+            "control": 0.8408057179987004
+          }
+        },
+        "category_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0029615715401251075,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0016806380685475935,
+              0.007987105412591334
+            ],
+            "se": 0.002462932543926042
+          },
+          "candidate_minus_control": {
+            "delta": 0.00573794350618384,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0008644457499494554,
+              0.011534055024493426
+            ],
+            "se": 0.0027225236908299854
+          },
+          "counts": {
+            "baseline": [
+              1051,
+              1329,
+              1478
+            ],
+            "candidate": [
+              1042,
+              1294,
+              1478
+            ],
+            "control": [
+              1043,
+              1318,
+              1478
+            ]
+          },
+          "scores": {
+            "baseline": 0.7488421802636267,
+            "candidate": 0.7518037518037518,
+            "control": 0.746065808297568
+          }
+        },
+        "delivery_agent_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.011785171449037013,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.025005246565916163,
+              0.056989955445804624
+            ],
+            "se": 0.020728713464670645
+          },
+          "candidate_minus_control": {
+            "delta": -0.007292729981805579,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.03518917849128211,
+              0.018753797779627508
+            ],
+            "se": 0.013647816556384485
+          },
+          "counts": {
+            "baseline": [
+              98,
+              217,
+              412
+            ],
+            "candidate": [
+              103,
+              225,
+              412
+            ],
+            "control": [
+              104,
+              217,
+              412
+            ]
+          },
+          "scores": {
+            "baseline": 0.31160572337042924,
+            "candidate": 0.32339089481946626,
+            "control": 0.33068362480127184
+          }
+        },
+        "extraction_composite_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.008302418402571288,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0032846034433488907,
+              0.015038717118689359
+            ],
+            "se": 0.0030128198827208204
+          },
+          "candidate_minus_control": {
+            "delta": 0.008308491497160952,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.003956959376645186,
+              0.01397742253579524
+            ],
+            "se": 0.002578770533367168
+          },
+          "scores": {
+            "baseline": 0.7679182557835732,
+            "candidate": 0.7762206741861445,
+            "control": 0.7679121826889835
+          }
+        },
+        "field_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.0024453543309547188,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.01172249438050404,
+              0.0069820587068820375
+            ],
+            "se": 0.004708478323987805
+          },
+          "candidate_minus_control": {
+            "delta": 0.000763501308036485,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0071588072024492905,
+              0.009017745160588241
+            ],
+            "se": 0.004113945934241293
+          },
+          "counts": {
+            "baseline": [
+              6238,
+              8121,
+              9205
+            ],
+            "candidate": [
+              6149,
+              7932,
+              9205
+            ],
+            "control": [
+              6174,
+              8020,
+              9205
+            ]
+          },
+          "scores": {
+            "baseline": 0.7200738774096733,
+            "candidate": 0.7176285230787186,
+            "control": 0.7168650217706821
+          }
+        },
+        "json_valid": {
+          "candidate_minus_baseline": {
+            "delta": -0.02684563758389269,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.06711409395973156,
+              0.01342281879194629
+            ],
+            "se": 0.021048768132928188
+          },
+          "candidate_minus_control": {
+            "delta": -0.0134228187919464,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.05369127516778527,
+              0.02684563758389258
+            ],
+            "se": 0.020574931679487016
+          },
+          "counts": {
+            "baseline": [
+              134,
+              149,
+              149
+            ],
+            "candidate": [
+              130,
+              149,
+              149
+            ],
+            "control": [
+              132,
+              149,
+              149
+            ]
+          },
+          "scores": {
+            "baseline": 0.8993288590604027,
+            "candidate": 0.87248322147651,
+            "control": 0.8859060402684564
+          }
+        },
+        "name_address_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.001380323054331889,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.016912114459410314,
+              0.02212591699986822
+            ],
+            "se": 0.009846275607766637
+          },
+          "candidate_minus_control": {
+            "delta": 0.005336289726533661,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.011534460409745663,
+              0.0244717272333158
+            ],
+            "se": 0.009233033116309273
+          },
+          "counts": {
+            "baseline": [
+              184,
+              420,
+              488
+            ],
+            "candidate": [
+              183,
+              412,
+              488
+            ],
+            "control": [
+              181,
+              414,
+              488
+            ]
+          },
+          "scores": {
+            "baseline": 0.4052863436123348,
+            "candidate": 0.4066666666666667,
+            "control": 0.401330376940133
+          }
+        },
+        "nonparty_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.0010466015948018548,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.007926334977335562,
+              0.005973305818040702
+            ],
+            "se": 0.0035402851960588937
+          },
+          "candidate_minus_control": {
+            "delta": 0.001365964811238296,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0051687258540899506,
+              0.007952362261108088
+            ],
+            "se": 0.0033117431577177367
+          },
+          "counts": {
+            "baseline": [
+              4714,
+              5817,
+              6446
+            ],
+            "candidate": [
+              4650,
+              5667,
+              6446
+            ],
+            "control": [
+              4672,
+              5746,
+              6446
+            ]
+          },
+          "scores": {
+            "baseline": 0.7688167658811058,
+            "candidate": 0.767770164286304,
+            "control": 0.7664041994750657
+          }
+        },
+        "owner_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0016069099908123663,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.01676613548000882,
+              0.02136749795579741
+            ],
+            "se": 0.009690708139878759
+          },
+          "candidate_minus_control": {
+            "delta": 0.0034497279163205885,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.004069726256144536,
+              0.01235908463870166
+            ],
+            "se": 0.004195082771569025
+          },
+          "counts": {
+            "baseline": [
+              347,
+              656,
+              816
+            ],
+            "candidate": [
+              347,
+              651,
+              816
+            ],
+            "control": [
+              344,
+              649,
+              816
+            ]
+          },
+          "scores": {
+            "baseline": 0.47146739130434784,
+            "candidate": 0.4730743012951602,
+            "control": 0.4696245733788396
+          }
+        },
+        "party_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.005278947050601945,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.022293792144165804,
+              0.011889017449842752
+            ],
+            "se": 0.008652293489326444
+          },
+          "candidate_minus_control": {
+            "delta": -0.00012505046312172308,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0131551275873298,
+              0.013556332031188618
+            ],
+            "se": 0.0067993273445272635
+          },
+          "counts": {
+            "baseline": [
+              1524,
+              2304,
+              2759
+            ],
+            "candidate": [
+              1499,
+              2265,
+              2759
+            ],
+            "control": [
+              1502,
+              2274,
+              2759
+            ]
+          },
+          "scores": {
+            "baseline": 0.6020146158404108,
+            "candidate": 0.5967356687898089,
+            "control": 0.5968607192529306
+          }
+        },
+        "schema_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.0738255033557047,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.033557046979865834,
+              0.12080536912751672
+            ],
+            "se": 0.021324617353881796
+          },
+          "candidate_minus_control": {
+            "delta": 0.0738255033557047,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.033557046979865834,
+              0.12080536912751672
+            ],
+            "se": 0.021324617353881796
+          },
+          "counts": {
+            "baseline": [
+              89,
+              149,
+              149
+            ],
+            "candidate": [
+              100,
+              149,
+              149
+            ],
+            "control": [
+              89,
+              149,
+              149
+            ]
+          },
+          "scores": {
+            "baseline": 0.5973154362416108,
+            "candidate": 0.6711409395973155,
+            "control": 0.5973154362416108
+          }
+        }
+      },
+      "changed_with_gate": 20,
+      "ext89": {
+        "cargo_relation_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.025272486467408206,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.01007118236475125,
+              0.048869016561677706
+            ],
+            "se": 0.009927231065243645
+          },
+          "candidate_minus_control": {
+            "delta": 0.016754776929526427,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.006247001796402774,
+              0.032586633227437684
+            ],
+            "se": 0.0067299992124731905
+          },
+          "counts": {
+            "baseline": [
+              452,
+              523,
+              563
+            ],
+            "candidate": [
+              452,
+              491,
+              563
+            ],
+            "control": [
+              452,
+              512,
+              563
+            ]
+          },
+          "scores": {
+            "baseline": 0.8324125230202578,
+            "candidate": 0.857685009487666,
+            "control": 0.8409302325581396
+          }
+        },
+        "category_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.004939589982513981,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.001929479739325915,
+              0.012726391835746831
+            ],
+            "se": 0.0036862646377671415
+          },
+          "candidate_minus_control": {
+            "delta": 0.00929981825654358,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0022613081859089086,
+              0.01873029142348
+            ],
+            "se": 0.004190092614621624
+          },
+          "counts": {
+            "baseline": [
+              671,
+              850,
+              959
+            ],
+            "candidate": [
+              668,
+              830,
+              959
+            ],
+            "control": [
+              663,
+              839,
+              959
+            ]
+          },
+          "scores": {
+            "baseline": 0.7418463239358761,
+            "candidate": 0.7467859139183901,
+            "control": 0.7374860956618465
+          }
+        },
+        "delivery_agent_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.016902223324241683,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.037149831726223534,
+              0.0777969484968782
+            ],
+            "se": 0.02930989915602533
+          },
+          "candidate_minus_control": {
+            "delta": -0.010620712455574832,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0520571931441531,
+              0.026806296570367524
+            ],
+            "se": 0.019798439841394108
+          },
+          "counts": {
+            "baseline": [
+              68,
+              147,
+              289
+            ],
+            "candidate": [
+              73,
+              155,
+              289
+            ],
+            "control": [
+              74,
+              147,
+              289
+            ]
+          },
+          "scores": {
+            "baseline": 0.3119266055045872,
+            "candidate": 0.32882882882882886,
+            "control": 0.3394495412844037
+          }
+        },
+        "extraction_composite_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.009707938393896609,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.002436406064694763,
+              0.019444958942820015
+            ],
+            "se": 0.004350932992390789
+          },
+          "candidate_minus_control": {
+            "delta": 0.010107763741829423,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.003932312094440693,
+              0.018579183373180853
+            ],
+            "se": 0.003749809246610492
+          },
+          "scores": {
+            "baseline": 0.76215831397276,
+            "candidate": 0.7718662523666566,
+            "control": 0.7617584886248272
+          }
+        },
+        "field_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.001088261268231916,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.015760515271214377,
+              0.01363884298636382
+            ],
+            "se": 0.007360101514940264
+          },
+          "candidate_minus_control": {
+            "delta": 0.004268696039418374,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.008184259516571495,
+              0.01774724286373094
+            ],
+            "se": 0.006539034978965649
+          },
+          "counts": {
+            "baseline": [
+              3810,
+              4954,
+              5745
+            ],
+            "candidate": [
+              3780,
+              4886,
+              5745
+            ],
+            "control": [
+              3746,
+              4854,
+              5745
+            ]
+          },
+          "scores": {
+            "baseline": 0.712216094962146,
+            "candidate": 0.7111278336939141,
+            "control": 0.7068591376544957
+          }
+        },
+        "json_valid": {
+          "candidate_minus_baseline": {
+            "delta": -0.011235955056179803,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0674157303370787,
+              0.0449438202247191
+            ],
+            "se": 0.029477212810133758
+          },
+          "candidate_minus_control": {
+            "delta": 0.011235955056179803,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0449438202247191,
+              0.0674157303370787
+            ],
+            "se": 0.029188821265149982
+          },
+          "counts": {
+            "baseline": [
+              77,
+              89,
+              89
+            ],
+            "candidate": [
+              76,
+              89,
+              89
+            ],
+            "control": [
+              75,
+              89,
+              89
+            ]
+          },
+          "scores": {
+            "baseline": 0.8651685393258427,
+            "candidate": 0.8539325842696629,
+            "control": 0.8426966292134831
+          }
+        },
+        "name_address_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.004491923372272388,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.02492613394749105,
+              0.03628362694974389
+            ],
+            "se": 0.01559554584993551
+          },
+          "candidate_minus_control": {
+            "delta": 0.01080899077147196,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.017074409243664563,
+              0.042490880675014296
+            ],
+            "se": 0.0148811727176326
+          },
+          "counts": {
+            "baseline": [
+              118,
+              244,
+              299
+            ],
+            "candidate": [
+              119,
+              243,
+              299
+            ],
+            "control": [
+              115,
+              238,
+              299
+            ]
+          },
+          "scores": {
+            "baseline": 0.43462246777163904,
+            "candidate": 0.43911439114391143,
+            "control": 0.42830540037243947
+          }
+        },
+        "nonparty_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.0008165433586097004,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.012348020304643725,
+              0.01019503239095819
+            ],
+            "se": 0.005652149102924221
+          },
+          "candidate_minus_control": {
+            "delta": 0.003280562173801571,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.007218205169265809,
+              0.014063719705766054
+            ],
+            "se": 0.005335065863239495
+          },
+          "counts": {
+            "baseline": [
+              2897,
+              3597,
+              4079
+            ],
+            "candidate": [
+              2872,
+              3539,
+              4079
+            ],
+            "control": [
+              2855,
+              3527,
+              4079
+            ]
+          },
+          "scores": {
+            "baseline": 0.7548202188639916,
+            "candidate": 0.7540036755053819,
+            "control": 0.7507231133315804
+          }
+        },
+        "owner_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.005225113030294826,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.024496122709602133,
+              0.03714347607474609
+            ],
+            "se": 0.015537985385886311
+          },
+          "candidate_minus_control": {
+            "delta": 0.008251367835496681,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.002165212125888026,
+              0.02293563540694864
+            ],
+            "se": 0.006470777831908953
+          },
+          "counts": {
+            "baseline": [
+              210,
+              380,
+              480
+            ],
+            "candidate": [
+              212,
+              379,
+              480
+            ],
+            "control": [
+              207,
+              373,
+              480
+            ]
+          },
+          "scores": {
+            "baseline": 0.4883720930232558,
+            "candidate": 0.4935972060535506,
+            "control": 0.48534583821805394
+          }
+        },
+        "party_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.0013141861065386617,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.027774822559006786,
+              0.02515244983127602
+            ],
+            "se": 0.013319334488448293
+          },
+          "candidate_minus_control": {
+            "delta": 0.007332298429713613,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.012670229673309089,
+              0.029110537411226278
+            ],
+            "se": 0.010565461363302388
+          },
+          "counts": {
+            "baseline": [
+              913,
+              1357,
+              1666
+            ],
+            "candidate": [
+              908,
+              1347,
+              1666
+            ],
+            "control": [
+              891,
+              1327,
+              1666
+            ]
+          },
+          "scores": {
+            "baseline": 0.6040357260999007,
+            "candidate": 0.6027215399933621,
+            "control": 0.5953892415636485
+          }
+        },
+        "schema_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.08988764044943814,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.03370786516853935,
+              0.1460674157303371
+            ],
+            "se": 0.029792346805758894
+          },
+          "candidate_minus_control": {
+            "delta": 0.08988764044943814,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.03370786516853935,
+              0.1460674157303371
+            ],
+            "se": 0.029792346805758894
+          },
+          "counts": {
+            "baseline": [
+              43,
+              89,
+              89
+            ],
+            "candidate": [
+              51,
+              89,
+              89
+            ],
+            "control": [
+              43,
+              89,
+              89
+            ]
+          },
+          "scores": {
+            "baseline": 0.48314606741573035,
+            "candidate": 0.5730337078651685,
+            "control": 0.48314606741573035
+          }
+        }
+      },
+      "ordinary_rebatch_changes": 12,
+      "positives_unchanged": 129,
+      "timing": {
+        "candidate": {
+          "peak_bytes": 4169327616,
+          "seconds": 136.2270569219254,
+          "sha256": "e36d7d54cd5aa4d398a68487e73c755eaeba6f6d2f34c6101cdd796557b0a0a0"
+        },
+        "control": {
+          "peak_bytes": 4169327616,
+          "seconds": 112.92909268906806,
+          "sha256": "1389662a81ce076d494db2413d12df4859c851b2e88dd1c1156d2057ed765153"
+        }
+      },
+      "triggered": {
+        "cargo_relation_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "candidate_minus_control": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "counts": {
+            "baseline": [
+              0,
+              44,
+              0
+            ],
+            "candidate": [
+              0,
+              0,
+              0
+            ],
+            "control": [
+              0,
+              33,
+              0
+            ]
+          },
+          "scores": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "control": 0.0
+          }
+        },
+        "category_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.016058791507893355,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.10857445344219738,
+              0.11970532817443519
+            ],
+            "se": 0.057862321430475795
+          },
+          "candidate_minus_control": {
+            "delta": 0.07808857808857816,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.03237712958277414,
+              0.1769857605512279
+            ],
+            "se": 0.05283457709363722
+          },
+          "counts": {
+            "baseline": [
+              48,
+              90,
+              77
+            ],
+            "candidate": [
+              39,
+              55,
+              77
+            ],
+            "control": [
+              40,
+              79,
+              77
+            ]
+          },
+          "scores": {
+            "baseline": 0.5748502994011976,
+            "candidate": 0.5909090909090909,
+            "control": 0.5128205128205128
+          }
+        },
+        "delivery_agent_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.09030982201713905,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.21322708578143362,
+              0.3880206529043736
+            ],
+            "se": 0.15231474279705476
+          },
+          "candidate_minus_control": {
+            "delta": -0.07185234014502312,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.3141596133144775,
+              0.14214772166047146
+            ],
+            "se": 0.11528641938237053
+          },
+          "counts": {
+            "baseline": [
+              12,
+              27,
+              47
+            ],
+            "candidate": [
+              17,
+              35,
+              47
+            ],
+            "control": [
+              18,
+              27,
+              47
+            ]
+          },
+          "scores": {
+            "baseline": 0.32432432432432434,
+            "candidate": 0.4146341463414634,
+            "control": 0.4864864864864865
+          }
+        },
+        "extraction_composite_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.010700821458036913,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.09675949261281659,
+              0.06567955391208033
+            ],
+            "se": 0.04134594824272477
+          },
+          "candidate_minus_control": {
+            "delta": 0.025746084270012792,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.047466262055452936,
+              0.08940201916394445
+            ],
+            "se": 0.03494274101729568
+          },
+          "scores": {
+            "baseline": 0.39249395944952203,
+            "candidate": 0.3817931379914851,
+            "control": 0.35604705372147233
+          }
+        },
+        "field_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.04816125588200404,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.18991744024507823,
+              0.08703479441669769
+            ],
+            "se": 0.07037120874938745
+          },
+          "candidate_minus_control": {
+            "delta": -0.0008503252785397875,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.1179184344401673,
+              0.10313112867744215
+            ],
+            "se": 0.05665127627440943
+          },
+          "counts": {
+            "baseline": [
+              458,
+              752,
+              768
+            ],
+            "candidate": [
+              369,
+              563,
+              768
+            ],
+            "control": [
+              394,
+              651,
+              768
+            ]
+          },
+          "scores": {
+            "baseline": 0.6026315789473684,
+            "candidate": 0.5544703230653644,
+            "control": 0.5553206483439042
+          }
+        },
+        "json_valid": {
+          "candidate_minus_baseline": {
+            "delta": -0.19999999999999996,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.45,
+              0.09999999999999998
+            ],
+            "se": 0.14255097843629594
+          },
+          "candidate_minus_control": {
+            "delta": -0.09999999999999998,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.35,
+              0.15000000000000002
+            ],
+            "se": 0.12572341284603183
+          },
+          "counts": {
+            "baseline": [
+              17,
+              20,
+              20
+            ],
+            "candidate": [
+              13,
+              20,
+              20
+            ],
+            "control": [
+              15,
+              20,
+              20
+            ]
+          },
+          "scores": {
+            "baseline": 0.85,
+            "candidate": 0.65,
+            "control": 0.75
+          }
+        },
+        "name_address_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.014074074074074072,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.1467090244052413,
+              0.18679014533853244
+            ],
+            "se": 0.08470531013844192
+          },
+          "candidate_minus_control": {
+            "delta": 0.04784313725490197,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.09860394808258816,
+              0.19573180139217872
+            ],
+            "se": 0.07566340508679151
+          },
+          "counts": {
+            "baseline": [
+              23,
+              51,
+              57
+            ],
+            "candidate": [
+              22,
+              43,
+              57
+            ],
+            "control": [
+              20,
+              45,
+              57
+            ]
+          },
+          "scores": {
+            "baseline": 0.42592592592592593,
+            "candidate": 0.44,
+            "control": 0.39215686274509803
+          }
+        },
+        "nonparty_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.04872373565593313,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.1827217570851888,
+              0.08026890060636961
+            ],
+            "se": 0.06655829605333184
+          },
+          "candidate_minus_control": {
+            "delta": -0.001509723995004153,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.11798215228420307,
+              0.1034526683993463
+            ],
+            "se": 0.056764767167698287
+          },
+          "counts": {
+            "baseline": [
+              284,
+              498,
+              467
+            ],
+            "candidate": [
+              220,
+              348,
+              467
+            ],
+            "control": [
+              242,
+              427,
+              467
+            ]
+          },
+          "scores": {
+            "baseline": 0.5886010362694301,
+            "candidate": 0.5398773006134969,
+            "control": 0.5413870246085011
+          }
+        },
+        "owner_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.01795501795501797,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.15738205589374654,
+              0.16907349910893119
+            ],
+            "se": 0.08262176652120098
+          },
+          "candidate_minus_control": {
+            "delta": 0.035014630759311605,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.040935184136582634,
+              0.12787297454049273
+            ],
+            "se": 0.04203407195739553
+          },
+          "counts": {
+            "baseline": [
+              38,
+              65,
+              83
+            ],
+            "candidate": [
+              38,
+              60,
+              83
+            ],
+            "control": [
+              35,
+              58,
+              83
+            ]
+          },
+          "scores": {
+            "baseline": 0.5135135135135135,
+            "candidate": 0.5314685314685315,
+            "control": 0.49645390070921985
+          }
+        },
+        "party_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.049507647182065795,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.21572015368351857,
+              0.10102301910670787
+            ],
+            "se": 0.08015933086765319
+          },
+          "candidate_minus_control": {
+            "delta": -0.0015282392026577662,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.12645119981619268,
+              0.11084795560824895
+            ],
+            "se": 0.06060871986294131
+          },
+          "counts": {
+            "baseline": [
+              174,
+              254,
+              301
+            ],
+            "candidate": [
+              149,
+              215,
+              301
+            ],
+            "control": [
+              152,
+              224,
+              301
+            ]
+          },
+          "scores": {
+            "baseline": 0.6270270270270271,
+            "candidate": 0.5775193798449613,
+            "control": 0.579047619047619
+          }
+        },
+        "schema_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.5499999999999999,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.35,
+              0.75
+            ],
+            "se": 0.10918945282700551
+          },
+          "candidate_minus_control": {
+            "delta": 0.5499999999999999,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.35,
+              0.75
+            ],
+            "se": 0.10918945282700551
+          },
+          "counts": {
+            "baseline": [
+              1,
+              20,
+              20
+            ],
+            "candidate": [
+              12,
+              20,
+              20
+            ],
+            "control": [
+              1,
+              20,
+              20
+            ]
+          },
+          "scores": {
+            "baseline": 0.05,
+            "candidate": 0.6,
+            "control": 0.05
+          }
+        }
+      },
+      "val60": {
+        "cargo_relation_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.022314617027769268,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.006442841764935115,
+              0.04661785199700576
+            ],
+            "se": 0.010343116856510723
+          },
+          "candidate_minus_control": {
+            "delta": 0.022314617027769268,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.006442841764935115,
+              0.04661785199700576
+            ],
+            "se": 0.010343116856510723
+          },
+          "counts": {
+            "baseline": [
+              195,
+              228,
+              236
+            ],
+            "candidate": [
+              195,
+              216,
+              236
+            ],
+            "control": [
+              195,
+              228,
+              236
+            ]
+          },
+          "scores": {
+            "baseline": 0.8405172413793104,
+            "candidate": 0.8628318584070797,
+            "control": 0.8405172413793104
+          }
+        },
+        "category_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.0005871356140562112,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.006121580814205735,
+              0.004323457508487916
+            ],
+            "se": 0.002661727040818958
+          },
+          "candidate_minus_control": {
+            "delta": -0.0005871356140562112,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.006121580814205735,
+              0.004323457508487916
+            ],
+            "se": 0.002661727040818958
+          },
+          "counts": {
+            "baseline": [
+              380,
+              479,
+              519
+            ],
+            "candidate": [
+              374,
+              464,
+              519
+            ],
+            "control": [
+              380,
+              479,
+              519
+            ]
+          },
+          "scores": {
+            "baseline": 0.7615230460921844,
+            "candidate": 0.7609359104781281,
+            "control": 0.7615230460921844
+          }
+        },
+        "delivery_agent_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "candidate_minus_control": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "counts": {
+            "baseline": [
+              30,
+              70,
+              123
+            ],
+            "candidate": [
+              30,
+              70,
+              123
+            ],
+            "control": [
+              30,
+              70,
+              123
+            ]
+          },
+          "scores": {
+            "baseline": 0.31088082901554404,
+            "candidate": 0.31088082901554404,
+            "control": 0.31088082901554404
+          }
+        },
+        "extraction_composite_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0057394684180307465,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0009351006651178995,
+              0.013444911084823225
+            ],
+            "se": 0.0031996382076166065
+          },
+          "candidate_minus_control": {
+            "delta": 0.005702605558510987,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0009216302910423219,
+              0.013385982587115312
+            ],
+            "se": 0.003190220313197471
+          },
+          "scores": {
+            "baseline": 0.7782667363348722,
+            "candidate": 0.784006204752903,
+            "control": 0.778303599194392
+          }
+        },
+        "field_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.004509076159620706,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.012028516811151168,
+              0.0007678361002446065
+            ],
+            "se": 0.0033355649151894334
+          },
+          "candidate_minus_control": {
+            "delta": -0.004619664738179874,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.012267762978386892,
+              0.0007678361002446065
+            ],
+            "se": 0.0033991316913361035
+          },
+          "counts": {
+            "baseline": [
+              2428,
+              3167,
+              3460
+            ],
+            "candidate": [
+              2369,
+              3046,
+              3460
+            ],
+            "control": [
+              2428,
+              3166,
+              3460
+            ]
+          },
+          "scores": {
+            "baseline": 0.7327599215331221,
+            "candidate": 0.7282508453735014,
+            "control": 0.7328705101116813
+          }
+        },
+        "json_valid": {
+          "candidate_minus_baseline": {
+            "delta": -0.04999999999999993,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.11666666666666659,
+              0.0
+            ],
+            "se": 0.027942107731375246
+          },
+          "candidate_minus_control": {
+            "delta": -0.04999999999999993,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.11666666666666659,
+              0.0
+            ],
+            "se": 0.027942107731375246
+          },
+          "counts": {
+            "baseline": [
+              57,
+              60,
+              60
+            ],
+            "candidate": [
+              54,
+              60,
+              60
+            ],
+            "control": [
+              57,
+              60,
+              60
+            ]
+          },
+          "scores": {
+            "baseline": 0.95,
+            "candidate": 0.9,
+            "control": 0.95
+          }
+        },
+        "name_address_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.004101936175097576,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.01504101684266023,
+              0.0043658754397952705
+            ],
+            "se": 0.0049543048039566
+          },
+          "candidate_minus_control": {
+            "delta": -0.004101936175097576,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.01504101684266023,
+              0.0043658754397952705
+            ],
+            "se": 0.0049543048039566
+          },
+          "counts": {
+            "baseline": [
+              66,
+              176,
+              189
+            ],
+            "candidate": [
+              64,
+              169,
+              189
+            ],
+            "control": [
+              66,
+              176,
+              189
+            ]
+          },
+          "scores": {
+            "baseline": 0.36164383561643837,
+            "candidate": 0.3575418994413408,
+            "control": 0.36164383561643837
+          }
+        },
+        "nonparty_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.0011377125420707346,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.006264450052209766,
+              0.002542412820122257
+            ],
+            "se": 0.0022904662757487677
+          },
+          "candidate_minus_control": {
+            "delta": -0.0013104641635542924,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.006460140548738724,
+              0.0024024859523913197
+            ],
+            "se": 0.002307964771402828
+          },
+          "counts": {
+            "baseline": [
+              1817,
+              2220,
+              2367
+            ],
+            "candidate": [
+              1778,
+              2128,
+              2367
+            ],
+            "control": [
+              1817,
+              2219,
+              2367
+            ]
+          },
+          "scores": {
+            "baseline": 0.7922389361238282,
+            "candidate": 0.7911012235817575,
+            "control": 0.7924116877453118
+          }
+        },
+        "owner_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.003633470932232541,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.013807244544664397,
+              0.0020438340007611585
+            ],
+            "se": 0.004469649714088742
+          },
+          "candidate_minus_control": {
+            "delta": -0.003633470932232541,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.013807244544664397,
+              0.0020438340007611585
+            ],
+            "se": 0.004469649714088742
+          },
+          "counts": {
+            "baseline": [
+              137,
+              276,
+              336
+            ],
+            "candidate": [
+              135,
+              272,
+              336
+            ],
+            "control": [
+              137,
+              276,
+              336
+            ]
+          },
+          "scores": {
+            "baseline": 0.4477124183006536,
+            "candidate": 0.4440789473684211,
+            "control": 0.4477124183006536
+          }
+        },
+        "party_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.011252327882918411,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.027389587066764892,
+              0.0
+            ],
+            "se": 0.006999514129880831
+          },
+          "candidate_minus_control": {
+            "delta": -0.011252327882918411,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.027389587066764892,
+              0.0
+            ],
+            "se": 0.006999514129880831
+          },
+          "counts": {
+            "baseline": [
+              611,
+              947,
+              1093
+            ],
+            "candidate": [
+              591,
+              918,
+              1093
+            ],
+            "control": [
+              611,
+              947,
+              1093
+            ]
+          },
+          "scores": {
+            "baseline": 0.5990196078431372,
+            "candidate": 0.5877672799602188,
+            "control": 0.5990196078431372
+          }
+        },
+        "schema_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.04999999999999993,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.1166666666666667
+            ],
+            "se": 0.028383999524939967
+          },
+          "candidate_minus_control": {
+            "delta": 0.04999999999999993,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.1166666666666667
+            ],
+            "se": 0.028383999524939967
+          },
+          "counts": {
+            "baseline": [
+              46,
+              60,
+              60
+            ],
+            "candidate": [
+              49,
+              60,
+              60
+            ],
+            "control": [
+              46,
+              60,
+              60
+            ]
+          },
+          "scores": {
+            "baseline": 0.7666666666666667,
+            "candidate": 0.8166666666666667,
+            "control": 0.7666666666666667
+          }
+        }
+      }
+    },
+    "candidate": {
+      "all": {
+        "cargo_relation_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.020592469706977812,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.009384392512855538,
+              0.03620250341427547
+            ],
+            "se": 0.006815979831415004
+          },
+          "candidate_minus_control": {
+            "delta": 0.017943105599497522,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.008631198231707377,
+              0.03068140723196314
+            ],
+            "se": 0.005656302954612725
+          },
+          "counts": {
+            "baseline": [
+              587,
+              692,
+              799
+            ],
+            "candidate": [
+              587,
+              654,
+              799
+            ],
+            "control": [
+              587,
+              687,
+              799
+            ]
+          },
+          "scores": {
+            "baseline": 0.7873910127431254,
+            "candidate": 0.8079834824501032,
+            "control": 0.7900403768506057
+          }
+        },
+        "category_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0029336266960029445,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.001473735685921676,
+              0.008801221333038055
+            ],
+            "se": 0.0026455382301061
+          },
+          "candidate_minus_control": {
+            "delta": 0.0018756680417705285,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0029165624795522093,
+              0.007853293233354998
+            ],
+            "se": 0.0027746846899877027
+          },
+          "counts": {
+            "baseline": [
+              982,
+              1249,
+              1478
+            ],
+            "candidate": [
+              986,
+              1249,
+              1478
+            ],
+            "control": [
+              982,
+              1245,
+              1478
+            ]
+          },
+          "scores": {
+            "baseline": 0.7202053538687202,
+            "candidate": 0.7231389805647231,
+            "control": 0.7212633125229526
+          }
+        },
+        "delivery_agent_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.011611030478955009,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.03324233968891343,
+              0.0
+            ],
+            "se": 0.009539170948634733
+          },
+          "candidate_minus_control": {
+            "delta": -0.011055720325613694,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.03266774842547642,
+              0.0
+            ],
+            "se": 0.009452319811715
+          },
+          "counts": {
+            "baseline": [
+              132,
+              277,
+              412
+            ],
+            "candidate": [
+              128,
+              277,
+              412
+            ],
+            "control": [
+              132,
+              278,
+              412
+            ]
+          },
+          "scores": {
+            "baseline": 0.38316400580551524,
+            "candidate": 0.37155297532656023,
+            "control": 0.3826086956521739
+          }
+        },
+        "extraction_composite_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.008956092355493439,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.004291689208722019,
+              0.015218017399254383
+            ],
+            "se": 0.0028319030529620607
+          },
+          "candidate_minus_control": {
+            "delta": 0.007914606761327048,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0038004128785974756,
+              0.013360355983085534
+            ],
+            "se": 0.0024787176753493694
+          },
+          "scores": {
+            "baseline": 0.7411450191453084,
+            "candidate": 0.7501011115008018,
+            "control": 0.7421865047394748
+          }
+        },
+        "field_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.003342180663499783,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.002219944319221384,
+              0.009787179933095089
+            ],
+            "se": 0.0030771516273745397
+          },
+          "candidate_minus_control": {
+            "delta": 0.003925046642713315,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0020178744016312333,
+              0.010893566058494286
+            ],
+            "se": 0.0032870293615182345
+          },
+          "counts": {
+            "baseline": [
+              6124,
+              7905,
+              9205
+            ],
+            "candidate": [
+              6181,
+              7984,
+              9205
+            ],
+            "control": [
+              6109,
+              7877,
+              9205
+            ]
+          },
+          "scores": {
+            "baseline": 0.7158386908240795,
+            "candidate": 0.7191808714875793,
+            "control": 0.7152558248448659
+          }
+        },
+        "json_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.020134228187919434,
+              0.020134228187919434
+            ],
+            "se": 0.009362677760596093
+          },
+          "candidate_minus_control": {
+            "delta": 0.006711409395973145,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.01342281879194629,
+              0.03355704697986572
+            ],
+            "se": 0.011385800009919735
+          },
+          "counts": {
+            "baseline": [
+              136,
+              149,
+              149
+            ],
+            "candidate": [
+              136,
+              149,
+              149
+            ],
+            "control": [
+              135,
+              149,
+              149
+            ]
+          },
+          "scores": {
+            "baseline": 0.912751677852349,
+            "candidate": 0.912751677852349,
+            "control": 0.9060402684563759
+          }
+        },
+        "name_address_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0011034984682165017,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.008690014827928201,
+              0.014044076346155804
+            ],
+            "se": 0.005663132731806841
+          },
+          "candidate_minus_control": {
+            "delta": 0.0016760783086544606,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.008243849582895766,
+              0.014436662159762434
+            ],
+            "se": 0.005602926123254692
+          },
+          "counts": {
+            "baseline": [
+              226,
+              431,
+              488
+            ],
+            "candidate": [
+              227,
+              433,
+              488
+            ],
+            "control": [
+              225,
+              428,
+              488
+            ]
+          },
+          "scores": {
+            "baseline": 0.49183895538628947,
+            "candidate": 0.49294245385450597,
+            "control": 0.4912663755458515
+          }
+        },
+        "nonparty_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.004135352604869413,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0011653193200445472,
+              0.010363768677607322
+            ],
+            "se": 0.002957203615361923
+          },
+          "candidate_minus_control": {
+            "delta": 0.004130769591974337,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0014061297683478219,
+              0.010624874841532671
+            ],
+            "se": 0.0030791260961781993
+          },
+          "counts": {
+            "baseline": [
+              4529,
+              5522,
+              6446
+            ],
+            "candidate": [
+              4580,
+              5591,
+              6446
+            ],
+            "control": [
+              4526,
+              5514,
+              6446
+            ]
+          },
+          "scores": {
+            "baseline": 0.7568516042780749,
+            "candidate": 0.7609869568829443,
+            "control": 0.7568561872909699
+          }
+        },
+        "owner_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0024314625349987073,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.003145750097011907,
+              0.011195135815804735
+            ],
+            "se": 0.0038790567897915057
+          },
+          "candidate_minus_control": {
+            "delta": 0.002824347452083764,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.002831407453872249,
+              0.011510560092908026
+            ],
+            "se": 0.0038726991321500624
+          },
+          "counts": {
+            "baseline": [
+              352,
+              677,
+              816
+            ],
+            "candidate": [
+              355,
+              682,
+              816
+            ],
+            "control": [
+              351,
+              674,
+              816
+            ]
+          },
+          "scores": {
+            "baseline": 0.4715338245144005,
+            "candidate": 0.4739652870493992,
+            "control": 0.47114093959731546
+          }
+        },
+        "party_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0011250365399063655,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.006896477939652648,
+              0.011075848033990142
+            ],
+            "se": 0.004385761490145171
+          },
+          "candidate_minus_control": {
+            "delta": 0.0033882884936735636,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0048060245988362,
+              0.013502858812186354
+            ],
+            "se": 0.004744631981798415
+          },
+          "counts": {
+            "baseline": [
+              1595,
+              2383,
+              2759
+            ],
+            "candidate": [
+              1601,
+              2393,
+              2759
+            ],
+            "control": [
+              1583,
+              2363,
+              2759
+            ]
+          },
+          "scores": {
+            "baseline": 0.6203811746402178,
+            "candidate": 0.6215062111801242,
+            "control": 0.6181179226864506
+          }
+        },
+        "schema_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.10738255033557043,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.06040268456375841,
+              0.1610738255033557
+            ],
+            "se": 0.02514085319803268
+          },
+          "candidate_minus_control": {
+            "delta": 0.10738255033557043,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.06040268456375841,
+              0.1610738255033557
+            ],
+            "se": 0.02514085319803268
+          },
+          "counts": {
+            "baseline": [
+              87,
+              149,
+              149
+            ],
+            "candidate": [
+              103,
+              149,
+              149
+            ],
+            "control": [
+              87,
+              149,
+              149
+            ]
+          },
+          "scores": {
+            "baseline": 0.5838926174496645,
+            "candidate": 0.6912751677852349,
+            "control": 0.5838926174496645
+          }
+        }
+      },
+      "changed_with_gate": 20,
+      "ext89": {
+        "cargo_relation_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.02136663585068066,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.007552298950387915,
+              0.04279716953984396
+            ],
+            "se": 0.009194652412633465
+          },
+          "candidate_minus_control": {
+            "delta": 0.017637966177713182,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.006761562061746888,
+              0.034727145782818526
+            ],
+            "se": 0.007103594369555004
+          },
+          "counts": {
+            "baseline": [
+              383,
+              453,
+              563
+            ],
+            "candidate": [
+              383,
+              425,
+              563
+            ],
+            "control": [
+              383,
+              448,
+              563
+            ]
+          },
+          "scores": {
+            "baseline": 0.7539370078740157,
+            "candidate": 0.7753036437246964,
+            "control": 0.7576656775469832
+          }
+        },
+        "category_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.006659813167657402,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.015872201455968855
+            ],
+            "se": 0.0041216783733802
+          },
+          "candidate_minus_control": {
+            "delta": 0.005062497199946225,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0021870013742244787,
+              0.014597281446952595
+            ],
+            "se": 0.0043100205270769935
+          },
+          "counts": {
+            "baseline": [
+              590,
+              762,
+              959
+            ],
+            "candidate": [
+              594,
+              757,
+              959
+            ],
+            "control": [
+              590,
+              758,
+              959
+            ]
+          },
+          "scores": {
+            "baseline": 0.6856478791400349,
+            "candidate": 0.6923076923076923,
+            "control": 0.6872451951077461
+          }
+        },
+        "delivery_agent_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.017316017316017285,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.05029290430272964,
+              0.0
+            ],
+            "se": 0.01423544678945442
+          },
+          "candidate_minus_control": {
+            "delta": -0.01640907688423887,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.049526993901667274,
+              0.0
+            ],
+            "se": 0.014047261490079704
+          },
+          "counts": {
+            "baseline": [
+              97,
+              173,
+              289
+            ],
+            "candidate": [
+              93,
+              173,
+              289
+            ],
+            "control": [
+              97,
+              174,
+              289
+            ]
+          },
+          "scores": {
+            "baseline": 0.4199134199134199,
+            "candidate": 0.4025974025974026,
+            "control": 0.4190064794816415
+          }
+        },
+        "extraction_composite_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.011017873764874508,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.004087053289077658,
+              0.02067817686962659
+            ],
+            "se": 0.004239739766335776
+          },
+          "candidate_minus_control": {
+            "delta": 0.00964789261386334,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0034492015097015356,
+              0.017994730384633156
+            ],
+            "se": 0.0037192749604014323
+          },
+          "scores": {
+            "baseline": 0.710357742621419,
+            "candidate": 0.7213756163862935,
+            "control": 0.7117277237724302
+          }
+        },
+        "field_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.005027172276285352,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.004365885900728966,
+              0.016074049358599036
+            ],
+            "se": 0.005084835748285215
+          },
+          "candidate_minus_control": {
+            "delta": 0.00624321446393028,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0035908022387734213,
+              0.017978078223561386
+            ],
+            "se": 0.005435499273954189
+          },
+          "counts": {
+            "baseline": [
+              3603,
+              4676,
+              5745
+            ],
+            "candidate": [
+              3648,
+              4730,
+              5745
+            ],
+            "control": [
+              3587,
+              4648,
+              5745
+            ]
+          },
+          "scores": {
+            "baseline": 0.6914883408502063,
+            "candidate": 0.6965155131264916,
+            "control": 0.6902722986625613
+          }
+        },
+        "json_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0337078651685393,
+              0.0337078651685393
+            ],
+            "se": 0.015934474302358233
+          },
+          "candidate_minus_control": {
+            "delta": 0.011235955056179803,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.022471910112359605,
+              0.05617977528089879
+            ],
+            "se": 0.019347007382313305
+          },
+          "counts": {
+            "baseline": [
+              78,
+              89,
+              89
+            ],
+            "candidate": [
+              78,
+              89,
+              89
+            ],
+            "control": [
+              77,
+              89,
+              89
+            ]
+          },
+          "scores": {
+            "baseline": 0.8764044943820225,
+            "candidate": 0.8764044943820225,
+            "control": 0.8651685393258427
+          }
+        },
+        "name_address_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.001778367617783605,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.01484271570581098,
+              0.023472265780692732
+            ],
+            "se": 0.009560436578009675
+          },
+          "candidate_minus_control": {
+            "delta": 0.002635529608006615,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.01410172919292026,
+              0.02397958969320648
+            ],
+            "se": 0.009430265126908415
+          },
+          "counts": {
+            "baseline": [
+              140,
+              249,
+              299
+            ],
+            "candidate": [
+              141,
+              251,
+              299
+            ],
+            "control": [
+              139,
+              246,
+              299
+            ]
+          },
+          "scores": {
+            "baseline": 0.5109489051094891,
+            "candidate": 0.5127272727272727,
+            "control": 0.5100917431192661
+          }
+        },
+        "nonparty_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.006229525417907111,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0022546557460816656,
+              0.0161877111769419
+            ],
+            "se": 0.004668407425928049
+          },
+          "candidate_minus_control": {
+            "delta": 0.006531489310240057,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0020850363507305012,
+              0.01681498478649404
+            ],
+            "se": 0.00484105453522454
+          },
+          "counts": {
+            "baseline": [
+              2663,
+              3300,
+              4079
+            ],
+            "candidate": [
+              2702,
+              3344,
+              4079
+            ],
+            "control": [
+              2659,
+              3292,
+              4079
+            ]
+          },
+          "scores": {
+            "baseline": 0.7217780187017211,
+            "candidate": 0.7280075441196282,
+            "control": 0.7214760548093881
+          }
+        },
+        "owner_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.004137891893704726,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.005498473063920223,
+              0.019428743151095135
+            ],
+            "se": 0.006718359087586935
+          },
+          "candidate_minus_control": {
+            "delta": 0.004814754894030104,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.004906764402098761,
+              0.02014085251996672
+            ],
+            "se": 0.006706425029304489
+          },
+          "counts": {
+            "baseline": [
+              206,
+              398,
+              480
+            ],
+            "candidate": [
+              209,
+              403,
+              480
+            ],
+            "control": [
+              205,
+              395,
+              480
+            ]
+          },
+          "scores": {
+            "baseline": 0.46924829157175396,
+            "candidate": 0.4733861834654587,
+            "control": 0.4685714285714286
+          }
+        },
+        "party_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.001906898872318763,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.011845441657681293,
+              0.018710597994453296
+            ],
+            "se": 0.0075674297698930205
+          },
+          "candidate_minus_control": {
+            "delta": 0.005758556951946048,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.008349371256317314,
+              0.023398774654677996
+            ],
+            "se": 0.008214350117512474
+          },
+          "counts": {
+            "baseline": [
+              940,
+              1376,
+              1666
+            ],
+            "candidate": [
+              946,
+              1386,
+              1666
+            ],
+            "control": [
+              928,
+              1356,
+              1666
+            ]
+          },
+          "scores": {
+            "baseline": 0.6180144641683103,
+            "candidate": 0.6199213630406291,
+            "control": 0.614162806088683
+          }
+        },
+        "schema_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.1123595505617978,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.05617977528089879,
+              0.1797752808988764
+            ],
+            "se": 0.03355402262747282
+          },
+          "candidate_minus_control": {
+            "delta": 0.1123595505617978,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.05617977528089879,
+              0.1797752808988764
+            ],
+            "se": 0.03355402262747282
+          },
+          "counts": {
+            "baseline": [
+              47,
+              89,
+              89
+            ],
+            "candidate": [
+              57,
+              89,
+              89
+            ],
+            "control": [
+              47,
+              89,
+              89
+            ]
+          },
+          "scores": {
+            "baseline": 0.5280898876404494,
+            "candidate": 0.6404494382022472,
+            "control": 0.5280898876404494
+          }
+        }
+      },
+      "ordinary_rebatch_changes": 4,
+      "positives_unchanged": 129,
+      "timing": {
+        "candidate": {
+          "peak_bytes": 5748178432,
+          "seconds": 65.03305724996608,
+          "sha256": "f63b9efb71cc56a192dc64ea57bb1eb8be69bf29ad1b58472ca681ae7d6da89c"
+        },
+        "control": {
+          "peak_bytes": 5748178432,
+          "seconds": 52.71672798297368,
+          "sha256": "562495ce1939100d5b04dfa6f1d30b0c1170464feaac5279cae44ee43e1febe3"
+        }
+      },
+      "triggered": {
+        "cargo_relation_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "candidate_minus_control": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "counts": {
+            "baseline": [
+              0,
+              38,
+              0
+            ],
+            "candidate": [
+              0,
+              0,
+              0
+            ],
+            "control": [
+              0,
+              33,
+              0
+            ]
+          },
+          "scores": {
+            "baseline": 0.0,
+            "candidate": 0.0,
+            "control": 0.0
+          }
+        },
+        "category_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.04705882352941182,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.02007931426437195,
+              0.11503590318464314
+            ],
+            "se": 0.03485364906374557
+          },
+          "candidate_minus_control": {
+            "delta": 0.03345145287030482,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.03579373244487469,
+              0.10597320155993725
+            ],
+            "se": 0.03655909860062084
+          },
+          "counts": {
+            "baseline": [
+              48,
+              93,
+              77
+            ],
+            "candidate": [
+              52,
+              93,
+              77
+            ],
+            "control": [
+              48,
+              89,
+              77
+            ]
+          },
+          "scores": {
+            "baseline": 0.5647058823529412,
+            "candidate": 0.611764705882353,
+            "control": 0.5783132530120482
+          }
+        },
+        "delivery_agent_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.08421052631578946,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.24448999262325324,
+              0.0
+            ],
+            "se": 0.06804635159324696
+          },
+          "candidate_minus_control": {
+            "delta": -0.07938596491228067,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.24873679430277418,
+              0.0
+            ],
+            "se": 0.06983597781455933
+          },
+          "counts": {
+            "baseline": [
+              22,
+              48,
+              47
+            ],
+            "candidate": [
+              18,
+              48,
+              47
+            ],
+            "control": [
+              22,
+              49,
+              47
+            ]
+          },
+          "scores": {
+            "baseline": 0.4631578947368421,
+            "candidate": 0.37894736842105264,
+            "control": 0.4583333333333333
+          }
+        },
+        "extraction_composite_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.029231844876125346,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.014493687260564271,
+              0.07365142737725075
+            ],
+            "se": 0.022396176617602546
+          },
+          "candidate_minus_control": {
+            "delta": 0.027510028051072555,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.01603852448816718,
+              0.074298730813079
+            ],
+            "se": 0.022872395136734457
+          },
+          "scores": {
+            "baseline": 0.39593606419465477,
+            "candidate": 0.4251679090707801,
+            "control": 0.39765788101970756
+          }
+        },
+        "field_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.04063671109896427,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.02833342050984864,
+              0.11329473164164697
+            ],
+            "se": 0.03579045268657726
+          },
+          "candidate_minus_control": {
+            "delta": 0.04907863128291279,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.023559636328073615,
+              0.13087248721909334
+            ],
+            "se": 0.03938058862558728
+          },
+          "counts": {
+            "baseline": [
+              472,
+              747,
+              768
+            ],
+            "candidate": [
+              529,
+              826,
+              768
+            ],
+            "control": [
+              457,
+              719,
+              768
+            ]
+          },
+          "scores": {
+            "baseline": 0.6231023102310231,
+            "candidate": 0.6637390213299874,
+            "control": 0.6146603900470746
+          }
+        },
+        "json_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.15000000000000002,
+              0.15000000000000002
+            ],
+            "se": 0.07045571659418474
+          },
+          "candidate_minus_control": {
+            "delta": 0.04999999999999993,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.09999999999999998,
+              0.19999999999999996
+            ],
+            "se": 0.08126109962110506
+          },
+          "counts": {
+            "baseline": [
+              19,
+              20,
+              20
+            ],
+            "candidate": [
+              19,
+              20,
+              20
+            ],
+            "control": [
+              18,
+              20,
+              20
+            ]
+          },
+          "scores": {
+            "baseline": 0.95,
+            "candidate": 0.95,
+            "control": 0.9
+          }
+        },
+        "name_address_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.008464794151596733,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0714285714285714,
+              0.11001692153764561
+            ],
+            "se": 0.0462108191659316
+          },
+          "candidate_minus_control": {
+            "delta": 0.012648221343873556,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.06922049441786285,
+              0.11480544950118445
+            ],
+            "se": 0.04594303818215581
+          },
+          "counts": {
+            "baseline": [
+              29,
+              56,
+              57
+            ],
+            "candidate": [
+              30,
+              58,
+              57
+            ],
+            "control": [
+              28,
+              53,
+              57
+            ]
+          },
+          "scores": {
+            "baseline": 0.5132743362831859,
+            "candidate": 0.5217391304347826,
+            "control": 0.509090909090909
+          }
+        },
+        "nonparty_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.06129570012215946,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.016988184869572737,
+              0.13918477998602408
+            ],
+            "se": 0.03972319931533485
+          },
+          "candidate_minus_control": {
+            "delta": 0.0625435496573904,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.016339135328833236,
+              0.15053165881133201
+            ],
+            "se": 0.042873543898458245
+          },
+          "counts": {
+            "baseline": [
+              277,
+              442,
+              467
+            ],
+            "candidate": [
+              328,
+              511,
+              467
+            ],
+            "control": [
+              274,
+              434,
+              467
+            ]
+          },
+          "scores": {
+            "baseline": 0.6094609460946094,
+            "candidate": 0.6707566462167689,
+            "control": 0.6082130965593785
+          }
+        },
+        "owner_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.020055376786649703,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.030575507586468292,
+              0.09998786596533565
+            ],
+            "se": 0.034574038431301676
+          },
+          "candidate_minus_control": {
+            "delta": 0.022571297849626415,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.027983862675005716,
+              0.10475643522549317
+            ],
+            "se": 0.03495843589463636
+          },
+          "counts": {
+            "baseline": [
+              43,
+              78,
+              83
+            ],
+            "candidate": [
+              46,
+              83,
+              83
+            ],
+            "control": [
+              42,
+              75,
+              83
+            ]
+          },
+          "scores": {
+            "baseline": 0.5341614906832298,
+            "candidate": 0.5542168674698795,
+            "control": 0.5316455696202531
+          }
+        },
+        "party_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.00903304616175904,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.05883446416953242,
+              0.09007299121346347
+            ],
+            "se": 0.0371186750531126
+          },
+          "candidate_minus_control": {
+            "delta": 0.02802402375781221,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.042289692985747675,
+              0.11573434853015024
+            ],
+            "se": 0.04057274147319381
+          },
+          "counts": {
+            "baseline": [
+              195,
+              305,
+              301
+            ],
+            "candidate": [
+              201,
+              315,
+              301
+            ],
+            "control": [
+              183,
+              285,
+              301
+            ]
+          },
+          "scores": {
+            "baseline": 0.6435643564356436,
+            "candidate": 0.6525974025974026,
+            "control": 0.6245733788395904
+          }
+        },
+        "schema_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.7999999999999999,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.6499999999999999,
+              0.95
+            ],
+            "se": 0.08419591436168099
+          },
+          "candidate_minus_control": {
+            "delta": 0.7999999999999999,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.6499999999999999,
+              0.95
+            ],
+            "se": 0.08419591436168099
+          },
+          "counts": {
+            "baseline": [
+              1,
+              20,
+              20
+            ],
+            "candidate": [
+              17,
+              20,
+              20
+            ],
+            "control": [
+              1,
+              20,
+              20
+            ]
+          },
+          "scores": {
+            "baseline": 0.05,
+            "candidate": 0.85,
+            "control": 0.05
+          }
+        }
+      },
+      "val60": {
+        "cargo_relation_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.018471986417657016,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0037877692898907636,
+              0.03961225871786375
+            ],
+            "se": 0.009205275881606205
+          },
+          "candidate_minus_control": {
+            "delta": 0.018471986417657016,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0037877692898907636,
+              0.03961225871786375
+            ],
+            "se": 0.009205275881606205
+          },
+          "counts": {
+            "baseline": [
+              204,
+              239,
+              236
+            ],
+            "candidate": [
+              204,
+              229,
+              236
+            ],
+            "control": [
+              204,
+              239,
+              236
+            ]
+          },
+          "scores": {
+            "baseline": 0.8589473684210527,
+            "candidate": 0.8774193548387097,
+            "control": 0.8589473684210527
+          }
+        },
+        "category_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": -0.003854223816350144,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.009154027575566654,
+              0.0
+            ],
+            "se": 0.0023324182404941543
+          },
+          "candidate_minus_control": {
+            "delta": -0.003854223816350144,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.009154027575566654,
+              0.0
+            ],
+            "se": 0.0023324182404941543
+          },
+          "counts": {
+            "baseline": [
+              392,
+              487,
+              519
+            ],
+            "candidate": [
+              392,
+              492,
+              519
+            ],
+            "control": [
+              392,
+              487,
+              519
+            ]
+          },
+          "scores": {
+            "baseline": 0.7793240556660039,
+            "candidate": 0.7754698318496538,
+            "control": 0.7793240556660039
+          }
+        },
+        "delivery_agent_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "candidate_minus_control": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "counts": {
+            "baseline": [
+              35,
+              104,
+              123
+            ],
+            "candidate": [
+              35,
+              104,
+              123
+            ],
+            "control": [
+              35,
+              104,
+              123
+            ]
+          },
+          "scores": {
+            "baseline": 0.30837004405286345,
+            "candidate": 0.30837004405286345,
+            "control": 0.30837004405286345
+          }
+        },
+        "extraction_composite_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.005128551620952271,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0012231126617110956,
+              0.011239129752438829
+            ],
+            "se": 0.002615376796730381
+          },
+          "candidate_minus_control": {
+            "delta": 0.005028885502449176,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0012012044506616833,
+              0.011047933507387416
+            ],
+            "se": 0.0025678342099474684
+          },
+          "scores": {
+            "baseline": 0.797348759441786,
+            "candidate": 0.8024773110627382,
+            "control": 0.797448425560289
+          }
+        },
+        "field_value_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0007678922615493855,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0023236384966188158,
+              0.005566812967522485
+            ],
+            "se": 0.0020734681316589855
+          },
+          "candidate_minus_control": {
+            "delta": 0.0004688939060403241,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.002707914442617548,
+              0.005322152545406213
+            ],
+            "se": 0.0020992917970538865
+          },
+          "counts": {
+            "baseline": [
+              2521,
+              3229,
+              3460
+            ],
+            "candidate": [
+              2533,
+              3254,
+              3460
+            ],
+            "control": [
+              2522,
+              3229,
+              3460
+            ]
+          },
+          "scores": {
+            "baseline": 0.7537748542383017,
+            "candidate": 0.7545427464998511,
+            "control": 0.7540738525938108
+          }
+        },
+        "json_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "candidate_minus_control": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "counts": {
+            "baseline": [
+              58,
+              60,
+              60
+            ],
+            "candidate": [
+              58,
+              60,
+              60
+            ],
+            "control": [
+              58,
+              60,
+              60
+            ]
+          },
+          "scores": {
+            "baseline": 0.9666666666666667,
+            "candidate": 0.9666666666666667,
+            "control": 0.9666666666666667
+          }
+        },
+        "name_address_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "candidate_minus_control": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "counts": {
+            "baseline": [
+              86,
+              182,
+              189
+            ],
+            "candidate": [
+              86,
+              182,
+              189
+            ],
+            "control": [
+              86,
+              182,
+              189
+            ]
+          },
+          "scores": {
+            "baseline": 0.4636118598382749,
+            "candidate": 0.4636118598382749,
+            "control": 0.4636118598382749
+          }
+        },
+        "nonparty_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0007951393916758587,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.0036155857211636914,
+              0.007404631765206959
+            ],
+            "se": 0.0028542125805444685
+          },
+          "candidate_minus_control": {
+            "delta": 0.0003593145932448971,
+            "draws_with_support": 10000,
+            "percentile95": [
+              -0.004199525601739534,
+              0.007029464254920339
+            ],
+            "se": 0.002899737541900482
+          },
+          "counts": {
+            "baseline": [
+              1866,
+              2222,
+              2367
+            ],
+            "candidate": [
+              1878,
+              2247,
+              2367
+            ],
+            "control": [
+              1867,
+              2222,
+              2367
+            ]
+          },
+          "scores": {
+            "baseline": 0.8132490738723034,
+            "candidate": 0.8140442132639792,
+            "control": 0.8136848986707343
+          }
+        },
+        "owner_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "candidate_minus_control": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "counts": {
+            "baseline": [
+              146,
+              279,
+              336
+            ],
+            "candidate": [
+              146,
+              279,
+              336
+            ],
+            "control": [
+              146,
+              279,
+              336
+            ]
+          },
+          "scores": {
+            "baseline": 0.47479674796747967,
+            "candidate": 0.47479674796747967,
+            "control": 0.47479674796747967
+          }
+        },
+        "party_f1": {
+          "candidate_minus_baseline": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "candidate_minus_control": {
+            "delta": 0.0,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.0,
+              0.0
+            ],
+            "se": 0.0
+          },
+          "counts": {
+            "baseline": [
+              655,
+              1007,
+              1093
+            ],
+            "candidate": [
+              655,
+              1007,
+              1093
+            ],
+            "control": [
+              655,
+              1007,
+              1093
+            ]
+          },
+          "scores": {
+            "baseline": 0.6238095238095238,
+            "candidate": 0.6238095238095238,
+            "control": 0.6238095238095238
+          }
+        },
+        "schema_valid": {
+          "candidate_minus_baseline": {
+            "delta": 0.10000000000000009,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.033333333333333326,
+              0.18333333333333335
+            ],
+            "se": 0.03863689015601661
+          },
+          "candidate_minus_control": {
+            "delta": 0.10000000000000009,
+            "draws_with_support": 10000,
+            "percentile95": [
+              0.033333333333333326,
+              0.18333333333333335
+            ],
+            "se": 0.03863689015601661
+          },
+          "counts": {
+            "baseline": [
+              40,
+              60,
+              60
+            ],
+            "candidate": [
+              46,
+              60,
+              60
+            ],
+            "control": [
+              40,
+              60,
+              60
+            ]
+          },
+          "scores": {
+            "baseline": 0.6666666666666666,
+            "candidate": 0.7666666666666667,
+            "control": 0.6666666666666666
+          }
+        }
+      }
+    }
+  },
+  "grammars": {
+    "candidate": "d60ce7f27012581baf5f2cf92e4c2c855388b76b74c666889cfa2abb91b1e190",
+    "control": "ab3699fff82ed616bfa48897f82c3b42e0183346f9356e17de5fcf1d85fee9ae"
+  },
+  "original": {
+    "checkpoints": {
+      "baseline": "8dd971b7296f9599698beefe8100c7f36e3f037953d7207e1245b8b5b3dd436f",
+      "candidate": "b751063ed8ba29ed03533771861f1e73c8b9f62dfc44b29b639c89421d95b8ec",
+      "control": "3336eacf9b6ab7776ac103430e77d34cdd3901bb029827b169a50a79a72070e9"
+    },
+    "orders_sha256": "ee194764c450503a442badbe0d6e989eb2f5559bdf7d7730b863e952d5c16b3c",
+    "plan_sha256": "c895f0bb34ae47db445c6e93dc6f9746f466ec18f39bea92710fd0003eae29cd",
+    "train_sha256": {
+      "candidate": "be4c6b0ba3f450623b2e51c8e7542187059b06bc05302cb1328cc3edc334f012",
+      "control": "df6b1992dd103827c7a1cfccf1a72516c243f13940fdb2bf8bb1a9b61df3817b"
+    }
+  },
+  "presence_sha256": "b7be92049421d779b870522fd6b1ac2d3e07b9d17608fb4ca5840bba57d2b94d",
+  "purpose": "Rebatch predicted negatives with the ordinary grammar (control) or the no-equipment grammar (candidate). Baseline retains the full archived outputs.",
+  "real_equipment_positives_triggered": 0,
+  "scorer_sha256": "11a988984e311f418035029b19f67027747d2bb714e8ef1564872c5ef2e769e8",
+  "triggered": 20
+}

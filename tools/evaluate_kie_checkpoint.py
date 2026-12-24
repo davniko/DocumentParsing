@@ -59,13 +59,18 @@ def _resolve_checkpoint(run_dir: Path, checkpoint: Path) -> tuple[Path, int]:
 
 
 def _expected_adapter_config(config: TrainingConfig) -> dict[str, Any]:
+    # Mirror load_lora_model's effective PEFT contract. Importing spatial_embeddings
+    # here would load torch before the evaluator configures its CUDA allocator.
+    modules_to_save = config.peft.modules_to_save
+    if config.model.spatial_embeddings is not None and "spatial_encoder" not in modules_to_save:
+        modules_to_save = [*modules_to_save, "spatial_encoder"]
     return {
         "base_model_name_or_path": config.model.name_or_path,
         "bias": config.peft.bias,
         "ensure_weight_tying": config.peft.ensure_weight_tying,
         "lora_alpha": config.peft.alpha,
         "lora_dropout": config.peft.dropout,
-        "modules_to_save": config.peft.modules_to_save or None,
+        "modules_to_save": modules_to_save or None,
         "r": config.peft.rank,
         "target_modules": config.peft.target_modules_regex,
         "task_type": "SEQ_2_SEQ_LM",

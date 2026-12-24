@@ -1,0 +1,209 @@
+{
+  "after": {
+    "reader_sha256": "14abfcff1c7b6d5d87f11da82d9c853177618ddeb88dfe815e7dddfe6a42b782",
+    "scores": {
+      "body": {
+        "extra": 1,
+        "intersection": 44,
+        "masked": 0,
+        "missing": 66,
+        "pages_exact": 36,
+        "pages_exact_excluding_uncertain": 34,
+        "pages_with_overlap": 9,
+        "positive_pages": 20,
+        "positive_pages_exact": 2,
+        "proposed": 45,
+        "proposed_pages": 9,
+        "reference": 110
+      },
+      "documents": 33,
+      "head": {
+        "extra": 0,
+        "intersection": 11,
+        "masked": 0,
+        "missing": 12,
+        "pages_exact": 42,
+        "pages_exact_excluding_uncertain": 40,
+        "pages_with_overlap": 11,
+        "positive_pages": 22,
+        "positive_pages_exact": 10,
+        "proposed": 11,
+        "proposed_pages": 11,
+        "reference": 23
+      },
+      "joint": {
+        "extra": 1,
+        "intersection": 55,
+        "masked": 0,
+        "missing": 78,
+        "pages_exact": 35,
+        "pages_exact_excluding_uncertain": 33,
+        "pages_with_overlap": 11,
+        "positive_pages": 22,
+        "positive_pages_exact": 3,
+        "proposed": 56,
+        "proposed_pages": 11,
+        "reference": 133
+      },
+      "pages": 54,
+      "pages_with_uncertainty": 2,
+      "uncertain_indices": 8,
+      "unflagged_body": {
+        "extra": 0,
+        "intersection": 16,
+        "masked": 0,
+        "missing": 94,
+        "pages_exact": 34,
+        "pages_exact_excluding_uncertain": 32,
+        "pages_with_overlap": 8,
+        "positive_pages": 20,
+        "positive_pages_exact": 0,
+        "proposed": 16,
+        "proposed_pages": 8,
+        "reference": 110
+      },
+      "unflagged_head": {
+        "extra": 0,
+        "intersection": 9,
+        "masked": 0,
+        "missing": 14,
+        "pages_exact": 40,
+        "pages_exact_excluding_uncertain": 38,
+        "pages_with_overlap": 9,
+        "positive_pages": 22,
+        "positive_pages_exact": 8,
+        "proposed": 9,
+        "proposed_pages": 9,
+        "reference": 23
+      },
+      "unflagged_joint": {
+        "extra": 0,
+        "intersection": 25,
+        "masked": 0,
+        "missing": 108,
+        "pages_exact": 32,
+        "pages_exact_excluding_uncertain": 30,
+        "pages_with_overlap": 9,
+        "positive_pages": 22,
+        "positive_pages_exact": 0,
+        "proposed": 25,
+        "proposed_pages": 9,
+        "reference": 133
+      }
+    }
+  },
+  "before": {
+    "reader_sha256": "8db726479dad8c5efbce2462e98eb6807c552a6eb3851f036ff8bcc55433429a",
+    "scores": {
+      "body": {
+        "extra": 1,
+        "intersection": 44,
+        "masked": 0,
+        "missing": 66,
+        "pages_exact": 36,
+        "pages_exact_excluding_uncertain": 34,
+        "pages_with_overlap": 9,
+        "positive_pages": 20,
+        "positive_pages_exact": 2,
+        "proposed": 45,
+        "proposed_pages": 9,
+        "reference": 110
+      },
+      "documents": 33,
+      "head": {
+        "extra": 0,
+        "intersection": 11,
+        "masked": 0,
+        "missing": 12,
+        "pages_exact": 42,
+        "pages_exact_excluding_uncertain": 40,
+        "pages_with_overlap": 11,
+        "positive_pages": 22,
+        "positive_pages_exact": 10,
+        "proposed": 11,
+        "proposed_pages": 11,
+        "reference": 23
+      },
+      "joint": {
+        "extra": 1,
+        "intersection": 55,
+        "masked": 0,
+        "missing": 78,
+        "pages_exact": 35,
+        "pages_exact_excluding_uncertain": 33,
+        "pages_with_overlap": 11,
+        "positive_pages": 22,
+        "positive_pages_exact": 3,
+        "proposed": 56,
+        "proposed_pages": 11,
+        "reference": 133
+      },
+      "pages": 54,
+      "pages_with_uncertainty": 2,
+      "uncertain_indices": 8,
+      "unflagged_body": {
+        "extra": 0,
+        "intersection": 12,
+        "masked": 0,
+        "missing": 98,
+        "pages_exact": 34,
+        "pages_exact_excluding_uncertain": 32,
+        "pages_with_overlap": 4,
+        "positive_pages": 20,
+        "positive_pages_exact": 0,
+        "proposed": 12,
+        "proposed_pages": 4,
+        "reference": 110
+      },
+      "unflagged_head": {
+        "extra": 0,
+        "intersection": 5,
+        "masked": 0,
+        "missing": 18,
+        "pages_exact": 36,
+        "pages_exact_excluding_uncertain": 34,
+        "pages_with_overlap": 5,
+        "positive_pages": 22,
+        "positive_pages_exact": 4,
+        "proposed": 5,
+        "proposed_pages": 5,
+        "reference": 23
+      },
+      "unflagged_joint": {
+        "extra": 0,
+        "intersection": 17,
+        "masked": 0,
+        "missing": 116,
+        "pages_exact": 32,
+        "pages_exact_excluding_uncertain": 30,
+        "pages_with_overlap": 5,
+        "positive_pages": 22,
+        "positive_pages_exact": 0,
+        "proposed": 17,
+        "proposed_pages": 5,
+        "reference": 133
+      }
+    }
+  },
+  "change": "excluded placeholders do not assert party absence",
+  "documents_with_changed_fields_or_spans": 0,
+  "documents_with_changed_warnings": 6,
+  "review_sha256": "21bed37015f2739be98f52343e3174d173eee71fb83b02a6ffaae45beb7be126",
+  "seconds_paired": {
+    "after": [
+      3.98536,
+      3.98573,
+      4.01967
+    ],
+    "before": [
+      3.98932,
+      3.982,
+      4.00777
+    ]
+  },
+  "source_count": 1870,
+  "vmhwm_kib_separate": {
+    "after": 82952,
+    "before": 83476
+  }
+}

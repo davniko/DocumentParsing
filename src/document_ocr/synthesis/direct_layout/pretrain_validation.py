@@ -214,8 +214,8 @@ def run_forensic_purity_audit(
             _flag("brand_conflict", doc_id, str(sorted(brands)))
 
         # 4. Exporter-country & Consignee-VAT-country coherence against target parties.
-        ship_name, ship_iso2 = _resolve_party_country(target, "shipper")
-        cons_name, cons_iso2 = _resolve_party_country(target, "consignee")
+        ship_name, ship_iso2 = _resolve_party_country(target, "shipper", registry=registry)
+        cons_name, cons_iso2 = _resolve_party_country(target, "consignee", registry=registry)
         exp_conflict = False
         cons_conflict = False
         for p in pages:

@@ -187,6 +187,7 @@ CONDITION_DIM: int = (
     + len(CORRIDOR_CHOICES)
     + len(FORM_STYLE_CHOICES)
 )  # 4 + 3 + 4 + 3 + 3 + 3 = 20
+CONDITION_DIM_NO_CORRIDOR: int = CONDITION_DIM - len(CORRIDOR_CHOICES)  # 17
 
 # Layout vector slice specification (100% deterministic, used by CVAE encoder/decoder).
 #   - zone_present:         10 dims (binary)
@@ -347,14 +348,14 @@ class LayoutCondition(BaseModel):
     corridor: CorridorMode = "other"
     form_style: FormStyle = "ruled_grid"
 
-    def to_vector(self) -> np.ndarray:
-        """Encode conditioning fields into a deterministic 20-D float32 vector."""
+    def to_vector(self, *, include_corridor: bool = True) -> np.ndarray:
+        """Encode conditioning fields into a deterministic 20-D (or corridor-free 17-D) vector."""
         vec = (
             _one_hot(self.carrier_tier, CARRIER_TIER_CHOICES)
             + _one_hot(self.page_bucket, PAGE_BUCKET_CHOICES)
             + _one_hot(self.container_bucket, CONTAINER_BUCKET_CHOICES)
             + _one_hot(self.negotiability, NEGOTIABILITY_CHOICES)
-            + _one_hot(self.corridor, CORRIDOR_CHOICES)
+            + (_one_hot(self.corridor, CORRIDOR_CHOICES) if include_corridor else [])
             + _one_hot(self.form_style, FORM_STYLE_CHOICES)
         )
         return np.asarray(vec, dtype=np.float32)

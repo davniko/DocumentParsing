@@ -33,6 +33,7 @@ from document_ocr.synthesis.direct_layout.macro_layout.schema import (
 )
 from document_ocr.synthesis.direct_layout.r35_scenario_sampler import (
     compute_iso6346_check_digit,
+    sample_r35_document_spec,
 )
 
 
@@ -159,6 +160,42 @@ def _dummy_pool_entries() -> list[JinjaTemplateEntry]:
             meta={"carrier_id": "grimaldi", "carrier_variant": "roro"},
         ),
     ]
+
+
+def test_carrier_prefix_refresh_keeps_the_load_and_tare_together() -> None:
+    seed = 49370007
+    _, base, _ = sample_r35_document_spec(seed=seed, form_style_override="ruled_grid")
+    _, renamed, _ = sample_large_carrier_document_spec(
+        seed=seed, pool_entries=_dummy_pool_entries()[:1], brand_swap_prob=0
+    )
+    old = base["target"]["containerInformation"]
+    new = renamed["target"]["containerInformation"]
+    links = renamed["target"]["goodsItemDetails"][0]["splitGoodsPlacement"]
+    assert old != new
+    for before, after, link in zip(old, new, links, strict=True):
+        source = before["equipmentIdentifier"]
+        destination = after["equipmentIdentifier"]
+        assert link["equipmentIdentifier"] == destination
+        assert before["verifiedGrossMass"] == after["verifiedGrossMass"]
+        for field in ("per_ctr_measures", "ctr_tare_by_id"):
+            assert (
+                renamed["render_options"][field][destination]
+                == base["render_options"][field][source]
+            )
+
+
+def test_vgm_tare_and_secondary_imperial_display_reuse_declared_measures() -> None:
+    _, scenario, _ = sample_r35_document_spec(seed=49370408)
+    doc, _ = compile_flow_document_to_html(_sample_clean_bp(), [], scenario, seed=7)
+    text = " ".join(html_lib.unescape(re.sub("<[^>]*>", " ", doc)).split())
+    tares = scenario["render_options"]["ctr_tare_by_id"]
+    assert [int(t) for t in re.findall(r"TARE: (\d+) KGS", text)] == list(tares.values())
+
+    _, dual, _ = sample_r35_document_spec(seed=49370056)
+    doc, _ = compile_flow_document_to_html(_sample_clean_bp(), [], dual, seed=7)
+    text = " ".join(html_lib.unescape(re.sub("<[^>]*>", " ", doc)).split())
+    assert "24,294.94 LBS" in text
+    assert "748.67 CFT" in text
 
 
 def test_large_carrier_profiles_integrity_and_sampling() -> None:

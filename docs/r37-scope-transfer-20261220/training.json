@@ -1,0 +1,60 @@
+{
+  "builder_sha256": "a0e9948ef279710d133270089c9b0ebee93e0e894084393309260d723c655f7d",
+  "contacts": {
+    "agreement": 33,
+    "body_only": 2,
+    "disputed_regions": 0,
+    "eligible_owners": 25,
+    "head_only": 5,
+    "paired": 26
+  },
+  "context": {
+    "agreed_invisible": 0,
+    "contrasts": 114,
+    "disagreements_excluding_uncertain": 0,
+    "eligible": 134,
+    "mixed_eligible": 20,
+    "net": 39,
+    "observed": 141,
+    "summary": 71,
+    "tare": 26,
+    "uncertain": 7,
+    "vgm": 0
+  },
+  "dataset_sha256": "543596fe7f69741ea47e940b9ff27421a2ab9c8c1bbbfa8e64e397d662bff1cd",
+  "decoder_given_reviewed_regions": {
+    "abstained": 2,
+    "emitted": 43,
+    "exact": 43,
+    "targets": 45,
+    "wrong": 0
+  },
+  "documents": 48,
+  "expansion_sha256": "0131abdeff8e93f2552a644cfad1adcbaa1e16309dfb696b34ef54b62b800537",
+  "offices": {
+    "agreed_invisible": 0,
+    "contrasts": 135,
+    "disagreements_excluding_uncertain": 11,
+    "eligible": 135,
+    "mixed_eligible": 0,
+    "observed": 157,
+    "other": 135,
+    "uncertain": 11
+  },
+  "pages": 73,
+  "regions": 9005,
+  "reviews_sha256": "fa5cf6e0f9a8eafbecf97b99bc9e896c954282f6710d5988c1d89fb65640f85a",
+  "schema": "r37-scope-training-v1",
+  "selection_sha256": "81317e6070f3edbafe2024b5d26d2480efda9f7f11d12557a50f1db6f710dd66",
+  "spans": {
+    "agreement": 45,
+    "eligible": 45,
+    "fused_id": 9,
+    "groups": 67,
+    "reviewed": 45,
+    "split": 1
+  },
+  "split": "train",
+  "training_bytes": 61654,
+  "training_sha256": "c127cec70fa6503137ec52cff34d7b85722c8e5a1913b836f2b47c15148d5a5a"
+}

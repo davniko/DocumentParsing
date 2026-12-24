@@ -1,0 +1,33 @@
+{
+  "cohort": "first 96 parent training records, first epoch, 2 updates of 10",
+  "comparison": {
+    "fresh AdamWScheduleFree": [
+      {
+        "gradient": 2.7509074211120605,
+        "loss": 0.2263830453157425,
+        "tokens": 41159
+      },
+      {
+        "gradient": 645.7071533203125,
+        "loss": 3.5734121799468994,
+        "tokens": 40948
+      }
+    ],
+    "restored AdamWScheduleFree": [
+      {
+        "gradient": 5.772335529327393,
+        "loss": 0.23444172739982605,
+        "tokens": 41159
+      },
+      {
+        "gradient": 5.400825500488281,
+        "loss": 0.23283080756664276,
+        "tokens": 40948
+      }
+    ]
+  },
+  "order_sha256": "5dd9412937c96fcc9e6d3c539ab41c06ee8ec9afa98b5c0f28388b656cc59689",
+  "peak_bytes": 9645790208,
+  "training_file": "d60619055c813a24309822f0e935a60490cfaae9f2c15e65f042a48585f853d6",
+  "wall_s": 101.24968082201667
+}

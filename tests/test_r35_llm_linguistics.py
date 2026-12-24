@@ -395,11 +395,15 @@ def test_build_and_apply_preserves_r35_schema_and_synchronizes_carrier_and_repea
             if p.addressLengthBucket == "ultra_short_city":
                 base_addr = p.city
             elif p.addressLengthBucket == "short":
-                base_addr = f"PLOT {10 + idx} PORT RD {p.city}"
-            elif p.addressLengthBucket == "long_detailed":
                 base_addr = (
-                    f"UNIT {400 + idx} FLOOR 4 MARITIME INDUSTRIAL PARK PHASE II "
-                    f"SECTOR {idx + 1} PORT DISTRICT {p.city}"
+                    p.city if p.landmarkFirstUnnumbered else f"PLOT {10 + idx} PORT RD {p.city}"
+                )
+            elif p.addressLengthBucket == "long_detailed":
+                # The leading landmark already supplies the district. Leave room for the country.
+                district = "" if p.landmarkFirstUnnumbered else "PORT DISTRICT "
+                base_addr = (
+                    f"OFFICE {400 + idx} INTERNATIONAL LOGISTICS CENTRE PHASE II "
+                    f"SECTOR {idx + 1} {district}{p.city}"
                 )
             elif p.addressLengthBucket == "very_long_complex":
                 base_addr = (
@@ -415,13 +419,7 @@ def test_build_and_apply_preserves_r35_schema_and_synchronizes_carrier_and_repea
             elif p.addressNotationStyle == "paren_postal":
                 base_addr = f"{base_addr} (215026)"
             if p.landmarkFirstUnnumbered:
-                base_addr = re.sub(r"^(?:NO:\d+|2/F)\s+", "", base_addr)
-                if p.addressLengthBucket == "short":
-                    base_addr = f"PORT ZONE {p.city}" + (" (215026)" if p.addressNotationStyle == "paren_postal" else "")
-                else:
-                    base_addr = f"PORT ZONE {base_addr}"
-                if p.addressNotationStyle == "slash_notation" and "/" not in base_addr:
-                    base_addr = f"NORTH/SOUTH {base_addr}"
+                base_addr = f"PORT ZONE {base_addr}"
             full_addr = f"{base_addr}, {p.countryName}" if p.includeCountryInAddress else base_addr
             if p.addressNotationStyle == "single_comma" and full_addr.count(",") > 1:
                 full_addr = full_addr.replace(",", "", full_addr.count(",") - 1)
@@ -637,6 +635,37 @@ def test_verbatim_punctuation_quirks_preserve_alphanumeric_tokens() -> None:
     assert len(desc_variants) >= 2
     for dv in desc_variants:
         assert re.sub(r"[^A-Za-z0-9]", "", dv) == re.sub(r"[^A-Za-z0-9]", "", sample_desc)
+
+
+@pytest.mark.parametrize(("unit", "length"), [(40, 135), (402, 136)])
+def test_long_detailed_address_length_includes_landmark_and_country(unit: int, length: int) -> None:
+    # The former seed 1000153 merge fixture exceeded the validator limit by one character.
+    req = _sample_req()
+    req.parties[1] = req.parties[1].model_copy(
+        update={
+            "role": "deliveryAgent",
+            "city": "INTERNATIONAL CITY",
+            "addressLengthBucket": "long_detailed",
+            "addressNotationStyle": "slash_notation",
+            "landmarkFirstUnnumbered": True,
+        }
+    )
+    address = (
+        f"NORTH/SOUTH PORT ZONE UNIT {unit} FLOOR 4 MARITIME INDUSTRIAL PARK PHASE II "
+        "SECTOR 3 PORT DISTRICT INTERNATIONAL CITY, UNITED ARAB EMIRATES"
+    )
+    assert len(address) == length
+    out = _valid_output()
+    out.parties[1] = out.parties[1].model_copy(
+        update={"role": "deliveryAgent", "addressLine": address}
+    )
+    _, errs = validate_r35_linguistic_output(req, out)
+    if length == 135:
+        assert errs == []
+    else:
+        assert errs == [
+            f"parties.deliveryAgent.addressLine length 136 outside [16, 135]: {address!r}"
+        ]
 
 
 def test_v3_validators_enforce_address_length_handling_and_marks_archetypes() -> None:
@@ -1155,7 +1184,7 @@ def test_v33c_country_canonical_parenthetical_desc_dual_contact_and_phones() -> 
     from document_ocr.synthesis.direct_layout.open_vocab_entities import synth_phone_number
     from document_ocr.synthesis.direct_layout.r35_llm_linguistics import PROMPT_VERSION
 
-    assert PROMPT_VERSION == "r35_llm_ling_v15"
+    assert PROMPT_VERSION == "r35_llm_ling_v16"
 
     # 1. 100% UPPERCASE canonical .country across all route, placeOfIssue, freight, and party targets
     freight_cargo_only_cnt = 0
@@ -1333,6 +1362,81 @@ def test_v15_single_quote_label_marks_as_per_ref_and_raw_backslash() -> None:
     for v in bs_hits:
         assert re.sub(r"[^A-Za-z0-9]", "", v) == orig_alnum
         assert json.loads(json.dumps({"addressLine": v}))["addressLine"] == v
+
+
+def test_v16_step_a_production_date_c0_clauses_and_party_id_captions() -> None:
+    """Guard Step A fixes: production_after_shipment rejected at LLM validation,
+    c0 non-containerized clauses drop container terms, and unambiguous USCC/IER captions."""
+    from document_ocr.synthesis.direct_layout.html_realizer import _format_party_id_line
+    from document_ocr.synthesis.direct_layout.open_vocab_entities import (
+        compose_particulars_disclaimer,
+        compose_witness_clause,
+        sample_modular_legal_clauses,
+    )
+
+    # 1. Production date after shippedOnBoardDate is rejected before rendering/OCR
+    base_req = _sample_req().model_copy(
+        update={
+            "shippedOnBoardDate": "2025-06-19",
+            "marksMode": "substantive",
+            "marksArchetype": "batch_prod_exp_dates",
+            "marksLineCount": 3,
+            "allowOriginMark": False,
+        }
+    )
+    bad_out = _valid_output().model_copy(
+        update={
+            "marksAndNumbers": [
+                "BATCH NO: KJ4826",
+                "PROD DATE: 14/03/2026",
+                "EXP DATE: 14/03/2028",
+            ]
+        }
+    )
+    _, errs_bad = validate_r35_linguistic_output(base_req, bad_out)
+    assert any("production date is after shippedOnBoardDate" in e for e in errs_bad), errs_bad
+
+    good_out = _valid_output().model_copy(
+        update={
+            "marksAndNumbers": [
+                "BATCH NO: KJ4826",
+                "PROD DATE: 14/03/2025",
+                "EXP DATE: 14/03/2027",
+            ]
+        }
+    )
+    _, errs_ok = validate_r35_linguistic_output(base_req, good_out)
+    assert not any("production date" in e for e in errs_ok), errs_ok
+
+    # 2. has_containers=False eliminates container boilerplate on 0-ctr breakbulk/RoRo docs
+    rng_c0 = random.Random(9012)
+    for _ in range(100):
+        disc = compose_particulars_disclaimer(rng_c0, has_containers=False)
+        assert "container" not in disc.lower(), disc
+        wit = compose_witness_clause(
+            rng_c0, doc_type="BILL_OF_LADING", neg="negotiable", num_orig=3, has_containers=False
+        )
+        assert "container" not in wit.lower(), wit
+    clauses_c0 = sample_modular_legal_clauses(rng_c0, count=20, has_containers=False)
+    for cl in clauses_c0:
+        combined = f"{cl['heading']} {cl['body']}".lower()
+        assert "container" not in combined and "empty equipment" not in combined, cl
+
+    # 3. Unambiguous USCC & Turkey/Agent IER captions (no TAX ID / VAT / bare NUMBER collisions)
+    rng_cap = random.Random(4242)
+    uscc_pid = {"identifierType": "UNIFIED_SOCIAL_CREDIT_CODE", "value": "91310000123456789X"}
+    for _ in range(80):
+        ln = _format_party_id_line(uscc_pid, "CHINA", "", rng_cap, role_key="shipper")
+        assert not ln.upper().startswith(("TAX ID", "VAT NO", "EXPORTER VAT", "REGISTRATION NO")), ln
+    tr_ier_pid = {"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": "3850090734"}
+    for _ in range(80):
+        ln = _format_party_id_line(tr_ier_pid, "TURKEY", "", rng_cap, role_key="shipper")
+        assert not ln.upper().startswith("NUMBER:"), ln
+    ag_ier_pid = {"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": "AE12345678"}
+    for _ in range(80):
+        ln = _format_party_id_line(ag_ier_pid, "UNITED ARAB EMIRATES", "", rng_cap, role_key="deliveryAgent")
+        assert not ln.upper().startswith(("REGISTRATION NO.", "LICENSE NO.")), ln
+
 
 
 

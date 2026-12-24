@@ -1,0 +1,869 @@
+{
+  "alignment": {
+    "cur_first": {
+      "alphanumeric_changes": 54,
+      "by_field": {
+        ".goodsItemDetails[].description": 64,
+        ".goodsItemDetails[].handlingInstructions[]": 1,
+        ".goodsItemDetails[].marksAndNumbers[]": 11,
+        ".parties.consignee.addressLine": 52,
+        ".parties.consignee.name": 6,
+        ".parties.deliveryAgent.addressLine": 43,
+        ".parties.deliveryAgent.contactDetails.contactName": 3,
+        ".parties.deliveryAgent.name": 8,
+        ".parties.forwardingAgent.addressLine": 7,
+        ".parties.forwardingAgent.name": 1,
+        ".parties.notifyParties[].addressLine": 57,
+        ".parties.notifyParties[].contactDetails.contactName": 1,
+        ".parties.notifyParties[].name": 4,
+        ".parties.shipper.addressLine": 89,
+        ".parties.shipper.contactDetails.contactName": 1,
+        ".parties.shipper.name": 11
+      },
+      "documents": 271,
+      "leaves": 359
+    },
+    "cur_second": {
+      "alphanumeric_changes": 0,
+      "by_field": {},
+      "documents": 0,
+      "leaves": 0
+    },
+    "cur_third": {
+      "alphanumeric_changes": 0,
+      "by_field": {},
+      "documents": 0,
+      "leaves": 0
+    },
+    "cur_vs_old": {
+      "alphanumeric_changes": 2,
+      "by_field": {
+        ".goodsItemDetails[].description": 5,
+        ".goodsItemDetails[].marksAndNumbers[]": 1,
+        ".parties.consignee.addressLine": 2,
+        ".parties.deliveryAgent.addressLine": 4,
+        ".parties.notifyParties[].addressLine": 2,
+        ".parties.shipper.addressLine": 4
+      },
+      "documents": 16,
+      "leaves": 18
+    },
+    "old_first": {
+      "alphanumeric_changes": 56,
+      "by_field": {
+        ".goodsItemDetails[].description": 60,
+        ".goodsItemDetails[].handlingInstructions[]": 1,
+        ".goodsItemDetails[].marksAndNumbers[]": 10,
+        ".parties.consignee.addressLine": 50,
+        ".parties.consignee.name": 6,
+        ".parties.deliveryAgent.addressLine": 40,
+        ".parties.deliveryAgent.contactDetails.contactName": 3,
+        ".parties.deliveryAgent.name": 8,
+        ".parties.forwardingAgent.addressLine": 7,
+        ".parties.forwardingAgent.name": 1,
+        ".parties.notifyParties[].addressLine": 55,
+        ".parties.notifyParties[].contactDetails.contactName": 1,
+        ".parties.notifyParties[].name": 4,
+        ".parties.shipper.addressLine": 85,
+        ".parties.shipper.contactDetails.contactName": 1,
+        ".parties.shipper.name": 11
+      },
+      "documents": 260,
+      "leaves": 343
+    },
+    "old_second": {
+      "alphanumeric_changes": 0,
+      "by_field": {
+        ".goodsItemDetails[].description": 3,
+        ".goodsItemDetails[].marksAndNumbers[]": 1,
+        ".parties.consignee.addressLine": 2,
+        ".parties.deliveryAgent.addressLine": 3,
+        ".parties.notifyParties[].addressLine": 2,
+        ".parties.shipper.addressLine": 4
+      },
+      "documents": 13,
+      "leaves": 15
+    },
+    "twice_vs_pub": {
+      "alphanumeric_changes": 1,
+      "by_field": {
+        ".goodsItemDetails[].description": 1
+      },
+      "documents": 1,
+      "leaves": 1
+    }
+  },
+  "all": {
+    "attempts": 760,
+    "eligible": 713,
+    "pages": 1554,
+    "partition": {
+      "excluded": 47,
+      "holdout": 89,
+      "train": 624
+    }
+  },
+  "by_destination": {
+    "AE": {
+      "attempts": 476,
+      "eligible": 447,
+      "pages": 971,
+      "partition": {
+        "excluded": 29,
+        "holdout": 58,
+        "train": 389
+      }
+    },
+    "AR": {
+      "attempts": 1,
+      "eligible": 1,
+      "pages": 3,
+      "partition": {
+        "train": 1
+      }
+    },
+    "AU": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 3,
+      "partition": {
+        "train": 2
+      }
+    },
+    "BD": {
+      "attempts": 3,
+      "eligible": 3,
+      "pages": 7,
+      "partition": {
+        "holdout": 1,
+        "train": 2
+      }
+    },
+    "BE": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 4,
+      "partition": {
+        "train": 2
+      }
+    },
+    "BH": {
+      "attempts": 6,
+      "eligible": 6,
+      "pages": 12,
+      "partition": {
+        "train": 6
+      }
+    },
+    "BR": {
+      "attempts": 7,
+      "eligible": 7,
+      "pages": 15,
+      "partition": {
+        "train": 7
+      }
+    },
+    "CA": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 6,
+      "partition": {
+        "train": 2
+      }
+    },
+    "CL": {
+      "attempts": 1,
+      "eligible": 1,
+      "pages": 1,
+      "partition": {
+        "train": 1
+      }
+    },
+    "CN": {
+      "attempts": 2,
+      "eligible": 1,
+      "pages": 3,
+      "partition": {
+        "excluded": 1,
+        "train": 1
+      }
+    },
+    "CO": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 3,
+      "partition": {
+        "train": 2
+      }
+    },
+    "DE": {
+      "attempts": 5,
+      "eligible": 5,
+      "pages": 10,
+      "partition": {
+        "train": 5
+      }
+    },
+    "EG": {
+      "attempts": 158,
+      "eligible": 147,
+      "pages": 331,
+      "partition": {
+        "excluded": 11,
+        "holdout": 18,
+        "train": 129
+      }
+    },
+    "ES": {
+      "attempts": 5,
+      "eligible": 4,
+      "pages": 11,
+      "partition": {
+        "excluded": 1,
+        "holdout": 3,
+        "train": 1
+      }
+    },
+    "FI": {
+      "attempts": 1,
+      "eligible": 1,
+      "pages": 1,
+      "partition": {
+        "holdout": 1
+      }
+    },
+    "FR": {
+      "attempts": 3,
+      "eligible": 3,
+      "pages": 7,
+      "partition": {
+        "holdout": 1,
+        "train": 2
+      }
+    },
+    "GB": {
+      "attempts": 1,
+      "eligible": 1,
+      "pages": 4,
+      "partition": {
+        "train": 1
+      }
+    },
+    "GR": {
+      "attempts": 2,
+      "eligible": 1,
+      "pages": 6,
+      "partition": {
+        "excluded": 1,
+        "train": 1
+      }
+    },
+    "HK": {
+      "attempts": 4,
+      "eligible": 3,
+      "pages": 8,
+      "partition": {
+        "excluded": 1,
+        "train": 3
+      }
+    },
+    "ID": {
+      "attempts": 1,
+      "eligible": 1,
+      "pages": 3,
+      "partition": {
+        "train": 1
+      }
+    },
+    "IE": {
+      "attempts": 3,
+      "eligible": 3,
+      "pages": 4,
+      "partition": {
+        "train": 3
+      }
+    },
+    "IN": {
+      "attempts": 7,
+      "eligible": 6,
+      "pages": 16,
+      "partition": {
+        "excluded": 1,
+        "holdout": 1,
+        "train": 5
+      }
+    },
+    "IT": {
+      "attempts": 3,
+      "eligible": 3,
+      "pages": 4,
+      "partition": {
+        "train": 3
+      }
+    },
+    "JO": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 3,
+      "partition": {
+        "train": 2
+      }
+    },
+    "JP": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 3,
+      "partition": {
+        "train": 2
+      }
+    },
+    "KR": {
+      "attempts": 5,
+      "eligible": 5,
+      "pages": 9,
+      "partition": {
+        "holdout": 1,
+        "train": 4
+      }
+    },
+    "LK": {
+      "attempts": 1,
+      "eligible": 1,
+      "pages": 1,
+      "partition": {
+        "train": 1
+      }
+    },
+    "MX": {
+      "attempts": 11,
+      "eligible": 11,
+      "pages": 19,
+      "partition": {
+        "holdout": 1,
+        "train": 10
+      }
+    },
+    "MY": {
+      "attempts": 3,
+      "eligible": 3,
+      "pages": 5,
+      "partition": {
+        "holdout": 1,
+        "train": 2
+      }
+    },
+    "NL": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 6,
+      "partition": {
+        "holdout": 1,
+        "train": 1
+      }
+    },
+    "NZ": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 8,
+      "partition": {
+        "train": 2
+      }
+    },
+    "OM": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 5,
+      "partition": {
+        "train": 2
+      }
+    },
+    "PH": {
+      "attempts": 4,
+      "eligible": 4,
+      "pages": 7,
+      "partition": {
+        "train": 4
+      }
+    },
+    "PT": {
+      "attempts": 1,
+      "eligible": 1,
+      "pages": 1,
+      "partition": {
+        "train": 1
+      }
+    },
+    "QA": {
+      "attempts": 1,
+      "eligible": 1,
+      "pages": 3,
+      "partition": {
+        "train": 1
+      }
+    },
+    "SA": {
+      "attempts": 5,
+      "eligible": 5,
+      "pages": 10,
+      "partition": {
+        "holdout": 1,
+        "train": 4
+      }
+    },
+    "SE": {
+      "attempts": 2,
+      "eligible": 1,
+      "pages": 3,
+      "partition": {
+        "excluded": 1,
+        "train": 1
+      }
+    },
+    "SG": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 4,
+      "partition": {
+        "train": 2
+      }
+    },
+    "TH": {
+      "attempts": 5,
+      "eligible": 5,
+      "pages": 7,
+      "partition": {
+        "holdout": 1,
+        "train": 4
+      }
+    },
+    "TR": {
+      "attempts": 4,
+      "eligible": 3,
+      "pages": 11,
+      "partition": {
+        "excluded": 1,
+        "train": 3
+      }
+    },
+    "TW": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 5,
+      "partition": {
+        "train": 2
+      }
+    },
+    "US": {
+      "attempts": 4,
+      "eligible": 4,
+      "pages": 6,
+      "partition": {
+        "train": 4
+      }
+    },
+    "VN": {
+      "attempts": 1,
+      "eligible": 1,
+      "pages": 1,
+      "partition": {
+        "train": 1
+      }
+    },
+    "ZA": {
+      "attempts": 2,
+      "eligible": 2,
+      "pages": 4,
+      "partition": {
+        "train": 2
+      }
+    }
+  },
+  "by_pages": {
+    "1": {
+      "attempts": 236,
+      "eligible": 223,
+      "pages": 236,
+      "partition": {
+        "excluded": 13,
+        "holdout": 26,
+        "train": 197
+      }
+    },
+    "2": {
+      "attempts": 336,
+      "eligible": 312,
+      "pages": 672,
+      "partition": {
+        "excluded": 24,
+        "holdout": 50,
+        "train": 262
+      }
+    },
+    "3": {
+      "attempts": 129,
+      "eligible": 122,
+      "pages": 387,
+      "partition": {
+        "excluded": 7,
+        "holdout": 6,
+        "train": 116
+      }
+    },
+    "4": {
+      "attempts": 36,
+      "eligible": 34,
+      "pages": 144,
+      "partition": {
+        "excluded": 2,
+        "holdout": 5,
+        "train": 29
+      }
+    },
+    "5": {
+      "attempts": 23,
+      "eligible": 22,
+      "pages": 115,
+      "partition": {
+        "excluded": 1,
+        "holdout": 2,
+        "train": 20
+      }
+    }
+  },
+  "by_partition": {
+    "excluded": {
+      "attempts": 47,
+      "eligible": 0,
+      "pages": 95,
+      "partition": {
+        "excluded": 47
+      }
+    },
+    "holdout": {
+      "attempts": 89,
+      "eligible": 89,
+      "pages": 174,
+      "partition": {
+        "holdout": 89
+      }
+    },
+    "train": {
+      "attempts": 624,
+      "eligible": 624,
+      "pages": 1285,
+      "partition": {
+        "train": 624
+      }
+    }
+  },
+  "by_pool_and_engine": {
+    "boutique/flow_boxed_liner": {
+      "attempts": 67,
+      "eligible": 57,
+      "pages": 127,
+      "partition": {
+        "excluded": 10,
+        "holdout": 9,
+        "train": 48
+      }
+    },
+    "boutique/jinja_pool": {
+      "attempts": 313,
+      "eligible": 295,
+      "pages": 635,
+      "partition": {
+        "excluded": 18,
+        "holdout": 31,
+        "train": 264
+      }
+    },
+    "large_carrier/jinja_pool": {
+      "attempts": 380,
+      "eligible": 361,
+      "pages": 792,
+      "partition": {
+        "excluded": 19,
+        "holdout": 49,
+        "train": 312
+      }
+    }
+  },
+  "by_scan": {
+    "digital": {
+      "attempts": 334,
+      "eligible": 319,
+      "pages": 680,
+      "partition": {
+        "excluded": 15,
+        "holdout": 36,
+        "train": 283
+      }
+    },
+    "noisy_scan_fax": {
+      "attempts": 98,
+      "eligible": 89,
+      "pages": 199,
+      "partition": {
+        "excluded": 9,
+        "holdout": 13,
+        "train": 76
+      }
+    },
+    "photocopy": {
+      "attempts": 111,
+      "eligible": 104,
+      "pages": 242,
+      "partition": {
+        "excluded": 7,
+        "holdout": 13,
+        "train": 91
+      }
+    },
+    "scan": {
+      "attempts": 217,
+      "eligible": 201,
+      "pages": 433,
+      "partition": {
+        "excluded": 16,
+        "holdout": 27,
+        "train": 174
+      }
+    }
+  },
+  "changed_normalization_when_restarting_from_manifest": [
+    [
+      "P1_0289",
+      "kept",
+      "kept"
+    ],
+    [
+      "P1_0724",
+      "exception_ValidationError",
+      "kept"
+    ]
+  ],
+  "embedded_split_field": {
+    "holdout": {
+      "sft_train": 89
+    },
+    "train": {
+      "sft_train": 624
+    }
+  },
+  "fresh_assembly_args_at_shard_boundary": {
+    "rl": {
+      "force_refresh": false,
+      "large_carrier_brand_swap_prob": 0.15,
+      "large_carrier_pool_dir": null,
+      "large_carrier_ratio": 0.0,
+      "preview_limit": 4
+    },
+    "sft": {
+      "force_refresh": false,
+      "large_carrier_brand_swap_prob": 0.15,
+      "large_carrier_pool_dir": null,
+      "large_carrier_ratio": 0.0,
+      "preview_limit": 4
+    },
+    "single_shard": {
+      "force_refresh": true,
+      "large_carrier_brand_swap_prob": 0.22,
+      "large_carrier_pool_dir": "data/synthesis/r37_large_carrier_pool/validated",
+      "large_carrier_ratio": 0.5,
+      "preview_limit": 8
+    }
+  },
+  "generator": {
+    "base_seed": 9300000,
+    "large_carrier_brand_swap_prob": 0.15,
+    "large_carrier_ratio": 0.5,
+    "n_docs": 760,
+    "pool_kind_counts": {
+      "boutique": 380,
+      "large_carrier": 380
+    },
+    "total_pages": 1554
+  },
+  "inputs": {
+    "/mnt/d/Projects/DocumentParsing/data/curated/mpci-bl-r35-paddle-spatial-v1/validation-ext-r35.jsonl": {
+      "bytes": 5212964,
+      "sha256": "2b6a7f6d41d3b0c7e24bf425ce3ae2a4136a0917708d33c1a146c4686ebf7ebc"
+    },
+    "/mnt/d/Projects/DocumentParsing/data/curated/mpci-bl-r35-paddle-spatial-v1/validation-r35.jsonl": {
+      "bytes": 2904432,
+      "sha256": "7ffb0a70cd31351b355f0668f21832b694bd2a214e3705aa1d11011b7b3647fb"
+    },
+    "artifacts/macro-layout-flow-v5/page-sequence-prior-v4.json": {
+      "bytes": 36974,
+      "sha256": "883f8ca5e11f5688c2f6c9d93ac29170cfae89eac14e60be3c0f985e9a92c59e"
+    },
+    "artifacts/macro-layout-flow-v5/trained-v5-pure-cfm/stage1-page0-dit/macro_layout_dit_flow.pt": {
+      "bytes": 8094753,
+      "sha256": "f1638fe48db2cb6a602b67c217fc9d70190a2ebfa209c6194cbed351189abf45"
+    },
+    "artifacts/macro-layout-flow-v5/trained-v5-pure-cfm/stage2-continuation-dit/continuation_page_dit_flow.pt": {
+      "bytes": 8726389,
+      "sha256": "97e7443a5c144d896e1667c0a1419232b25565186f3181963d777c2f7ba8feca"
+    },
+    "artifacts/r37-v2-prescale-gate-1500/train-1500.jsonl": {
+      "bytes": 51239487,
+      "sha256": "d2c42ecaceff2e0ed2aa8bc558bab1d5aa2e8a9ee54870c804f9edd91d31d275"
+    },
+    "artifacts/r37-v3plus-tier3-624/heldout-synth.jsonl": {
+      "bytes": 2828840,
+      "sha256": "4aa7f5f8ed3ddcbbdfe2102a8f3c8e66b17b3c097b5f8331ce9956f26edc9ed9"
+    },
+    "artifacts/r37-v3plus-tier3-624/llm_cache.sqlite": {
+      "bytes": 932539,
+      "sha256": "ee9c7d8940a14521f354acbab53f060db3d9ef8a957b01063853db4ebfa3aed5"
+    },
+    "artifacts/r37-v3plus-tier3-624/raw_batch/batch_manifest.json": {
+      "bytes": 8192367,
+      "sha256": "d06289fd07c29fc1896aae350621fdfd71fbc4eaa27206ae33468c8e520072d0"
+    },
+    "artifacts/r37-v3plus-tier3-624/raw_batch/batch_records.jsonl": {
+      "bytes": 26664894,
+      "sha256": "15f7d111b76c3a6c9538b2595acc21d79d2153fd70b89852ec3c16666499aa1a"
+    },
+    "artifacts/r37-v3plus-tier3-624/train-624.jsonl": {
+      "bytes": 20701419,
+      "sha256": "d60619055c813a24309822f0e935a60490cfaae9f2c15e65f042a48585f853d6"
+    },
+    "configs/training/experiments/r37_v2_prescale_gate_1500_fg0_local.yaml": {
+      "bytes": 6876,
+      "sha256": "938d8ce227cc0605b9d0a7cf6bf9fde23739600b2b84b8b93408e6a0015de436"
+    },
+    "configs/training/experiments/r37_v3plus_tier3_624_fg0_local.yaml": {
+      "bytes": 6816,
+      "sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75"
+    },
+    "data/curated/mpci-bl-r34-paddle-spatial-v1/real-train.jsonl": {
+      "bytes": 33324228,
+      "sha256": "ad917e7b5fbbe3e30be5dd7eae580a187d57d3df26620c2be115bc43cf23f07e"
+    }
+  },
+  "ledger_sha256": "ff0855fb36b21f4b2a365caf7fcbf95a122a578fe0f29ddc397d1ae2811a9d74",
+  "normalization_replay": {
+    "exception_ValidationError": 1,
+    "gate0_miss:bookingNumber": 3,
+    "gate0_miss:ctr": 7,
+    "gate0_miss:disjoint_unaligned:parties.consignee.addressLine": 1,
+    "gate0_miss:issueDate": 6,
+    "gate0_miss:parties.consignee.id": 1,
+    "gate0_miss:parties.deliveryAgent.phone": 1,
+    "gate0_miss:parties.notify": 2,
+    "gate0_miss:parties.shipper.id": 2,
+    "gate0_miss:shippedOnBoardDate": 4,
+    "gate0_miss:transport.vesselName": 1,
+    "gate0_miss:verbatim_mismatch:freight.paymentPlace.name": 1,
+    "gate0_miss:verbatim_mismatch:goodsItemDetails": 2,
+    "gate0_miss:verbatim_mismatch:parties.consignee.contactDetails.emailAddresses": 1,
+    "gate0_miss:verbatim_mismatch:parties.deliveryAgent.contactDetails.emailAddresses": 5,
+    "gate0_miss:verbatim_mismatch:parties.deliveryAgent.name": 1,
+    "gate0_miss:verbatim_mismatch:parties.forwardingAgent.contactDetails.emailAddresses": 1,
+    "gate0_miss:verbatim_mismatch:parties.notifyParties": 1,
+    "gate0_miss:verbatim_mismatch:parties.shipper.contactDetails.emailAddresses": 1,
+    "gate0_miss:verbatim_mismatch:placeOfIssue.name": 3,
+    "gate0_miss:verbatim_mismatch:transport.carrierName": 2,
+    "kept": 713
+  },
+  "scope": "Historical diagnostics, not a certification of target correctness. Join synthetic P1 indices within this batch only. Counts by file membership. No actual OCR regeneration, training or release.",
+  "source_revision_for_current_replay": "f74e2b01e4998b8d7bc0bc41b691503a80bb1e41",
+  "template_overlap": {
+    "distinct_train_jinja": 171,
+    "held_distinct_ids": 56,
+    "held_distinct_ids_new": 7,
+    "held_exposed_to_train_jinja_id": 73,
+    "held_jinja": 80
+  },
+  "title": "R37 v3+ retrospective baseline from saved OCR, 2026-12-19",
+  "train_negative_controls": {
+    "drop_last_link": {
+      "accepted_changed": 276
+    },
+    "missing_parent": {
+      "schema_rejected": 276
+    },
+    "swap_row_counts": {
+      "accepted_changed": 183
+    }
+  },
+  "transfer_development_diagnostics": {
+    "contrasts": {
+      "130_minus_124": {
+        "estimate": -0.0030541926030963618,
+        "leave_one_out_range": [
+          -0.016475464686220298,
+          0.0054145515984128645
+        ],
+        "percentile95": [
+          -0.05873645863732145,
+          0.05648127500809458
+        ],
+        "se": 0.02943100894726728
+      },
+      "195_minus_186": {
+        "estimate": -0.04727767743512201,
+        "leave_one_out_range": [
+          -0.051845952952313645,
+          -0.028227120078598067
+        ],
+        "percentile95": [
+          -0.09764719423734033,
+          -0.006590341474495895
+        ],
+        "se": 0.023572178193308126
+      }
+    },
+    "prediction_file_sha256": {
+      "preds_r37_v2_fg0_st124_ext89_llg.jsonl": "0c5b4f38b6fb9336a5a77ba6da2647a9c560c09be93da4f418944085160b68cc",
+      "preds_r37_v2_fg0_st124_val60_llg.jsonl": "fd56995615f9ea34f3c208c1c5d1c7ca5d2011e2f148f1452405eb5d2ea005d4",
+      "preds_r37_v2_fg0_st186_ext89_llg.jsonl": "5513579a7e4b62c7510a56e1ab797d054967e2269214c7e8a1cfca3f067b7ce4",
+      "preds_r37_v2_fg0_st186_val60_llg.jsonl": "2d9310d11cf48cfdf338a7708d972cc9fcab4fad70b7909738e11a32d23031c8",
+      "preds_r37_v3plus_t3_624_st130_ext89_llg.jsonl": "7ea2a623cc6a3dc403b8d3a4aa3ecee66f249bf6b63b14be3567b81514bdba23",
+      "preds_r37_v3plus_t3_624_st130_val60_llg.jsonl": "fec84f5662b3e6188dc2e4c0dd8eb3ef39de20fd33f2cc4a0ddab27da7344dd1",
+      "preds_r37_v3plus_t3_624_st195_ext89_llg.jsonl": "440b1e685eeca274b82aecdedec52aeb77745834252163f84cb938b2ddc1c776",
+      "preds_r37_v3plus_t3_624_st195_val60_llg.jsonl": "ca55a803374ebc07d609348195c3444e3f062612dcf1b17e443e8cdc64245718"
+    },
+    "resampling": "Paired, percentile, 10000 draws at observed mix, reset 20261219 per contrast, three strata (Val / Ext slice A / Ext slice B). Current R35, case insensitive, scratch constrained LLG. Fixed outputs only. All effect sizes on 0 to 1 scale.",
+    "scores": {
+      "124": {
+        "all": 0.7963389166911439,
+        "ext": 0.7794982970112408,
+        "json_valid": 139,
+        "schema_valid": 110,
+        "source": "v2",
+        "val": 0.8287456757262744
+      },
+      "130": {
+        "all": 0.7932847240880475,
+        "ext": 0.763869901989345,
+        "json_valid": 134,
+        "schema_valid": 102,
+        "source": "v3plus_t3_624",
+        "val": 0.8491340796515964
+      },
+      "186": {
+        "all": 0.8398471279098433,
+        "ext": 0.8312720488368693,
+        "json_valid": 139,
+        "schema_valid": 118,
+        "source": "v2",
+        "val": 0.8565917622144426
+      },
+      "195": {
+        "all": 0.7925694504747213,
+        "ext": 0.7661354875194742,
+        "json_valid": 137,
+        "schema_valid": 103,
+        "source": "v3plus_t3_624",
+        "val": 0.8419343165581231
+      }
+    },
+    "strata": {
+      "Val": 60,
+      "slice_a_novel_layout_60": 59,
+      "slice_b_major_carrier_stress_30": 30
+    }
+  }
+}

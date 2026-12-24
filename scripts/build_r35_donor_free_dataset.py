@@ -6,6 +6,9 @@ filtering, strict `BillOfLadingR35DirectTarget` canonicalization, strict Paddle 
 validation (`serialize(geometry="none")` + `joinedRawTextSha256`), cross-split deduplication,
 and hash-pinned `dataset-manifest.json` emission.
 
+Use a single writer per output directory and shared shards directory. Publication
+pins preserve completed evidence across builds. They are not interprocess locks.
+
 Supports two execution modes:
   1. Production sharded build (resumable per shard):
        python scripts/build_r35_donor_free_dataset.py \\
@@ -25,11 +28,14 @@ import collections
 import hashlib
 import json
 import math
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
-from dataclasses import dataclass
+from collections.abc import Iterator
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -39,23 +45,36 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
+from document_ocr.atomic import (  # noqa: E402
+    atomic_publish_bytes,
+    atomic_publish_json,
+    atomic_write_json,
+    read_regular_file_bytes,
+)
+from document_ocr.hashing import canonical_json_sha256  # noqa: E402
 from document_ocr.spatial_inputs.paddle import pages_from_record  # noqa: E402
 from document_ocr.spatial_inputs.paddle import serialize as serialize_paddle  # noqa: E402
 from document_ocr.spatial_inputs.paddle import validate as validate_paddle  # noqa: E402
-from document_ocr.synthesis.direct_layout.post_ocr_align import (  # noqa: E402
-    align_r35_target_to_ocr,
-    audit_r35_verbatim_and_contradictions,
-)
 from document_ocr.synthesis.direct_layout.r35_llm_linguistics import (  # noqa: E402
     PROMPT_VERSION as LLM_PROMPT_VERSION,
+)
+from document_ocr.synthesis.evidence.fit import validate_fit_requirements  # noqa: E402
+from document_ocr.synthesis.evidence.lineage import (  # noqa: E402
+    CAPTURE_FILE,
+    GENERATION_FILE,
+    read_lineage,
+    verify_document,
+    verify_generation,
+    verify_production_capture,
 )
 from document_ocr.training.config import TrainingConfig  # noqa: E402
 from document_ocr.training.tasks import TrainingTask, get_training_task  # noqa: E402
 
-# Import the exact Gate-0 audit function from the sibling validation runner (no duplicate logic).
+# Share the eligibility decision with the standalone quality audits.
 if str(Path(__file__).resolve().parent) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-from run_pillar1_validation_batch import _audit_gate0_r35  # noqa: E402
+from r37_acceptance import Policy, assess_record, eligibility_receipt  # noqa: E402
+from r37_shard_recipe import DOC_STRIDE, SEED_STRIDE, ShardRecipe  # noqa: E402
 
 DEFAULT_TRAIN_PYTHON = "/home/davidn/.local/share/venvs/documentparsing-train/bin/python"
 DEFAULT_OCR_PYTHON = "/mnt/d/Projects/DocumentParsing/environments/paddle-ocr/.venv/bin/python"
@@ -66,12 +85,13 @@ DEFAULT_VAL_PATH = (
 DEFAULT_EXT_VAL_PATH = (
     REPO_ROOT / "data" / "curated" / "mpci-bl-r35-paddle-spatial-v1" / "validation-ext-r35.jsonl"
 )
-DEFAULT_JINJA_POOL_DIR = (
-    REPO_ROOT / "data" / "synthesis" / "v33_template_pool" / "validated"
-)
 DEFAULT_PIPELINE_VERSION = "r36_flow_pool_v1"
 DEFAULT_SFT_BASE_CONFIG = (
-    REPO_ROOT / "configs" / "training" / "deployment" / "r35_e10_spatial2d_donor_free_local_offline.yaml"
+    REPO_ROOT
+    / "configs"
+    / "training"
+    / "deployment"
+    / "r35_e10_spatial2d_donor_free_local_offline.yaml"
 )
 
 
@@ -115,59 +135,14 @@ def _normalize_clean_r35_record(
     split: str,
     shard_name: str,
     r35_task: TrainingTask,
-    require_gate0_clean: bool = True,
+    policy: Policy = Policy.CURRENT,
     provenance: str = "pillar1_v30_donor_free",
 ) -> tuple[dict[str, Any] | None, str | None]:
-    """Validate and canonicalize one post-OCR record into the exact `training/data.py` contract.
-
-    Returns `(canonical_record, None)` on pass, or `(None, rejection_reason)` on Gate-0 miss.
-    Schema or Paddle structural errors fail loudly (never silently swallowed).
-    """
-    raw_pages = raw_rec.get("pages")
-    if not isinstance(raw_pages, list) or not raw_pages:
-        raise ValueError(f"Record {raw_rec.get('documentId')!r} missing non-empty 'pages'")
-
-    # Validate Paddle page geometry and rebuild canonical `joinedRawText` with `--- PAGE k ---`
-    # headers so `src/document_ocr/training/data.py` passes strict equality verification.
-    pages_obj = pages_from_record({"pages": raw_pages})
-    validate_paddle(pages_obj)
-    canonical_joined = serialize_paddle(pages_obj, geometry="none")
-    joined_sha256 = _sha256_text(canonical_joined)
-
-    # Align free-text verbatim leaves to exact post-OCR PP-OCRv6 text (supporting v30 piecewise disjoint segments!).
-    html_meta_cur = dict(raw_rec.get("html_meta") or {})
-    disjoint_segs = html_meta_cur.get("disjoint_verbatim_segments") or None
-    aligned_raw_target, align_rep = align_r35_target_to_ocr(
-        raw_rec["target"],
-        pages_obj,
-        disjoint_segments=disjoint_segs,
-    )
-    if align_rep.aligned_disjoint_segments:
-        merged_segs = dict(disjoint_segs or {})
-        merged_segs.update(align_rep.aligned_disjoint_segments)
-        html_meta_cur["disjoint_verbatim_segments"] = merged_segs
-
-    # Pre-canonicalization verbatim/non-Latin check so noisy scans or out-of-order disjoint spans reject cleanly at Gate-0.
-    if require_gate0_clean:
-        if align_rep.unaligned_paths and disjoint_segs:
-            for up in align_rep.unaligned_paths:
-                if up in disjoint_segs:
-                    return None, f"gate0_miss:disjoint_unaligned:{up.split('[')[0]}"
-        pre_fails = audit_r35_verbatim_and_contradictions(aligned_raw_target, pages_obj)
-        if pre_fails:
-            return None, f"gate0_miss:{pre_fails[0].split('[')[0]}"
-
-    # Strict R35 Pydantic canonicalization (fails loudly on any schema contract violation).
-    canonical_target = r35_task.canonicalize(aligned_raw_target)
-
-    # Gate-0 exact post-OCR leaf survival check.
-    if require_gate0_clean:
-        probe_rec = {**raw_rec, "joinedRawText": canonical_joined, "target": canonical_target}
-        g0 = _audit_gate0_r35(probe_rec)
-        if g0["missed"]:
-            first_path = g0["missed"][0][0].split("[")[0]
-            return None, f"gate0_miss:{first_path}"
-
+    """Publish only the canonical fields, keeping the decision trace outside model inputs."""
+    assessment = assess_record(raw_rec, r35_task, policy=policy)
+    if assessment.record is None:
+        return None, assessment.reason
+    candidate = assessment.record
     base_doc_id = str(raw_rec["documentId"])
     # Prefix with shard name so documentIds are globally unique across shards & splits.
     unique_doc_id = (
@@ -182,203 +157,201 @@ def _normalize_clean_r35_record(
         "split": split,
         "provenance": provenance,
         "render_meta": raw_rec.get("render_meta", {}),
-        "html_meta": html_meta_cur,
-        "pages": raw_pages,
-        "joinedRawText": canonical_joined,
-        "joinedRawTextSha256": joined_sha256,
-        "target": canonical_target,
+        "html_meta": candidate["html_meta"],
+        "pages": candidate["pages"],
+        "joinedRawText": candidate["joinedRawText"],
+        "joinedRawTextSha256": candidate["joinedRawTextSha256"],
+        "target": candidate["target"],
     }
     return clean_rec, None
 
 
-def _run_shard(
-    spec: ShardSpec,
-    *,
-    train_python: str,
-    ocr_python: str,
-    device: str,
-    n_workers: int,
-    cpu_threads: int,
-    cleanup_binaries: bool,
-    preview_limit: int = 4,
-    llm_linguistics: bool = False,
-    llm_model: str = "openai/gpt-6-luna",
-    llm_reasoning: str = "medium",
-    llm_concurrency: int = 32,
-    force_refresh: bool = False,
-    pipeline_version: str = DEFAULT_PIPELINE_VERSION,
-    jinja_pool_dir: Path | None = None,
-    large_carrier_ratio: float = 0.0,
-    large_carrier_pool_dir: Path | None = None,
-    large_carrier_brand_swap_prob: float = 0.15,
-) -> Path:
-    """Execute or resume one disjoint Flow-generate + GPU-OCR shard."""
-    done_marker = spec.shard_dir / "shard_done.json"
-    records_path = spec.shard_dir / "batch_records.jsonl"
-    manifest_path = spec.shard_dir / "batch_manifest.json"
-    eff_pool_dir = jinja_pool_dir or DEFAULT_JINJA_POOL_DIR
-    jinja_tpl_count = len(list(eff_pool_dir.glob("*.html.j2"))) if eff_pool_dir.is_dir() else 0
-    if (not force_refresh) and done_marker.is_file() and records_path.is_file():
-        meta = json.loads(done_marker.read_text(encoding="utf-8"))
-        llm_match = (
-            bool(meta.get("llm_linguistics", False)) == bool(llm_linguistics)
-            and (
-                (not llm_linguistics)
-                or (
-                    str(meta.get("llm_model") or "") == llm_model
-                    and str(meta.get("llm_reasoning") or "") == llm_reasoning
-                    and str(meta.get("llm_prompt_version") or "") == LLM_PROMPT_VERSION
-                )
+def _shard_pin(shard_dir: Path) -> Path:
+    # Store outside the shard itself so a missing shard still has a protected name.
+    return shard_dir.parent / ".published" / f"{shard_dir.name}.sha256"
+
+
+def _check_published_marker(marker: Path, expected: str) -> None:
+    if not marker.is_file() or marker.is_symlink() or _sha256_file(marker) != expected:
+        raise ValueError(f"Published shard mismatch: {marker}")
+
+
+def _protect_publication(collection: dict[str, Any]) -> None:
+    """Reserve each verified shard before making a manifest visible to other builds."""
+    for stats in collection.values():
+        for receipt in stats["receipts"]:
+            marker = Path(receipt["shard"])
+            digest = receipt["shard_sha256"]
+            _check_published_marker(marker, digest)
+            pin = _shard_pin(marker.parent)
+            payload = digest.encode("ascii")
+            if pin.exists():
+                if read_regular_file_bytes(pin) != payload:
+                    raise ValueError(f"Published shard pin mismatch: {pin}")
+            else:
+                atomic_publish_bytes(pin, payload)
+
+
+def _shard_spec(
+    args: argparse.Namespace, split: str, index: int, n_docs: int, root: Path
+) -> ShardSpec:
+    start = args.sft_base_seed if split == "sft_train" else args.rl_base_seed
+    base = start + index * SEED_STRIDE
+    if index < 0 or n_docs < 1 or (n_docs - 1) * DOC_STRIDE >= SEED_STRIDE:
+        raise ValueError(f"Invalid shard index or size for the seed schedule: {index}, {n_docs}")
+    if split == "sft_train" and base + SEED_STRIDE > args.rl_base_seed:
+        raise ValueError("SFT seed block would overlap RL")
+    shard = root / f"{split}_shard_{index:02d}"
+    if shard.is_symlink():
+        raise ValueError(
+            f"Share the shards directory instead of linking individual shards: {shard}"
+        )
+    # A new output directory can still select a shared, already published shard.
+    # Check every dispatch, including the single-shard path and later quota shards.
+    pin = _shard_pin(shard)
+    if pin.exists() or pin.is_symlink():
+        if args.force_refresh_shard:
+            raise ValueError(f"Use a new shards directory to preserve published receipts: {shard}")
+        _check_published_marker(
+            shard / "shard_done.json", read_regular_file_bytes(pin).decode("ascii")
+        )
+    return ShardSpec(split, index, base, n_docs, shard)
+
+
+@dataclass(frozen=True)
+class Attempt:
+    raw: dict[str, Any]
+    lineage: dict[str, str]
+
+
+def _run_shard(spec: ShardSpec, *, recipe: ShardRecipe, force_refresh: bool) -> list[Attempt]:
+    """Resume only independently verified generation or OCR phase outputs."""
+    root = spec.shard_dir
+    done = root / "shard_done.json"
+    manifest_path = root / "batch_manifest.json"
+    records_path = root / "batch_records.jsonl"
+    identity = {
+        "schema_version": 2,
+        "recipe": asdict(recipe),
+        "split": spec.split,
+        "shard_index": spec.shard_index,
+        "base_seed": spec.base_seed,
+        "n_docs": spec.n_docs,
+    }
+    if force_refresh and root.exists():
+        # Preserve evidence and keep old linguistic cache rows out of new requests.
+        archive = root.with_name(f"{root.name}.superseded-{time.time_ns()}")
+        root.rename(archive)
+        print(f"  [REFRESH] Previous shard retained at {archive}", flush=True)
+
+    generated = root / "generation_done.json"
+    outputs = [manifest_path, root / GENERATION_FILE]
+    if recipe.linguistics:
+        outputs.extend(
+            [root / "llm_linguistics_cache.jsonl", root / "llm_linguistics_summary.json"]
+        )
+    existing = root.exists()
+    reuse = done.is_file()
+    generate, ocr = recipe.commands(root, spec.base_seed, spec.n_docs)
+    if existing:
+        if not generated.is_file():
+            raise ValueError(
+                f"Incomplete shard {root}. Use a fresh directory or --force-refresh-shard"
+            )
+        marker = json.loads(generated.read_text(encoding="utf-8"))
+        checksum = marker.pop("receipt_sha256", None)
+        if marker.get("identity") != identity or checksum != canonical_json_sha256(marker):
+            raise ValueError(f"Stale shard {root}. Use a fresh directory or --force-refresh-shard")
+        if marker["outputs"] != {p.name: _sha256_file(p) for p in outputs}:
+            raise ValueError(f"Shard digest mismatch: {root}")
+    else:
+        root.mkdir(parents=True)
+        print(f"  [GENERATE] {root.name} count={spec.n_docs} seed={spec.base_seed}", flush=True)
+        subprocess.run(generate, check=True)
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    recipe.verify_generation(manifest, spec.n_docs, spec.base_seed)
+    docs = manifest["documents"]
+    for doc in docs:
+        validate_fit_requirements(doc["html_meta"])
+        if "authored_conflicts" not in doc["html_meta"]:
+            raise ValueError(f"Missing load plan verification for {doc['documentId']}")
+    if not reuse or not recipe.cleanup_binaries:
+        html = {}
+        for doc, generated_row in zip(docs, read_lineage(root, GENERATION_FILE), strict=True):
+            verify_generation(doc, generated_row)
+            expected = f"html/{doc['documentId']}.html"
+            if doc["html_rel"] != expected or Path(doc["documentId"]).name != doc["documentId"]:
+                raise ValueError(f"Invalid HTML path {doc['html_rel']!r}")
+            html[expected] = _sha256_file(root / expected)
+            if generated_row["html_sha256"] != html[expected]:
+                raise ValueError(f"HTML digest mismatch: {root / expected}")
+        if existing and html != marker["html_sha256"]:
+            raise ValueError(f"HTML digest mismatch: {root}")
+
+    if not existing:
+        marker = {
+            "identity": identity,
+            "outputs": {p.name: _sha256_file(p) for p in outputs},
+            "html_sha256": html,
+        }
+        atomic_write_json(generated, {**marker, "receipt_sha256": canonical_json_sha256(marker)})
+    if not reuse:
+        for interrupted in (records_path, root / CAPTURE_FILE):
+            if interrupted.exists():
+                interrupted.rename(root / f"interrupted-{time.time_ns()}-{interrupted.name}")
+        print(f"  [OCR] {root.name} device={recipe.device}", flush=True)
+        subprocess.run(ocr, check=True)
+    completion = {
+        "generation_sha256": _sha256_file(generated),
+        "records_sha256": _sha256_file(records_path),
+        "capture_sha256": _sha256_file(root / CAPTURE_FILE),
+        "previews": {
+            doc["documentId"]: _sha256_file(root / "previews" / f"{doc['documentId']}_p0_ocr.png")
+            for doc in docs[: recipe.preview_limit]
+        },
+    }
+    if reuse and json.loads(done.read_text(encoding="utf-8")) != completion:
+        raise ValueError(f"OCR digest mismatch: {root}")
+    rows = _load_jsonl(records_path)
+    attempts = []
+    settings_sha = canonical_json_sha256(recipe.dependencies["paddle"])
+    for doc, row, gen, cap in zip(
+        docs,
+        rows,
+        read_lineage(root, GENERATION_FILE),
+        read_lineage(root, CAPTURE_FILE),
+        strict=True,
+    ):
+        if row["documentId"] != doc["documentId"] or row["render_meta"] != doc["render_meta"]:
+            raise ValueError(f"Generated and OCR document mismatch at {doc['documentId']}")
+        expected_pages = doc["html_meta"]["total_pages"]
+        if [p["index"] for p in row["pages"]] != list(range(expected_pages)):
+            raise ValueError(f"Page count or order mismatch at {doc['documentId']}")
+
+        verify_document(doc, row, gen, cap)
+        verify_production_capture(cap, settings_sha)
+        if gen["html_sha256"] != marker["html_sha256"][doc["html_rel"]]:
+            raise ValueError(f"HTML lineage mismatch for {doc['documentId']}")
+        attempts.append(
+            Attempt(
+                row,
+                {
+                    k: gen[k]
+                    for k in ("shipment_id", "variant_id", "layout_id", "capture_id", "attempt_id")
+                },
             )
         )
-        if (
-            int(meta.get("n_docs", -1)) >= spec.n_docs
-            and int(meta.get("base_seed", -1)) == spec.base_seed
-            and str(meta.get("pipeline_version") or "") == pipeline_version
-            and int(meta.get("jinja_template_count", -1)) == jinja_tpl_count
-            and abs(float(meta.get("large_carrier_ratio", 0.0)) - float(large_carrier_ratio)) < 1e-6
-            and llm_match
-        ):
-            print(
-                f"  [RESUME] Skipping completed shard {spec.shard_dir.name} "
-                f"(n_docs={spec.n_docs}, base_seed={spec.base_seed}, llm={llm_linguistics}, "
-                f"ver={pipeline_version}, tpls={jinja_tpl_count})",
-                flush=True,
-            )
-            return records_path
 
-    spec.shard_dir.mkdir(parents=True, exist_ok=True)
-    runner_script = REPO_ROOT / "scripts" / "run_pillar1_validation_batch.py"
-
-    # Invalidate stale procedural manifest when upgrading an existing shard to LLM linguistics or force-refreshing
-    need_generate = force_refresh or (not manifest_path.is_file())
-    if (not need_generate) and llm_linguistics:
-        man_meta = json.loads(manifest_path.read_text(encoding="utf-8"))
-        man_llm = man_meta.get("llm_linguistics") or {}
-        if (
-            not man_llm
-            or str(man_llm.get("model") or "") != llm_model
-            or str(man_llm.get("reasoning_effort") or "") != llm_reasoning
-            or str(man_llm.get("prompt_version") or "") != LLM_PROMPT_VERSION
-            or int(man_meta.get("n_docs", -1)) != spec.n_docs
-        ):
-            need_generate = True
-
-    if need_generate:
-        for stale_sub in ("html", "pdf", "png", "ocr_tmp", "previews"):
-            stale_dir = spec.shard_dir / stale_sub
-            if stale_dir.is_dir():
-                shutil.rmtree(stale_dir)
-        t_gen = time.perf_counter()
-        print(
-            f"  [SHARD {spec.shard_dir.name}] Phase 1 generate: n_docs={spec.n_docs} "
-            f"base_seed={spec.base_seed} llm={llm_linguistics}({llm_model})",
-            flush=True,
-        )
-        gen_cmd = [
-            train_python,
-            str(runner_script),
-            "--phase",
-            "generate",
-            "--n-docs",
-            str(spec.n_docs),
-            "--base-seed",
-            str(spec.base_seed),
-            "--out-dir",
-            str(spec.shard_dir),
-        ]
-        if jinja_pool_dir is not None:
-            gen_cmd.extend(["--jinja-pool-dir", str(jinja_pool_dir)])
-        if large_carrier_ratio > 0.0:
-            gen_cmd.extend(
-                [
-                    "--large-carrier-ratio",
-                    str(large_carrier_ratio),
-                    "--large-carrier-brand-swap-prob",
-                    str(large_carrier_brand_swap_prob),
-                ]
-            )
-            if large_carrier_pool_dir is not None:
-                gen_cmd.extend(["--large-carrier-pool-dir", str(large_carrier_pool_dir)])
-        if llm_linguistics:
-            gen_cmd.extend(
-                [
-                    "--llm-linguistics",
-                    "--llm-model",
-                    llm_model,
-                    "--llm-reasoning",
-                    llm_reasoning,
-                    "--llm-concurrency",
-                    str(llm_concurrency),
-                ]
-            )
-        subprocess.run(gen_cmd, check=True)
-        print(
-            f"  [SHARD {spec.shard_dir.name}] Phase 1 done in {time.perf_counter() - t_gen:.1f}s",
-            flush=True,
-        )
-
-    # Phase 2: Headless Chromium PDF -> rasterization -> GPU PP-OCRv6
-    t_ocr = time.perf_counter()
-    print(
-        f"  [SHARD {spec.shard_dir.name}] Phase 2 OCR: device={device} workers={n_workers}",
-        flush=True,
-    )
-    subprocess.run(
-        [
-            ocr_python,
-            str(runner_script),
-            "--phase",
-            "ocr",
-            "--out-dir",
-            str(spec.shard_dir),
-            "--device",
-            device,
-            "--n-workers",
-            str(n_workers),
-            "--cpu-threads",
-            str(cpu_threads),
-            "--preview-limit",
-            str(preview_limit),
-        ],
-        check=True,
-    )
-    if not records_path.is_file():
-        raise RuntimeError(
-            f"Shard {spec.shard_dir.name} completed OCR without writing {records_path}"
-        )
-
-    if cleanup_binaries:
-        for sub in ("pdf", "png", "ocr_tmp", "html"):
-            target_sub = spec.shard_dir / sub
-            if target_sub.is_dir():
-                shutil.rmtree(target_sub)
-
-    done_marker.write_text(
-        json.dumps(
-            {
-                "pipeline_version": pipeline_version,
-                "jinja_pool_dir": str(eff_pool_dir),
-                "jinja_template_count": jinja_tpl_count,
-                "large_carrier_ratio": float(large_carrier_ratio),
-                "large_carrier_pool_dir": str(large_carrier_pool_dir) if large_carrier_pool_dir else None,
-                "large_carrier_brand_swap_prob": float(large_carrier_brand_swap_prob),
-                "split": spec.split,
-                "shard_index": spec.shard_index,
-                "n_docs": spec.n_docs,
-                "base_seed": spec.base_seed,
-                "llm_linguistics": bool(llm_linguistics),
-                "llm_model": llm_model if llm_linguistics else None,
-                "llm_reasoning": llm_reasoning if llm_linguistics else None,
-                "llm_prompt_version": LLM_PROMPT_VERSION if llm_linguistics else None,
-                "ocr_seconds": round(time.perf_counter() - t_ocr, 1),
-                "records_sha256": _sha256_file(records_path),
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
-    return records_path
+    if reuse:
+        print(f"  [RESUME] Verified {root.name} ({spec.n_docs} documents)", flush=True)
+    else:
+        atomic_write_json(done, completion)
+        if recipe.cleanup_binaries:
+            for sub in ("pdf", "png", "ocr_tmp", "html"):
+                if (root / sub).is_dir():
+                    shutil.rmtree(root / sub)
+    return attempts
 
 
 def _summarize_split(records: list[dict[str, Any]]) -> dict[str, Any]:
@@ -441,139 +414,177 @@ def _summarize_split(records: list[dict[str, Any]]) -> dict[str, Any]:
 
 def _collect_split_from_shards(
     *,
+    args: argparse.Namespace,
+    recipe: ShardRecipe,
     split: str,
     target_clean: int,
-    shard_size: int,
-    oversample_factor: float,
-    base_seed_start: int,
     shards_root: Path,
     r35_task: TrainingTask,
     global_seen_doc_ids: set[str],
     global_seen_text_sha: set[str],
     global_seen_bl_numbers: set[str],
-    train_python: str,
-    ocr_python: str,
-    device: str,
-    n_workers: int,
-    cpu_threads: int,
-    cleanup_binaries: bool,
-    llm_linguistics: bool = False,
-    llm_model: str = "openai/gpt-6-luna",
-    llm_reasoning: str = "medium",
-    llm_concurrency: int = 32,
-    pipeline_version: str = DEFAULT_PIPELINE_VERSION,
-    jinja_pool_dir: Path | None = None,
-    large_carrier_ratio: float = 0.0,
-    large_carrier_pool_dir: Path | None = None,
-    large_carrier_brand_swap_prob: float = 0.15,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Generate/resume shards until `target_clean` 100%-Gate-0-clean unique R35 docs are ready."""
-    if target_clean <= 0:
-        return [], {"raw_generated": 0, "accepted": 0, "rejected": {}}
-
-    clean_records: list[dict[str, Any]] = []
-    reject_reasons: collections.Counter[str] = collections.Counter()
+    """Preserve first-clean selection while accounting for the entire generated batch."""
+    clean: list[dict[str, Any]] = []
+    rejected: collections.Counter[str] = collections.Counter()
     raw_total = 0
-    shard_idx = 0
-    seed_stride = (
-        100_000  # Each shard gets a strictly disjoint 100,000-seed block (doc_seed = base + i*17)
+    unvisited = 0
+    receipts: list[dict[str, Any]] = []
+    by_pool: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
+    published = (args.out_dir / "dataset-manifest.json").is_file()
+    shard_size = args.shard_size
+    factor = args.oversample_factor
+    provenance = (
+        f"pillar1_{recipe.pipeline_version}"
+        + ("_llm" if recipe.linguistics else "")
+        + "_donor_free"
     )
 
-    while len(clean_records) < target_clean:
-        remaining = target_clean - len(clean_records)
-        if remaining >= int(shard_size / max(oversample_factor, 1.0)) - 25:
-            planned = shard_size
-        else:
-            planned = min(shard_size, max(64, math.ceil(remaining * oversample_factor)))
-        spec = ShardSpec(
-            split=split,
-            shard_index=shard_idx,
-            base_seed=base_seed_start + shard_idx * seed_stride,
-            n_docs=planned,
-            shard_dir=shards_root / f"{split}_shard_{shard_idx:02d}",
+    while len(clean) < target_clean:
+        remaining = target_clean - len(clean)
+        # Preserve the production tail policy. Flow draws depend on exact batch size.
+        planned = shard_size
+        if remaining < int(shard_size / factor) - 25:
+            planned = min(shard_size, max(64, math.ceil(remaining * factor)))
+        spec = _shard_spec(args, split, len(receipts), planned, shards_root)
+        rows = _run_shard(spec, recipe=recipe, force_refresh=args.force_refresh_shard)
+        raw_total += len(rows)
+        ledger = args.out_dir / "decisions" / f"{spec.shard_dir.name}.jsonl"
+        decisions: list[dict[str, Any]] = [
+            {
+                **attempt.lineage,
+                "documentId": attempt.raw["documentId"],
+                "split": split,
+                "shard_index": spec.shard_index,
+                "seed": spec.base_seed + DOC_STRIDE * index,
+                "pages": len(attempt.raw["pages"]),
+                "pool": attempt.raw["render_meta"]["pool_kind"],
+            }
+            for index, attempt in enumerate(rows)
+        ]
+        for index, (attempt, event) in enumerate(zip(rows, decisions, strict=True)):
+            raw = attempt.raw
+            if len(clean) == target_clean:
+                event["decision"] = "unvisited_after_quota"
+                unvisited += 1
+                continue
+            try:
+                rec, reason = _normalize_clean_r35_record(
+                    raw,
+                    split=split,
+                    shard_name=spec.shard_dir.name,
+                    r35_task=r35_task,
+                    provenance=provenance,
+                )
+            except Exception as exc:
+                event.update(decision="exception", error_type=type(exc).__name__, detail=str(exc))
+                for tail in decisions[index + 1 :]:
+                    tail["decision"] = "unvisited_after_exception"
+                _write_jsonl_and_hash(ledger.with_suffix(".failed.jsonl"), decisions)
+                exc.add_note(f"{spec.shard_dir.name} record {index}: {raw['documentId']}")
+                raise
+            event["eligibility"] = eligibility_receipt(rec, reason)
+            if rec is not None:
+                doc_id = rec["documentId"]
+                text_sha = rec["joinedRawTextSha256"]
+                bl_no = str(rec["target"].get("billOfLadingNumber") or "").strip().upper()
+                if doc_id in global_seen_doc_ids:
+                    reason = "dup_document_id"
+                elif text_sha in global_seen_text_sha:
+                    reason = "dup_text_sha256"
+                elif bl_no and bl_no in global_seen_bl_numbers:
+                    reason = "dup_bl_number"
+                else:
+                    global_seen_doc_ids.add(doc_id)
+                    global_seen_text_sha.add(text_sha)
+                    if bl_no:
+                        global_seen_bl_numbers.add(bl_no)
+                    clean.append(rec)
+                    event.update(
+                        decision="selected",
+                        output_id=doc_id,
+                        text_sha256=text_sha,
+                        target_sha256=event["eligibility"]["target_sha256"],
+                    )
+                    continue
+            if not reason:
+                raise RuntimeError(f"No rejection reason for {raw['documentId']}")
+            rejected[reason] += 1
+            event.update(decision="rejected", reason=reason)
+
+        for decision in decisions:
+            counts = by_pool[decision["pool"]]
+            counts["generated"] += 1
+            counts[decision["decision"]] += 1
+        digest, n = _write_jsonl_and_hash(ledger, decisions, verify_only=published)
+        marker = spec.shard_dir / "shard_done.json"
+        receipts.append(
+            {
+                "shard": str(marker),
+                "shard_sha256": _sha256_file(marker),
+                "decisions": str(ledger),
+                "decisions_sha256": digest,
+                "generated": n,
+            }
         )
-        records_path = _run_shard(
-            spec,
-            train_python=train_python,
-            ocr_python=ocr_python,
-            device=device,
-            n_workers=n_workers,
-            cpu_threads=cpu_threads,
-            cleanup_binaries=cleanup_binaries,
-            llm_linguistics=llm_linguistics,
-            llm_model=llm_model,
-            llm_reasoning=llm_reasoning,
-            llm_concurrency=llm_concurrency,
-            pipeline_version=pipeline_version,
-            jinja_pool_dir=jinja_pool_dir,
-            large_carrier_ratio=large_carrier_ratio,
-            large_carrier_pool_dir=large_carrier_pool_dir,
-            large_carrier_brand_swap_prob=large_carrier_brand_swap_prob,
-        )
-        raw_rows = _load_jsonl(records_path)
-        prov_tag = (
-            f"pillar1_{pipeline_version}_llm_donor_free"
-            if llm_linguistics
-            else f"pillar1_{pipeline_version}_donor_free"
-        )
-        for raw_rec in raw_rows:
-            raw_total += 1
-            clean_rec, reason = _normalize_clean_r35_record(
-                raw_rec,
-                split=split,
-                shard_name=spec.shard_dir.name,
-                r35_task=r35_task,
-                require_gate0_clean=True,
-                provenance=prov_tag,
-            )
-            if clean_rec is None:
-                reject_reasons[reason or "unknown"] += 1
-                continue
-            doc_id = clean_rec["documentId"]
-            text_sha = clean_rec["joinedRawTextSha256"]
-            bl_no = str(clean_rec["target"].get("billOfLadingNumber") or "").strip().upper()
-            if doc_id in global_seen_doc_ids:
-                reject_reasons["dup_document_id"] += 1
-                continue
-            if text_sha in global_seen_text_sha:
-                reject_reasons["dup_text_sha256"] += 1
-                continue
-            if bl_no and bl_no in global_seen_bl_numbers:
-                reject_reasons["dup_bl_number"] += 1
-                continue
-            global_seen_doc_ids.add(doc_id)
-            global_seen_text_sha.add(text_sha)
-            if bl_no:
-                global_seen_bl_numbers.add(bl_no)
-            clean_records.append(clean_rec)
-            if len(clean_records) >= target_clean:
-                break
-        pct_acc = 100.0 * len(clean_records) / max(1, raw_total)
         print(
-            f"  [COLLECT {split}] shard={shard_idx:02d} clean={len(clean_records)}/{target_clean} "
-            f"(raw_seen={raw_total}, accept_rate={pct_acc:.1f}%)",
+            f"  [COLLECT {split}] clean={len(clean)}/{target_clean} "
+            f"generated={raw_total} unvisited={unvisited}",
             flush=True,
         )
-        shard_idx += 1
+        if target_clean - len(clean) == remaining:
+            raise RuntimeError(
+                f"No progress toward {split} quota in {spec.shard_dir.name}. See {ledger}"
+            )
 
-    stats = {
+    visited = raw_total - unvisited
+    if visited != len(clean) + sum(rejected.values()):
+        raise RuntimeError(f"Incomplete accounting for {split}")
+    start = args.sft_base_seed if split == "sft_train" else args.rl_base_seed
+    return clean, {
         "raw_generated": raw_total,
-        "accepted": len(clean_records),
-        "acceptance_rate": round(len(clean_records) / max(1, raw_total), 4),
-        "shards_used": shard_idx,
-        "base_seed_start": base_seed_start,
-        "base_seed_end_exclusive": base_seed_start + shard_idx * seed_stride,
-        "reject_reasons": dict(reject_reasons.most_common()),
+        "visited": visited,
+        "unvisited_after_quota": unvisited,
+        "accepted": len(clean),
+        "acceptance_rate": round(len(clean) / visited, 4) if visited else None,
+        "shards_used": len(receipts),
+        "base_seed_start": start,
+        "base_seed_end_exclusive": start + len(receipts) * SEED_STRIDE,
+        "reject_reasons": dict(rejected.most_common()),
+        "by_pool": {key: dict(value) for key, value in by_pool.items()},
+        "receipts": receipts,
     }
-    return clean_records, stats
 
 
-def _write_jsonl_and_hash(path: Path, records: list[dict[str, Any]]) -> tuple[str, int]:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8", newline="\n") as fh:
+def _write_jsonl_and_hash(
+    path: Path, records: list[dict[str, Any]], *, verify_only: bool = False
+) -> tuple[str, int]:
+    """Stream ordered rows, preserving every file under a completed publication."""
+    digest = hashlib.sha256()
+
+    def encoded_rows() -> Iterator[bytes]:
         for rec in records:
-            fh.write(json.dumps(rec, ensure_ascii=False, separators=(",", ":")) + "\n")
-    return _sha256_file(path), len(records)
+            line = json.dumps(rec, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+            payload = (line + "\n").encode("utf-8")
+            digest.update(payload)
+            yield payload
+
+    if verify_only:
+        with path.open("rb") as prior:
+            for current, expected in zip(prior, encoded_rows(), strict=True):
+                if current != expected:
+                    raise ValueError(f"Publication mismatch: {path}")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as fh:
+            temporary = Path(fh.name)
+            try:
+                fh.writelines(encoded_rows())
+                fh.close()
+                os.replace(temporary, path)
+            finally:
+                temporary.unlink(missing_ok=True)
+    return digest.hexdigest(), len(records)
 
 
 def _load_and_verify_validation(
@@ -608,6 +619,20 @@ def run_dry_run_from_pilot(
     rl_clean_target: int,
 ) -> Path:
     """Verify post-OCR filtering, canonicalization, dedup, manifest, & data contract on a pilot."""
+    if min(sft_clean_target, rl_clean_target) < 0 or not (sft_clean_target or rl_clean_target):
+        raise ValueError("Dry-run targets must be nonnegative and request at least one document")
+    manifest_path = out_dir / "dataset-manifest.json"
+    sft_path = out_dir / "sft-donor-free-train.jsonl"
+    rl_path = out_dir / "rl-donor-free-train.jsonl"
+    for path in (manifest_path, sft_path, rl_path):
+        if path.is_symlink():
+            raise ValueError(f"Refusing a symbolic link as pilot output: {path}")
+    published = manifest_path.exists()
+    if (
+        published
+        and json.loads(read_regular_file_bytes(manifest_path)).get("mode") != "dry_run_from_pilot"
+    ):
+        raise ValueError("A different dataset is published here. Use a new dry-run directory")
     r35_task = get_training_task(R35_TASK_NAME)
     val_rows, val_sha, val_text_shas = _load_and_verify_validation(val_path, r35_task)
     pilot_records = _load_jsonl(pilot_dir / "batch_records.jsonl")
@@ -624,7 +649,6 @@ def run_dry_run_from_pilot(
             split="dry_run_pool",
             shard_name=pilot_dir.name,
             r35_task=r35_task,
-            require_gate0_clean=True,
         )
         if clean_rec is None:
             reject_reasons[reason or "unknown"] += 1
@@ -659,10 +683,14 @@ def run_dry_run_from_pilot(
     ]
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    sft_path = out_dir / "sft-donor-free-train.jsonl"
-    rl_path = out_dir / "rl-donor-free-train.jsonl"
-    sft_sha, sft_n = _write_jsonl_and_hash(sft_path, sft_rows)
-    rl_sha, rl_n = _write_jsonl_and_hash(rl_path, rl_rows)
+    # A repeat verifies published rows byte-for-byte. A failed pilot can resume
+    # at an identical completed split without replacing any pre-existing file.
+    sft_sha, sft_n = _write_jsonl_and_hash(
+        sft_path, sft_rows, verify_only=published or sft_path.exists()
+    )
+    rl_sha, rl_n = _write_jsonl_and_hash(
+        rl_path, rl_rows, verify_only=published or rl_path.exists()
+    )
 
     manifest = {
         "schema_version": 1,
@@ -684,9 +712,9 @@ def run_dry_run_from_pilot(
             "rl_train": _summarize_split(rl_rows),
         },
     }
-    manifest_path = out_dir / "dataset-manifest.json"
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    atomic_publish_bytes(
+        manifest_path,
+        (json.dumps(manifest, indent=2, ensure_ascii=False, allow_nan=False) + "\n").encode(),
     )
     print(
         f"[DRY-RUN OK] pilot={len(pilot_records)} -> clean={len(all_clean)} "
@@ -708,8 +736,7 @@ def _emit_r36_sft_config(
     val_sha: str,
     val_n: int,
     pipeline_version: str,
-    llm_model: str,
-    llm_reasoning: str,
+    linguistics: dict[str, Any] | None,
     jinja_tpl_count: int,
 ) -> Path:
     """Emit a hash-pinned, schema-validated R36 SFT YAML with max_page_tokens=6140."""
@@ -729,9 +756,10 @@ def _emit_r36_sft_config(
     )
     tags = base_cfg["logging"]["mlflow"]["tags"]
     tags["dataset"] = f"{sft_path.parent.name}-donor-free"
-    tags["provenance"] = (
-        f"100pct-donor-free-{pipeline_version}-{llm_model.replace('/', '-')}-{llm_reasoning}"
-    )
+    tags["provenance"] = f"100pct-donor-free-{pipeline_version}"
+    if linguistics:
+        model = linguistics["model"].replace("/", "-")
+        tags["provenance"] += f"-{model}-{linguistics['reasoning_effort']}"
     tags["jinja_templates_validated"] = str(jinja_tpl_count)
     tags["max_page_tokens"] = "6140"
     tags["sft_train_records"] = str(sft_n)
@@ -739,14 +767,12 @@ def _emit_r36_sft_config(
     TrainingConfig.model_validate(base_cfg)
     config_out_path.parent.mkdir(parents=True, exist_ok=True)
     header = (
-        "# R36 Flagship SFT Config (100% Donor-Free Flow-Compiled Jinja2 Pool + Coupled LLM Linguistics)\n"
-        f"# Auto-emitted & schema-validated by build_r35_donor_free_dataset.py ({pipeline_version}, "
-        f"{jinja_tpl_count} validated templates, max_page_tokens=6140 matching live serving).\n"
+        "# R36 donor-free SFT config\n"
+        f"# Validated by build_r35_donor_free_dataset.py ({pipeline_version}, "
+        f"{jinja_tpl_count} template files, max_page_tokens=6140).\n"
     )
-    config_out_path.write_text(
-        header + yaml.safe_dump(base_cfg, sort_keys=False, allow_unicode=True),
-        encoding="utf-8",
-    )
+    config_text = header + yaml.safe_dump(base_cfg, sort_keys=False, allow_unicode=True)
+    atomic_publish_bytes(config_out_path, config_text.encode("utf-8"))
     return config_out_path
 
 
@@ -757,27 +783,88 @@ def run_production_build(args: argparse.Namespace) -> Path:
     if extra_val_paths is None:
         extra_val_paths = (
             [DEFAULT_EXT_VAL_PATH]
-            if DEFAULT_EXT_VAL_PATH.is_file() and DEFAULT_EXT_VAL_PATH != args.validation_path
+            if DEFAULT_EXT_VAL_PATH.is_file() and args.validation_path != DEFAULT_EXT_VAL_PATH
             else []
         )
     extra_val_rows: list[dict[str, Any]] = []
+    extra_files = []
     for evp in extra_val_paths:
-        if evp.is_file() and evp != args.validation_path:
-            ev_rows, _, ev_shas = _load_and_verify_validation(evp, r35_task)
+        if evp.resolve() != args.validation_path.resolve():
+            ev_rows, ev_sha, ev_shas = _load_and_verify_validation(evp, r35_task)
+            extra_files.append({"path": str(evp), "sha256": ev_sha, "records": len(ev_rows)})
             extra_val_rows.extend(ev_rows)
             val_text_shas.update(ev_shas)
     all_val_rows = val_rows + extra_val_rows
 
-    # Disjointness invariant: SFT seeds in [sft_base_seed, rl_base_seed), RL in [rl_base_seed, inf).
-    if args.rl_base_seed <= args.sft_base_seed + 5_000_000:
-        raise ValueError(
-            "rl_base_seed must be at least 5,000,000 above sft_base_seed for disjoint seed blocks"
-        )
+    if args.sft_base_seed < 0 or args.rl_base_seed < args.sft_base_seed + SEED_STRIDE:
+        raise ValueError("SFT and RL require disjoint, nonnegative seed blocks")
+    if (
+        min(args.sft_clean_target, args.rl_clean_target) < 0
+        or not math.isfinite(args.oversample_factor)
+        or args.oversample_factor < 1
+    ):
+        raise ValueError("Targets must be nonnegative and oversampling finite and at least one")
+    if args.only_shard_index is None and not (args.sft_clean_target or args.rl_clean_target):
+        raise ValueError("No requested documents")
+    if args.emit_sft_config and (args.only_shard_index is not None or not args.sft_clean_target):
+        raise ValueError("Config emission requires a full build with SFT records")
 
     out_dir: Path = args.out_dir
     shards_root: Path = args.shards_dir or (out_dir / "_shards")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    shards_root.mkdir(parents=True, exist_ok=True)
+    if args.emit_sft_config:
+        for path in (out_dir, args.validation_path):
+            if not path.resolve().is_relative_to(REPO_ROOT):
+                raise ValueError(f"SFT config requires repository-relative dataset paths: {path}")
+    first_split = (
+        args.only_shard_split
+        if args.only_shard_index is not None
+        else ("sft_train" if args.sft_clean_target else "rl_train")
+    )
+    initial_spec = _shard_spec(
+        args, first_split, args.only_shard_index or 0, args.shard_size, shards_root
+    )
+    assembly = {
+        "policy": Policy.CURRENT.value,
+        "shard_size": args.shard_size,
+        "oversample_factor": args.oversample_factor,
+        "sft_base_seed": args.sft_base_seed,
+        "rl_base_seed": args.rl_base_seed,
+        "sft_clean_target": args.sft_clean_target,
+        "rl_clean_target": args.rl_clean_target,
+        "shard_stride": SEED_STRIDE,
+        "document_stride": DOC_STRIDE,
+        "extra_validation": extra_files,
+    }
+    manifest_path = out_dir / "dataset-manifest.json"
+    if manifest_path.exists() and args.force_refresh_shard:
+        raise ValueError("Refresh requires a new output directory to preserve published receipts")
+    if args.only_shard_index is None:
+        for target, filename in (
+            (args.sft_clean_target, "sft-donor-free-train.jsonl"),
+            (args.rl_clean_target, "rl-donor-free-train.jsonl"),
+        ):
+            if not target and (out_dir / filename).exists():
+                raise ValueError(f"Unrequested split exists at {out_dir / filename}")
+    recipe = ShardRecipe.resolve(args)
+    if manifest_path.exists() and args.only_shard_index is None:
+        previous = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if (
+            previous.get("recipe") != asdict(recipe)
+            or previous.get("assembly") != assembly
+            or previous["files"]["validation"]["sha256"] != val_sha
+        ):
+            raise ValueError("A different dataset is published here. Use a new output directory")
+        for entry in previous["files"].values():
+            if _sha256_file(Path(entry["path"])) != entry["sha256"]:
+                raise ValueError(f"Published file digest mismatch: {entry['path']}")
+        for split, stats in previous["collection_stats"].items():
+            for i, receipt in enumerate(stats["receipts"]):
+                marker = shards_root / f"{split}_shard_{i:02d}" / "shard_done.json"
+                if str(marker) != receipt["shard"]:
+                    raise ValueError(f"Published shard mismatch: {marker}")
+                _check_published_marker(marker, receipt["shard_sha256"])
+                if _sha256_file(Path(receipt["decisions"])) != receipt["decisions_sha256"]:
+                    raise ValueError(f"Published decisions differ for {marker}")
 
     seen_doc_ids: set[str] = {str(r["documentId"]) for r in all_val_rows}
     seen_text_sha: set[str] = set(val_text_shas)
@@ -788,36 +875,24 @@ def run_production_build(args: argparse.Namespace) -> Path:
     }
 
     if args.only_shard_index is not None:
-        idx_s = int(args.only_shard_index)
-        split_s = str(args.only_shard_split)
-        base_start = args.sft_base_seed if split_s == "sft_train" else args.rl_base_seed
-        spec = ShardSpec(
-            split=split_s,
-            shard_index=idx_s,
-            base_seed=base_start + idx_s * 100_000,
-            n_docs=int(args.shard_size),
-            shard_dir=shards_root / f"{split_s}_shard_{idx_s:02d}",
-        )
-        records_path = _run_shard(
-            spec,
-            train_python=args.train_python,
-            ocr_python=args.ocr_python,
-            device=args.device,
-            n_workers=args.n_workers,
-            cpu_threads=args.cpu_threads,
-            cleanup_binaries=args.cleanup_shard_binaries,
-            preview_limit=int(args.preview_limit),
-            llm_linguistics=bool(args.llm_linguistics),
-            llm_model=str(args.llm_model),
-            llm_reasoning=str(args.llm_reasoning),
-            llm_concurrency=int(args.llm_concurrency),
-            force_refresh=bool(args.force_refresh_shard),
-            pipeline_version=str(args.pipeline_version),
-            jinja_pool_dir=args.jinja_pool_dir,
-            large_carrier_ratio=float(args.large_carrier_ratio),
-            large_carrier_pool_dir=args.large_carrier_pool_dir,
-            large_carrier_brand_swap_prob=float(args.large_carrier_brand_swap_prob),
-        )
+        spec = initial_spec
+        if manifest_path.exists():
+            previous = json.loads(read_regular_file_bytes(manifest_path))
+            if previous.get("mode") != "production_sharded":
+                raise ValueError(
+                    "A different dataset is published here. Use a new output directory"
+                )
+            stats = previous["collection_stats"].get(spec.split)
+            if stats is not None and "receipts" not in stats:
+                raise ValueError("Cannot verify published shards without receipts")
+            if stats is not None and spec.shard_index < len(stats["receipts"]):
+                receipt = stats["receipts"][spec.shard_index]
+                marker = spec.shard_dir / "shard_done.json"
+                if marker.resolve() != Path(receipt["shard"]).resolve():
+                    raise ValueError(f"Published shard mismatch: {marker}")
+                _check_published_marker(marker, receipt["shard_sha256"])
+        _run_shard(spec, recipe=recipe, force_refresh=args.force_refresh_shard)
+        records_path = spec.shard_dir / "batch_records.jsonl"
         print(f"[SINGLE SHARD COMPLETE] {spec.shard_dir.name} -> {records_path}", flush=True)
         return records_path
 
@@ -827,88 +902,55 @@ def run_production_build(args: argparse.Namespace) -> Path:
         f"oversample={args.oversample_factor:.2f}",
         flush=True,
     )
-    sft_rows, sft_stats = _collect_split_from_shards(
-        split="sft_train",
-        target_clean=args.sft_clean_target,
-        shard_size=args.shard_size,
-        oversample_factor=args.oversample_factor,
-        base_seed_start=args.sft_base_seed,
-        shards_root=shards_root,
-        r35_task=r35_task,
-        global_seen_doc_ids=seen_doc_ids,
-        global_seen_text_sha=seen_text_sha,
-        global_seen_bl_numbers=seen_bl_numbers,
-        train_python=args.train_python,
-        ocr_python=args.ocr_python,
-        device=args.device,
-        n_workers=args.n_workers,
-        cpu_threads=args.cpu_threads,
-        cleanup_binaries=args.cleanup_shard_binaries,
-        llm_linguistics=bool(args.llm_linguistics),
-        llm_model=str(args.llm_model),
-        llm_reasoning=str(args.llm_reasoning),
-        llm_concurrency=int(args.llm_concurrency),
-        pipeline_version=str(args.pipeline_version),
-        jinja_pool_dir=args.jinja_pool_dir,
-    )
-    rl_rows, rl_stats = _collect_split_from_shards(
-        split="rl_train",
-        target_clean=args.rl_clean_target,
-        shard_size=args.shard_size,
-        oversample_factor=args.oversample_factor,
-        base_seed_start=args.rl_base_seed,
-        shards_root=shards_root,
-        r35_task=r35_task,
-        global_seen_doc_ids=seen_doc_ids,
-        global_seen_text_sha=seen_text_sha,
-        global_seen_bl_numbers=seen_bl_numbers,
-        train_python=args.train_python,
-        ocr_python=args.ocr_python,
-        device=args.device,
-        n_workers=args.n_workers,
-        cpu_threads=args.cpu_threads,
-        cleanup_binaries=args.cleanup_shard_binaries,
-        llm_linguistics=bool(args.llm_linguistics),
-        llm_model=str(args.llm_model),
-        llm_reasoning=str(args.llm_reasoning),
-        llm_concurrency=int(args.llm_concurrency),
-        pipeline_version=str(args.pipeline_version),
-        jinja_pool_dir=args.jinja_pool_dir,
-    )
+
+    def collect(split: str, target: int) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+        return _collect_split_from_shards(
+            args=args,
+            recipe=recipe,
+            split=split,
+            target_clean=target,
+            shards_root=shards_root,
+            r35_task=r35_task,
+            global_seen_doc_ids=seen_doc_ids,
+            global_seen_text_sha=seen_text_sha,
+            global_seen_bl_numbers=seen_bl_numbers,
+        )
+
+    sft_rows, sft_stats = collect("sft_train", args.sft_clean_target)
+    rl_rows, rl_stats = collect("rl_train", args.rl_clean_target)
 
     sft_path = out_dir / "sft-donor-free-train.jsonl"
-    sft_sha, sft_n = _write_jsonl_and_hash(sft_path, sft_rows)
     files_meta: dict[str, Any] = {
-        "sft_train": {"path": str(sft_path), "sha256": sft_sha, "records": sft_n},
         "validation": {
             "path": str(args.validation_path),
             "sha256": val_sha,
             "records": len(val_rows),
         },
     }
-    summaries_meta: dict[str, Any] = {"sft_train": _summarize_split(sft_rows)}
-    collection_meta: dict[str, Any] = {"sft_train": sft_stats}
-    rl_msg = "RL=skipped(0)"
-    if args.rl_clean_target > 0:
-        rl_path = out_dir / "rl-donor-free-train.jsonl"
-        rl_sha, rl_n = _write_jsonl_and_hash(rl_path, rl_rows)
-        files_meta["rl_train"] = {"path": str(rl_path), "sha256": rl_sha, "records": rl_n}
-        summaries_meta["rl_train"] = _summarize_split(rl_rows)
-        collection_meta["rl_train"] = rl_stats
-        rl_msg = f"RL={rl_n} ({rl_sha})"
+    summaries_meta = {}
+    collection_meta = {}
+    for split, path, rows, stats in (
+        ("sft_train", sft_path, sft_rows, sft_stats),
+        ("rl_train", out_dir / "rl-donor-free-train.jsonl", rl_rows, rl_stats),
+    ):
+        if rows:
+            sha, count = _write_jsonl_and_hash(path, rows, verify_only=manifest_path.is_file())
+            files_meta[split] = {"path": str(path), "sha256": sha, "records": count}
+            summaries_meta[split] = _summarize_split(rows)
+            collection_meta[split] = stats
 
-    eff_pool_dir = args.jinja_pool_dir or DEFAULT_JINJA_POOL_DIR
-    jinja_tpl_count = len(list(eff_pool_dir.glob("*.html.j2"))) if eff_pool_dir.is_dir() else 0
     manifest = {
-        "schema_version": 1,
+        "schema_version": 2,
         "mode": "production_sharded",
-        "pipeline_version": str(args.pipeline_version),
-        "jinja_pool_dir": str(eff_pool_dir),
-        "jinja_template_count": jinja_tpl_count,
+        "evidence_verification": "pending",
+        "pipeline_version": recipe.pipeline_version,
+        "recipe": asdict(recipe),
+        "assembly": assembly,
         "validation_exclusion_docs": len(all_val_rows),
         "task": R35_TASK_NAME,
         "provenance": (
-            f"100pct_donor_free_pillar1_{args.pipeline_version}_llm ({args.llm_model}, {LLM_PROMPT_VERSION})"
+            f"100pct_donor_free_pillar1_{args.pipeline_version}_llm "
+            f"({args.llm_model}, {LLM_PROMPT_VERSION})"
             if args.llm_linguistics
             else f"100pct_donor_free_pillar1_{args.pipeline_version}"
         ),
@@ -916,27 +958,29 @@ def run_production_build(args: argparse.Namespace) -> Path:
         "files": files_meta,
         "summaries": summaries_meta,
     }
-    manifest_path = out_dir / "dataset-manifest.json"
-    manifest_path.write_text(
-        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
     if args.emit_sft_config is not None:
         cfg_p = _emit_r36_sft_config(
             config_out_path=args.emit_sft_config,
             sft_path=sft_path,
-            sft_sha=sft_sha,
-            sft_n=sft_n,
+            sft_sha=files_meta["sft_train"]["sha256"],
+            sft_n=len(sft_rows),
             val_path=args.validation_path,
             val_sha=val_sha,
             val_n=len(val_rows),
             pipeline_version=str(args.pipeline_version),
-            llm_model=str(args.llm_model),
-            llm_reasoning=str(args.llm_reasoning),
-            jinja_tpl_count=jinja_tpl_count,
+            linguistics=recipe.linguistics,
+            jinja_tpl_count=recipe.jinja_template_count,
         )
         print(f"[SFT CONFIG EMITTED & VALIDATED] -> {cfg_p}", flush=True)
+    _protect_publication(collection_meta)
+    atomic_publish_json(manifest_path, manifest)
     print(
-        f"[BUILD COMPLETE] SFT={sft_n} ({sft_sha}) | {rl_msg} | "
+        "[CANDIDATES ONLY] Bounded evidence verification is pending. "
+        "Audit each proposed split with scripts/audit_r37_evidence.py --require-complete.",
+        flush=True,
+    )
+    print(
+        f"[BUILD COMPLETE] SFT={len(sft_rows)} | RL={len(rl_rows)} | "
         f"Val={len(val_rows)} ({val_sha}) -> {manifest_path}",
         flush=True,
     )
@@ -959,7 +1003,7 @@ def main() -> None:
         type=Path,
         nargs="*",
         default=None,
-        help="Extra real validation JSONL files excluded from training (defaults to Val-Ext-89 if present).",
+        help="Additional exclusions (defaults to Val-Ext-89 if present).",
     )
     parser.add_argument("--pipeline-version", default=DEFAULT_PIPELINE_VERSION)
     parser.add_argument("--jinja-pool-dir", type=Path, default=None)
@@ -999,10 +1043,18 @@ def main() -> None:
     parser.add_argument("--llm-model", default="openai/gpt-6-luna")
     parser.add_argument("--llm-reasoning", default="medium")
     parser.add_argument("--llm-concurrency", type=int, default=48)
-    parser.add_argument("--force-refresh-shard", action="store_true")
+    parser.add_argument(
+        "--force-refresh-shard",
+        action="store_true",
+        help="Archive unfinished build shards and regenerate. LLM calls can incur new charges.",
+    )
     args = parser.parse_args()
 
     if args.dry_run_from_pilot is not None:
+        if args.force_refresh_shard or args.only_shard_index is not None or args.emit_sft_config:
+            parser.error(
+                "Pilot verification cannot refresh or generate shards or emit an SFT config"
+            )
         run_dry_run_from_pilot(
             pilot_dir=args.dry_run_from_pilot,
             out_dir=args.out_dir,

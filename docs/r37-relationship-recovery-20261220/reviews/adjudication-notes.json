@@ -1,0 +1,91 @@
+{
+  "1": {
+    "10": "A branch contact appears without an explicit destination role on this sheet. Scope remains uncertain.",
+    "11": "A branch contact appears without an explicit destination role on this sheet. Scope remains uncertain.",
+    "12": "A branch contact appears without an explicit destination role on this sheet. Scope remains uncertain.",
+    "13": "A branch contact appears without an explicit destination role on this sheet. Scope remains uncertain.",
+    "14": "A branch contact appears without an explicit destination role on this sheet. Scope remains uncertain.",
+    "15": "A branch contact appears without an explicit destination role on this sheet. Scope remains uncertain."
+  },
+  "3": {
+    "86": "One region combines a port-specific designation with the company name."
+  },
+  "4": {
+    "65": "Separate printed repetition of the identifier and seal. The cargo and weight begin at the first occurrence.",
+    "67": "Separate printed repetition of the identifier and seal. The cargo and weight begin at the first occurrence.",
+    "69": "The consignee name is a shipping mark without a separate item association.",
+    "71": "The consignee name is a shipping mark without a separate item association."
+  },
+  "5": {
+    "32": "An import desk receives documents. The form leaves its role in cargo release unspecified.",
+    "34": "An import desk receives documents. The form leaves its role in cargo release unspecified.",
+    "36": "An import desk receives documents. The form leaves its role in cargo release unspecified.",
+    "38": "An import desk receives documents. The form leaves its role in cargo release unspecified."
+  },
+  "6": {
+    "75": "Port-specific agent and contact details continue in the lower attachment of the same image. Tariff language is separate.",
+    "76": "Port-specific agent and contact details continue in the lower attachment of the same image. Tariff language is separate.",
+    "133": "Port-specific agent and contact details continue in the lower attachment of the same image. Tariff language is separate.",
+    "134": "Port-specific agent and contact details continue in the lower attachment of the same image. Tariff language is separate.",
+    "135": "Port-specific agent and contact details continue in the lower attachment of the same image. Tariff language is separate.",
+    "136": "Port-specific agent and contact details continue in the lower attachment of the same image. Tariff language is separate."
+  },
+  "14": {
+    "55": "A partial-load cargo entry begins below the identifier and seal. Its weight and details may refer only to the consignment. Ownership remains uncertain.",
+    "56": "A partial-load cargo entry begins below the identifier and seal. Its weight and details may refer only to the consignment. Ownership remains uncertain.",
+    "57": "A partial-load cargo entry begins below the identifier and seal. Its weight and details may refer only to the consignment. Ownership remains uncertain.",
+    "58": "A partial-load cargo entry begins below the identifier and seal. Its weight and details may refer only to the consignment. Ownership remains uncertain.",
+    "60": "A partial-load cargo entry begins below the identifier and seal. Its weight and details may refer only to the consignment. Ownership remains uncertain.",
+    "61": "A partial-load cargo entry begins below the identifier and seal. Its weight and details may refer only to the consignment. Ownership remains uncertain.",
+    "63": "A partial-load cargo entry begins below the identifier and seal. Its weight and details may refer only to the consignment. Ownership remains uncertain.",
+    "65": "A partial-load cargo entry begins below the identifier and seal. Its weight and details may refer only to the consignment. Ownership remains uncertain."
+  },
+  "15": {
+    "55": "The identifier shares a region with equipment mass. Use the aligned cargo weight in the package column.",
+    "58": "The identifier shares a region with equipment mass. Use the aligned cargo weight in the package column.",
+    "59": "The parallel description starts on the same row and continues to the commodity code. The repeated weight is descriptive.",
+    "60": "The parallel description starts on the same row and continues to the commodity code. The repeated weight is descriptive.",
+    "61": "The parallel description starts on the same row and continues to the commodity code. The repeated weight is descriptive."
+  },
+  "17": {
+    "95": "The service mode is immediately above the identifier in the same column, separate from the summary."
+  },
+  "19": {
+    "52": "A preceding container-count declaration spans columns and precedes the aligned detail row."
+  },
+  "24": {
+    "42": "Company registration data end the contact block. Payment and document status are separate."
+  },
+  "26": {
+    "69": "The upper designation contains a name and a contact line. The separate lower caption is empty.",
+    "71": "The upper designation contains a name and a contact line. The separate lower caption is empty.",
+    "94": "The upper designation contains a name and a contact line. The separate lower caption is empty."
+  },
+  "29": {
+    "37": "The cargo lists road transport. The container fields are blank. A detached reference lacks a container designation.",
+    "41": "The cargo lists road transport. The container fields are blank. A detached reference lacks a container designation."
+  },
+  "31": {
+    "41": "Two identifier and seal pairs recur in separate detail rows. Only the latter rows have individual weights.",
+    "47": "Two identifier and seal pairs recur in separate detail rows. Only the latter rows have individual weights.",
+    "67": "Two identifier and seal pairs recur in separate detail rows. Only the latter rows have individual weights.",
+    "73": "Two identifier and seal pairs recur in separate detail rows. Only the latter rows have individual weights."
+  },
+  "33": {
+    "95": "Package count and size precede a separate total within the sole detailed entry.",
+    "96": "Package count and size precede a separate total within the sole detailed entry."
+  },
+  "37": {
+    "71": "The scan has six complete rows. Four identifiers are complete in OCR. The fifth lacks its prefix, and the sixth has no native region."
+  },
+  "39": {
+    "27": "The delivery field is blank beneath its caption."
+  },
+  "46": {
+    "14": "Both printed designations apply to the same contact block.",
+    "16": "Both printed designations apply to the same contact block."
+  },
+  "54": {
+    "44": "A repeated commodity code follows a shared declaration. Its association to the second row remains uncertain."
+  }
+}

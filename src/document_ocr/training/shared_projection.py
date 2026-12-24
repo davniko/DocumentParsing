@@ -65,11 +65,24 @@ def project_dict_to_shared_r34_r35_core(payload: dict[str, Any]) -> dict[str, An
             party = parties.get(role)
             if isinstance(party, dict):
                 party.pop("partyIdentifiers", None)
+                if not party:
+                    parties.pop(role, None)
         notify_parties = parties.get("notifyParties")
         if isinstance(notify_parties, list):
+            kept_notifies: list[Any] = []
             for party in notify_parties:
                 if isinstance(party, dict):
                     party.pop("partyIdentifiers", None)
+                    if party:
+                        kept_notifies.append(party)
+                else:
+                    kept_notifies.append(party)
+            if kept_notifies:
+                parties["notifyParties"] = kept_notifies
+            else:
+                parties.pop("notifyParties", None)
+        if not parties:
+            out.pop("parties", None)
 
     containers = out.get("containerInformation")
     if isinstance(containers, list):

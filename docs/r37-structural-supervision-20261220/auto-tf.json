@@ -1,0 +1,946 @@
+{
+  "cases": [
+    {
+      "i": 96,
+      "n": 18,
+      "scores": {
+        "pp": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "joint_pp": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "heron": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "joint_heron": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "pp_pad": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "joint_pp_pad": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "heron_pad": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "joint_heron_pad": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "pp_crop": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "heron_crop": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "both": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "union": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "both_pad": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "union_pad": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "all": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "joint_all": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        }
+      }
+    },
+    {
+      "i": 98,
+      "n": 2,
+      "scores": {
+        "pp": {
+          "proposed": 6,
+          "exact": 0,
+          "pair": 1
+        },
+        "joint_pp": {
+          "proposed": 2,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron": {
+          "proposed": 2,
+          "exact": 0,
+          "pair": 1
+        },
+        "joint_heron": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_pad": {
+          "proposed": 7,
+          "exact": 0,
+          "pair": 0
+        },
+        "joint_pp_pad": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "joint_heron_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_crop": {
+          "proposed": 3,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_crop": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "both": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union": {
+          "proposed": 8,
+          "exact": 0,
+          "pair": 2
+        },
+        "both_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union_pad": {
+          "proposed": 7,
+          "exact": 0,
+          "pair": 0
+        },
+        "all": {
+          "proposed": 12,
+          "exact": 0,
+          "pair": 2
+        },
+        "joint_all": {
+          "proposed": 2,
+          "exact": 0,
+          "pair": 0
+        }
+      }
+    },
+    {
+      "i": 99,
+      "n": 9,
+      "scores": {
+        "pp": {
+          "proposed": 12,
+          "exact": 9,
+          "pair": 9
+        },
+        "joint_pp": {
+          "proposed": 9,
+          "exact": 9,
+          "pair": 9
+        },
+        "heron": {
+          "proposed": 12,
+          "exact": 9,
+          "pair": 9
+        },
+        "joint_heron": {
+          "proposed": 9,
+          "exact": 9,
+          "pair": 9
+        },
+        "pp_pad": {
+          "proposed": 13,
+          "exact": 6,
+          "pair": 8
+        },
+        "joint_pp_pad": {
+          "proposed": 7,
+          "exact": 5,
+          "pair": 5
+        },
+        "heron_pad": {
+          "proposed": 9,
+          "exact": 0,
+          "pair": 5
+        },
+        "joint_heron_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_crop": {
+          "proposed": 9,
+          "exact": 6,
+          "pair": 6
+        },
+        "heron_crop": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "both": {
+          "proposed": 12,
+          "exact": 9,
+          "pair": 9
+        },
+        "union": {
+          "proposed": 12,
+          "exact": 9,
+          "pair": 9
+        },
+        "both_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union_pad": {
+          "proposed": 22,
+          "exact": 6,
+          "pair": 9
+        },
+        "all": {
+          "proposed": 25,
+          "exact": 9,
+          "pair": 9
+        },
+        "joint_all": {
+          "proposed": 11,
+          "exact": 9,
+          "pair": 9
+        }
+      }
+    },
+    {
+      "i": 173,
+      "n": 3,
+      "scores": {
+        "pp": {
+          "proposed": 8,
+          "exact": 0,
+          "pair": 1
+        },
+        "joint_pp": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        },
+        "joint_heron": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_pad": {
+          "proposed": 6,
+          "exact": 2,
+          "pair": 3
+        },
+        "joint_pp_pad": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        },
+        "joint_heron_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_crop": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_crop": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        },
+        "both": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union": {
+          "proposed": 12,
+          "exact": 0,
+          "pair": 1
+        },
+        "both_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union_pad": {
+          "proposed": 7,
+          "exact": 2,
+          "pair": 3
+        },
+        "all": {
+          "proposed": 18,
+          "exact": 2,
+          "pair": 3
+        },
+        "joint_all": {
+          "proposed": 5,
+          "exact": 0,
+          "pair": 0
+        }
+      }
+    },
+    {
+      "i": 175,
+      "n": 3,
+      "scores": {
+        "pp": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 3
+        },
+        "joint_pp": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 3
+        },
+        "joint_heron": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_pad": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 3
+        },
+        "joint_pp_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 3
+        },
+        "joint_heron_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_crop": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 1
+        },
+        "heron_crop": {
+          "proposed": 2,
+          "exact": 0,
+          "pair": 2
+        },
+        "both": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union": {
+          "proposed": 8,
+          "exact": 0,
+          "pair": 3
+        },
+        "both_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union_pad": {
+          "proposed": 8,
+          "exact": 0,
+          "pair": 3
+        },
+        "all": {
+          "proposed": 13,
+          "exact": 0,
+          "pair": 3
+        },
+        "joint_all": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        }
+      }
+    },
+    {
+      "i": 178,
+      "n": 3,
+      "scores": {
+        "pp": {
+          "proposed": 4,
+          "exact": 2,
+          "pair": 3
+        },
+        "joint_pp": {
+          "proposed": 3,
+          "exact": 2,
+          "pair": 3
+        },
+        "heron": {
+          "proposed": 2,
+          "exact": 0,
+          "pair": 1
+        },
+        "joint_heron": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_pad": {
+          "proposed": 4,
+          "exact": 2,
+          "pair": 3
+        },
+        "joint_pp_pad": {
+          "proposed": 4,
+          "exact": 2,
+          "pair": 3
+        },
+        "heron_pad": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "joint_heron_pad": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "pp_crop": {
+          "proposed": 4,
+          "exact": 2,
+          "pair": 3
+        },
+        "heron_crop": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "both": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union": {
+          "proposed": 6,
+          "exact": 2,
+          "pair": 3
+        },
+        "both_pad": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "union_pad": {
+          "proposed": 4,
+          "exact": 2,
+          "pair": 3
+        },
+        "all": {
+          "proposed": 6,
+          "exact": 2,
+          "pair": 3
+        },
+        "joint_all": {
+          "proposed": 4,
+          "exact": 2,
+          "pair": 3
+        }
+      }
+    },
+    {
+      "i": 180,
+      "n": 8,
+      "scores": {
+        "pp": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "joint_pp": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "heron": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "joint_heron": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "pp_pad": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "joint_pp_pad": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "heron_pad": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "joint_heron_pad": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "pp_crop": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "heron_crop": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "both": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "union": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "both_pad": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "union_pad": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "all": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "joint_all": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        }
+      }
+    },
+    {
+      "i": 182,
+      "n": 20,
+      "scores": {
+        "pp": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "joint_pp": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "heron": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "joint_heron": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "pp_pad": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "joint_pp_pad": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "heron_pad": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "joint_heron_pad": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "pp_crop": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "heron_crop": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "both": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "union": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "both_pad": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "union_pad": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "all": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "joint_all": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        }
+      }
+    },
+    {
+      "i": 183,
+      "n": 8,
+      "scores": {
+        "pp": {
+          "proposed": 10,
+          "exact": 0,
+          "pair": 8
+        },
+        "joint_pp": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron": {
+          "proposed": 25,
+          "exact": 0,
+          "pair": 6
+        },
+        "joint_heron": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 1
+        },
+        "pp_pad": {
+          "proposed": 10,
+          "exact": 0,
+          "pair": 8
+        },
+        "joint_pp_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad": {
+          "proposed": 10,
+          "exact": 0,
+          "pair": 8
+        },
+        "joint_heron_pad": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 1
+        },
+        "pp_crop": {
+          "proposed": 3,
+          "exact": 0,
+          "pair": 3
+        },
+        "heron_crop": {
+          "proposed": 2,
+          "exact": 0,
+          "pair": 1
+        },
+        "both": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union": {
+          "proposed": 35,
+          "exact": 0,
+          "pair": 8
+        },
+        "both_pad": {
+          "proposed": 3,
+          "exact": 0,
+          "pair": 2
+        },
+        "union_pad": {
+          "proposed": 17,
+          "exact": 0,
+          "pair": 8
+        },
+        "all": {
+          "proposed": 45,
+          "exact": 0,
+          "pair": 8
+        },
+        "joint_all": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 1
+        }
+      }
+    },
+    {
+      "i": 184,
+      "n": 11,
+      "scores": {
+        "pp": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        },
+        "joint_pp": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron": {
+          "proposed": 3,
+          "exact": 0,
+          "pair": 0
+        },
+        "joint_heron": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_pad": {
+          "proposed": 3,
+          "exact": 0,
+          "pair": 0
+        },
+        "joint_pp_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad": {
+          "proposed": 2,
+          "exact": 0,
+          "pair": 0
+        },
+        "joint_heron_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_crop": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_crop": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "both": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union": {
+          "proposed": 7,
+          "exact": 0,
+          "pair": 0
+        },
+        "both_pad": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "union_pad": {
+          "proposed": 5,
+          "exact": 0,
+          "pair": 0
+        },
+        "all": {
+          "proposed": 12,
+          "exact": 0,
+          "pair": 0
+        },
+        "joint_all": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        }
+      }
+    }
+  ],
+  "total": {
+    "pp": {
+      "proposed": 93,
+      "exact": 56,
+      "pair": 70
+    },
+    "joint_pp": {
+      "proposed": 59,
+      "exact": 56,
+      "pair": 57
+    },
+    "heron": {
+      "proposed": 97,
+      "exact": 54,
+      "pair": 65
+    },
+    "joint_heron": {
+      "proposed": 60,
+      "exact": 54,
+      "pair": 55
+    },
+    "pp_pad": {
+      "proposed": 92,
+      "exact": 55,
+      "pair": 70
+    },
+    "joint_pp_pad": {
+      "proposed": 58,
+      "exact": 52,
+      "pair": 53
+    },
+    "heron_pad": {
+      "proposed": 73,
+      "exact": 47,
+      "pair": 63
+    },
+    "joint_heron_pad": {
+      "proposed": 48,
+      "exact": 47,
+      "pair": 48
+    },
+    "pp_crop": {
+      "proposed": 65,
+      "exact": 53,
+      "pair": 58
+    },
+    "heron_crop": {
+      "proposed": 50,
+      "exact": 45,
+      "pair": 48
+    },
+    "both": {
+      "proposed": 57,
+      "exact": 54,
+      "pair": 54
+    },
+    "union": {
+      "proposed": 133,
+      "exact": 56,
+      "pair": 71
+    },
+    "both_pad": {
+      "proposed": 50,
+      "exact": 47,
+      "pair": 49
+    },
+    "union_pad": {
+      "proposed": 115,
+      "exact": 55,
+      "pair": 71
+    },
+    "all": {
+      "proposed": 176,
+      "exact": 58,
+      "pair": 73
+    },
+    "joint_all": {
+      "proposed": 69,
+      "exact": 56,
+      "pair": 58
+    }
+  }
+}

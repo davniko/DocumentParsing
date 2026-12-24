@@ -1,0 +1,342 @@
+# R37 · From shipment generation to a paired extractor test
+
+20 December 2026 · [Development plan](r37-synthesis-development-plan-2026-12-19.md) · [Earlier transfer diagnosis](r37-scope-transfer-2026-12-20.md) · [How to compare against R34v2](r37-synthesis-root-causes-and-flow-2026-12-19.md#1-how-much-can-be-deduced-from-past-training)
+
+## What this experiment can settle
+
+The earlier compact layout experiments answered useful questions about ownership, yet moving the same labels to those layouts made the extractor input distribution substantially worse. We therefore returned to the ordinary renderer, actual Paddle and the existing spatial seq2seq extractor. We tested a direct intervention in the shipment, text and typesetting pipeline. The comparison asks whether a small amount of fresh training on the changed pipeline improves a real extraction decision over an equal continuation on the old pipeline.
+
+The most promising signal in earlier work was in parties. Of 89 shared facts recovered only by R34v2 relative to all three compared synthetic checkpoints, 48 were party facts. This is a reason to run an experiment, with substantial room for negative results. It cannot establish which input feature caused an error. The [earlier analysis](r37-synthesis-root-causes-and-flow-2026-12-19.md#which-answers-explain-the-persistent-advantage) also found large F1 changes between synthetic runs with little improvement in an encoder-based similarity measure.
+
+### Locked design
+
+* Generate 336 same-seed draw pairs starting at 37,200,123, stride 17, using the ordinary dual pool with large carrier probability 0.5 and brand swap probability 0.15. Preserve the source snapshot, HTML and both sets of receipts. Compare all attempts, both independently usable pools and the matched subset. No real bill serves as an individual template for one of the new shipments.
+* The control was generated before the changes. The first candidate includes the physical load repair, party generator and rendering changes together. The same seed controls random variation but does not guarantee identical content. Report what actually changed. This measures a pipeline intervention. It cannot identify a causal share for one module.
+* Reject either side of a pair on a physical failure, a target edit, or a hard evidence failure. Keep the remaining uncertainty explicit. For the pilot select 96 pairs by sorting the SHA-256 of canonical JSON `["r37-transfer", seed]` and taking the first 96, restoring generation order. There is no ranking by proximity to evaluation bills or by estimated model success. Keep rejected cases and the unused pool for diagnostics. Never call these independently certified labels.
+* Continue the **same v3+ step 65** synthetic-only checkpoint with a fresh optimizer in each arm. Five passes over 96 bills give 480 presentations and ten full updates per arm. The original 624-example run presented 3,120 examples to reach this starting point. Use a short continuation to test sensitivity to new training data without confounding the comparison with two different base initializations. Both arms inherit the parent's strengths, biases and prior exposure to synthetic data. Report terminal checkpoints only. No real SFT examples or historical MPCI relabeling are involved.
+* Before observing new predictions, designate case-insensitive R35 native extraction composite F1 pooled over all 149 real bills as the primary endpoint. Resample whole bills in pairs, preserving the 60 Val, 59 Ext novel and 30 Ext large-carrier strata, 10,000 draws with seed 20261219. Calculate a matched contrast to control and a separate one to the starting checkpoint. The [score rule](../scripts/compare_r37_transfer.py) requires a positive lower bound over control, an observed improvement over the parent and no point regression in validity, party fields, owner-linked facts and nonparty fields before calling the result a positive exploratory signal. A failed gate does not imply equivalence. The uncertainty interval conditions on the fitted models and previously examined documents. It excludes between-run variation and family dependence.
+* Secondary diagnostics include the historical shared projection by panel, delivery presence errors, category and relation scores, names and addresses, role linkage, single and multiline support and teacher-forced token negative log likelihood. Include the synthetic 89 for likelihood only. Lower NLL means more probability assigned to reference tokens under the correct preceding answer. A greedy free-running sequence can still fail after an early wrong decision.
+* The historical 0.94094 at R34v2 step 750 used shared fields and a different decoding setup on Val60. Do not compare it directly with expanded R35 on 149 bills. The experimental panel is an exposed development resource, mostly Egypt-bound. The desired service population includes UAE imports. A claim of generalization to independent UAE families needs evidence on that population.
+
+## Why these checks
+
+We generated ground-truth shipment facts before form construction, decoupled those facts from post-OCR text edits, then used an independent reader to check what arrived. There is a related distinction between sampling structured facts and then generating their communication in [SynthIE](https://aclanthology.org/2023.emnlp-main.96/). The paper studied textual relation extraction. Here the spatial evidence and OCR are essential parts of the channel. The [Donut study](https://arxiv.org/abs/2111.15664) is an example of synthetic document generation in document understanding. Its image-based setup does not establish that our native OCR inputs or schema assignments are correct.
+
+The second issue is how to use surplus samples. Work on [importance resampling](https://arxiv.org/abs/2302.03169) motivates evaluating whether selection on a reduced representation helps match an intended distribution. We separately test a quota-constrained version of [kernel herding](https://proceedings.mlr.press/r8/chen10a.html). It rewards similarity to the historical training distribution and penalizes selecting near repeats. We keep this treatment out of the primary training comparison so that the effect of revision and the effect of selection stay separate.
+
+## First generation experiment
+
+All materials below are local. The private root is `artifacts/r37-production-20261220`. Its `before` and `after` directories preserve the changed sources on each side of the first comparison. The raw controls are in `control` and `candidate`. Their sibling files `control.jsonl` and `candidate.jsonl` combine the unedited author proposal and actual ordered regions via [the capture reader](../scripts/probe_r37_bills.py). The starting schedule of the 624-example parent was 9,300,000, disjoint from these 336 draws.
+
+### Feasible shipment facts
+
+The old sampler drew a shipment, then divided gross mass and volume into printed rows separately. A total can be legal while one load is impossible. The earlier guard could see the former but lacked the render options for the latter. In a reproduction on the previous 96 draws, four bills triggered the old check, ten triggered the enlarged check. Six additional bills had excessive individual masses. One was already failing an unrelated check, so normal assembly fell from 85 to 80 accepted. That is a correction to yield.
+
+The [load model](../src/document_ocr/synthesis/direct_layout/r35_loads.py) builds quantities, gross, cube and, when needed, tare for each original equipment identifier. [The sampler](../src/document_ocr/synthesis/direct_layout/r35_scenario_sampler.py) retains membership through packaging, determines the declared precision, then distributes only the rounding residual in integer display steps with deterministic tie breaking. Gross and volume totals equal printed sums. The same row's gross and tare determine verified gross mass. The [carrier override](../src/document_ocr/synthesis/direct_layout/engines/large_carrier_profiles.py) remaps both row and tare keys when replacing identifiers. Explicit production marks use shipment chronology. The renderer uses the same tare in the declaration and the exact international pound conversion. An equipment envelope is a synthetic sampling model. A private 28,000 kg sampler cap is not a universal legal limit or a validation rule for real bills.
+
+[Independent physical checks](../src/document_ocr/synthesis/evidence/plausibility.py) validate links, package levels, dates, units and sums, conservative exterior bounds for general-purpose equipment where supported, per-row masses and packed-mass arithmetic with an explicit last-place rounding allowance. A missing size or an absent declaration cannot justify a positive check. [Generation](../scripts/run_pillar1_validation_batch.py) adds the result to the manifest before OCR. [Lineage](../src/document_ocr/synthesis/evidence/lineage.py) recomputes it against the effective plan and binds it to the capture. [Production shard creation](../scripts/build_r35_donor_free_dataset.py) requires a receipt and [assembly v5](../scripts/r37_acceptance.py) rejects conflicts. For archived draws the [pilot builder](../scripts/build_r37_paired_pilot.py) independently applies the same new check even when only the old shipment receipt was stored. Historical inputs were left intact.
+
+* [All 336 attempts](r37-production-transfer-20261220/pilot.json) produced **59 → 0** bills with detected physical contradictions. The 59 include 32 row mass cap violations, 24 exceeding total ISO exterior space, 11 excessive row volumes, four production chronology failures, two row gross values exceeding packed mass and one excessive shipment gross. Reasons overlap.
+* The [initial 10,000-seed experiment](r37-production-transfer-20261220/load-sampler.json) held the new party draw fixed to isolate the load change. It preserved equipment identity, sizes, types and seals across 31,121 units. The new physical checks found no contradictions. This verifies the inequalities and does not prove that the resulting distribution is realistic.
+* [Source comparison](r37-production-transfer-20261220/composition.json) across the actual 336 pairs found equal page counts, equipment counts, themes, template IDs, engine, bill numbers and route targets. All party objects changed, 101 goods targets, five equipment arrays and 22 shipped-on-board dates changed. Seven continuation assignments changed. This is a same-seed comparison with changed shipments.
+
+### Why there was a second load model
+
+The first repair created a pronounced concentration at the boundary. Holding equipment fixed and simply capping proposed values resulted in 351 of 697 single 20-foot GP bills and 1,382 of 2,920 individual 20-foot GP rows declaring exactly 33.2 cubic metres. The older corresponding counts were two and two. No such exact value appeared among 60 comparable historical training singletons. Exact 28 t was already common on older singletons (960/4,315), remained common after clipping (890/4,315), and appeared on 4,058/19,509 disclosed rows. Only one of 367 historical singletons hit exactly 28 t. A correctness check alone would miss this.
+
+[Calibration and physical demand projection](../scripts/fit_r37_loads.py) estimates utilization using a small independent set of historical aggregates. From 600 historical training bills, only 140 join eligible generator training identities. Exclude 282 protected, 44 regression, 13 diagnostic, 11 repeated and 110 without a usable join. There were 113 containerized bills, with much less joint information on multi-container loads. Normalize by the sum of relevant equipment capacities and separate singletons and multiple equipment. Use robust location and interquartile spread, with dependence between paired measures, then project back into feasible package counts and per-unit mass and volume ranges. The resulting constants in the sampler are reproducible from the fitter. The online sampler needs no row lookup. Counts and linked disclosures change together. Aggregate inspection of all 600 historical examples preceded this restricted fit. The five grouped folds are development checks.
+
+[Calibration results](r37-production-transfer-20261220/load-calibration.json) include 10,000 draws for exact boundaries and 5,000 disjoint synthetic proposals for an additional check. Exact 28 t fell to 7/4,315 singletons and 0/19,509 rows. The exact 33.2 concentrations fell to 19/697 and 16/2,920. All 15,499 checked loads in the additional sample respected catalogue bounds. Historical, clipped and recalibrated median masses were about 8,509 / 17,312 / 9,224 kg for singletons and 19,410 / 21,374 / 18,726 kg per ID on multi-container bills. Utilization rank correlations were 0.799 / 0.599 / 0.733 and −0.177 / 0.392 / −0.142 respectively.
+
+**Limitations.** The singleton grouped energy score improved from 0.38653 to 0.31046. The multiple-equipment score was flat to slightly worse (22.9252 → 22.9347). Just 19 historical pairs were available and one extreme observation dominated. Removing it for scoring only, with fits unchanged, yields roughly 2.8% worse joint score. The approach misses a historical 68 m³ concentration and still produces many implied unit measures at catalogue limits. The median package count per ID on a small multi-equipment comparison was 105 against 720 on 23 real cases, with different package families and levels. Treat the second sampler as a way to address the observed cliffs and preserve physical feasibility. Multi-equipment quantity realism is unresolved.
+
+### Language and rendering
+
+The [party grammar](../src/document_ocr/synthesis/direct_layout/party_language.py) separates a company's function, trading style, branch, legal suffix, postal opening and email conventions. [Vocabulary sampling](../src/document_ocr/synthesis/direct_layout/open_vocab_entities.py) draws these without taking a real party as a donor. The mix is engineered from observed training gaps, including role-specific forms. The probabilities are development priors and some expressions remain conspicuously synthetic. An isolated 1,200-seed comparison preserved typed IDs, phones, countries and render options, with dependent changes to 21 shipping marks. [HTML realization](../src/document_ocr/synthesis/direct_layout/html_realizer.py) uses measured width, computed leading, normal printable spaces and available cell geometry to allow names to continue. Grouped party ID declarations can appear importer-first, retaining their original owners and values. Native OCR order is measured independently.
+
+| [Party measures](r37-production-transfer-20261220/parties.json) | Historical training | Control | First candidate |
+|---|---:|---:|---:|
+| Short names under 17 characters | 234/1,975 | 6/1,124 | 117/1,124 |
+| Names at least 42 characters | 353/1,975 | 91/1,124 | 159/1,124 |
+| Common legal tail | 875/1,975 | 954/1,124 | 598/1,124 |
+| Delivery office shipping vocabulary | 227/332 | 36/192 | 136/192 |
+| Address starts with unit or number cue | 218/1,924 | 840/1,090 | 153/1,090 |
+| No digits in address | 288/1,924 | 0/1,090 | 135/1,090 |
+| Email local part contains dot | 170/389 | 12/201 | 85/201 |
+| Interrupted names, unique per bill | 109/1,657 | 17/987 | 69/987 |
+| Median first fragment, interrupted names in 30–60 band | 25 | 31.5 | 25 |
+| First fragment ≤25 among those | 50/99 | 3/16 | 35/67 |
+| Paired nearby OCR captions, importer first only / exporter first only / both | 302 / 31 / 31 | 0 / 89 / 0 | 52 / 28 / 10 |
+
+The [party audit](../scripts/audit_r37_party_language.py) and [region-chain matcher](../scripts/r37_party_recovery.py) report lexical proxies separately from typed target assignments. Deduplicating role names within each bill gives 27 → 12 unmatched names out of 987 and **169 → 179 unmatched addresses out of 966**. A more permissive spatial check recovered 161/169 and 162/179 of the address misses. Some remaining differences are OCR errors. Among the selected pairs, strict address misses were 45 → 43 of 271. Independent reverse address support declined 655 → 499 out of 1,090 across all attempts. The reason concerning inability to separate an uncaptioned name and postal boundary rose from 127 to 273. A reader that relies on common legal suffixes and a few address prefixes gets less reliable as the author acquires alternative conventions. Relaxed postal cues alone produced false positive boundaries in an exploratory test, so the extra readings were not promoted to labels.
+
+The control had 86 edits to the author proposal in 77 documents. Of those, 46 were whitespace or case, 24 changed punctuation without changing the alphanumeric stream, and 16 changed alphanumerics. In the first revision the same counts were 101 edits in 81 bills, split 50 / 29 / 22. The [breakdown](r37-production-transfer-20261220/composition.json) compares actual capture changes using case folding, whitespace removal and then filtering to alphanumeric characters in that order. A verbatim task may legitimately require aligning punctuation to OCR. We excluded all edits for a cleaner pilot rather than assuming every change was damaging.
+
+## What print and OCR can establish
+
+The [DOM observer](../scripts/r37_dom_evidence.py) replays each saved HTML document with Chromium. It captures inline text rectangles, offsets, ancestor clipping frames, table row and cell membership, typography and explicit caption and value tags. The page comparison uses the actual pre-scan raster hash in addition to the page frame and fit. PDF metadata can change between replays. A similar-looking PDF, identical words, or a matching page count are insufficient for geometric evidence. The [gate](../scripts/r37_dom_gate.py) recomputes clipping from the recorded tree. It requires unique, complete, ordered receipts and binds the ruling to the original native observation, target and source. A matched raster still says nothing about which fields the OCR detected.
+
+The original 96-bill observation check reproduced 18,875 spans. Of 657 pages per side, [control](r37-production-transfer-20261220/control-dom.json) and [first candidate](r37-production-transfer-20261220/candidate-dom.json) each had 643 matching pages. Whole-document counts were 323 and 324. We withheld the mismatches even where the geometry looked right. In **each** arm nine boxed covers had 20 vertically clipped fragments including eight with zero area. Zero-based generation indices 98 and 212 lost freight rows and part of the notify block respectively. The problem was invisible to checks that used the cover's overall extent alone.
+
+[Boxed bounds](../src/document_ocr/synthesis/direct_layout/boxed_bounds.py) marks newly generated covers and measures the actual nested text after font loading in the print browser. The pass reclaims measured free space, rechecks clipping and verifies text preservation. Earlier HTML without that marker is replayed with its original geometry. A remaining violation rejects that attempt. Missing or contradictory fit observations invalidate the receipt. The [print job](../scripts/run_pillar1_validation_batch.py), [fit contract](../src/document_ocr/synthesis/evidence/fit.py) and [lineage check](../src/document_ocr/synthesis/evidence/lineage.py) distinguish a failed draw from an invalid batch.
+
+* On the 23 control, 23 initial candidate and ten earlier boxed covers, 20 + 20 + 17 clipped fragments fell to zero. All **34 previously clean covers** retained both their line positions and identical 108 dpi raster hashes. Node counts, text and page counts were conserved. One restored notify section still used 3.6 pt type. Physical containment cannot guarantee legibility.
+* All 672 prior attempts replayed under the old marked/unmarked distinction. A 20-attempt mixed regression retained 17 with the existing 85% threshold. This was an assembly contract test.
+* The boxed fitting cost in two measurements was an additional 1.26 and 3.76 ms per boxed cover. Only 23/336 were boxed. At that mix the upper observed increment works out to 0.26 ms per cover averaged over the whole batch. Peak child RSS was 205,340 → 207,004 KiB, Python 53,656 → 52,964 KiB. Simulated fit receipt processing over 672 attempts took 0.8% longer and peak traced allocations moved from 3,128 to 3,150 bytes. These small costs buy detection of actual missing ink.
+
+### Structural labels we can use now
+
+[Structural supervision](../scripts/r37_dom_supervision.py) exports positively observed caption/value and occupied row relationships in the pilot pool. It preserves DOM cell order and stores each matched span as `[page, ordered_region, start, end, token_start, token_end, native_region]` with half-open code point and token intervals. This lets a learner predict placement or group membership without treating an unobserved span as a negative. It masks flagged text, incomplete cells, splits and merges outside the matching contract. It cannot certify the legal role of a name or the semantic allocation of a quantity. Do not equate an HTML row with a complete logical equipment record.
+
+| Initial pilot pools | [Control](r37-production-transfer-20261220/control-groups.json) | [First candidate](r37-production-transfer-20261220/candidate-groups.json) |
+|---|---:|---:|
+| Pool bills | 175 | 200 |
+| With at least one group | 148 | 167 |
+| Caption and value pairs | 1,279 | 1,393 |
+| Occupied rows | 446 | 510 |
+
+The independent span replay checked 11,736 references across the two exports. Both 96-bill matched subsets had 193/193 verified pages, with 2,185 transformed or masked runs per arm excluded from structural use. The private exports are `{control,candidate}-dom-supervision/labels.jsonl`. Export took 10.44 and 10.73 seconds with roughly 556 MiB peak RSS.
+
+### Which proposals were eligible
+
+[Evidence support](../scripts/r37_evidence_support.py) starts from the original author proposal, recomputes the receipt chain, constructs the bounded spatial encoder input and compares the proposed leaves with positive OCR spans. It distinguishes field-specific reverse reading, typed evidence, literal evidence, missing witnesses, ambiguous numbers and units, unresolved links or rules, and unresolved absences. Every witness has a nonempty interval in the model input. The [pair builder](../scripts/build_r37_paired_pilot.py) independently verifies the same target, observation, printed page, recipe and configuration hashes. It refuses to pass through corrected OCR labels or silently use a different reading of the source. It records why each attempt was kept or excluded.
+
+On an earlier 96, 3,150 of 3,660 formerly unresolved positives gained evidence, 1,659 typed and 1,491 literal. Only two bills had positive witnesses for every populated leaf. Sixty-one qualified for the less restrictive pilot criterion before subsequent checks. Measured end-to-end time was 12.55 → 14.21 s for 96, peak RSS 1,323,344 → 1,333,832 KiB. The incremental reader alone averaged 5.34 ms per bill. A 336-bill pass took about 30 s.
+
+For the experiment we vetoed edits, truncation, assembly failures, contradictions, failed physical checks, missing required identifiers, unsupported measures under the field rules and unverified or clipped pages. Ambiguity about a number, unit, relation, unimplemented semantic rule or certain non-ID literals remains visible. Requiring complete literal agreement alone would select the easiest forms and still admit ownership errors. The experiment exposes the model to residual label risk, and cannot certify a training release.
+
+[First selection](r37-production-transfer-20261220/pilot.json) yielded 137 matched seeds. The selected 96 per arm have 92 Jinja and four fixed layouts, with identical carrier-pool, profile, page and equipment counts by pair. There were 196,342 / 196,084 input tokens and 78,599 / 78,266 target tokens. Neither side had exact input, ID, bill number or target overlap with the parent training data or held panels. Three / two selected bills cleared every positive check. Unwitnessed values numbered 242 / 265, unresolved links 70 / 69 and ambiguous numbers 56 / 58. There were also thousands of unverified absences. The first paired build took 49.27 s and 1,274,788 KiB peak RSS.
+
+## Why we rebuilt the comparison
+
+### Errors found by reading whole forms
+
+In a [blind check](r37-production-transfer-20261220/review.json) two AI readers independently saw OCR regions with normalized coordinates and a proposed target. They were blind to treatment and selection, while able to see the proposed answers. We sampled eight selected and four vetoed bills per arm with Python `random.Random(37200123)`, then shuffled. The readers judged both party and cargo evidence supported on six of 16 selected and two of eight excluded cases. They agreed on an error on one selected and three excluded. This small, nonuniform diagnostic has shared model bias. It cannot estimate a label error rate or substitute for human adjudication.
+
+The agreed selected error was review item 10, control generation index 114. A generic attachment title explicitly said the containers were shipper-sealed although no such assignment was in the target. Of 11 such titles only one actually had the claimed shipper coverage. Other claims occurred in cargo and boilerplate. An initial such as C on a seal caption can mean either carrier or customs. The same issue appeared independently in review items 8 and 14. The [seal verifier](../scripts/r37_seal_evidence.py) checks explicit owner evidence against the exact printed ID in the same or uniquely adjacent bounded region. It scopes a manifest claim to the listed equipment and a cargo claim to the shipment. It does not infer a role from a single initial. This alone retained 117 of the initial 137 pairs, including 81 of the 96 used. Duplicated attributed IDs are unsafe. Seal survival, clipping and container membership require separate checks.
+
+We also found unconditional surrender instructions on waybills or bills with zero originals, and waybills signed as bills of lading. The [disclosure verifier](../scripts/r37_disclosure_evidence.py) checks source HTML even if OCR loses the clause, and checks OCR independently. It distinguishes affirmative requirements from waivers, conditional procedures and general terms. Control had 31 surrender and six signature conflicts, two overlapping. The first candidate had 28 and six, two overlapping. This vetoed 35 and 32 bills including 13 and 12 of the first paired samples. These checks cover known generated forms of words. They are no general legal classifier.
+
+### Corrected authorship and continuation
+
+The [Jinja renderer](../src/document_ocr/synthesis/direct_layout/engines/jinja_template_engine.py), [fixed renderer](../src/document_ocr/synthesis/direct_layout/html_realizer.py) and [continuation renderer](../src/document_ocr/synthesis/direct_layout/flow_continuation_renderer.py) now use explicit sealing parties or neutral wording, appropriate release language, and complete sentences that actually fit. Where no full optional notice fit, the candidate omitted seven optional notices. Every one of 313 Jinja covers kept a separate witness. We did not retain an alternative that improved lower-right density at the cost of shrinking two pages.
+
+Recompiling 672 saved plans preserved all 2,426 seal identifiers and 372 named assignments with no ambiguous initials or contradictory headings. Release conflicts in HTML fell from 35 / 32 to zero without changing targets. All 626 Jinja covers passed browser fit without reducing zoom. Formatter time was 0.832 → 0.740 µs per call over seven alternating rounds with unchanged peak traced memory. The owner check added 0.544 ms per bill. The release check on HTML and OCR took about 0.61 ms per bill. A separate interleaved eight-batch test of the wording revision measured 19.03 → 17.79 ms of compilation per bill and 111,780 → 112,536 KiB peak RSS under concurrent load. No speedup is inferred.
+
+Some continuation forms have a body without a separate seal or heading slot. They can now present running records while preserving associated numbers. Forms without a dedicated legal slot can use one paragraph sequence. Short conditions consume intrinsic space within the proposed frame. On the 321 continuation pages, all 228 record number sequences were conserved. Among 150 affected pages the measured horizontal jumps fell from 33.0% to 16.7% and vertical stacking rose from 13.1% to 56.2% in the DOM. These describe the layout change only. Renderer time over seven rounds was 82.1 → 81.8 µs per page with shared peak RSS of 134,108 KiB. PDF printing across 114 changed bills took 52.87 → 52.95 ms per bill with shared peak RSS of 208,956 KiB. Median whole-plan compilation including other work varied from 2.18 to 2.28 s.
+
+## Second experiment on the same seed schedule
+
+This is the `next` generation branch and `repaired` pair list. The report calls it **revision 2**. It includes the utilization fit, corrected release prose, owner and continuation revisions and boxed fit. The control is the same original 336 bills, newly screened by the same rules as revision 2. At this time both screens included the explicit seal and release checks. Later title and service-mode findings are reported below separately. We have kept those changes out of the frozen comparisons.
+
+### Quality, yield and observations
+
+| Measurement | [Control](r37-production-transfer-20261220/control-screened.json) | [Revision 2](r37-production-transfer-20261220/next-screened.json) |
+|---|---:|---:|
+| Draws and actual OCR pages | 336 / 657 | 336 / 657 |
+| Eligible for an exploratory continuation | 135 (40.2%) | 207 (61.6%) |
+| All present leaves have witnesses | 5 | 4 |
+| Pilot bills with one or more unwitnessed fields | 123 | 195 |
+| With any target edits | 77 | 82 |
+| Physical shipment contradiction | 59 | 0 |
+| Assembly failure | 43 | 17 |
+| Conflicting evidence | 28 | 27 |
+| DOM veto | 22 | 13 |
+| Missing measure | 15 | 13 |
+| Unjustified mandatory surrender | 31 | 0 |
+| Waybill signed as a bill of lading | 6 | 0 |
+| Ambiguous initials / unsupported shipper claim / unverified seal owner | 17 / 34 / 1 | 0 / 0 / 2 |
+
+A bill can trigger several vetoes. [Matched accounting](r37-production-transfer-20261220/repaired.json) gives 103 qualifying on both sides, 104 newly usable, 32 lost, 97 rejected on both sides. Of the 32 lost, 25 were rejected only because assembly changed the answer. The larger pool has **more** incomplete positive supervision in absolute terms. Across the two pools 7,413/8,011 and 12,494/13,492 populated leaves had witnesses. The latter leaves 998 without a complete positive judgment by the combined check. Only 5,818/13,492 were supported by the reverse reader alone. The nine bills with complete positive coverage across both arms still had 412 and 332 open absence questions. A missing optional field can be correct even though we have no proof of its absence. We have no basis to count those nine as fully verified.
+
+The new [single-batch build command](../scripts/build_r37_screened_pool.py) can screen a fresh donor-free draw without generating a comparator. Its native ordered `pilot.jsonl` and support ledger reproduced the corresponding paired pool bytes exactly for both sources. All 672 individual decisions matched after removing the pairing flag. It publishes only to a new directory and rechecks the input map after grading. The second export `all-positive-witnesses.jsonl` is an inspection queue. The report explicitly marks both exports uncertified. Independent reruns can pin the canonical input digest. Total single-batch CPU wall measurements were 32.35 and 29.62 s with 1,211,488 and 1,211,380 KiB peak RSS. An alternating control comparison with direct use of the paired routines gave 33.005 and 27.339 s versus 30.796 and 30.651 s. Additional count and author checks cost 22.7 ms per 336 bills in an isolated export benchmark.
+
+The [DOM replay](r37-production-transfer-20261220/next-dom.json) found **zero clipped, zero hidden and zero unboxed text fragments** on the revision. All frames and fit receipts matched. The 15 raster mismatches affected 13 bills and were all rejected. Of 23 boxed cases, ten qualified, including three of nine previously clipped covers. At index 98 the five lost strings now had clear layout boxes but the raster mismatch prevents any OCR linkage. At index 212 the three previously missing address lines matched exactly in bounded regions 21–23 on the cover. The partial name in region 20 still differed. That bill failed assembly and edit checks. There was no override.
+
+[Control groups](r37-production-transfer-20261220/repaired-control-groups.json) and [revision groups](r37-production-transfer-20261220/next-groups.json) are under `repaired-control-dom-supervision` and `next-dom-supervision`. Across the pools 116/135 and 174/207 bills contributed usable structural labels, 986 → 1,457 caption pairs and 366 → 506 rows. Independent replay validated 4,297 + 6,287 span references. In the equal-size selected training arms there were **754 → 748 pairs and 278 → 273 rows**. The increase in total structural supervision comes from accepting more documents. Evidence per matched set did not increase.
+
+The [composition comparison](r37-production-transfer-20261220/composition-next.json) and [party analysis](r37-production-transfer-20261220/parties-next.json) refer to the unchanged author proposal, including on rejected bills. Interrupted names rose from 17 to 71 of 987 unique party names across attempts. There were 14 unmatched names versus 27 originally, and 180 unmatched addresses versus 169. Importer-first / exporter-first / mixed nearby caption occurrences changed from 0 / 89 / 0 to 53 / 29 / 10. Mechanical improvements in layout and name recovery did not guarantee improved address recovery.
+
+In a [second blinded review](r37-production-transfer-20261220/review-next.json) on the same sampling design with seed 37201247, the two readers supported both scopes on nine of 16 selected and five of eight excluded bills. They agreed on cargo support on 15/16 selected. They agreed on no definite errors in these two scopes, but disagreed on whether two control bills omitted shipper country. The country appeared in a separate foreign-exporter declaration. Our [policy](../src/document_ocr/labeling_agents/r35_validation_gold.py#L1251) requires a printed country in the party or location block. A linked declaration is relevant to checking the identity yet does not automatically make it an address-block fact. The excluded sample doing well is a useful reminder that vetoes extend beyond those two scopes. Reader mix and sample membership changed. No significance claim is warranted.
+
+### Which realism measures moved
+
+The [input audit](../scripts/audit_r37_bills_realism.py) uses the extractor's own alignment. We performed 300 paired, page- and equipment-band matched resamples, 145 bills per draw, 88 in the later-page view. Each historical query has a radius set by its third-nearest other historical query. Coverage asks whether a candidate falls inside. Each bill contributes one normalized histogram per view. The shape and position view couples token class to spatial location. Joint includes token class, boundary, center and movement together. The original [first comparison](r37-production-transfer-20261220/realism.json) and [second comparison](r37-production-transfer-20261220/realism-next.json) record the exact input hashes, model-input deduplication, sampling and other direction. These resampling ranges measure draw sensitivity, without retraining or independent family splits.
+
+| Median coverage, % | Historical peer | Control | First candidate | Revision 2 | Revision 2 paired range in points |
+|---|---:|---:|---:|---:|---:|
+| Whole geometry | 89.0 | 39.3 | 38.6 | 40.7 | −3.1 to +6.2 |
+| Whole reading order | 89.0 | 49.0 | 48.3 | 49.7 | −4.8 to +6.2 |
+| Whole shape and position | 89.0 | 31.0 | 31.7 | 31.0 | −4.8 to +4.8 |
+| Whole joint | 89.0 | 23.4 | 22.8 | 24.1 | −4.1 to +6.2 |
+| Whole vocabulary | 88.3 | 9.7 | 9.7 | 7.6 | −5.5 to 0.0 |
+| First-page joint | 89.0 | 17.9 | 17.9 | 18.6 | −4.1 to +4.5 |
+| Later geometry | 89.8 | 33.0 | 33.0 | 36.4 | −4.5 to +10.2 |
+| Later reading order | 89.8 | 19.9 | 19.3 | 26.1 | 0.0 to +12.5 |
+| Later joint | 89.8 | 29.5 | 29.5 | 34.1 | −2.3 to +11.4 |
+| Later shape and position | 89.2 | 34.1 | 34.1 | 31.8 | −8.0 to +4.5 |
+
+The later reading-order median paired difference was +5.7 points. It need not equal a difference of marginal medians. Vocabulary and the later shape/location view moved the wrong way. Most whole-document changes were small relative to draw-to-draw variation. These results rule out describing this population as indistinguishable from historical training bills.
+
+[Herding](../scripts/probe_r37_kernel_herding.py) tested a different hypothesis using the original 336 candidate proposals. Could a clever selection of 96 remove the discrepancy? We fixed nine cell counts at 9, 16, 6, 2, 15, 28, 1, 10 and 9, selected without replacement and used equal-weight Gaussian kernels on four views. We fit on 300 historical bills, measured on the other 300 and swapped halves, comparing 300 quota-matched random selections on each. [Results](r37-production-transfer-20261220/herding.json) showed joint squared maximum mean discrepancy improving from 0.03269 to 0.02200 and 0.03270 to 0.02159. Joint precision declined by 3.13 and 6.25 points. Every coverage range included zero change. The cost was about 471 versus 80 µs per selection with 7,232 versus 7,970 peak traced bytes. The full report took 30.01 s and 1,188,432 KiB peak RSS. A distance reduction alone would have selected a misleading winner. No such selection influenced training.
+
+## What is missing on first pages
+
+The [recurring-form study](r37-production-transfer-20261220/first-effects/README.md) held page count fixed when finding peers. In 200 draws from the 600 historical training bills and three matched synthetic schedules, revision 2 covered 34.4%, 21.4% and 9.9% of first-page neighborhoods for one-, two- and three-page bills. Historical peers covered 88.5%, 88.0% and 87.6%. Absolute nearest synthetic distance barely changed. Longer historical bills have closer neighbors and hence smaller coverage radii. This is a more specific comparison than the preceding whole-batch audit.
+
+Five-word alphabetic shingles with connected components at Jaccard ≥0.25 isolate two large recurring groups. These are language groups, with imperfect correspondence to form families. The largest two-page group (77/275) and three-page group (63/117) had zero coverage under all three generators. Excluding peers from the same component reduces the historical three-page result from 87.6% to 28.7%. Excluding the same number of randomly chosen peers leaves 77.2%. Part of this metric rewards reproducing repeated conventions. Optimizing it without measuring independent-family transfer could reward copying.
+
+![Mean first-page occupancy by region and form group](r37-production-transfer-20261220/first-effects/occupancy.svg)
+
+Across all five axes of the joint histogram, a descriptive allocation of the distance excess to retained neighbors gives vertical position 35.9%, reading motion 24.5%, horizontal position 20.1%, vocabulary shape 15.2% and region role 4.4%. Median OCR height is already 0.94% of page height on both sides. The historical comparison has wider long lines, about 1,219 first-page region tokens versus 995 and 16.6% of all tokens as non-uppercase letters in the lower quarter versus 9.1%. The two-page group uses a broad right-hand track, while the three-page group uses substantial mixed-case material lower down and a different top arrangement. The percentages describe distance. They do not measure contributions to extraction error.
+
+The [eight-arm print probe](r37-production-transfer-20261220/first-effects/print.json) used 313 Jinja covers. Chromium range features correlate with actual OCR distances, with Spearman coefficients of 0.94–0.96 across the three main lengths, but shift the absolute scores. Even a layout with 1,278 tokens and 2,300 prose characters reached only 0.02% of the dominant three-page group in this simulation. The best of the eight arms on that group reached 1.42%. The two-page group stayed at zero. Denser treatments also clipped a cover. Global prose insertion or smaller type would be a poor prescription. A generator needs to reserve coherent clause, header, cargo and continuation areas together. The renderer must still check actual fit. This study used only historical extractor training bills and synthetic attempts. That broader historical diagnostic population must be distinguished from eligible generator training identities.
+
+## Extractor trials and the optimizer control
+
+The [experiment driver](../scripts/probe_r37_extractor.py) pins the model, spatial adapter, task, prompt, source inputs, packages and schedule. It verifies all tensors after restoring them, including the active PEFT spatial copy. Tokenization uses the actual trainer. Truncated inputs, mismatched key order and real holdout overlaps are fatal. Original training overlaps are counted separately. The [paired analysis](../scripts/compare_r37_transfer.py) binds every prediction to a row, plan and checkpoint, and checks that reconstructed micro counts reproduce the repository's native score. The four continuation fits below started from the same v3+ synthetic-only weights. No real answers trained the extractor.
+
+### Why just restarting a short continuation was unsafe
+
+The first ten-update trial used a **new** schedule-free AdamW with warmup proportionally shortened from 40 to two steps. The first two control losses were 0.245 and 2.139 and the gradient norms before clipping were 3.50 and 497.63. The candidate showed 0.245 and 2.125, with norms 3.43 and 480.16. Both arms recovered substantially over ten steps. The abrupt transient meant we could be measuring sensitivity to optimizer initialization.
+
+To isolate this, we reran just two updates on the **original parent's first 96 training rows**, with the same order, 41,159 and 40,948 answer tokens and no generator change. The [optimizer probe](r37-production-transfer-20261220/optimizer.json) reproduced the instability.
+
+| Policy | First loss | Second loss | First gradient norm | Second gradient norm |
+|---|---:|---:|---:|---:|
+| Restart | 0.226 | 3.573 | 2.75 | 645.71 |
+| Restore | 0.234 | 0.233 | 5.77 | 5.40 |
+
+This identifies the restart policy as sufficient to create the spike here. It does not isolate a single scalar in that policy, and cannot explain the R35–R37 from-scratch results. The probe took 101.25 s with peak GPU allocation of 9,645,790,208 bytes. We did not retain the resulting weights.
+
+[The restoration code](../scripts/r37_schedulefree_state.py) follows the [schedule-free optimizer's training and evaluation convention](https://github.com/facebookresearch/schedule_free). The saved model is in evaluation coordinates. The optimizer must switch it to the training point before continuing, then return to evaluation for export. The pinned parent optimizer is `bc70bc7e9abc65626e321dab3805028957037fdf55de26cce99dd1d27f9811e8`. Group order matters because the state file uses positional identifiers. The check covers 504 LoRA decay, eight spatial decay and eight no-decay parameters, 520 trained tensors with 32,038,240 elements, the parameter order digest, moment and z shapes, FP32 dtype, finiteness, mode, step 65 and 40-step warmup settings. The schedule has a constant external multiplier. We deliberately start a new data order and random seed sequence for the matched continuation. This is not a replay of the old run's next epoch.
+
+### What changed for the second fit
+
+We used [revision 2 and its newly screened control](r37-production-transfer-20261220/repaired.json). The selected 96 per arm have 199 verified pages, 93 Jinja and three fixed layouts, 46 large-carrier and 50 boutique plans, 11 empty, 52 single and 33 multiple equipment bills. Inputs totaled 210,399 / 205,688 tokens and answers 76,354 / 75,943. Both arms have zero exact overlap with the original parent or held panels on the tested keys. Three / two bills have every positive witnessed. For the revised 96 the remaining 443 positive gaps comprise 278 unwitnessed, 77 unresolved links, 28 unresolved rules, 54 ambiguous numbers and six ambiguous units. There are also 8,483 unverified absence decisions.
+
+Both use batch 48, five passes, ten updates, seed and order seed 424, learning rates 0.0001 and 0.0005 for adapter and spatial groups, smoothing 0.01 and gradient norm clipping at one. Control losses at steps one, two and ten were 0.249, 0.253 and 0.223. Revision 2 losses were 0.251, 0.259 and 0.224. Peak GPU allocations in GB for first control, first candidate, restored control and restored candidate were 9.07, 9.07, 8.10 and 8.04. Measured training seconds were 229.39, 250.13, 233.18 and 223.67. Restored process peaks were 3,038,268 and 3,039,212 KiB. Data and hardware load differ. This comparison carries no speed claim.
+
+### Probability of the reference answer
+
+| Mean token NLL, lower is better | Parent | Control | Candidate |
+|---|---:|---:|---:|
+| [Restart, real 149](r37-production-transfer-20261220/paired-nll.json) | 0.11211 | 0.15852 | 0.14118 |
+| Restart, synthetic 89 | 0.04579 | 0.08272 | 0.07229 |
+| [Restored, real 149](r37-production-transfer-20261220/resumed-nll.json) | 0.11211 | 0.11659 | 0.11260 |
+| Restored, synthetic 89 | 0.04579 | 0.04293 | 0.04278 |
+| Restored, parties | 0.12744 | 0.12887 | 0.12053 |
+| Restored, addresses | 0.14621 | 0.15123 | 0.13543 |
+| Restored, description | 0.30279 | 0.35636 | 0.35348 |
+
+The 120,205 real answer tokens include EOS. In the first trial the candidate beat control by −0.01734 [−0.02145, −0.01324] but was worse than its starting point by +0.02906 [+0.02512, +0.03327]. In the revised trial the difference to control was −0.00399 [−0.00606, −0.00202] and to parent +0.00048 [−0.00223, +0.00328]. Relative to control, the revised model gained about 0.0066 on Val and 0.0064 on the novel-layout extension while losing 0.0045 on the carrier stress slice. It assigned greater probability to the correct party text under teacher forcing. Description transfer remains a concern. These are conditional token measures. A decoder which makes an early wrong choice can then take a different path for the rest of the answer.
+
+## What the real errors tell us to generate
+
+### Missing equipment contrasts
+
+[Occurrence inventory](r37-production-transfer-20261220/loop-coverage/README.md) compares 140 historical training bills whose generator identities are eligible to the parent and three generated sources. The 121 equipment-positive historical bills include shipments without enough material for a load fit. The 113 in the earlier load calculation were subject to additional suitability checks. The distinction matters for denominators.
+
+Among multiple-container bills, every reference ID appeared at least twice in **5/27 historical**, **3/276 parent** and **3/149 per new generation arm**. The three same-seed populations are dependent. Four historical examples spread complementary details such as weight or seal across the repeated mentions. Three had separate tare and seal. We found no such contrasts in the generated comparison. This is a credible missing example *type*. Five historical bills cannot establish a production mixture weight.
+
+In the 149 exposed real references, 404/405 parent IDs are recognizable by an exact normalized string scan, 403 within one region. Of eight equipment-positive bills with a repeated owner list, six induced duplicate parent predictions compared with 4/121 of the other positive bills. Among multiple-container shipments it was 4/5 versus 2/49. Five of those six initially produced the whole correct sequence. This is an association on few bills. It suggests teaching the difference between another mention and another entity.
+
+* The [ordinary grammar probe](r37-production-transfer-20261220/grammar.json) accepted every token sequence including EOS for the 624 parent answers, 89 synthetic evaluation answers and 149 real answers. All 20 real omissions were legal.
+* [First-token diagnostic](r37-production-transfer-20261220/prefix.json) uses the **correct answer prefix** at the first differing token between opening the equipment section and proceeding to goods. The omit decision had the greater logit on 12/20 omitted bills and the include decision on 122/129 positives. At the first separator between equipment records another ID was favored in 53/54 multiple cases. At the end of the actual list the close decision was favored in 113/129 with one tie. It won on 5/8 repeating bills with median margin 0.975 versus 4.77 on 121 nonrepeating bills.
+* Masking subsequent exact same-region ID occurrences by replacing alphanumerics with stars while retaining boxes and other text increased the close margin in only four of eight cases. Median change was about +0.047 logit, mean +0.637. This changes tokenization and individual token coordinates. It does not isolate a causal repetition effect.
+* [Parent failure accounting](r37-production-transfer-20261220/baseline-failures.json) found 15 unparseable answers, three on Val, seven on novel layouts, five on the carrier slice. Eight ended in equipment sections, two in placements, four in marks and one in volume. All had long character cycles. That test differs from the actual [token stopping rule](../src/document_ocr/training/t5gemma2_inference.py). Longest reference length was 2,144, below the 2,400 generation cap. One response emitted 43 entries for two containers. The 134 parseable replies scored 0.80217. Even replacing only the 15 failed predictions by their references gives 0.81884 overall from 0.76792. The parseable replies missed 2,117 field facts. Avoid treating invalid JSON as the whole generalization gap.
+
+### What can be determined directly from native OCR
+
+The parent emitted at least one equipment identifier on **all 20 equipment-negative bills**. Ten replies parsed and populated both parent and placement lists, seven had only orphan placements, three failed to parse. Of 36 distinct predicted values counted within bill, 35 lacked a complete alphanumeric match. A recognizer that sees one ID-shaped code should also ask whether the author calls it a cancelled reference. Evidence in nearby positions matters.
+
+We trained a small [presence classifier](r37-production-transfer-20261220/presence/README.md) on synthetic observations alone. The nominated fit used all 336 unedited revision 2 proposals, 293 positives and 43 negatives. Native text and boxes supply 23 counts transformed to binary and log-count features, with weight-balanced logistic regression, C = 1 and threshold 0.5. The [portable reader](../scripts/r37_equipment_presence.py) pins the exported [model](r37-production-transfer-20261220/presence/next.json) by digest. It does not require the estimator package. All 47 parameters reproduced under an isolated refit. Features, probabilities and decisions matched across 1,870 evaluations, including after removal of sample metadata. This total comprises paired and reused inputs, not 1,870 distinct real bills. In fresh processes the training implementation averaged 2.144 ms per bill, 96,588 KiB peak, versus 2.062 ms, 42,820 KiB with the portable reader.
+
+The fit got 129/129 positives and 20/20 negatives on real evaluation and 74/74 and 15/15 on synthetic evaluation. Other full fits and a reference-aware deterministic rule achieved the same decisions. No special advantage of the new generator or of training this particular classifier follows. None of the 20 real negatives contained a convincing complete ID under the strict scan, limiting the challenge. Critically, a [further training-source check](r37-production-transfer-20261220/cardinality/README.md) found **two positive historical singletons the classifier would erase**. One had a bare ID, the other an ID next to a seal caption. Both were valid. Do not deploy a blanket negative veto on this evidence.
+
+Nor is a global length rule safe. Counting distinct checksum candidates with an allowance for one OCR confusion and no reference filter gives exact counts on 120/121 historical positive bills, and overcounts one. A strict limit on the evaluated parent outputs would intercept six of seven malformed parent-list loops but also cut off a later true ID on four bills across all overruns. A spare slot allows several duplicated IDs. The R35 validator permits repeated placements and multiple goods items, so a placement cap based on the parent count has no general justification.
+
+[The decoder experiment](../scripts/probe_r37_presence_decode.py) is an offline intervention. Only the predicted negatives are batched again, once under the original schema and once under a schema removing exactly the two optional equipment properties. This handles the seven parseable orphan outputs. It leaves all positive predictions byte-identical. [Grammar validation](r37-production-transfer-20261220/negative-grammar.json) accepted all 111 omitted reference answers (76 train, 15 synthetic, 20 real) and rejected the remaining 751 with parent equipment. We score each full population including malformed answers. The comparison to the original prediction measures the effect of replacing those rows. The comparison to the fresh ordinary grammar controls for batch-size and BF16 numerical differences. Neither is a production change or a synthesis-quality gain.
+
+## Further authoring and evidence work after freezing the fits
+
+### Check the claim before trying to improve the reader
+
+The [independent support audit](r37-production-transfer-20261220/unresolved/README.md) reconciles all 998 unresolved positives in the 207-bill revision 2 pool with the DOM and visible cues. The disclosure of uncertainty is important. Of 3,558 party positives, 1,796 had reverse witnesses, another 1,052 were literal matches after joining whitespace, another 571 had typed support and 139 were unresolved. Among those gaps 73 concern ID type, 55 country, eight address, one name and two same-as. All 73 counterpart ID values survive. There are genuine competing readings as well as limited coverage of aliases, nearby regions and declaration ownership.
+
+Of 181 count gaps, 154 are placement links. All are single-item bills but 69 have counts shared across placements. In 89, the count is in the equipment region or in a neighboring region with vertical overlap. The remaining 65 are outside that test. There are 152 location-country gaps where the author printed the place and country in DOM order. The pair appears in OCR order in 125. There are 150 uncertain measure leaves representing just 75 physical amounts. Of these, 71 have a single comma or dot followed by three digits, four an ambiguous ton unit. All 71 open originals counts have a printed caption and count, but only five have an in-region OCR match. These findings argue for independent role, locale, cell and parent evidence. Treating every gap as a faulty label or counting every located string as proof both fail.
+
+A further reading of the second blind sample exposed issues outside the two initial review scopes. Control index 126 lacked a service-mode disclosure. Revision index 185 acquired a breakbulk claim on a booking reference. We found the following mechanisms across the full schedules.
+
+* [Multimodal policy](../src/document_ocr/labeling_agents/r35_validation_gold.py#L1217) requires the qualifying title. Of ten targeted multimodal documents in each earlier batch, only two had one. All eight competing headings survived OCR verbatim modulo case, separators and wrapping. These were authored inconsistencies, including **four candidate cases used in the restored training comparison**. We preserved this flaw in the record of that fit. The title table now reserves compatible banners for this class. [The title veto](../scripts/r37_title_evidence.py) catches the known incompatible cases at print verification. It cannot infer a type from every heading.
+* In the revised pilot eleven unambiguous-caption occurrences by the audit's narrow matching rule still had a label used for more than one type within the pool. Eight importer-number occurrences split six trader and two tax. Three importer-registration occurrences split two trader and one commercial. The [author](../src/document_ocr/synthesis/direct_layout/html_realizer.py) now distinguishes these roles after prefixing, preserves specific national, commercial, VAT and tax cues, and allows explicit type declarations. We have no evidence to prohibit legitimate cross-type ID reuse.
+* A booking reference inserted a non-containerized breakbulk declaration on three zero-equipment bills in every earlier schedule. A missing equipment list does not imply a cargo handling method. We removed this claim from reference text and added a [disclosure veto](../scripts/r37_disclosure_evidence.py) for the observed conflict.
+* The Jinja footer mistakenly suppressed service movement along with omitted cargo payments on indices 62 and 126 in all three earlier schedules. Of 233 service-mode targets, 231 had evidence. Isolated recompilation across 1,008 plans changed only these six cases. All six fit at unchanged zoom. A stressed set of 83 plans also preserved zoom. The warmed before and after elapsed times were 5.302 and 5.267 s, peak RSS 91,348 and 91,332 KiB. Title verification alone cost a median 0.88 ms per 336 covers. Paired runs adding it to the DOM guard measured 679 → 671 ms and 644 → 664 ms, with unchanged peak traced allocation on 27 covers.
+
+The revision after these changes is `current`. A [full authored comparison](r37-production-transfer-20261220/tare-source.json) found changed HTML in 58/336 compared with `next`, without changing targets, seeds or page counts. The extractor continuation above did **not** train on `current`.
+
+## Actual extraction result of the revised trial
+
+**The prespecified real-document gate failed.** The primary score changed by −0.00054 [−0.04398, +0.03702] against control and −0.02677 [−0.08652, +0.02532] against the starting model. Here and below a bracketed interval is a paired percentile interval on the exposed bills. Uncertainty around zero is not evidence that the treatments are equivalent. All rows are [available with counts, hashes and intervals](r37-production-transfer-20261220/resumed.json).
+
+| R35 native score | Step 65 | Old-generator continuation | Revision 2 continuation |
+|---|---:|---:|---:|
+| **Composite, 149** | **0.76792** | **0.74168** | **0.74115** |
+| Val 60 | 0.77827 | 0.76899 | 0.79735 |
+| Ext 89 | 0.76216 | 0.72679 | 0.71036 |
+| Ext novel 59 | 0.75153 | 0.70164 | 0.65362 |
+| Ext carrier 30 | 0.77799 | 0.76248 | 0.78402 |
+| JSON parsed | 134 | 141 | 136 |
+| R35 schema valid | 89 | 69 | 87 |
+| Field values | 0.72007 | 0.71148 | 0.71584 |
+| Cargo relations | 0.83484 | 0.80599 | 0.78739 |
+| Categories | 0.74884 | 0.70759 | 0.72021 |
+| Party fields | 0.60201 | 0.58911 | 0.62038 |
+| Names | 0.69370 | 0.70576 | 0.70105 |
+| Addresses | 0.44518 | 0.48203 | 0.52654 |
+| Name and address on the same party | 0.40529 | 0.43524 | 0.49184 |
+| Named contacts and typed ID ownership | 0.47147 | 0.45498 | 0.47153 |
+| Delivery agent | 0.31161 | 0.42914 | 0.38316 |
+| Other fields | 0.76882 | 0.76733 | 0.75685 |
+
+Val rose by 0.02836 [0.00372, 0.05505] over control. The novel-layout slice declined by 0.04802 [−0.16019, +0.03433]. Against control, addresses gained 0.04451 [0.00102, 0.08723] and name plus address gained 0.05660 [0.01303, 0.09972]. The party result is consistent with the reason we changed the generator. Names alone and delivery agent lagged control. The intervals for secondary outcomes do not adjust for multiple comparisons, and the arms changed several things together. Preserve these as hypotheses for a focused experiment.
+
+### Where we lost the gains
+
+[Validity decomposition](r37-production-transfer-20261220/decomposition.json) replaces sets of predictions in both orders and averages the two differences. This attributes the exact nonlinear change in pooled micro F1 to two disjoint sets of bills. Among 132 bills where both new replies parsed, replacing the control by the revised answer contributed **+0.02126** to the full score. The others contributed **−0.02179**. Four previously unreadable answers recovered, nine failed for the first time and four failed under both. The net was −0.00054. Against step 65, the parseable-in-both contribution was +0.00478 and the rest −0.03156. That explains why getting fewer malformed answers than the parent still coincided with a worse score. The lost answers contain many more facts. These are descriptive decompositions after observing predictions. We cannot exclude those failures from the reported metric.
+
+| [Load slices](r37-production-transfer-20261220/load-slices.json) | Bills | Parent | Control | Revision 2 | Unreadable answers, parent / control / revised | Reference IDs on those failures |
+|---|---:|---:|---:|---:|---:|---:|
+| None | 20 | 0.3925 | 0.3932 | 0.3959 | 3 / 1 / 1 | 0 / 0 / 0 |
+| One | 75 | 0.7344 | 0.7076 | 0.7402 | 5 / 3 / 6 | 5 / 3 / 6 |
+| Two to four | 29 | 0.7428 | 0.7759 | 0.8177 | 5 / 1 / 1 | 13 / 2 / 3 |
+| Five or more | 25 | 0.8379 | 0.7862 | 0.7410 | 2 / 3 / 5 | 12 / 31 / 57 |
+| Single page | 60 | 0.6826 | 0.7091 | 0.7174 | 7 / 2 / 4 | 11 / 2 / 8 |
+| Multiple pages | 89 | 0.7922 | 0.7507 | 0.7467 | 8 / 6 / 9 | 19 / 34 / 58 |
+
+The second panel division reuses the same 149 bills. The extension's archive calls its first slice `slice_a_novel_layout_60` but the scored split contains 59 such bills. Across the 13 revised failures there were 66 reference IDs, 57 on five high-count bills. The two arms have identical training counts by equipment size. This failure cannot be explained by changing the number of large training shipments between arms. Inspecting the actual outputs exposes looping in both equipment and marks. Do not extrapolate the results on two to four containers to longer lists, assume that repetition accounts for every failure or claim causality from one continuation.
+
+### What comparison to R34v2 is defensible
+
+The pinned [preflight](r37-production-transfer-20261220/r34-preflight.json) loaded the actual R34v2 step-750 adapter and spatial tensors and verified their active values. Its page embeddings are learned. R37 uses hybrid continuous page embeddings. The base revision, tokenizer and direct prompt agree. We passed the same 149 references through both preprocessing configurations, finding identical IDs, attention masks, lengths, spatial features, page and region roles. All labels are stripped before generation. No document ID, serialized native input or normalized bill number on either panel matched any of R34v2's 11,052 template, 600 historical and 6,493 Flow training entries. This says little about recurring documents, carrier overlap or form families. The preflight took 59.44 s and 2,400,408 KiB peak RSS.
+
+The [symmetric shared projection](../src/document_ocr/training/shared_projection.py) of the archived step-750 replies against current Val targets scores 0.94094. On Val the parent, control and revised constrained outputs score 0.8300, 0.8349 and 0.8550 respectively in that projection. On Ext they score 0.8008, 0.7663 and 0.7387. This difference is another reason to report both panels and avoid elevating the gain on Val. Training exposures and schemas differ. Neither was a full retraining comparison.
+
+## Following one relationship through the pipeline
+
+### Real supervision, repeated mentions and independent checks
+
+The [historical review](r37-production-transfer-20261220/real-links/README.md) selected 31 of 140 eligible historical bills, 57 pages in 30 source groups. Selection used the presence of a tare word or a repeated ID-shaped string. Reviewers independently saw only native OCR, boxes and page indices. The analyst had seen earlier aggregate results and froze the region selections before reading either review. These are AI-assisted development observations with possible shared biases. They are separate from physical inspection of original PDF pixels or human validation.
+
+* The three readings share 59 physical owners, 103 mention locations, 53 owner–seal links and 43 positive owner–tare numbers. All 59 historical seal assignments were recovered by the analyst. One blind reviewer withheld six uncaptioned stack values. Thirty-three of the 43 numbers lack an explicit kilogram unit. It would be wrong to silently label those 33 as kilograms. Three of the 43 rely on singleton summaries.
+* [The frozen automatic reader](r37-production-transfer-20261220/real-links/agreement.json) found 59 of 59 historical owners, 99 of 103 mentions, 47 of 59 historical seal links, 26 of 43 reviewed tare numbers and both relationships on 23 of 43 owners. It matched 41 of the 53 consensus seals at common locations. Direct units remain a separate check. One correctly detected ID is insufficient to supervise every attribute of the associated record.
+* The reviews confirm two multiple-container bills with separate listings, four owners each. One prints kg, reorders the list and relies on structural seal slots. The other has a seal heading but four equal unitless tares. Aligning purely by list position misattributes two of eight links. This justifies a challenge generator with reorderings. It cannot support estimating their natural prevalence.
+* [Controlled OCR edits](r37-production-transfer-20261220/real-links/contrast.json) swapped every distinct equal-width pair of printed seals or tares on the two multiple-owner cases. Seven equal-valued swaps were uninformative. The reader changed exactly the two affected owners on 12/12 informative seal and 5/5 tare edits. Only 11/17 had all joint assignments before and after. Six preserved two existing omissions. The counterfactual fixes all other OCR and positions and does not test rerendering.
+
+### Check on further generator training sources
+
+For an [additional review](r37-production-transfer-20261220/real-links/extended.json), we loaded original OCR only for the 547 generator training bills under the original pinned ledger. We excluded all 189 whose group had a historical-real link before selecting from the other 358. Comparing literal OCR digests across anonymized and original documents would have been unsafe because those surfaces differ. Among the 358, the diagnostic scan found a checksum candidate on 249, at least two on 76 and a repeated candidate on 19. The scanner admits a single OCR confusion, so we call them candidates. We reviewed every one of the latter 19, 47 pages and 18 groups. No reserved split or released extractor holdout supplied these relationships.
+
+Two independent readings agreed on the normalized sets of 36 owners, 73 mention regions, 44 seals and 24 numeric tares. One owner is malformed, one tare is a zero placeholder and only nine nonzero numbers have explicit kg. Ten bills have at least one reviewer uncertainty. Agreement is not certification of those cases. The frozen reader found 35 owners, 23 of 44 seal links with one extra, and 21 of 23 positive tare numbers with one extra. On 13 of the 23 it matched the seals and number. None of the nine with direct kg evidence had the entire owner, seal-set and number correct. The latter is a small, selected challenge result and illustrates why the first panel's precision cannot authorize wholesale automatic labeling.
+
+The private `extension/positive-addresses.json` retains only positive links from bills with no reviewer flags, with a valid owner ID and actual matching regions from both readers. There are 13 such owners, 16 seal links and four explicit-kg tare links. Three have a single seal and a single witnessed positive kg tare. A region can contain several facts. These are local association supervision, without any inferred negatives, hard-coded page template or certification of the rest of the bill. The extended review is a development check. The author of the audit had seen initial reader diagnostics. The frozen reader never used the review answers for prediction.

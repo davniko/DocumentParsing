@@ -1,0 +1,1677 @@
+{
+  "arm": "paired",
+  "audit_sha256": "f12dab1c0a1999112f2b68cbb2c58c3153b4159f798d7ba63763fa4089c7b9e9",
+  "excluded": {
+    "paths": {
+      "billOfLadingNumber": {
+        "literal": 64,
+        "reverse": 70,
+        "unwitnessed": 1
+      },
+      "bookingNumber": {
+        "literal": 51,
+        "reverse": 8
+      },
+      "containerInformation[].equipmentIdentifier": {
+        "reverse": 336,
+        "typed": 117,
+        "unwitnessed": 4
+      },
+      "containerInformation[].seals[].sealNumber": {
+        "literal": 240,
+        "reverse": 139,
+        "typed": 54,
+        "unwitnessed": 5
+      },
+      "containerInformation[].seals[].sealingParty": {
+        "reverse": 20,
+        "typed": 17,
+        "unwitnessed": 28
+      },
+      "containerInformation[].sizeCategory": {
+        "reverse": 163,
+        "typed": 252,
+        "unwitnessed": 37
+      },
+      "containerInformation[].temperatureSetpoint.unit": {
+        "typed": 25
+      },
+      "containerInformation[].temperatureSetpoint.value": {
+        "typed": 25
+      },
+      "containerInformation[].typeCategory": {
+        "reverse": 165,
+        "typed": 251,
+        "unwitnessed": 36
+      },
+      "containerInformation[].verifiedGrossMass.unit": {
+        "ambiguous_number": 8,
+        "missing_measure": 4,
+        "typed": 20
+      },
+      "containerInformation[].verifiedGrossMass.value": {
+        "ambiguous_number": 8,
+        "missing_measure": 4,
+        "typed": 20
+      },
+      "dangerousGoods[].flashPoint.temperature.unit": {
+        "typed": 1
+      },
+      "dangerousGoods[].flashPoint.temperature.value": {
+        "typed": 1
+      },
+      "dangerousGoods[].hazardCategory": {
+        "reverse": 4,
+        "unresolved_rule": 11
+      },
+      "dangerousGoods[].packingGroupCategory": {
+        "reverse": 1,
+        "unresolved_rule": 9
+      },
+      "dangerousGoods[].subsidiaryHazardCategories[]": {
+        "unresolved_rule": 8
+      },
+      "dangerousGoods[].unNumber": {
+        "reverse": 4,
+        "typed": 11
+      },
+      "description": {
+        "literal": 121,
+        "reverse": 7,
+        "unwitnessed": 8
+      },
+      "documentType": {
+        "reverse": 106,
+        "typed": 7,
+        "unwitnessed": 23
+      },
+      "freight.paymentArrangement": {
+        "reverse": 115,
+        "unresolved_rule": 9
+      },
+      "freight.paymentPlace.name": {
+        "literal": 11,
+        "reverse": 35
+      },
+      "grossWeight.unit": {
+        "ambiguous_number": 17,
+        "ambiguous_unit": 1,
+        "missing_measure": 9,
+        "typed": 104
+      },
+      "grossWeight.value": {
+        "ambiguous_number": 17,
+        "ambiguous_unit": 1,
+        "missing_measure": 9,
+        "typed": 104
+      },
+      "handlingInstructions[]": {
+        "literal": 25,
+        "reverse": 19,
+        "unwitnessed": 1
+      },
+      "hsCodes[]": {
+        "literal": 43,
+        "reverse": 31,
+        "typed": 36,
+        "unwitnessed": 1
+      },
+      "issueDate": {
+        "typed": 122
+      },
+      "location.country": {
+        "reverse": 50,
+        "typed": 75,
+        "unwitnessed": 96
+      },
+      "marksAndNumbers[]": {
+        "literal": 157,
+        "reverse": 4,
+        "unwitnessed": 17
+      },
+      "masterBillOfLadingNumber": {
+        "reverse": 4
+      },
+      "negotiability": {
+        "reverse": 27,
+        "typed": 74,
+        "unwitnessed": 35
+      },
+      "netWeight.unit": {
+        "ambiguous_number": 4,
+        "ambiguous_unit": 3,
+        "missing_measure": 5,
+        "typed": 35
+      },
+      "netWeight.value": {
+        "ambiguous_number": 4,
+        "ambiguous_unit": 3,
+        "missing_measure": 5,
+        "typed": 35
+      },
+      "numberAndTypeOfPackages[].packageFamily": {
+        "reverse": 77,
+        "typed": 60,
+        "unwitnessed": 17
+      },
+      "numberAndTypeOfPackages[].packageMaterial": {
+        "reverse": 6,
+        "unresolved_rule": 9
+      },
+      "numberAndTypeOfPackages[].packageQualifiers[]": {
+        "reverse": 1,
+        "unresolved_rule": 2
+      },
+      "numberAndTypeOfPackages[].packageQuantity": {
+        "missing_count": 1,
+        "reverse": 38,
+        "typed": 88,
+        "unresolved_link": 16
+      },
+      "numberOfOriginals": {
+        "reverse": 6,
+        "typed": 50,
+        "unwitnessed": 46
+      },
+      "origin.identifier": {
+        "literal": 5
+      },
+      "origin.name": {
+        "literal": 32,
+        "reverse": 1
+      },
+      "originalBillOfLadingNumber": {
+        "literal": 3,
+        "reverse": 1
+      },
+      "party.addressLine": {
+        "literal": 174,
+        "reverse": 192,
+        "unwitnessed": 82
+      },
+      "party.contactName": {
+        "literal": 31,
+        "reverse": 13
+      },
+      "party.country": {
+        "reverse": 188,
+        "typed": 127,
+        "unwitnessed": 59
+      },
+      "party.emailAddresses": {
+        "literal": 30,
+        "reverse": 43,
+        "unwitnessed": 3
+      },
+      "party.identifierType": {
+        "reverse": 188,
+        "typed": 130,
+        "unwitnessed": 51
+      },
+      "party.name": {
+        "literal": 162,
+        "reverse": 281,
+        "unwitnessed": 14
+      },
+      "party.phoneNumbers": {
+        "literal": 177,
+        "reverse": 56,
+        "unwitnessed": 1
+      },
+      "party.sameAs": {
+        "reverse": 21,
+        "unresolved_rule": 3
+      },
+      "party.value": {
+        "literal": 51,
+        "reverse": 188,
+        "typed": 130
+      },
+      "party.websiteUrls": {
+        "literal": 8,
+        "reverse": 15
+      },
+      "placeOfIssue.name": {
+        "literal": 123
+      },
+      "route.finalDestination.name": {
+        "literal": 10,
+        "reverse": 3
+      },
+      "route.placeOfDelivery.name": {
+        "literal": 39,
+        "reverse": 7
+      },
+      "route.placeOfReceipt.name": {
+        "literal": 43,
+        "reverse": 11
+      },
+      "route.portOfDischarge.name": {
+        "literal": 102,
+        "reverse": 33
+      },
+      "route.portOfLoading.name": {
+        "literal": 105,
+        "reverse": 31
+      },
+      "route.transshipmentPort.name": {
+        "literal": 11
+      },
+      "serviceMode.destinationHandover": {
+        "reverse": 53,
+        "unresolved_rule": 5
+      },
+      "serviceMode.loadMode": {
+        "reverse": 57,
+        "unresolved_rule": 5
+      },
+      "serviceMode.originHandover": {
+        "reverse": 53,
+        "unresolved_rule": 5
+      },
+      "shippedOnBoardDate": {
+        "reverse": 29,
+        "typed": 59,
+        "unwitnessed": 1
+      },
+      "splitGoodsPlacement[].equipmentIdentifier": {
+        "reverse": 399,
+        "typed": 54,
+        "unwitnessed": 4
+      },
+      "splitGoodsPlacement[].packageQuantity": {
+        "reverse": 330,
+        "unresolved_link": 112
+      },
+      "transport.carrierCode": {
+        "literal": 38,
+        "reverse": 7
+      },
+      "transport.carrierName": {
+        "literal": 102,
+        "reverse": 34
+      },
+      "transport.vesselImoNumber": {
+        "typed": 19
+      },
+      "transport.vesselName": {
+        "literal": 129,
+        "reverse": 1,
+        "unwitnessed": 2
+      },
+      "transport.voyageNumber": {
+        "literal": 80,
+        "reverse": 37,
+        "typed": 1
+      },
+      "volume.unit": {
+        "ambiguous_number": 17,
+        "missing_measure": 4,
+        "typed": 53
+      },
+      "volume.value": {
+        "ambiguous_number": 17,
+        "missing_measure": 4,
+        "typed": 53
+      }
+    },
+    "status": {
+      "ambiguous_number": 92,
+      "ambiguous_unit": 8,
+      "literal": 2167,
+      "missing_count": 1,
+      "missing_measure": 44,
+      "reverse": 3708,
+      "typed": 2210,
+      "unresolved_link": 128,
+      "unresolved_rule": 66,
+      "unwitnessed": 572
+    },
+    "totals": {
+      "ambiguous_measure_groups": 50,
+      "documents": 136,
+      "documents_with_party_gaps": 111,
+      "documents_with_unresolved": 136,
+      "independent_contradicted": 24,
+      "independent_supported": 3756,
+      "independent_unresolved": 5216,
+      "open_absences": 12454,
+      "positives": 8996,
+      "unresolved": 911,
+      "witnesses_complete": 0
+    }
+  },
+  "matched": {
+    "id_source": {
+      "COMMERCIAL_REGISTRATION_NUMBER": {
+        "ambiguous_registry_caption": 8,
+        "declaration": 1,
+        "generic_or_competing_caption": 2,
+        "typed_caption": 1,
+        "value_used_multiple_times": 2
+      },
+      "IMPORTER_EXPORTER_REGISTRATION_NUMBER": {
+        "generic_or_competing_caption": 5,
+        "typed_caption": 2
+      },
+      "TAX_IDENTIFICATION_NUMBER": {
+        "generic_or_competing_caption": 3
+      },
+      "TAX_REGISTRATION_NUMBER": {
+        "declaration": 1,
+        "typed_caption": 2
+      },
+      "UNIFIED_SOCIAL_CREDIT_CODE": {
+        "credit_form": 3
+      }
+    },
+    "id_types": {
+      "COMMERCIAL_REGISTRATION_NUMBER": {
+        "ambiguous_registry_wording": 8,
+        "generic_number_or_registry": 3,
+        "previous_line_possible_caption": 2,
+        "trader_id_generic_or_other": 1
+      },
+      "IMPORTER_EXPORTER_REGISTRATION_NUMBER": {
+        "explicit_type_cue": 1,
+        "trader_id_generic_or_other": 6
+      },
+      "TAX_IDENTIFICATION_NUMBER": {
+        "generic_number_or_registry": 3
+      },
+      "TAX_REGISTRATION_NUMBER": {
+        "different_or_unmapped_caption": 1,
+        "previous_line_possible_caption": 1,
+        "trader_id_generic_or_other": 1
+      },
+      "UNIFIED_SOCIAL_CREDIT_CODE": {
+        "credit_code_form": 3
+      }
+    },
+    "literal": {
+      "party.addressLine": {
+        "same_characters": 159
+      },
+      "party.contactName": {
+        "same_characters": 19
+      },
+      "party.emailAddresses": {
+        "same_characters": 16
+      },
+      "party.name": {
+        "same_characters": 138
+      },
+      "party.phoneNumbers": {
+        "same_characters": 118
+      },
+      "party.value": {
+        "one_region_exact": 73,
+        "same_characters": 30
+      },
+      "party.websiteUrls": {
+        "same_characters": 7
+      }
+    },
+    "location_cues": {
+      "dom_pair_ocr_country_only": 11,
+      "dom_pair_ocr_pair": 52
+    },
+    "measure_cues": {
+      "comma_three_digits": 13,
+      "dot_three_digits": 16,
+      "ton_unit": 1
+    },
+    "missing": {
+      "containerInformation[].seals[].sealingParty": {
+        "bill_has_seal_issue": 7,
+        "dedicated_gate_pass": 7
+      },
+      "containerInformation[].sizeCategory": {
+        "pair_elsewhere": 10,
+        "pair_in_dom_only": 1,
+        "pair_near_equipment": 2,
+        "pair_unresolved_in_both": 2
+      },
+      "containerInformation[].typeCategory": {
+        "pair_elsewhere": 10,
+        "pair_in_dom_only": 1,
+        "pair_near_equipment": 2,
+        "pair_unresolved_in_both": 2
+      },
+      "dangerousGoods[].hazardCategory": {
+        "ocr_line_cue": 1
+      },
+      "dangerousGoods[].packingGroupCategory": {
+        "ocr_line_cue": 1
+      },
+      "description": {
+        "spacing_only": 1
+      },
+      "documentType": {
+        "competing_multimodal_title": 1,
+        "ocr_top_quarter_title_or_reference": 22,
+        "see_wrapped_title_audit": 1
+      },
+      "freight.paymentArrangement": {
+        "ocr_line_cue": 3
+      },
+      "grossWeight.unit": {
+        "ambiguous_number": 7,
+        "ambiguous_unit": 1
+      },
+      "grossWeight.value": {
+        "ambiguous_number": 7,
+        "ambiguous_unit": 1
+      },
+      "issueDate": {
+        "ocr_line_cue": 1
+      },
+      "location.country": {
+        "anchor_region_two_letter": 21,
+        "dom_following_alias": 2,
+        "dom_following_name": 13,
+        "dom_following_two_letter": 2,
+        "neighbor_country_only_name": 16,
+        "source_only_unlocalized": 9
+      },
+      "negotiability": {
+        "derived_named_consignee_no_order_cue": 24,
+        "named_with_order_text_in_heading_review": 6
+      },
+      "netWeight.unit": {
+        "ambiguous_number": 4
+      },
+      "netWeight.value": {
+        "ambiguous_number": 4
+      },
+      "numberAndTypeOfPackages[].packageFamily": {
+        "cue_not_recognized": 2,
+        "ocr_line_cue": 8
+      },
+      "numberAndTypeOfPackages[].packageMaterial": {
+        "ocr_line_cue": 5
+      },
+      "numberAndTypeOfPackages[].packageQualifiers[]": {
+        "cue_not_recognized": 1
+      },
+      "numberAndTypeOfPackages[].packageQuantity": {
+        "count_and_family_cooccur": 2,
+        "count_without_family_match": 12
+      },
+      "numberOfOriginals": {
+        "caption_value_native_join": 10,
+        "caption_value_one_region": 2,
+        "dom_pair_ocr_isolated_value": 19
+      },
+      "party.addressLine": {
+        "explicit_interrupt_exact": 2
+      },
+      "party.country": {
+        "anchor_region_two_letter": 12,
+        "interrupted_or_ordered_anchor_alias": 1,
+        "interrupted_or_ordered_anchor_name": 1,
+        "joined_anchor_generator_alias": 1,
+        "joined_anchor_name": 9,
+        "neighbor_country_only_name": 1
+      },
+      "party.identifierType": {
+        "ambiguous_registry_wording": 8,
+        "credit_code_form": 3,
+        "different_or_unmapped_caption": 1,
+        "explicit_type_cue": 1,
+        "generic_number_or_registry": 6,
+        "previous_line_possible_caption": 3,
+        "trader_id_generic_or_other": 8
+      },
+      "serviceMode.destinationHandover": {
+        "cue_not_recognized": 1,
+        "dom_joined_cue": 2,
+        "ocr_line_cue": 1
+      },
+      "serviceMode.loadMode": {
+        "cue_not_recognized": 1,
+        "ocr_line_cue": 3
+      },
+      "serviceMode.originHandover": {
+        "cue_not_recognized": 1,
+        "ocr_line_cue": 3
+      },
+      "shippedOnBoardDate": {
+        "ocr_joined_cue": 3,
+        "ocr_line_cue": 1
+      },
+      "splitGoodsPlacement[].packageQuantity": {
+        "count_in_equipment_region": 5,
+        "count_in_same_row": 27,
+        "count_not_colocated": 23
+      },
+      "volume.unit": {
+        "ambiguous_number": 18
+      },
+      "volume.value": {
+        "ambiguous_number": 18
+      }
+    },
+    "modes": {
+      "all_id": {
+        "BOTH": 81,
+        "CARGO_BODY": 104,
+        "PARTY_BOX": 53
+      },
+      "unresolved_id": {
+        "BOTH": 8,
+        "CARGO_BODY": 16,
+        "PARTY_BOX": 6
+      }
+    },
+    "owner": {
+      "party.addressLine": {
+        "matching_nearest_heading": 121,
+        "no_heading_in_column": 15,
+        "other_nearest_heading": 23
+      },
+      "party.contactName": {
+        "matching_nearest_heading": 17,
+        "no_heading_in_column": 1,
+        "other_nearest_heading": 1
+      },
+      "party.emailAddresses": {
+        "matching_nearest_heading": 12,
+        "no_heading_in_column": 1,
+        "other_nearest_heading": 3
+      },
+      "party.name": {
+        "matching_nearest_heading": 102,
+        "no_heading_in_column": 15,
+        "other_nearest_heading": 21
+      },
+      "party.phoneNumbers": {
+        "matching_nearest_heading": 99,
+        "no_heading_in_column": 8,
+        "other_nearest_heading": 11
+      },
+      "party.value": {
+        "matching_nearest_heading": 34,
+        "no_heading_in_column": 39,
+        "other_nearest_heading": 30
+      },
+      "party.websiteUrls": {
+        "matching_nearest_heading": 6,
+        "other_nearest_heading": 1
+      }
+    },
+    "party": {
+      "party.addressLine": {
+        "literal": 159,
+        "reverse": 142,
+        "unwitnessed": 2
+      },
+      "party.contactName": {
+        "literal": 19,
+        "reverse": 17
+      },
+      "party.country": {
+        "reverse": 119,
+        "typed": 120,
+        "unwitnessed": 25
+      },
+      "party.emailAddresses": {
+        "literal": 16,
+        "reverse": 35
+      },
+      "party.identifierType": {
+        "reverse": 135,
+        "typed": 73,
+        "unwitnessed": 30
+      },
+      "party.name": {
+        "literal": 138,
+        "reverse": 175
+      },
+      "party.phoneNumbers": {
+        "literal": 118,
+        "reverse": 50
+      },
+      "party.sameAs": {
+        "reverse": 23
+      },
+      "party.value": {
+        "literal": 30,
+        "reverse": 135,
+        "typed": 73
+      },
+      "party.websiteUrls": {
+        "literal": 7,
+        "reverse": 9
+      }
+    },
+    "paths": {
+      "billOfLadingNumber": {
+        "literal": 51,
+        "reverse": 43
+      },
+      "bookingNumber": {
+        "literal": 45,
+        "reverse": 6
+      },
+      "containerInformation[].equipmentIdentifier": {
+        "reverse": 211,
+        "typed": 78
+      },
+      "containerInformation[].seals[].sealNumber": {
+        "literal": 166,
+        "reverse": 112,
+        "typed": 31
+      },
+      "containerInformation[].seals[].sealingParty": {
+        "reverse": 5,
+        "typed": 4,
+        "unwitnessed": 14
+      },
+      "containerInformation[].sizeCategory": {
+        "reverse": 99,
+        "typed": 170,
+        "unwitnessed": 15
+      },
+      "containerInformation[].temperatureSetpoint.unit": {
+        "typed": 15
+      },
+      "containerInformation[].temperatureSetpoint.value": {
+        "typed": 15
+      },
+      "containerInformation[].typeCategory": {
+        "reverse": 99,
+        "typed": 170,
+        "unwitnessed": 15
+      },
+      "dangerousGoods[].flashPoint.temperature.unit": {
+        "typed": 2
+      },
+      "dangerousGoods[].flashPoint.temperature.value": {
+        "typed": 2
+      },
+      "dangerousGoods[].hazardCategory": {
+        "reverse": 3,
+        "unresolved_rule": 1
+      },
+      "dangerousGoods[].packingGroupCategory": {
+        "reverse": 1,
+        "unresolved_rule": 1
+      },
+      "dangerousGoods[].unNumber": {
+        "reverse": 3,
+        "typed": 1
+      },
+      "description": {
+        "literal": 87,
+        "reverse": 6,
+        "unwitnessed": 1
+      },
+      "documentType": {
+        "reverse": 66,
+        "typed": 6,
+        "unwitnessed": 24
+      },
+      "freight.paymentArrangement": {
+        "reverse": 84,
+        "unresolved_rule": 3
+      },
+      "freight.paymentPlace.name": {
+        "literal": 12,
+        "reverse": 20
+      },
+      "grossWeight.unit": {
+        "ambiguous_number": 7,
+        "ambiguous_unit": 1,
+        "typed": 86
+      },
+      "grossWeight.value": {
+        "ambiguous_number": 7,
+        "ambiguous_unit": 1,
+        "typed": 86
+      },
+      "handlingInstructions[]": {
+        "literal": 6,
+        "reverse": 5
+      },
+      "hsCodes[]": {
+        "literal": 17,
+        "reverse": 39,
+        "typed": 21
+      },
+      "issueDate": {
+        "typed": 87,
+        "unwitnessed": 1
+      },
+      "location.country": {
+        "reverse": 25,
+        "typed": 65,
+        "unwitnessed": 63
+      },
+      "marksAndNumbers[]": {
+        "literal": 111,
+        "reverse": 6
+      },
+      "masterBillOfLadingNumber": {
+        "reverse": 2
+      },
+      "negotiability": {
+        "reverse": 21,
+        "typed": 45,
+        "unwitnessed": 30
+      },
+      "netWeight.unit": {
+        "ambiguous_number": 4,
+        "typed": 19
+      },
+      "netWeight.value": {
+        "ambiguous_number": 4,
+        "typed": 19
+      },
+      "numberAndTypeOfPackages[].packageFamily": {
+        "reverse": 55,
+        "typed": 41,
+        "unwitnessed": 10
+      },
+      "numberAndTypeOfPackages[].packageMaterial": {
+        "reverse": 7,
+        "unresolved_rule": 5
+      },
+      "numberAndTypeOfPackages[].packageQualifiers[]": {
+        "reverse": 3,
+        "unresolved_rule": 1
+      },
+      "numberAndTypeOfPackages[].packageQuantity": {
+        "reverse": 31,
+        "typed": 58,
+        "unresolved_link": 14
+      },
+      "numberAndTypeOfPackages[].typeOfPackages": {
+        "literal": 1
+      },
+      "numberOfOriginals": {
+        "reverse": 1,
+        "typed": 47,
+        "unwitnessed": 31
+      },
+      "origin.identifier": {
+        "literal": 2
+      },
+      "origin.name": {
+        "literal": 21,
+        "reverse": 1
+      },
+      "party.addressLine": {
+        "literal": 159,
+        "reverse": 142,
+        "unwitnessed": 2
+      },
+      "party.contactName": {
+        "literal": 19,
+        "reverse": 17
+      },
+      "party.country": {
+        "reverse": 119,
+        "typed": 120,
+        "unwitnessed": 25
+      },
+      "party.emailAddresses": {
+        "literal": 16,
+        "reverse": 35
+      },
+      "party.identifierType": {
+        "reverse": 135,
+        "typed": 73,
+        "unwitnessed": 30
+      },
+      "party.name": {
+        "literal": 138,
+        "reverse": 175
+      },
+      "party.phoneNumbers": {
+        "literal": 118,
+        "reverse": 50
+      },
+      "party.sameAs": {
+        "reverse": 23
+      },
+      "party.value": {
+        "literal": 30,
+        "reverse": 135,
+        "typed": 73
+      },
+      "party.websiteUrls": {
+        "literal": 7,
+        "reverse": 9
+      },
+      "placeOfIssue.name": {
+        "literal": 87,
+        "reverse": 1
+      },
+      "route.finalDestination.name": {
+        "literal": 8
+      },
+      "route.placeOfDelivery.name": {
+        "literal": 28,
+        "reverse": 2
+      },
+      "route.placeOfReceipt.name": {
+        "literal": 38,
+        "reverse": 2
+      },
+      "route.portOfDischarge.name": {
+        "literal": 80,
+        "reverse": 15
+      },
+      "route.portOfLoading.name": {
+        "literal": 80,
+        "reverse": 16
+      },
+      "route.transshipmentPort.name": {
+        "literal": 9
+      },
+      "serviceMode.destinationHandover": {
+        "reverse": 41,
+        "unresolved_rule": 4
+      },
+      "serviceMode.loadMode": {
+        "reverse": 40,
+        "unresolved_rule": 4
+      },
+      "serviceMode.originHandover": {
+        "reverse": 41,
+        "unresolved_rule": 4
+      },
+      "shippedOnBoardDate": {
+        "reverse": 23,
+        "typed": 41,
+        "unwitnessed": 4
+      },
+      "splitGoodsPlacement[].equipmentIdentifier": {
+        "reverse": 260,
+        "typed": 29
+      },
+      "splitGoodsPlacement[].packageQuantity": {
+        "reverse": 234,
+        "unresolved_link": 55
+      },
+      "transport.carrierCode": {
+        "literal": 19,
+        "reverse": 7
+      },
+      "transport.carrierName": {
+        "literal": 75,
+        "reverse": 19
+      },
+      "transport.vesselImoNumber": {
+        "typed": 12
+      },
+      "transport.vesselName": {
+        "literal": 93
+      },
+      "transport.voyageNumber": {
+        "literal": 61,
+        "reverse": 30
+      },
+      "volume.unit": {
+        "ambiguous_number": 18,
+        "typed": 28
+      },
+      "volume.value": {
+        "ambiguous_number": 18,
+        "typed": 28
+      }
+    },
+    "placement_cues": {
+      "one_item_repeated": {
+        "count_in_equipment_region": 2,
+        "count_in_same_row": 6,
+        "count_not_colocated": 5
+      },
+      "one_item_unique": {
+        "count_in_equipment_region": 3,
+        "count_in_same_row": 21,
+        "count_not_colocated": 18
+      }
+    },
+    "roles": {
+      "consignee": {
+        "party.addressLine": 1,
+        "party.country": 9,
+        "party.identifierType": 12
+      },
+      "deliveryAgent": {
+        "party.country": 4
+      },
+      "forwardingAgent": {
+        "party.country": 3
+      },
+      "notifyParties[]": {
+        "party.addressLine": 1,
+        "party.country": 7,
+        "party.identifierType": 2
+      },
+      "shipper": {
+        "party.country": 2,
+        "party.identifierType": 16
+      }
+    },
+    "status": {
+      "ambiguous_number": 58,
+      "ambiguous_unit": 2,
+      "literal": 1584,
+      "reverse": 2525,
+      "typed": 1472,
+      "unresolved_link": 69,
+      "unresolved_rule": 23,
+      "unwitnessed": 265
+    },
+    "totals": {
+      "ambiguous_measure_groups": 30,
+      "documents": 96,
+      "documents_with_party_gaps": 40,
+      "documents_with_unresolved": 94,
+      "independent_supported": 2567,
+      "independent_unresolved": 3431,
+      "open_absences": 8699,
+      "positives": 5998,
+      "unresolved": 417,
+      "with_seal_gate_issue": 14,
+      "witnesses_complete": 2
+    }
+  },
+  "pool": {
+    "id_source": {
+      "COMMERCIAL_REGISTRATION_NUMBER": {
+        "ambiguous_registry_caption": 19,
+        "declaration": 3,
+        "generic_or_competing_caption": 5,
+        "typed_caption": 1,
+        "value_used_multiple_times": 2
+      },
+      "IMPORTER_EXPORTER_REGISTRATION_NUMBER": {
+        "generic_or_competing_caption": 8,
+        "typed_caption": 10
+      },
+      "TAX_IDENTIFICATION_NUMBER": {
+        "declaration": 2,
+        "generic_or_competing_caption": 4,
+        "local_tax_alias_review": 1,
+        "value_used_multiple_times": 2
+      },
+      "TAX_REGISTRATION_NUMBER": {
+        "declaration": 1,
+        "typed_caption": 3
+      },
+      "UNIFIED_SOCIAL_CREDIT_CODE": {
+        "credit_form": 4
+      },
+      "VALUE_ADDED_TAX_NUMBER": {
+        "declaration": 3,
+        "local_tax_alias_review": 1,
+        "other_or_bare": 3
+      }
+    },
+    "id_types": {
+      "COMMERCIAL_REGISTRATION_NUMBER": {
+        "ambiguous_registry_wording": 18,
+        "generic_number_or_registry": 5,
+        "no_inline_label": 3,
+        "preceding_type_review": 1,
+        "previous_line_possible_caption": 2,
+        "trader_id_generic_or_other": 1
+      },
+      "IMPORTER_EXPORTER_REGISTRATION_NUMBER": {
+        "different_or_unmapped_caption": 1,
+        "explicit_type_cue": 6,
+        "generic_number_or_registry": 1,
+        "previous_line_possible_caption": 1,
+        "trader_id_generic_or_other": 9
+      },
+      "TAX_IDENTIFICATION_NUMBER": {
+        "different_or_unmapped_caption": 1,
+        "generic_number_or_registry": 6,
+        "preceding_type_cue": 1,
+        "trader_id_generic_or_other": 1
+      },
+      "TAX_REGISTRATION_NUMBER": {
+        "different_or_unmapped_caption": 1,
+        "explicit_type_cue": 1,
+        "previous_line_possible_caption": 1,
+        "trader_id_generic_or_other": 1
+      },
+      "UNIFIED_SOCIAL_CREDIT_CODE": {
+        "credit_code_form": 4
+      },
+      "VALUE_ADDED_TAX_NUMBER": {
+        "different_or_unmapped_caption": 1,
+        "no_inline_label": 4,
+        "preceding_type_cue": 2
+      }
+    },
+    "literal": {
+      "party.addressLine": {
+        "same_characters": 330
+      },
+      "party.contactName": {
+        "same_characters": 45
+      },
+      "party.emailAddresses": {
+        "same_characters": 44
+      },
+      "party.name": {
+        "same_characters": 274
+      },
+      "party.phoneNumbers": {
+        "same_characters": 261
+      },
+      "party.value": {
+        "one_region_exact": 163,
+        "same_characters": 72
+      },
+      "party.websiteUrls": {
+        "same_characters": 11
+      }
+    },
+    "location_cues": {
+      "dom_pair_ocr_country_only": 26,
+      "dom_pair_ocr_pair": 121
+    },
+    "measure_cues": {
+      "comma_three_digits": 33,
+      "dot_three_digits": 37,
+      "ton_unit": 2
+    },
+    "missing": {
+      "containerInformation[].seals[].sealingParty": {
+        "bill_has_seal_issue": 32,
+        "dedicated_gate_pass": 18
+      },
+      "containerInformation[].sizeCategory": {
+        "pair_elsewhere": 16,
+        "pair_in_dom_only": 6,
+        "pair_near_equipment": 5,
+        "pair_unresolved_in_both": 4
+      },
+      "containerInformation[].typeCategory": {
+        "pair_elsewhere": 16,
+        "pair_in_dom_only": 6,
+        "pair_near_equipment": 5,
+        "pair_unresolved_in_both": 4
+      },
+      "dangerousGoods[].hazardCategory": {
+        "ocr_line_cue": 6
+      },
+      "dangerousGoods[].packingGroupCategory": {
+        "ocr_line_cue": 4
+      },
+      "description": {
+        "single_interruption_exact": 1,
+        "spacing_only": 2
+      },
+      "documentType": {
+        "competing_multimodal_title": 4,
+        "dom_title_or_reference": 2,
+        "ocr_top_quarter_title_or_reference": 40,
+        "see_wrapped_title_audit": 1
+      },
+      "freight.paymentArrangement": {
+        "ocr_line_cue": 9
+      },
+      "grossWeight.unit": {
+        "ambiguous_number": 20,
+        "ambiguous_unit": 2
+      },
+      "grossWeight.value": {
+        "ambiguous_number": 20,
+        "ambiguous_unit": 2
+      },
+      "issueDate": {
+        "ocr_line_cue": 1
+      },
+      "location.country": {
+        "anchor_region_two_letter": 53,
+        "dom_following_alias": 5,
+        "dom_following_name": 26,
+        "dom_following_two_letter": 7,
+        "neighbor_country_only_alias": 3,
+        "neighbor_country_only_name": 32,
+        "source_only_unlocalized": 21
+      },
+      "marksAndNumbers[]": {
+        "single_interruption_exact": 3
+      },
+      "negotiability": {
+        "derived_named_consignee_no_order_cue": 46,
+        "named_with_order_text_in_heading_review": 13
+      },
+      "netWeight.unit": {
+        "ambiguous_number": 8
+      },
+      "netWeight.value": {
+        "ambiguous_number": 8
+      },
+      "numberAndTypeOfPackages[].packageFamily": {
+        "cue_not_recognized": 4,
+        "ocr_line_cue": 21
+      },
+      "numberAndTypeOfPackages[].packageMaterial": {
+        "ocr_line_cue": 10
+      },
+      "numberAndTypeOfPackages[].packageQualifiers[]": {
+        "cue_not_recognized": 1,
+        "ocr_line_cue": 3
+      },
+      "numberAndTypeOfPackages[].packageQuantity": {
+        "count_and_family_cooccur": 4,
+        "count_without_family_match": 22
+      },
+      "numberOfOriginals": {
+        "caption_value_native_join": 14,
+        "caption_value_one_region": 3,
+        "dom_pair_ocr_isolated_value": 46
+      },
+      "party.addressLine": {
+        "explicit_interrupt_exact": 5
+      },
+      "party.country": {
+        "anchor_region_two_letter": 22,
+        "interrupted_or_ordered_anchor_alias": 1,
+        "interrupted_or_ordered_anchor_name": 4,
+        "joined_anchor_generator_alias": 1,
+        "joined_anchor_name": 21,
+        "neighbor_country_only_name": 4
+      },
+      "party.identifierType": {
+        "ambiguous_registry_wording": 18,
+        "credit_code_form": 4,
+        "different_or_unmapped_caption": 4,
+        "explicit_type_cue": 7,
+        "generic_number_or_registry": 12,
+        "no_inline_label": 7,
+        "preceding_type_cue": 3,
+        "preceding_type_review": 1,
+        "previous_line_possible_caption": 4,
+        "trader_id_generic_or_other": 12
+      },
+      "party.sameAs": {
+        "ocr_line_cue": 2
+      },
+      "serviceMode.destinationHandover": {
+        "cue_not_recognized": 2,
+        "dom_joined_cue": 2,
+        "dom_line_cue": 1,
+        "ocr_line_cue": 6
+      },
+      "serviceMode.loadMode": {
+        "cue_not_recognized": 1,
+        "ocr_line_cue": 4
+      },
+      "serviceMode.originHandover": {
+        "cue_not_recognized": 1,
+        "ocr_line_cue": 10
+      },
+      "shippedOnBoardDate": {
+        "ocr_joined_cue": 4,
+        "ocr_line_cue": 1
+      },
+      "splitGoodsPlacement[].packageQuantity": {
+        "count_in_equipment_region": 10,
+        "count_in_same_row": 87,
+        "count_not_colocated": 63
+      },
+      "volume.unit": {
+        "ambiguous_number": 42
+      },
+      "volume.value": {
+        "ambiguous_number": 42
+      }
+    },
+    "modes": {
+      "all_id": {
+        "BOTH": 173,
+        "CARGO_BODY": 243,
+        "PARTY_BOX": 86
+      },
+      "unresolved_id": {
+        "BOTH": 17,
+        "CARGO_BODY": 42,
+        "PARTY_BOX": 13
+      }
+    },
+    "owner": {
+      "party.addressLine": {
+        "matching_nearest_heading": 250,
+        "no_heading_in_column": 31,
+        "other_nearest_heading": 49
+      },
+      "party.contactName": {
+        "matching_nearest_heading": 41,
+        "no_heading_in_column": 1,
+        "other_nearest_heading": 3
+      },
+      "party.emailAddresses": {
+        "matching_nearest_heading": 33,
+        "no_heading_in_column": 5,
+        "other_nearest_heading": 6
+      },
+      "party.name": {
+        "matching_nearest_heading": 202,
+        "no_heading_in_column": 28,
+        "other_nearest_heading": 44
+      },
+      "party.phoneNumbers": {
+        "matching_nearest_heading": 214,
+        "no_heading_in_column": 16,
+        "other_nearest_heading": 31
+      },
+      "party.value": {
+        "matching_nearest_heading": 73,
+        "no_heading_in_column": 105,
+        "other_nearest_heading": 57
+      },
+      "party.websiteUrls": {
+        "matching_nearest_heading": 10,
+        "other_nearest_heading": 1
+      }
+    },
+    "party": {
+      "party.addressLine": {
+        "literal": 330,
+        "reverse": 307,
+        "unwitnessed": 5
+      },
+      "party.contactName": {
+        "literal": 45,
+        "reverse": 24
+      },
+      "party.country": {
+        "reverse": 253,
+        "typed": 242,
+        "unwitnessed": 53
+      },
+      "party.emailAddresses": {
+        "literal": 44,
+        "reverse": 81
+      },
+      "party.identifierType": {
+        "reverse": 267,
+        "typed": 163,
+        "unwitnessed": 72
+      },
+      "party.name": {
+        "literal": 274,
+        "reverse": 393
+      },
+      "party.phoneNumbers": {
+        "literal": 261,
+        "reverse": 103
+      },
+      "party.sameAs": {
+        "reverse": 44,
+        "unresolved_rule": 2
+      },
+      "party.value": {
+        "literal": 72,
+        "reverse": 267,
+        "typed": 163
+      },
+      "party.websiteUrls": {
+        "literal": 11,
+        "reverse": 14
+      }
+    },
+    "paths": {
+      "billOfLadingNumber": {
+        "literal": 95,
+        "reverse": 101
+      },
+      "bookingNumber": {
+        "literal": 93,
+        "reverse": 18
+      },
+      "containerInformation[].equipmentIdentifier": {
+        "reverse": 446,
+        "typed": 248
+      },
+      "containerInformation[].seals[].sealNumber": {
+        "literal": 435,
+        "reverse": 230,
+        "typed": 110
+      },
+      "containerInformation[].seals[].sealingParty": {
+        "reverse": 45,
+        "typed": 26,
+        "unwitnessed": 50
+      },
+      "containerInformation[].sizeCategory": {
+        "reverse": 172,
+        "typed": 470,
+        "unwitnessed": 31
+      },
+      "containerInformation[].temperatureSetpoint.unit": {
+        "typed": 38
+      },
+      "containerInformation[].temperatureSetpoint.value": {
+        "typed": 38
+      },
+      "containerInformation[].typeCategory": {
+        "reverse": 172,
+        "typed": 470,
+        "unwitnessed": 31
+      },
+      "containerInformation[].verifiedGrossMass.unit": {
+        "typed": 1
+      },
+      "containerInformation[].verifiedGrossMass.value": {
+        "typed": 1
+      },
+      "dangerousGoods[].flashPoint.temperature.unit": {
+        "typed": 4
+      },
+      "dangerousGoods[].flashPoint.temperature.value": {
+        "typed": 4
+      },
+      "dangerousGoods[].hazardCategory": {
+        "reverse": 6,
+        "unresolved_rule": 6
+      },
+      "dangerousGoods[].packingGroupCategory": {
+        "reverse": 3,
+        "unresolved_rule": 4
+      },
+      "dangerousGoods[].unNumber": {
+        "reverse": 6,
+        "typed": 6
+      },
+      "description": {
+        "literal": 183,
+        "reverse": 11,
+        "unwitnessed": 3
+      },
+      "documentType": {
+        "reverse": 137,
+        "typed": 16,
+        "unwitnessed": 47
+      },
+      "freight.paymentArrangement": {
+        "reverse": 177,
+        "unresolved_rule": 9
+      },
+      "freight.paymentPlace.name": {
+        "literal": 23,
+        "reverse": 48
+      },
+      "grossWeight.unit": {
+        "ambiguous_number": 20,
+        "ambiguous_unit": 2,
+        "typed": 170
+      },
+      "grossWeight.value": {
+        "ambiguous_number": 20,
+        "ambiguous_unit": 2,
+        "typed": 170
+      },
+      "handlingInstructions[]": {
+        "literal": 15,
+        "reverse": 15
+      },
+      "hsCodes[]": {
+        "literal": 71,
+        "reverse": 63,
+        "typed": 47
+      },
+      "issueDate": {
+        "typed": 181,
+        "unwitnessed": 1
+      },
+      "location.country": {
+        "reverse": 51,
+        "typed": 122,
+        "unwitnessed": 147
+      },
+      "marksAndNumbers[]": {
+        "literal": 201,
+        "reverse": 14,
+        "unwitnessed": 3
+      },
+      "masterBillOfLadingNumber": {
+        "reverse": 4
+      },
+      "negotiability": {
+        "reverse": 52,
+        "typed": 89,
+        "unwitnessed": 59
+      },
+      "netWeight.unit": {
+        "ambiguous_number": 8,
+        "typed": 40
+      },
+      "netWeight.value": {
+        "ambiguous_number": 8,
+        "typed": 40
+      },
+      "numberAndTypeOfPackages[].packageFamily": {
+        "reverse": 113,
+        "typed": 89,
+        "unwitnessed": 25
+      },
+      "numberAndTypeOfPackages[].packageMaterial": {
+        "reverse": 12,
+        "unresolved_rule": 10
+      },
+      "numberAndTypeOfPackages[].packageQualifiers[]": {
+        "reverse": 3,
+        "unresolved_rule": 4
+      },
+      "numberAndTypeOfPackages[].packageQuantity": {
+        "reverse": 73,
+        "typed": 118,
+        "unresolved_link": 26
+      },
+      "numberAndTypeOfPackages[].typeOfPackages": {
+        "literal": 3
+      },
+      "numberOfOriginals": {
+        "reverse": 3,
+        "typed": 96,
+        "unwitnessed": 63
+      },
+      "origin.identifier": {
+        "literal": 5
+      },
+      "origin.name": {
+        "literal": 42,
+        "reverse": 3
+      },
+      "originalBillOfLadingNumber": {
+        "literal": 2
+      },
+      "party.addressLine": {
+        "literal": 330,
+        "reverse": 307,
+        "unwitnessed": 5
+      },
+      "party.contactName": {
+        "literal": 45,
+        "reverse": 24
+      },
+      "party.country": {
+        "reverse": 253,
+        "typed": 242,
+        "unwitnessed": 53
+      },
+      "party.emailAddresses": {
+        "literal": 44,
+        "reverse": 81
+      },
+      "party.identifierType": {
+        "reverse": 267,
+        "typed": 163,
+        "unwitnessed": 72
+      },
+      "party.name": {
+        "literal": 274,
+        "reverse": 393
+      },
+      "party.phoneNumbers": {
+        "literal": 261,
+        "reverse": 103
+      },
+      "party.sameAs": {
+        "reverse": 44,
+        "unresolved_rule": 2
+      },
+      "party.value": {
+        "literal": 72,
+        "reverse": 267,
+        "typed": 163
+      },
+      "party.websiteUrls": {
+        "literal": 11,
+        "reverse": 14
+      },
+      "placeOfIssue.name": {
+        "literal": 186,
+        "reverse": 1
+      },
+      "route.finalDestination.name": {
+        "literal": 15,
+        "reverse": 1
+      },
+      "route.placeOfDelivery.name": {
+        "literal": 55,
+        "reverse": 4
+      },
+      "route.placeOfReceipt.name": {
+        "literal": 76,
+        "reverse": 6
+      },
+      "route.portOfDischarge.name": {
+        "literal": 162,
+        "reverse": 34
+      },
+      "route.portOfLoading.name": {
+        "literal": 166,
+        "reverse": 34
+      },
+      "route.transshipmentPort.name": {
+        "literal": 19
+      },
+      "serviceMode.destinationHandover": {
+        "reverse": 87,
+        "unresolved_rule": 11
+      },
+      "serviceMode.loadMode": {
+        "reverse": 92,
+        "unresolved_rule": 5
+      },
+      "serviceMode.originHandover": {
+        "reverse": 87,
+        "unresolved_rule": 11
+      },
+      "shippedOnBoardDate": {
+        "reverse": 44,
+        "typed": 91,
+        "unwitnessed": 5
+      },
+      "splitGoodsPlacement[].equipmentIdentifier": {
+        "reverse": 603,
+        "typed": 91
+      },
+      "splitGoodsPlacement[].packageQuantity": {
+        "reverse": 520,
+        "unresolved_link": 160
+      },
+      "transport.carrierCode": {
+        "literal": 36,
+        "reverse": 12
+      },
+      "transport.carrierName": {
+        "literal": 158,
+        "reverse": 38
+      },
+      "transport.vesselImoNumber": {
+        "typed": 28
+      },
+      "transport.vesselName": {
+        "literal": 192
+      },
+      "transport.voyageNumber": {
+        "literal": 126,
+        "reverse": 59
+      },
+      "volume.unit": {
+        "ambiguous_number": 42,
+        "typed": 69
+      },
+      "volume.value": {
+        "ambiguous_number": 42,
+        "typed": 69
+      }
+    },
+    "placement_cues": {
+      "one_item_repeated": {
+        "count_in_equipment_region": 5,
+        "count_in_same_row": 27,
+        "count_not_colocated": 28
+      },
+      "one_item_unique": {
+        "count_in_equipment_region": 5,
+        "count_in_same_row": 60,
+        "count_not_colocated": 35
+      }
+    },
+    "roles": {
+      "consignee": {
+        "party.addressLine": 2,
+        "party.country": 24,
+        "party.identifierType": 23
+      },
+      "deliveryAgent": {
+        "party.addressLine": 1,
+        "party.country": 8,
+        "party.identifierType": 2
+      },
+      "forwardingAgent": {
+        "party.country": 3
+      },
+      "notifyParties[]": {
+        "party.addressLine": 1,
+        "party.country": 11,
+        "party.identifierType": 6,
+        "party.sameAs": 2
+      },
+      "shipper": {
+        "party.addressLine": 1,
+        "party.country": 7,
+        "party.identifierType": 41
+      }
+    },
+    "status": {
+      "ambiguous_number": 140,
+      "ambiguous_unit": 4,
+      "literal": 3396,
+      "reverse": 5353,
+      "typed": 3510,
+      "unresolved_link": 186,
+      "unresolved_rule": 62,
+      "unwitnessed": 595
+    },
+    "totals": {
+      "ambiguous_measure_groups": 72,
+      "documents": 200,
+      "documents_with_party_gaps": 93,
+      "documents_with_unresolved": 197,
+      "independent_supported": 5461,
+      "independent_unresolved": 7785,
+      "open_absences": 18592,
+      "positives": 13246,
+      "unresolved": 987,
+      "with_seal_gate_issue": 32,
+      "witnesses_complete": 3
+    }
+  },
+  "source": "candidate",
+  "summary_sha256": "685d61e1518e92369520c3fbfaac105ce383f108d870b3cea2196d983dbca50c"
+}

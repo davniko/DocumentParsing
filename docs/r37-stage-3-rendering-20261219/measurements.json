@@ -1,0 +1,706 @@
+{
+  "evidence": {
+    "extension": {
+      "allocation_controls": null,
+      "candidate_sha256": "2b6a7f6d41d3b0c7e24bf425ce3ae2a4136a0917708d33c1a146c4686ebf7ebc",
+      "checks": {
+        "allocation": {
+          "contradicted": 2,
+          "supported": 340,
+          "unresolved": 668
+        },
+        "core": {
+          "contradicted": 12,
+          "supported": 229,
+          "unresolved": 1708
+        },
+        "equipment": {
+          "supported": 63,
+          "unresolved": 786
+        },
+        "fields": {
+          "supported": 155,
+          "unresolved": 417
+        },
+        "parties": {
+          "contradicted": 17,
+          "supported": 1568,
+          "unresolved": 1559
+        }
+      },
+      "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+      "decisions_sha256": "c65c006b503adaeb05ee5291060e2faa839fa23ff7fce4d8eeb2e86e3376edc7",
+      "dispositions": {
+        "conflict": 15,
+        "review": 74
+      },
+      "documents": 89,
+      "documents_with_finding": {
+        "allocation": {
+          "contradicted": 1,
+          "supported": 64,
+          "unresolved": 89
+        },
+        "core": {
+          "contradicted": 8,
+          "supported": 82,
+          "unresolved": 89
+        },
+        "equipment": {
+          "supported": 12,
+          "unresolved": 63
+        },
+        "fields": {
+          "supported": 72,
+          "unresolved": 81
+        },
+        "parties": {
+          "contradicted": 6,
+          "supported": 82,
+          "unresolved": 89
+        }
+      },
+      "policy": "r37-bounded-evidence-v2",
+      "schema_leaves": 129,
+      "truncated": 0
+    },
+    "held": {
+      "allocation_controls": {
+        "drop_last_link": {
+          "missing_link": 33
+        },
+        "missing_parent": {
+          "unknown_parent": 33
+        },
+        "swap_row_counts": {
+          "both_distinguished": 13,
+          "one_distinguished": 5,
+          "unresolved": 3
+        }
+      },
+      "candidate_sha256": "4aa7f5f8ed3ddcbbdfe2102a8f3c8e66b17b3c097b5f8331ce9956f26edc9ed9",
+      "checks": {
+        "allocation": {
+          "contradicted": 3,
+          "supported": 690,
+          "unresolved": 205
+        },
+        "core": {
+          "contradicted": 3,
+          "supported": 456,
+          "unresolved": 1526
+        },
+        "equipment": {
+          "supported": 285,
+          "unresolved": 423
+        },
+        "fields": {
+          "contradicted": 1,
+          "supported": 258,
+          "unresolved": 291
+        },
+        "parties": {
+          "contradicted": 14,
+          "supported": 2142,
+          "unresolved": 1653
+        }
+      },
+      "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+      "decisions_sha256": "a6db03ce30e78dad2efb2e1ee8eb4f6a0b24d6cf4819e11085dae9a65ff6b400",
+      "dispositions": {
+        "conflict": 10,
+        "review": 79
+      },
+      "documents": 89,
+      "documents_with_finding": {
+        "allocation": {
+          "contradicted": 2,
+          "supported": 74,
+          "unresolved": 71
+        },
+        "core": {
+          "contradicted": 3,
+          "supported": 87,
+          "unresolved": 89
+        },
+        "equipment": {
+          "supported": 31,
+          "unresolved": 48
+        },
+        "fields": {
+          "contradicted": 1,
+          "supported": 86,
+          "unresolved": 77
+        },
+        "parties": {
+          "contradicted": 4,
+          "supported": 89,
+          "unresolved": 88
+        }
+      },
+      "policy": "r37-bounded-evidence-v2",
+      "schema_leaves": 129,
+      "truncated": 0
+    },
+    "raw": {
+      "allocation_controls": null,
+      "candidate_sha256": "15f7d111b76c3a6c9538b2595acc21d79d2153fd70b89852ec3c16666499aa1a",
+      "checks": {
+        "allocation": {
+          "contradicted": 52,
+          "supported": 6799,
+          "unresolved": 1844
+        },
+        "core": {
+          "contradicted": 4,
+          "supported": 3863,
+          "unresolved": 13054
+        },
+        "equipment": {
+          "contradicted": 8,
+          "supported": 2938,
+          "unresolved": 4188
+        },
+        "fields": {
+          "contradicted": 8,
+          "supported": 2322,
+          "unresolved": 3326
+        },
+        "parties": {
+          "contradicted": 49,
+          "supported": 18826,
+          "unresolved": 13301
+        }
+      },
+      "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+      "decisions_sha256": "9981afa91b3b9aea8944e8fc694727ec98931a8e4ec4ec99b3b85944c493bd0c",
+      "dispositions": {
+        "conflict": 43,
+        "review": 716,
+        "schema_error": 1
+      },
+      "documents": 760,
+      "documents_with_finding": {
+        "allocation": {
+          "contradicted": 16,
+          "supported": 605,
+          "unresolved": 619
+        },
+        "core": {
+          "contradicted": 4,
+          "supported": 752,
+          "unresolved": 759
+        },
+        "equipment": {
+          "contradicted": 4,
+          "supported": 313,
+          "unresolved": 446
+        },
+        "fields": {
+          "contradicted": 6,
+          "supported": 703,
+          "unresolved": 678
+        },
+        "parties": {
+          "contradicted": 17,
+          "supported": 750,
+          "unresolved": 745
+        }
+      },
+      "policy": "r37-bounded-evidence-v2",
+      "schema_leaves": 129,
+      "truncated": 0
+    },
+    "train": {
+      "allocation_controls": {
+        "drop_last_link": {
+          "missing_link": 276
+        },
+        "missing_parent": {
+          "unknown_parent": 276
+        },
+        "swap_row_counts": {
+          "both_distinguished": 116,
+          "one_distinguished": 46,
+          "unresolved": 21
+        }
+      },
+      "candidate_sha256": "d60619055c813a24309822f0e935a60490cfaae9f2c15e65f042a48585f853d6",
+      "checks": {
+        "allocation": {
+          "contradicted": 43,
+          "supported": 5668,
+          "unresolved": 1506
+        },
+        "core": {
+          "supported": 3168,
+          "unresolved": 10759
+        },
+        "equipment": {
+          "contradicted": 8,
+          "supported": 2428,
+          "unresolved": 3504
+        },
+        "fields": {
+          "contradicted": 6,
+          "supported": 1931,
+          "unresolved": 2719
+        },
+        "parties": {
+          "contradicted": 27,
+          "supported": 15510,
+          "unresolved": 10873
+        }
+      },
+      "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+      "decisions_sha256": "cbff9c70113a0d20e4ee09ae06cfc1b1ddd23c08c34e9ea184daf67b1aa5d5b6",
+      "dispositions": {
+        "conflict": 25,
+        "review": 599
+      },
+      "documents": 624,
+      "documents_with_finding": {
+        "allocation": {
+          "contradicted": 11,
+          "supported": 495,
+          "unresolved": 512
+        },
+        "core": {
+          "supported": 619,
+          "unresolved": 624
+        },
+        "equipment": {
+          "contradicted": 4,
+          "supported": 261,
+          "unresolved": 370
+        },
+        "fields": {
+          "contradicted": 4,
+          "supported": 574,
+          "unresolved": 557
+        },
+        "parties": {
+          "contradicted": 10,
+          "supported": 616,
+          "unresolved": 611
+        }
+      },
+      "policy": "r37-bounded-evidence-v2",
+      "schema_leaves": 129,
+      "truncated": 0
+    },
+    "validation": {
+      "allocation_controls": null,
+      "candidate_sha256": "7ffb0a70cd31351b355f0668f21832b694bd2a214e3705aa1d11011b7b3647fb",
+      "checks": {
+        "allocation": {
+          "contradicted": 4,
+          "supported": 227,
+          "unresolved": 242
+        },
+        "core": {
+          "contradicted": 3,
+          "supported": 209,
+          "unresolved": 1134
+        },
+        "equipment": {
+          "supported": 60,
+          "unresolved": 306
+        },
+        "fields": {
+          "contradicted": 1,
+          "supported": 116,
+          "unresolved": 208
+        },
+        "parties": {
+          "contradicted": 15,
+          "supported": 1012,
+          "unresolved": 1091
+        }
+      },
+      "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+      "decisions_sha256": "282918212bb41a44e21549c6630553439f2e75476cc44049099aa8bc5f18f594",
+      "dispositions": {
+        "conflict": 12,
+        "review": 48
+      },
+      "documents": 60,
+      "documents_with_finding": {
+        "allocation": {
+          "contradicted": 3,
+          "supported": 49,
+          "unresolved": 57
+        },
+        "core": {
+          "contradicted": 3,
+          "supported": 59,
+          "unresolved": 60
+        },
+        "equipment": {
+          "supported": 9,
+          "unresolved": 45
+        },
+        "fields": {
+          "contradicted": 1,
+          "supported": 54,
+          "unresolved": 55
+        },
+        "parties": {
+          "contradicted": 5,
+          "supported": 55,
+          "unresolved": 60
+        }
+      },
+      "policy": "r37-bounded-evidence-v2",
+      "schema_leaves": 129,
+      "truncated": 0
+    }
+  },
+  "panels": {
+    "pilot": {
+      "attempt_dispositions": {
+        "eligible": 29,
+        "multiple_package_levels": 1,
+        "no_countable_closed_family": 1,
+        "no_declared_quantity": 3,
+        "no_equipment": 8,
+        "outside_corridor": 22
+      },
+      "attempts": 64,
+      "changed_raster_pairs": [
+        "draw_49370006"
+      ],
+      "documents": 128,
+      "eligible_modes": {
+        "equal": 26,
+        "rows_only": 3
+      },
+      "keep_registration_misses": {
+        "one_center_inside_equal_without_whitespace": 19,
+        "other": 1
+      },
+      "ledger_and_plans_sha256": "29f6c4fb1f5c4978640ebf86e5a0fe324cce774194a05906bb3be5e96a90e1fd",
+      "lines": 5575,
+      "matched": 5508,
+      "pages": 152,
+      "results": {
+        "boxed": {
+          "accepted_diagnostic": 9,
+          "bounded": 9,
+          "lines": 125,
+          "observed": 125,
+          "original_support": 9,
+          "original_support_matched": 9,
+          "pdf_verified": 9,
+          "placed": 9,
+          "printed": 125,
+          "requested": 9,
+          "typed_bound": 15,
+          "typed_count_lines": 15,
+          "variant_reject": 15,
+          "variant_reject_matched": 15,
+          "variants_requested": 15
+        },
+        "cargo": {
+          "accepted_diagnostic": 0,
+          "bounded": 10,
+          "lines": 695,
+          "observed": 685,
+          "original_abstain": 1,
+          "original_abstain_matched": 1,
+          "original_support": 9,
+          "original_support_matched": 9,
+          "pdf_verified": 10,
+          "placed": 10,
+          "printed": 695,
+          "requested": 10,
+          "typed_bound": 74,
+          "typed_count_lines": 76,
+          "variant_reject": 9,
+          "variant_reject_matched": 9,
+          "variants_requested": 9
+        },
+        "control": {
+          "accepted_diagnostic": 24,
+          "bounded": 33,
+          "lines": 1521,
+          "observed": 1517,
+          "original_abstain": 3,
+          "original_abstain_matched": 3,
+          "original_support": 30,
+          "original_support_matched": 30,
+          "pdf_verified": 33,
+          "placed": 33,
+          "printed": 1521,
+          "requested": 33,
+          "typed_bound": 22,
+          "typed_count_lines": 24,
+          "variant_reject": 40,
+          "variant_reject_matched": 40,
+          "variant_support": 1,
+          "variant_support_matched": 1,
+          "variants_requested": 41
+        },
+        "keep": {
+          "accepted_diagnostic": 13,
+          "bounded": 29,
+          "lines": 1130,
+          "observed": 1110,
+          "original_support": 29,
+          "original_support_matched": 29,
+          "pdf_verified": 29,
+          "placed": 29,
+          "printed": 1130,
+          "requested": 29,
+          "typed_bound": 93,
+          "typed_count_lines": 93,
+          "variant_reject": 70,
+          "variant_reject_matched": 70,
+          "variants_requested": 70
+        },
+        "party": {
+          "accepted_diagnostic": 8,
+          "bounded": 9,
+          "lines": 486,
+          "observed": 485,
+          "original_abstain": 1,
+          "original_abstain_matched": 1,
+          "original_support": 8,
+          "original_support_matched": 8,
+          "pdf_verified": 9,
+          "placed": 9,
+          "printed": 486,
+          "requested": 9,
+          "typed_bound": 0,
+          "typed_count_lines": 0,
+          "variant_reject": 11,
+          "variant_reject_matched": 11,
+          "variant_support": 1,
+          "variant_support_matched": 1,
+          "variants_requested": 12
+        },
+        "sample": {
+          "accepted_diagnostic": 12,
+          "bounded": 29,
+          "lines": 1138,
+          "observed": 1118,
+          "original_support": 29,
+          "original_support_matched": 28,
+          "pdf_verified": 29,
+          "placed": 29,
+          "printed": 1138,
+          "requested": 29,
+          "typed_bound": 85,
+          "typed_count_lines": 101,
+          "variant_reject": 70,
+          "variant_reject_matched": 68,
+          "variants_requested": 70
+        },
+        "wrap": {
+          "accepted_diagnostic": 0,
+          "bounded": 9,
+          "lines": 480,
+          "observed": 468,
+          "original_support": 9,
+          "original_support_matched": 6,
+          "pdf_verified": 9,
+          "placed": 9,
+          "printed": 480,
+          "requested": 9,
+          "typed_bound": 0,
+          "typed_count_lines": 0,
+          "variant_reject": 27,
+          "variant_reject_matched": 27,
+          "variants_requested": 27
+        }
+      },
+      "seed": 49370000,
+      "tokens": 50066
+    },
+    "replication": {
+      "attempt_dispositions": {
+        "eligible": 103,
+        "multiple_package_levels": 17,
+        "no_countable_closed_family": 12,
+        "no_declared_quantity": 2,
+        "no_equipment": 24,
+        "outside_corridor": 98
+      },
+      "attempts": 256,
+      "changed_raster_pairs": [
+        "draw_68370029"
+      ],
+      "documents": 206,
+      "eligible_modes": {
+        "equal": 96,
+        "rows_only": 4,
+        "total_only": 3
+      },
+      "keep_registration_misses": {
+        "one_center_inside_equal_without_whitespace": 99
+      },
+      "ledger_and_plans_sha256": "3167ae99af76e3b49150e6fc86ac859635076956fa99cc2d182e86ff299a0305",
+      "lines": 8588,
+      "matched": 8390,
+      "pages": 248,
+      "results": {
+        "keep": {
+          "accepted_diagnostic": 36,
+          "bounded": 103,
+          "lines": 4289,
+          "observed": 4190,
+          "original_support": 103,
+          "original_support_matched": 103,
+          "pdf_verified": 103,
+          "placed": 103,
+          "printed": 4289,
+          "requested": 103,
+          "typed_bound": 358,
+          "typed_count_lines": 358,
+          "variant_reject": 238,
+          "variant_reject_matched": 238,
+          "variants_requested": 238
+        },
+        "sample": {
+          "accepted_diagnostic": 36,
+          "bounded": 103,
+          "lines": 4299,
+          "observed": 4200,
+          "original_support": 103,
+          "original_support_matched": 102,
+          "pdf_verified": 103,
+          "placed": 103,
+          "printed": 4299,
+          "requested": 103,
+          "typed_bound": 348,
+          "typed_count_lines": 368,
+          "variant_reject": 238,
+          "variant_reject_matched": 236,
+          "variants_requested": 238
+        }
+      },
+      "seed": 68370000,
+      "tokens": 75324
+    }
+  },
+  "production_pairs": {
+    "continuation": {
+      "after": {
+        "bounded_word_matches": 8088,
+        "fit_rejections": 0,
+        "missing_pdf_alnum": 0,
+        "ocr_word_matches": 8088,
+        "overflow": 0,
+        "pages": 9,
+        "reference_words": 8103,
+        "truncated": 0
+      },
+      "before": {
+        "bounded_word_matches": 7866,
+        "fit_rejections": null,
+        "missing_pdf_alnum": 1198,
+        "ocr_word_matches": 7866,
+        "overflow": 0,
+        "pages": 9,
+        "reference_words": 8103,
+        "truncated": 0
+      },
+      "documents": 6,
+      "populated_transitions": {
+        "contradicted->contradicted": 3,
+        "supported->supported": 94,
+        "unresolved->unresolved": 261
+      }
+    },
+    "continuation_changed_content": {
+      "after": {
+        "bounded_word_matches": 850,
+        "fit_rejections": 0,
+        "missing_pdf_alnum": 0,
+        "ocr_word_matches": 850,
+        "overflow": 0,
+        "pages": 2,
+        "reference_words": 850,
+        "truncated": 0
+      },
+      "before": {
+        "bounded_word_matches": 861,
+        "fit_rejections": null,
+        "missing_pdf_alnum": 0,
+        "ocr_word_matches": 861,
+        "overflow": 0,
+        "pages": 2,
+        "reference_words": 868,
+        "truncated": 0
+      },
+      "documents": 2,
+      "populated_transitions": {
+        "supported->supported": 71,
+        "unresolved->unresolved": 73
+      }
+    },
+    "jinja": {
+      "after": {
+        "bounded_word_matches": 3719,
+        "fit_rejections": 0,
+        "missing_pdf_alnum": 0,
+        "ocr_word_matches": 3719,
+        "overflow": 0,
+        "pages": 7,
+        "reference_words": 3752,
+        "truncated": 0
+      },
+      "before": {
+        "bounded_word_matches": 3610,
+        "fit_rejections": null,
+        "missing_pdf_alnum": 414,
+        "ocr_word_matches": 3610,
+        "overflow": 0,
+        "pages": 7,
+        "reference_words": 3752,
+        "truncated": 0
+      },
+      "documents": 7,
+      "populated_transitions": {
+        "supported->supported": 138,
+        "unresolved->supported": 2,
+        "unresolved->unresolved": 269
+      }
+    },
+    "jinja_unchanged": {
+      "after": {
+        "bounded_word_matches": 532,
+        "fit_rejections": 0,
+        "missing_pdf_alnum": 0,
+        "ocr_word_matches": 532,
+        "overflow": 0,
+        "pages": 1,
+        "reference_words": 534,
+        "truncated": 0
+      },
+      "before": {
+        "bounded_word_matches": 532,
+        "fit_rejections": null,
+        "missing_pdf_alnum": 0,
+        "ocr_word_matches": 532,
+        "overflow": 0,
+        "pages": 1,
+        "reference_words": 534,
+        "truncated": 0
+      },
+      "documents": 1,
+      "populated_transitions": {
+        "supported->supported": 22,
+        "unresolved->unresolved": 44
+      }
+    }
+  },
+  "snapshots": {
+    "fit/ocr.gz": "6d2d3e3ce8c76ab38d2d1bf67255bbd6487da3a7a2760b7892338aafddad755b",
+    "fit/prepared.gz": "b62d2fa14b3abf51b4a8b462d40c8e547dd72fe597bbf7e18b9751b793bf4ecc",
+    "fit_pairs.json.gz": "67e92bfe61aeed4a9fd906adf367da257747b7a1a29d36c74fce00f8f461dde5",
+    "observations.jsonl.gz": "0d56d093476b4185a3fa26be7f6dfa70f40289c2db26f849c5965c43913874bf",
+    "validation.jsonl.gz": "bec0cc2cca54911a7a22c825a303d04057fb067902b12bd1c44156bf85d40937"
+  },
+  "version": "r37-bounded-evidence-v2"
+}

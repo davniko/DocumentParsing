@@ -700,15 +700,19 @@ def sample_large_carrier_document_spec(
     if not do_brand_swap:
         legal_name = lc_rng.choice(profile.legal_names)
         pol_name = str(((tgt.get("route") or {}).get("portOfLoading") or {}).get("name") or "SHANGHAI")
+        want_bl = bool(tgt.get("billOfLadingNumber"))
         want_bk = bool(tgt.get("bookingNumber"))
         new_bl, new_bk = _synth_carrier_bl_and_booking(profile, pol_name, lc_rng, want_booking=want_bk)
-        tgt["billOfLadingNumber"] = new_bl
+        if want_bl:
+            tgt["billOfLadingNumber"] = new_bl
+        else:
+            tgt.pop("billOfLadingNumber", None)
         if new_bk:
             tgt["bookingNumber"] = new_bk
         else:
             tgt.pop("bookingNumber", None)
-        # Re-sync bl_bare_numeric_ref if SCAC+digits
-        if re.fullmatch(r"[A-Z]{4}\d{7,12}", new_bl) and new_bl[4:] != str(new_bk or "") and lc_rng.random() < 0.35:
+        # Re-sync bl_bare_numeric_ref if SCAC+digits and billOfLadingNumber is present
+        if want_bl and re.fullmatch(r"[A-Z]{4}\d{7,12}", new_bl) and new_bl[4:] != str(new_bk or "") and lc_rng.random() < 0.35:
             opts["bl_bare_numeric_ref"] = new_bl[4:]
         else:
             opts["bl_bare_numeric_ref"] = ""
@@ -725,14 +729,14 @@ def sample_large_carrier_document_spec(
         if tgt.get("containerInformation") and profile.ctr_prefixes:
             old_to_new_eq: dict[str, str] = {}
             new_ctrs = []
-            used_eq: set[str] = set()
+            used_eq = {str(c["equipmentIdentifier"]) for c in tgt["containerInformation"]}
             for c_item in tgt["containerInformation"]:
                 c_copy = dict(c_item)
                 old_eq = str(c_copy["equipmentIdentifier"])
                 if lc_rng.random() < 0.45:
                     pref = lc_rng.choice(profile.ctr_prefixes)
                     while True:
-                        ser6 = f"{lc_rng.randint(100000, 999999):06d}"
+                        ser6 = f"{lc_rng.randint(0, 999999):06d}"
                         cand_eq = f"{pref}{ser6}{compute_iso6346_check_digit(pref, ser6)}"
                         if cand_eq not in used_eq:
                             break
@@ -740,20 +744,18 @@ def sample_large_carrier_document_spec(
                     old_to_new_eq[old_eq] = cand_eq
                     c_copy["equipmentIdentifier"] = cand_eq
                 else:
-                    used_eq.add(old_eq)
                     old_to_new_eq[old_eq] = old_eq
                 new_ctrs.append(c_copy)
             tgt["containerInformation"] = new_ctrs
             g0 = tgt["goodsItemDetails"][0]
             if g0.get("splitGoodsPlacement"):
                 g0["splitGoodsPlacement"] = [
-                    {**sp, "equipmentIdentifier": old_to_new_eq.get(str(sp["equipmentIdentifier"]), sp["equipmentIdentifier"])}
+                    {**sp, "equipmentIdentifier": old_to_new_eq[str(sp["equipmentIdentifier"])]}
                     for sp in g0["splitGoodsPlacement"]
                 ]
-            if opts.get("per_ctr_measures"):
-                opts["per_ctr_measures"] = {
-                    old_to_new_eq.get(k, k): v for k, v in opts["per_ctr_measures"].items()
-                }
+            for field in ("per_ctr_measures", "ctr_tare_by_id"):
+                if opts.get(field):
+                    opts[field] = {old_to_new_eq[k]: v for k, v in opts[field].items()}
 
         # Synchronize carrier HQ, corporate footer, carrier contact, and carrier-office distractors
         carrier_stub = {

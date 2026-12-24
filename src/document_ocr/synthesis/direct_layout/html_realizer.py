@@ -38,6 +38,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from document_ocr.synthesis.direct_layout.boxed_bounds import BOXED_MARKER
 from document_ocr.synthesis.direct_layout.engines import (
     ContinuationRenderContext,
     Page0ContentBundle,
@@ -49,6 +50,7 @@ from document_ocr.synthesis.direct_layout.engines import (
     render_structural_page0,
     select_structural_engine,
 )
+from document_ocr.synthesis.direct_layout.flow_continuation_renderer import allocation_count_html
 from document_ocr.synthesis.direct_layout.flow_typography import (
     PageTypographyProfile,
     apply_print_transform_to_aux_slots,
@@ -78,6 +80,14 @@ from document_ocr.synthesis.direct_layout.open_vocab_entities import (
     compose_witness_clause,
     to_realistic_mixed_case,
 )
+from document_ocr.synthesis.direct_layout.party_identifiers import (
+    BIC_CAPTIONS,
+    PARTY_ID_CAPTIONS,
+    other_id_captions,
+)
+from document_ocr.synthesis.direct_layout.r35_loads import KG_PER_POUND
+from document_ocr.synthesis.direct_layout.rider_assignment import RiderPlan
+from document_ocr.synthesis.direct_layout.seal_ownership import neutral_seal_text, owned_caption
 
 _COUNTRY_NAME_TO_CC: dict[str, str] = {
     v.upper(): k.upper() for k, v in TRADING_COUNTRY_NAMES.items()
@@ -131,6 +141,8 @@ DEFAULT_PHRASE_BANK_PATH: Path = (
 @functools.lru_cache(maxsize=4)
 def load_carrier_phrase_bank(path: str | Path | None = None) -> dict[str, Any]:
     """Load and validate the donor-free LLM carrier phrase bank JSON (cached)."""
+    from document_ocr.synthesis.direct_layout.package_policy import validate_phrase_bank_packages
+
     target = Path(path) if path is not None else DEFAULT_PHRASE_BANK_PATH
     if not target.exists():
         raise FileNotFoundError(
@@ -140,6 +152,7 @@ def load_carrier_phrase_bank(path: str | Path | None = None) -> dict[str, Any]:
     data = json.loads(target.read_text(encoding="utf-8"))
     if not isinstance(data, dict) or "box_captions" not in data:
         raise ValueError(f"Malformed carrier phrase bank at {target}")
+    validate_phrase_bank_packages(data)
     return data
 
 
@@ -623,6 +636,15 @@ THEMES: dict[str, HtmlTheme] = {
     ),
 }
 
+# The R35 annotation contract distinguishes a multimodal *document*
+# from an ocean bill offering combined transport. Never sample one as
+# evidence for the other. Preserve capitalization and hyphen alternatives.
+_MULTIMODAL_TITLES = (
+    "MULTIMODAL TRANSPORT DOCUMENT",
+    "MULTI-MODAL TRANSPORT DOCUMENT",
+    "Multimodal Transport Document",
+)
+
 _SHORT_DOCUMENT_TITLES: dict[str, tuple[str, ...]] = {
     "BILL_OF_LADING": (
         "BILL OF LADING",
@@ -632,11 +654,7 @@ _SHORT_DOCUMENT_TITLES: dict[str, tuple[str, ...]] = {
     "SEA_WAYBILL": ("SEA WAYBILL", "NON-NEGOTIABLE SEA WAYBILL", "WAYBILL", "EXPRESS SEA WAYBILL"),
     "HOUSE_BILL_OF_LADING": ("HOUSE BILL OF LADING",),
     "MASTER_BILL_OF_LADING": ("MASTER BILL OF LADING",),
-    "MULTIMODAL_TRANSPORT_DOCUMENT": (
-        "MULTIMODAL TRANSPORT DOCUMENT",
-        "MULTIMODAL BILL OF LADING",
-        "COMBINED TRANSPORT DOCUMENT",
-    ),
+    "MULTIMODAL_TRANSPORT_DOCUMENT": _MULTIMODAL_TITLES,
 }
 
 _LONG_DOCUMENT_TITLES: dict[str, tuple[str, ...]] = {
@@ -660,12 +678,7 @@ _LONG_DOCUMENT_TITLES: dict[str, tuple[str, ...]] = {
         "NON-NEGOTIABLE HOUSE BILL OF LADING",
     ),
     "MASTER_BILL_OF_LADING": ("MASTER BILL OF LADING", "MASTER OCEAN BILL OF LADING"),
-    "MULTIMODAL_TRANSPORT_DOCUMENT": (
-        "MULTIMODAL TRANSPORT DOCUMENT",
-        "MULTIMODAL BILL OF LADING",
-        "MULTIMODAL TRANSPORT BILL OF LADING",
-        "COMBINED TRANSPORT DOCUMENT",
-    ),
+    "MULTIMODAL_TRANSPORT_DOCUMENT": (*_MULTIMODAL_TITLES, "Multi-Modal Transport Document"),
 }
 
 _ID_TYPE_CAPTIONS: dict[str, tuple[str, ...]] = {
@@ -683,14 +696,12 @@ _ID_TYPE_CAPTIONS: dict[str, tuple[str, ...]] = {
     "UNIFIED_SOCIAL_CREDIT_CODE": (
         "USCI",
         "USCI CODE",
+        "USCC",
         "UNIFIED SOCIAL CREDIT CODE",
-        "REGISTRATION NO.",
-        "REGISTRATION NO",
-        "TAX ID",
-        "EXPORTER TAX NO.",
-        "EXPORTER VAT NO.",
+        "CHINA USCC",
+        "UNIFIED SOCIAL CREDIT NO.",
     ),
-    "ECONOMIC_OPERATOR_REGISTRATION_NUMBER": ("EORI", "EORI NO."),
+    "ECONOMIC_OPERATOR_REGISTRATION_NUMBER": ("EORI", "EORI NO.", "EORINUMBER"),
     "IMPORTER_EXPORTER_REGISTRATION_NUMBER": (
         "EXPORTER REGISTRATION NUMBER",
         "FOREIGN EXPORTER ID",
@@ -703,6 +714,8 @@ _ID_TYPE_CAPTIONS: dict[str, tuple[str, ...]] = {
         "IMP ID",
         "ID#",
         "IEC NO.",
+        "IEC CODE.",
+        "IEC -",
     ),
     "COMMERCIAL_REGISTRATION_NUMBER": (
         "C.R. NO.",
@@ -713,12 +726,16 @@ _ID_TYPE_CAPTIONS: dict[str, tuple[str, ...]] = {
         "COMMERCIAL REGISTRATION NUMBER",
         "COC NUMBER",
         "COC NO.",
-        "REGISTRATION NO.",
-        "REG. NO.",
+        "CRN",
+        "COMMERCIAL REG. NO.",
+        "SIRET",
+        "R.C.S.",
     ),
-    "NATIONAL_IDENTITY_NUMBER": ("EMIRATES ID", "NATIONAL ID", "ID"),
+    # A bare ID after an IMPORTER or EXPORTER prefix denotes a trader
+    # registration under R35. A natural person's ID must remain explicit.
+    "NATIONAL_IDENTITY_NUMBER": ("EMIRATES ID", "NATIONAL ID", "NATIONAL ID NO."),
     "PASSPORT_NUMBER": ("PASSPORT NO.", "PASSPORT"),
-    "OTHER_PARTY_IDENTIFIER": ("ID NO.", "DUNS NO.", "LEI CODE", "PARTY REF. ID"),
+    "OTHER_PARTY_IDENTIFIER": PARTY_ID_CAPTIONS,
 }
 
 _COUNTRY_TAX_CAPTIONS: dict[tuple[str, str], tuple[str, ...]] = {
@@ -726,9 +743,9 @@ _COUNTRY_TAX_CAPTIONS: dict[tuple[str, str], tuple[str, ...]] = {
     ("AUSTRALIA", "TAX_IDENTIFICATION_NUMBER"): ("ABN", "TAX ID"),
     ("UNITED STATES", "TAX_IDENTIFICATION_NUMBER"): ("EIN", "TAX ID"),
     ("TURKEY", "TAX_IDENTIFICATION_NUMBER"): ("TAX ID", "VKN", "TAX NO."),
-    ("TURKEY", "VALUE_ADDED_TAX_NUMBER"): ("VAT NO.", "VAT", "VKN", "TAX ID"),
+    ("TURKEY", "VALUE_ADDED_TAX_NUMBER"): ("VAT NO.", "VAT", "VAT ID", "VAT NUMBER"),
     ("TURKEY", "COMMERCIAL_REGISTRATION_NUMBER"): ("MERSIS NO.", "CR NO.", "TRADE REG. NO."),
-    ("TURKEY", "IMPORTER_EXPORTER_REGISTRATION_NUMBER"): ("EXPORTER ID", "FOREIGN EXPORTER ID", "NUMBER"),
+    ("TURKEY", "IMPORTER_EXPORTER_REGISTRATION_NUMBER"): ("EXPORTER ID", "FOREIGN EXPORTER ID", "EXPORTER REGISTRATION NUMBER"),
     ("SPAIN", "TAX_IDENTIFICATION_NUMBER"): ("CIF", "NIF", "TAX ID"),
     ("CHILE", "TAX_IDENTIFICATION_NUMBER"): ("RUT", "TAX ID"),
     ("EGYPT", "TAX_IDENTIFICATION_NUMBER"): (
@@ -739,7 +756,7 @@ _COUNTRY_TAX_CAPTIONS: dict[tuple[str, str], tuple[str, ...]] = {
         "TAXATION NUMBER",
         "TAX NO.",
         "TAX",
-        "NUMBER",
+        "TAX ID NO.",
     ),
     ("EGYPT", "VALUE_ADDED_TAX_NUMBER"): (
         "VAT NO.",
@@ -753,17 +770,14 @@ _COUNTRY_TAX_CAPTIONS: dict[tuple[str, str], tuple[str, ...]] = {
     ("UNITED ARAB EMIRATES", "TAX_REGISTRATION_NUMBER"): ("TRN", "TRN NO.", "TAX REG. NO."),
     ("UNITED ARAB EMIRATES", "VALUE_ADDED_TAX_NUMBER"): ("VAT NO.", "VAT NUMBER", "VAT ID"),
     ("UNITED ARAB EMIRATES", "TAX_IDENTIFICATION_NUMBER"): ("TAX ID", "TAX NO.", "TIN"),
-    ("INDIA", "IMPORTER_EXPORTER_REGISTRATION_NUMBER"): ("EXPORTER REGISTRATION NUMBER", "FOREIGN EXPORTER ID", "IEC NO.", "EXPORTER IEC", "EXPORTER ID", "EXP ID"),
+    ("INDIA", "IMPORTER_EXPORTER_REGISTRATION_NUMBER"): ("EXPORTER REGISTRATION NUMBER", "FOREIGN EXPORTER ID", "IEC NO.", "IEC CODE.", "IEC -", "EXPORTER IEC", "EXPORTER ID", "EXP ID"),
     ("CHINA", "UNIFIED_SOCIAL_CREDIT_CODE"): (
         "USCI",
         "USCI CODE",
+        "USCC",
         "UNIFIED SOCIAL CREDIT CODE",
-        "REGISTRATION NO.",
-        "REGISTRATION NO",
-        "TAX ID",
-        "EXPORTER TAX NO.",
-        "EXPORTER VAT NO.",
-        "VAT NO.",
+        "CHINA USCC",
+        "UNIFIED SOCIAL CREDIT NO.",
     ),
 }
 
@@ -778,21 +792,6 @@ V30_DG_HC_MAP: dict[str, str] = {
     "RADIOACTIVE_MATERIAL": "7",
     "CORROSIVE_SUBSTANCES": "8",
     "MISCELLANEOUS_DANGEROUS_SUBSTANCES_AND_ARTICLES": "9",
-}
-
-_SEALING_PARTY_CAPTIONS: dict[str, tuple[str, ...]] = {
-    "CARRIER": ("CARRIER SEAL", "Carrier Seal", "LINE SEAL", "C/Seal No"),
-    "SHIPPER": ("SHIPPER SEAL", "Shipper Seal", "SHIPPER'S SEAL", "A/Seal No", "S/Seal No"),
-    "CUSTOMS": ("CUSTOMS SEAL", "Customs Seal"),
-    "TERMINAL_OR_AGENT": ("AGENT SEAL", "Agent Seal"),
-    "INSPECTION_AGENCY": ("INSPECTION SEAL",),
-}
-
-_SEALING_PARTY_BARE_ROLES: dict[str, tuple[str, ...]] = {
-    "CARRIER": ("Carrier", "CARRIER"),
-    "SHIPPER": ("Shipper", "SHIPPER"),
-    "CUSTOMS": ("Customs", "CUSTOMS"),
-    "TERMINAL_OR_AGENT": ("Agent",),
 }
 
 # Real-Train-600 calibrated weighted container size/type surface pools:
@@ -859,19 +858,19 @@ _SIZE_TYPE_WEIGHTED_SURFACES: dict[tuple[str | None, str | None], tuple[tuple[st
         ("40HR", 0.14),
         ("40'RQ", 0.10),
         ("40'X9'6\" REEFER", 0.10),
-        ("45R1", 0.04),
+        ("45R0", 0.04),
     ),
     ("FORTY_FOOT_STANDARD_HEIGHT", "REFRIGERATED"): (
         ("40'RF", 0.36),
         ("40' REEFER", 0.30),
         ("40 REEF 8'6", 0.26),
-        ("42R1", 0.08),
+        ("42R0", 0.08),
     ),
     ("TWENTY_FOOT_STANDARD_HEIGHT", "REFRIGERATED"): (
         ("20'RF", 0.40),
         ("20' REEFER", 0.32),
         ("20 REEF 8'6", 0.20),
-        ("22R1", 0.08),
+        ("22R0", 0.08),
     ),
     ("FORTY_FOOT_STANDARD_HEIGHT", "OPEN_TOP"): (
         ("40'OT", 0.45),
@@ -886,7 +885,7 @@ _SIZE_TYPE_WEIGHTED_SURFACES: dict[tuple[str | None, str | None], tuple[tuple[st
     ("FORTY_FOOT_STANDARD_HEIGHT", "PLATFORM"): (
         ("40'FR", 0.45),
         ("40' FLAT RACK", 0.45),
-        ("42P1", 0.10),
+        ("42P0", 0.10),
     ),
     ("FORTY_FOOT_STANDARD_HEIGHT", "PLATFORM_COLLAPSIBLE"): (
         ("40' COLLAPSIBLE FLAT RACK", 0.55),
@@ -905,23 +904,23 @@ _SIZE_TYPE_WEIGHTED_SURFACES: dict[tuple[str | None, str | None], tuple[tuple[st
     ),
     ("FORTY_FOOT_HIGH_CUBE", "INSULATED"): (
         ("40'HC INSULATED", 0.55),
-        ("40'HI", 0.30),
-        ("45H0", 0.15),
+        ("45H6", 0.30),
+        ("45H5", 0.15),
     ),
     ("FORTY_FOOT_STANDARD_HEIGHT", "INSULATED"): (
         ("40' INSULATED", 0.55),
         ("40'HI", 0.30),
-        ("42H0", 0.15),
+        ("42H5", 0.15),
     ),
     ("TWENTY_FOOT_STANDARD_HEIGHT", "INSULATED"): (
         ("20' INSULATED", 0.55),
         ("20'HI", 0.30),
-        ("22H0", 0.15),
+        ("22H5", 0.15),
     ),
     ("TWENTY_FOOT_STANDARD_HEIGHT", "PRESSURIZED_TANK"): (
         ("20'TK", 0.40),
         ("20' ISO TANK", 0.50),
-        ("22T1", 0.10),
+        ("22KL", 0.10),
     ),
 }
 
@@ -1251,6 +1250,8 @@ _MIXED_HINT_CAPTIONS: dict[str, tuple[str, ...]] = {
 _DA_HEADINGS_POOL: tuple[str, ...] = (
     "FOR DELIVERY OF GOODS PLEASE APPLY TO",
     "DELIVERY AGENT / DESTINATION OFFICE",
+    "DELIVERY AGENT",
+    "DESTINATION AGENT",
     "FOR RELEASE OF CARGO PLEASE APPLY TO",
     "DESTINATION OFFICE",
     "DISCHARGE PORT AGENT",
@@ -1335,13 +1336,20 @@ def _build_p0_dense_legal_paragraph(
     rng: random.Random,
     n_extra_clauses: int = 2,
     bare_waybill: bool = False,
+    has_containers: bool = True,
 ) -> str:
     """Assemble a coherent sentence-case Page-0 legal/receipt paragraph (matching Real-600 density).
 
     Never contradicts `documentType`, `negotiability`, or `numberOfOriginals`!
     """
     wit = _pick_coherent_witness_clause(
-        pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill
+        pb,
+        doc_type=doc_type,
+        neg=neg,
+        num_orig=num_orig,
+        rng=rng,
+        bare_waybill=bare_waybill,
+        has_containers=has_containers,
     )
     # Convert all-caps witness clauses into authentic sentence case so Page 0 reflects real B/L prose
     alphas = [c for c in wit if c.isalpha()]
@@ -1361,9 +1369,15 @@ def _build_p0_dense_legal_paragraph(
                 continue
             if (doc_type == "SEA_WAYBILL" or num_orig == 0) and _ORIG_SURRENDER_CLAUSE_RE.search(body):
                 continue
+            if (not has_containers) and ("container" in body.lower() or "bolt seal" in body.lower()):
+                continue
             clause_bodies.append(body)
     if len(clause_bodies) < n_extra_clauses:
-        clause_bodies.extend(body for _, body in _SYNTHETIC_LEGAL_CLAUSES)
+        clause_bodies.extend(
+            body
+            for _, body in _SYNTHETIC_LEGAL_CLAUSES
+            if has_containers or ("container" not in body.lower() and "bolt seal" not in body.lower())
+        )
 
     extras = rng.sample(clause_bodies, k=min(n_extra_clauses, len(clause_bodies)))
     parts = [wit.strip()]
@@ -1458,13 +1472,19 @@ def _pick_coherent_witness_clause(
     num_orig: int | None,
     rng: random.Random,
     bare_waybill: bool = False,
+    has_containers: bool = True,
 ) -> str:
     """Pick a witness/receipt clause strictly coherent with documentType, negotiability & originals."""
     # 85% procedural combinatorial composer (>3,800 coherent maritime witness variants), 15% curated bank
     if rng.random() < 0.85:
         return _sanitize_midpage_disclaimer(
             compose_witness_clause(
-                rng, doc_type=doc_type, neg=neg, num_orig=num_orig, bare_waybill=bare_waybill
+                rng,
+                doc_type=doc_type,
+                neg=neg,
+                num_orig=num_orig,
+                bare_waybill=bare_waybill,
+                has_containers=has_containers,
             )
         )
     if doc_type == "SEA_WAYBILL":
@@ -1497,6 +1517,8 @@ def _pick_coherent_witness_clause(
     pool = [str(w) for w in (pb.get("witness_clauses") or []) if str(w).strip()]
     if neg == "negotiable":
         pool = [w for w in pool if not _NON_NEG_CLAUSE_RE.search(w)]
+    if not has_containers:
+        pool = [w for w in pool if "container" not in w.lower()]
     if not pool:
         pool = [
             "RECEIVED by the Carrier from the Shipper in apparent good order and condition "
@@ -1793,6 +1815,15 @@ def _format_party_id_line(
 ) -> str:
     id_type = str(pid["identifierType"])
     val = str(pid["value"])
+    if id_type == "OTHER_PARTY_IDENTIFIER":
+        # Keep the original four-way draw for both in-panel and cargo/rider
+        # placements. The financing bank's BIC belongs to the consignee even
+        # when the cargo block also names a commercial importer.
+        cap = rng.choice(other_id_captions(val, consignee=role_key == "consignee"))
+        if cap in BIC_CAPTIONS and "IMPORTER" in role_prefix.upper():
+            role_prefix = "CONSIGNEE"
+        prefix = f"{role_prefix} " if role_prefix else ""
+        return f"{prefix}{cap}: {val}"
     c_key = (country.upper().strip(), id_type)
     if id_type == "TAX_REGISTRATION_NUMBER" and re.fullmatch(
         r"\d{2}[A-Z]{5}\d{4}[A-Z][0-9A-Z]Z[0-9A-Z]", val.strip().upper()
@@ -1819,11 +1850,11 @@ def _format_party_id_line(
             return val
     if id_type == "IMPORTER_EXPORTER_REGISTRATION_NUMBER":
         if role_key.lower().strip() in ("deliveryagent", "forwardingagent", "consolidator"):
-            caps = ("REGISTRATION NO.", "AGENT REG. NO.", "REG. NUMBER", "LICENSE NO.")
+            caps = ("EXPORTER/IMPORTER REG. NO.", "CUSTOMS REG. NO.", "IMP/EXP REG. NO.", "AGENT IMP/EXP ID")
         elif _is_consignee_like_role(role_key, role_prefix):
             caps = ("IMPORTER ID", "IMP ID", "IMPORTER REGISTRATION NUMBER", "IMPORTER NUMBER", "IMPORTER REG. NO.")
         else:
-            caps = ("EXPORTER REGISTRATION NUMBER", "FOREIGN EXPORTER ID", "EXPORTER ID", "EXP ID", "ERN NO", "EG EXP REG#", "SHIPPER ID", "IEC NO.")
+            caps = ("EXPORTER REGISTRATION NUMBER", "FOREIGN EXPORTER ID", "EXPORTER ID", "EXP ID", "ERN NO", "EG EXP REG#", "SHIPPER ID", "IEC NO.", "IEC CODE.", "IEC -")
     if _is_consignee_like_role(role_key, role_prefix):
         filtered_caps = tuple(c for c in caps if not any(w in c.upper() for w in ("EXPORTER", "SHIPPER")))
         if filtered_caps:
@@ -1833,8 +1864,14 @@ def _format_party_id_line(
         if filtered_caps:
             caps = filtered_caps
     cap = rng.choice(caps)
-    if cap in ("EXP ID", "IMP ID") and not role_prefix and rng.random() < 0.55:
+    if cap in ("EXP ID", "IMP ID", "EORINUMBER", "SIRET") and not role_prefix and rng.random() < 0.55:
         return f"{cap} {val}"
+    if cap == "IEC -" and not role_prefix:
+        return f"IEC - {val}"
+    if cap == "VAT" and not role_prefix and rng.random() < 0.14:
+        return f"VAT{val}"
+    if cap == "TAXID" and not role_prefix and rng.random() < 0.25:
+        return f"TAXID:{val}"
     if cap == "ID#" and not role_prefix:
         return f"ID#{val}"
     if role_prefix:
@@ -1893,6 +1930,52 @@ def _wrap_address_lines(addr: str, max_line_chars: int = 44) -> list[str]:
     if cur:
         lines.append(cur)
     return lines[:4] if len(lines) <= 4 else [*lines[:3], " ".join(lines[3:])]
+
+
+def _party_display_lines(
+    lines: Sequence[str], name: str, *, bold: bool, measure_em: float | None
+) -> list[str]:
+    """Flow only a complete standalone name. Preserve authored field boundaries."""
+    if not lines:
+        return []
+    if name and lines[0].startswith(f"{name}, "):
+        return [_esc(line) for line in lines]
+    first = lines[0].upper()
+    start = int(first in ("TO ORDER OF", "TO THE ORDER OF") or first.startswith("SAME AS "))
+    end = 0
+    if name:
+        for i in range(start, len(lines)):
+            candidate = " ".join(lines[start : i + 1])
+            for prefix in ("TO THE ORDER OF ", "TO ORDER OF "):
+                if candidate.upper().startswith(prefix):
+                    candidate = candidate[len(prefix) :].strip()
+                    break
+            if candidate == name:
+                end = i + 1
+                break
+            if not name.startswith(candidate + " "):
+                break
+
+    parts = [
+        f"<b>{_esc(line)}</b>" if bold and i < (end or 1) else _esc(line)
+        for i, line in enumerate(lines)
+    ]
+    if measure_em is None or len(lines) == 1:
+        return parts
+    if end:
+        text = _esc(" ".join(lines[start:end]))
+        if bold:
+            text = f"<b>{text}</b>"
+        # Reflow across the planner's estimated breaks and avoid orphaning
+        # short terminal abbreviations while preserving literal spaces.
+        parts[start:end] = [
+            f'<span style="display:inline-block;max-width:{measure_em:.2f}em;'
+            f'white-space:normal;text-wrap:pretty;vertical-align:top">{text}</span>'
+        ]
+    # R34 real-train vs initial synthetic multiline address median pitch /
+    # OCR height 1.19 vs 1.27. Retain the form's variation above a one-em floor.
+    body = "<br/>".join(parts)
+    return [f'<span style="display:block;line-height:min(1lh,max(1em,0.94lh))">{body}</span>']
 
 
 def _wrap_name_lines(name: str, *, max_line_chars: int = 34) -> list[str]:
@@ -2072,15 +2155,14 @@ def _format_party_block(
         wrapped_addr[0] = f"{add_lbl}{wrapped_addr[0]}"
 
     if eff_glued_name_addr:
-        # Match Real Val+Ext separator distribution (13/21 whitespace-only, 7/21 closing-paren, 1/21 comma!)
+        # Match Real Val+Ext separator distribution (closing-paren boundaries almost always space-separated!)
         last_nl = name_lines[-1].rstrip()
         g_sep_roll = rng.random()
-        if last_nl.endswith(")") and g_sep_roll < 0.85:
-            name_lines[-1] = f"{last_nl} {wrapped_addr[0]}"
-        elif g_sep_roll < 0.84:
-            name_lines[-1] = f"{last_nl} {wrapped_addr[0]}"
+        if last_nl.endswith(")"):
+            sep_gl = " " if g_sep_roll < 0.96 else ", "
         else:
-            name_lines[-1] = f"{last_nl}, {wrapped_addr[0]}"
+            sep_gl = " " if g_sep_roll < 0.82 else ", "
+        name_lines[-1] = f"{last_nl}{sep_gl}{wrapped_addr[0]}"
         lines.extend(name_lines)
         addr_tail = wrapped_addr[1:]
         if glued_addr_contact and (pid_lines_all or phones):
@@ -2383,30 +2465,38 @@ def _format_seal_html(
     """
     num = str(seal["sealNumber"])
     sp = seal.get("sealingParty")
-    if sp and str(sp) in _SEALING_PARTY_CAPTIONS:
-        sp_key = str(sp)
-        # Authentic bare role cue without the word `Seal` (~26% matching real `Shipper 1218045` / `Carrier FX33560379`)
-        if sp_key in _SEALING_PARTY_BARE_ROLES and rng.random() < 0.26:
-            role_tok = rng.choice(_SEALING_PARTY_BARE_ROLES[sp_key])
-            if rng.random() < 0.30:
-                return f"Seal Number:<br/>{_nw(role_tok)} {_nw(num)}"
-            return f"{_nw(role_tok)} {_nw(num)}"
-        cap = rng.choice(_SEALING_PARTY_CAPTIONS[sp_key])
-        if cap in ("A/Seal No", "S/Seal No"):
-            return f"{_nw(cap)}: {_nw(num)}"
-        sep = rng.choice([": ", " : ", ":", "/", " / "])
-        return f"{_nw(cap)}{_esc(sep)}{_nw(num)}"
+    if sp is not None:
+        cap, sep, heading = owned_caption(sp, rng)
+        prefix = "Seal Number:<br/>" if heading else ""
+        return f"{prefix}{_nw(cap)}{sep}{_nw(num)}"
+    return _neutral_seal_prefix(rng, allow_bare) + _nw(num)
+
+
+def _neutral_seal_prefix(rng: random.Random, allow_bare: bool) -> str:
     if allow_bare and rng.random() < 0.60:
-        return _nw(num)
+        return ""
     # Include authentic negative-contrast bare seal prefixes (`SEAL/`, `C.S.NO:`, `A.S.NO:`) with sealingParty=None!
     cap = rng.choices(
         ["SEAL:", "SEAL NO.", "Seal:", "SEAL/", "C.S.NO:", "A.S.NO:", "SL:"],
         weights=[0.30, 0.22, 0.14, 0.12, 0.08, 0.07, 0.07],
         k=1,
     )[0]
-    if cap in ("SEAL/", "C.S.NO:", "SL:"):
-        return f"{_nw(cap)}{_nw(num)}"
-    return f"{_nw(cap)} {_nw(num)}"
+    return _nw(cap) + ("" if cap in ("SEAL/", "C.S.NO:", "SL:") else " ")
+
+
+@dataclass(slots=True)
+class _InlineSealStyle:
+    """Share the first neutral seal caption across one running equipment list."""
+
+    prefix: str | None = None
+
+    def __call__(self, number: str, rng: random.Random) -> str:
+        # Consume the ordinary draw even when sharing. Otherwise changing one
+        # list would silently redraw subsequent quantities, terms and pages.
+        proposal = _neutral_seal_prefix(rng, True)
+        if self.prefix is None:
+            self.prefix = proposal
+        return self.prefix + _nw(number)
 
 
 def _format_second_seal_subline(seal: Mapping[str, Any], rng: random.Random) -> str:
@@ -2434,40 +2524,57 @@ def _format_eq_size_type(ctr: Mapping[str, Any], rng: random.Random) -> str:
     return "40'HC"
 
 
+_PREFIX_LENGTH = {
+    "TWENTY_FOOT_STANDARD_HEIGHT": "20",
+    "TWENTY_FOOT_HIGH_CUBE": "20",
+    "FORTY_FOOT_STANDARD_HEIGHT": "40",
+    "FORTY_FOOT_HIGH_CUBE": "40",
+    "FORTY_FIVE_FOOT_HIGH_CUBE": "45",
+}
+_HIGH_CUBE_ISO_SIZE = {
+    "TWENTY_FOOT_HIGH_CUBE": "25",
+    "FORTY_FOOT_HIGH_CUBE": "45",
+    "FORTY_FIVE_FOOT_HIGH_CUBE": "L5",
+}
+
+
 def _format_eq_size_prefix_token(ctr: Mapping[str, Any], rng: random.Random) -> str:
-    """Format a compact prefix token (e.g. `40 HC`, `40HC`, `20 GP`, `45HC`, `40RH`) for `size_prefix` container IDs."""
+    """The prefix replaces the row's entire equipment declaration."""
     sz = str(ctr.get("sizeCategory") or "")
     tp = str(ctr.get("typeCategory") or "")
-    if not sz:
-        return ""
-    sz_num = {
-        "TWENTY_FOOT_STANDARD_HEIGHT": "20",
-        "TWENTY_FOOT_HIGH_CUBE": "20",
-        "FORTY_FOOT_STANDARD_HEIGHT": "40",
-        "FORTY_FOOT_HIGH_CUBE": "40",
-        "FORTY_FIVE_FOOT_HIGH_CUBE": "45",
-    }.get(sz, "")
+    sz_num = _PREFIX_LENGTH.get(sz)
     if not sz_num:
         return ""
-    if sz in ("FORTY_FOOT_HIGH_CUBE", "FORTY_FIVE_FOOT_HIGH_CUBE", "TWENTY_FOOT_HIGH_CUBE"):
-        tp_tok = (
-            rng.choice(("RH", "RF"))
-            if tp in ("REFRIGERATED", "REFRIGERATED_AND_HEATED")
-            else rng.choice(("HC", "HQ"))
-        )
+    if sz in _HIGH_CUBE_ISO_SIZE:
+        # Literal-foot 40RH/40HR establish high-cube reefer. Bare 40RF and 40HI
+        # default to standard height, so use ISO dimensions for insulated boxes.
+        if tp == "REFRIGERATED" and sz_num == "40":
+            tp_tok = rng.choice(("RH", "HR"))
+        elif tp == "INSULATED":
+            sz_num = _HIGH_CUBE_ISO_SIZE[sz]
+            tp_tok = rng.choice(("H5", "H6"))
+        elif tp in ("REFRIGERATED", "REFRIGERATED_AND_HEATED"):
+            sz_num = _HIGH_CUBE_ISO_SIZE[sz]
+            tp_tok = "R0" if tp == "REFRIGERATED" else "R1"
+        else:
+            tp_tok = rng.choice(("HC", "HQ"))
     else:
+        # Keep both draws in the same order so later fields retain their seeded choices.
         tp_tok = {
             "GENERAL_PURPOSE": rng.choice(("GP", "DC", "DV")),
             "VENTILATED_GENERAL_PURPOSE": "VH",
-            "REFRIGERATED": rng.choice(("RH", "RF")),
-            "REFRIGERATED_AND_HEATED": "RH",
+            "REFRIGERATED": rng.choice(("RE", "RF")),
+            "REFRIGERATED_AND_HEATED": "RT",
             "OPEN_TOP": "OT",
             "PLATFORM": "PL",
-            "PLATFORM_FIXED": "FR",
-            "PLATFORM_COLLAPSIBLE": "FR",
+            "PLATFORM_FIXED": "PF",
+            "PLATFORM_COLLAPSIBLE": "PC",
             "PRESSURIZED_TANK": "TK",
-            "DRY_BULK": "BK",
+            "DRY_BULK": "BU",
         }.get(tp, "")
+        if tp == "INSULATED":
+            # The prior length-only form used no random spacing draw.
+            return f"{sz_num}HI"
     if not tp_tok:
         return f"{sz_num}'"
     return f"{sz_num} {tp_tok}" if rng.random() < 0.55 else f"{sz_num}{tp_tok}"
@@ -2490,12 +2597,20 @@ def _format_eq_id_surface(eq_id: str, style: str, *, size_prefix_tok: str = "") 
 
 
 def _format_measure(
-    m: Mapping[str, Any] | None, rng: random.Random, *, style: str = "space"
+    m: Mapping[str, Any] | None,
+    rng: random.Random,
+    *,
+    style: str = "space",
+    unit_override: str | None = None,
 ) -> str:
     if not m or m.get("value") is None:
         return ""
     raw_val = m["value"]
-    unit = rng.choice(_UNIT_SURFACES.get(str(m["unit"]), (str(m["unit"]).upper(),)))
+    unit = (
+        unit_override
+        if unit_override is not None
+        else rng.choice(_UNIT_SURFACES.get(str(m["unit"]), (str(m["unit"]).upper(),)))
+    )
     # Preserve exact mathematical value matching target JSON (ZERO 3dp -> 2dp rounding loss!)
     if style == "leading_zero":
         # Authentic ERP fixed-width zero-padded OCR numbers (`0020.0 KGS`, `00145.500 KGS`, `008.450 CBM`)
@@ -2668,7 +2783,7 @@ def _fit_font_pt(
     page_h_mm: float,
     has_caption: bool,
     max_pt: float,
-    min_pt: float = 3.6,
+    min_pt: float = 5.2,
     is_mono: bool = False,
     extra_v_pad_mm: float = 0.0,
     extra_h_pad_mm: float = 0.0,
@@ -2797,13 +2912,13 @@ def _cell_div_fit(
         page_h_mm=page_h_mm,
         has_caption=(bool(caption) and not inline_cap),
         max_pt=eff_max_pt,
-        min_pt=3.6,
+        min_pt=5.2,
         is_mono=eff_is_mono,
         extra_v_pad_mm=extra_v_mm,
         extra_h_pad_mm=extra_h_mm,
     )
     # Ensure caption never visually dwarfs body text on tight slots
-    cap_pt = round(min(cap_pt, max(4.2, font_pt * 0.88)), 2)
+    cap_pt = round(min(cap_pt, max(4.6, font_pt * 0.88)), 2)
     align = "left" if slot_name in _FORCE_LEFT_SLOTS else box.align
     if (
         slot_name == "bl_number"
@@ -2870,63 +2985,6 @@ def _cell_div_fit(
         f'<div class="{cls}" style="{style}">{cap_html}'
         f'<div class="val" style="margin-top:{val_mt:.1f}px;margin-left:{val_ml:.1f}px;">{joined_lines}</div></div>'
     )
-
-
-def _split_cargo_across_pages(
-    containers: Sequence[Mapping[str, Any]],
-    cont_pages: Sequence[ContinuationPageBlueprint],
-    rng: random.Random | None = None,
-    *,
-    keep_3_5_on_p0: bool = False,
-) -> tuple[list[Mapping[str, Any]], dict[int, list[Mapping[str, Any]]]]:
-    if not cont_pages or not containers:
-        return list(containers), {}
-    cargo_rider_indices = [
-        idx
-        for idx, cbp in enumerate(cont_pages)
-        if cbp.condition.archetype
-        in ("tabular_ctr_cargo", "container_list", "goods_desc_cont", "mixed_continuation", "party_cargo_cont")
-    ]
-    # Authentic REAL-749 mode (~24-26% of containerized B/Ls, incl. 1-ctr multi-page docs!):
-    # ALL containers live on continuation rider sheets (`SEE ATTACHED LIST` on Page 0).
-    all_rider_p = 0.48 if len(containers) >= 2 else 0.26
-    if (
-        len(containers) >= 1
-        and cargo_rider_indices
-        and (not keep_3_5_on_p0)
-        and rng is not None
-        and rng.random() < all_rider_p
-    ):
-        per_rider_all: dict[int, list[Mapping[str, Any]]] = {}
-        chunk_a = max(1, (len(containers) + len(cargo_rider_indices) - 1) // len(cargo_rider_indices))
-        for k, r_idx in enumerate(cargo_rider_indices):
-            sub = list(containers[k * chunk_a : (k + 1) * chunk_a])
-            if sub:
-                per_rider_all[r_idx] = sub
-        return [], per_rider_all
-    if len(containers) <= 1:
-        return list(containers), {}
-    if keep_3_5_on_p0 and 3 <= len(containers) <= 5:
-        return list(containers), {}
-    if len(containers) == 2:
-        if cargo_rider_indices and rng is not None and rng.random() < 0.40:
-            return [containers[0]], {cargo_rider_indices[0]: [containers[1]]}
-        return list(containers), {}
-    if not cargo_rider_indices:
-        non_legal = [idx for idx, cbp in enumerate(cont_pages) if cbp.condition.archetype != "legal_terms"]
-        cargo_rider_indices = [non_legal[0]] if non_legal else [0]
-    # Vary how many containers remain on Page 0 (1, 2, or 3) instead of hardcoded `containers[:2]`!
-    max_p0 = min(3, len(containers) - 1)
-    n_p0 = rng.randint(1, max_p0) if (rng is not None and max_p0 >= 2) else 1
-    p0_ctrs = list(containers[:n_p0])
-    rem = list(containers[n_p0:])
-    per_rider: dict[int, list[Mapping[str, Any]]] = {}
-    chunk = max(1, (len(rem) + len(cargo_rider_indices) - 1) // len(cargo_rider_indices))
-    for k, r_idx in enumerate(cargo_rider_indices):
-        sub = rem[k * chunk : (k + 1) * chunk]
-        if sub:
-            per_rider[r_idx] = sub
-    return p0_ctrs, per_rider
 
 
 def compile_flow_document_to_html(
@@ -3030,13 +3088,21 @@ def compile_flow_document_to_html(
     exporter_country_distractor = str(opts.get("exporter_country_distractor") or "")
     exporter_country_code_distractor = str(opts.get("exporter_country_code_distractor") or "")
     package_surface_alias = opts.get("package_surface_alias")
-    has_cont_pages = bool(cont_pages)
-    hs_on_rider = bool(has_cont_pages and opts.get("hs_on_rider", False))
-    net_wt_on_rider = bool(has_cont_pages and opts.get("net_wt_on_rider", False))
-    handling_on_rider = bool(has_cont_pages and opts.get("handling_on_rider", False))
-    party_id_on_rider = bool(has_cont_pages and opts.get("party_id_on_rider", False))
-    delivery_agent_on_rider = bool(has_cont_pages and opts.get("delivery_agent_on_rider", False))
-    marks_on_rider = bool(has_cont_pages and opts.get("marks_on_rider", False))
+    all_ctrs = list(tgt.get("containerInformation") or [])
+    rider_plan = RiderPlan.resolve(
+        tuple(c.condition.archetype for c in cont_pages),
+        len(all_ctrs),
+        keep_3_5_on_cover=bool(opts.get("keep_3_5_ctrs_on_p0", False)),
+        repeat_cover=bool(opts.get("cross_page_ctr_repeat", False)),
+    )
+    # Resolve before any cover-only field is suppressed or page numbers are printed.
+    spill_allowed = rider_plan.accepts_spill
+    hs_on_rider = bool(spill_allowed and opts.get("hs_on_rider", False))
+    net_wt_on_rider = bool(spill_allowed and opts.get("net_wt_on_rider", False))
+    handling_on_rider = bool(spill_allowed and opts.get("handling_on_rider", False))
+    party_id_on_rider = bool(spill_allowed and opts.get("party_id_on_rider", False))
+    delivery_agent_on_rider = bool(spill_allowed and opts.get("delivery_agent_on_rider", False))
+    marks_on_rider = bool(spill_allowed and opts.get("marks_on_rider", False))
     marks_in_desc_col = bool((not marks_on_rider) and opts.get("marks_in_desc_col", False))
     voyage_in_top_left_header = bool(opts.get("voyage_in_top_left_header", False))
     voyage_in_top_right_header = bool(opts.get("voyage_in_top_right_header", False))
@@ -3056,18 +3122,16 @@ def compile_flow_document_to_html(
     cont_page_style = str(opts.get("cont_page_style") or "standard_rider")
     freight_checkbox_mode = bool(opts.get("freight_checkbox_mode", False))
     freight_payable_keyword_distractor = str(opts.get("freight_payable_keyword_distractor") or "")
-    keep_3_5_ctrs_on_p0 = bool(opts.get("keep_3_5_ctrs_on_p0", False))
     per_ctr_p0_rider_total_mode = bool(opts.get("per_ctr_p0_rider_total_mode", False))
     total_pkg_in_words_mode = bool(opts.get("total_pkg_in_words_mode", False))
     unquantified_secondary_pkg = bool(opts.get("unquantified_secondary_pkg", False))
     desc_glued_prefix_mode = str(opts.get("desc_glued_prefix_mode") or "")
     desc_glued_suffix_mode = str(opts.get("desc_glued_suffix_mode") or "")
     desc_repeat_mode = str(opts.get("desc_repeat_mode") or "")
-    desc_on_rider_only = bool(has_cont_pages and opts.get("desc_on_rider_only", False))
-    desc_split_p0_rider = bool(has_cont_pages and opts.get("desc_split_p0_rider", False))
+    desc_on_rider_only = bool(spill_allowed and opts.get("desc_on_rider_only", False))
+    desc_split_p0_rider = bool(spill_allowed and opts.get("desc_split_p0_rider", False))
     repeat_hs_per_ctr = bool(opts.get("repeat_hs_per_ctr", False))
     same_page_ctr_repeat = bool(opts.get("same_page_ctr_repeat", False))
-    cross_page_ctr_repeat = bool(has_cont_pages and opts.get("cross_page_ctr_repeat", False))
     bottom_alloc_strip = bool(opts.get("bottom_alloc_strip", False))
     zero_cbm_placeholder = bool(opts.get("zero_cbm_placeholder", False))
     soc_container_tag = bool(opts.get("soc_container_tag", False))
@@ -3083,7 +3147,7 @@ def compile_flow_document_to_html(
 
     page_w_mm = 210.0
     page_h_mm = round(page_w_mm / max(0.58, min(0.88, float(page0.page_aspect_ratio))), 1)
-    total_pages = 1 + len(cont_pages)
+    total_pages = 1 + len(rider_plan.retained)
 
     typo_rng = random.Random(seed ^ 0x7F19)
     typo_profile = sample_page_typography_profile(
@@ -3361,29 +3425,11 @@ def compile_flow_document_to_html(
     if ts_in_vessel_plain:
         vessel_plain.append(f"TRANSSHIPMENT: {ts_str}")
 
-    all_ctrs = list(tgt.get("containerInformation") or [])
-    p0_ctrs, rider_ctrs = _split_cargo_across_pages(
-        all_ctrs, cont_pages, rng=rng, keep_3_5_on_p0=keep_3_5_ctrs_on_p0
-    )
+    proposed_cover, cover_count, rider_slices = rider_plan.assign(rng)
+    p0_ctrs = all_ctrs[:cover_count]
+    rider_ctrs = {i: all_ctrs[rows] for i, rows in rider_slices.items()}
     all_ctrs_on_rider = bool(all_ctrs and not p0_ctrs and rider_ctrs)
-    # Authentic cross-page container repeat (~5% overall, matching Real 3.3-5.5%):
-    # Page 0 prints compact container/seal IDs AND Page 2+ repeats them in a full allocation sheet!
-    eff_cross_page_ctr_repeat = False
-    if cross_page_ctr_repeat and p0_ctrs and has_cont_pages and (not all_ctrs_on_rider):
-        non_legal_c = [
-            i
-            for i, cbp in enumerate(cont_pages)
-            if cbp.condition.archetype != "legal_terms"
-        ]
-        target_r_i = min(rider_ctrs.keys()) if rider_ctrs else (non_legal_c[0] if non_legal_c else 0)
-        existing_ids = {
-            str(c.get("equipmentIdentifier") or "") for c in (rider_ctrs.get(target_r_i) or [])
-        }
-        to_prepend = [c for c in p0_ctrs if str(c.get("equipmentIdentifier") or "") not in existing_ids]
-        if to_prepend:
-            rider_ctrs = dict(rider_ctrs)
-            rider_ctrs[target_r_i] = to_prepend + list(rider_ctrs.get(target_r_i) or [])
-            eff_cross_page_ctr_repeat = True
+    eff_cross_page_ctr_repeat = bool(rider_plan.repeat_cover and p0_ctrs and rider_ctrs)
     split_ctr_id_2box = bool(all_ctrs and ctr_id_surface_style != "size_prefix" and rng.random() < 0.035)
     if len(p0_ctrs) >= 6:
         # Compact 1-line container rows only when 6+ containers stay on Page 0 so 3-5 ctr docs keep stacked lines!
@@ -3918,36 +3964,23 @@ def compile_flow_document_to_html(
     # semantic company-vs-landmark-address boundaries instead of relying on bold line 0 cues!)
     bold_party_names = rng.random() < 0.28
 
+    # Fixed-height boxes pre-fit their explicit line count. Jinja's flowing
+    # cells are measured by Chromium after styling, so their available width
+    # can also constrain the name. Use one measure throughout the form.
+    # R34 train wrapped names: (first width + half the next word) / line
+    # height is about 19-27 at p40-p90. Use the wider side since observing
+    # wraps selects for narrow forms. The actual cell may be narrower.
+    party_measure = (
+        random.Random(f"{seed}:party-measure").uniform(19, 27)
+        if structural_engine == "jinja_pool"
+        else None
+    )
+
     def _style_party_html(
         lines: Sequence[str], party_obj: Mapping[str, Any] | None = None
     ) -> list[str]:
-        if not bold_party_names:
-            return [_esc(line) for line in lines]
-        bold_upto = 1
-        nm_raw = " ".join(str((party_obj or {}).get("name") or "").split()).strip()
-        # If name+address are glued on line 0, keep plain weight (like authentic monospace/flat B/Ls)
-        if nm_raw and lines and lines[0].startswith(f"{nm_raw}, "):
-            return [_esc(line) for line in lines]
-        if nm_raw and len(lines) >= 2:
-            idx_scan = 0
-            if lines[0].upper() in ("TO ORDER OF", "TO THE ORDER OF") or lines[0].upper().startswith("SAME AS "):
-                idx_scan = 1
-            acc: list[str] = []
-            for j in range(idx_scan, min(len(lines), idx_scan + 3)):
-                seg = lines[j].strip()
-                if j == idx_scan:
-                    for pref in ("TO THE ORDER OF ", "TO ORDER OF "):
-                        if seg.upper().startswith(pref):
-                            seg = seg[len(pref) :].strip()
-                            break
-                acc.append(seg)
-                if " ".join(acc) == nm_raw:
-                    bold_upto = j + 1
-                    break
-        return [
-            f"<b>{_esc(line)}</b>" if idx_l < bold_upto else _esc(line)
-            for idx_l, line in enumerate(lines)
-        ]
+        name = " ".join(str((party_obj or {}).get("name") or "").split())
+        return _party_display_lines(lines, name, bold=bold_party_names, measure_em=party_measure)
 
     p0_parts.append(
         fit_cell(
@@ -4094,7 +4127,7 @@ def compile_flow_document_to_html(
     else:
         goods_origin_disp = goods_origin_name or goods_origin_id
     p0_legal_upper = _build_p0_dense_legal_paragraph(
-        pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=1, bare_waybill=bare_waybill
+        pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=1, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
     )
     export_ref_cap = _apply_caption_style(rng.choice(_EXPORT_REF_BOX_CAPTIONS), caption_casing)
     receipt_box_cap = _apply_caption_style(rng.choice(_RECEIPT_BOX_CAPTIONS), caption_casing)
@@ -4252,7 +4285,7 @@ def compile_flow_document_to_html(
             )
     # Single-print deliveryAgent placement invariant across ALL 4 engines (0.0% double-print!):
     # Engines 2/3/4 natively render upper-right AND lower-left footer without needing `declared_totals`.
-    da_on_rider_eff = bool(del_agent_lines and delivery_agent_on_rider and has_cont_pages)
+    da_on_rider_eff = bool(del_agent_lines and delivery_agent_on_rider and spill_allowed)
     if structural_engine == "flow_boxed_liner":
         da_footer_mode = bool(
             del_agent_lines
@@ -4416,7 +4449,7 @@ def compile_flow_document_to_html(
             )
         elif da_box is not None and rng.random() < 0.62:
             notice_txt = _build_p0_dense_legal_paragraph(
-                pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=1, bare_waybill=bare_waybill
+                pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=1, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
             )
             p0_parts.append(
                 fit_cell(
@@ -4462,7 +4495,7 @@ def compile_flow_document_to_html(
             receipt_box_cap,
             [
                 _build_p0_dense_legal_paragraph(
-                    pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=2, bare_waybill=bare_waybill
+                    pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=2, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
                 ),
             ],
             True,
@@ -4871,15 +4904,19 @@ def compile_flow_document_to_html(
             split_qty_by_ctr[eq_k] = int(sp_item["packageQuantity"])
 
     pkg_rows = goods.get("numberAndTypeOfPackages") or []
-    primary_pkg_noun = "PKGS"
+    # A printed PKGS suffix declares the R35 family PACKAGE. The optional
+    # family belongs to the allocation level, independently of the count.
+    primary_pkg_noun: str | None = None
     if pkg_rows:
         eff_alloc_idx = alloc_pkg_index if 0 <= alloc_pkg_index < len(pkg_rows) else 0
         alloc_pkg_entry = pkg_rows[eff_alloc_idx]
-        if alloc_pkg_entry.get("packageFamily") is None:
-            primary_pkg_noun = "PKGS"
-        else:
+        if alloc_pkg_entry.get("packageFamily") is not None:
             _, _p0_verb = _format_pkg_surface({**alloc_pkg_entry, "packageQuantity": None}, rng)
-            primary_pkg_noun = _p0_verb.strip() or "PKGS"
+            primary_pkg_noun = _p0_verb.strip()
+            if not primary_pkg_noun:
+                raise ValueError("An explicit allocation family requires a printable package noun")
+        else:
+            cross_line_pkg_generic = False
 
     # Match Real-Train-600: on ~15% of homogeneous containerized shipments, print container size/type
     # ONCE as a shipment-level header (`4 X 40'HC` / `10 X 20' GP CONTAINER`) instead of repeating it
@@ -4899,13 +4936,90 @@ def compile_flow_document_to_html(
         )
         and rng.random() < 0.15
     )
+    # Document-level surface consistency cache (mirrors `_InlineSealStyle`: consumes the
+    # ordinary `rng` draws while pinning the first chosen convention per document so a
+    # single B/L never mixes equipment aliases, seal prefixes/owners, weight/volume units,
+    # or container row syntaxes without disturbing downstream seeded choices).
+    _doc_eq_sz_cache: dict[tuple[Any, Any], str] = {}
+    _doc_unit_cache: dict[str, str] = {}
+    _doc_owned_seal_cache: dict[str, tuple[str, str, bool]] = {}
+    _doc_neutral_seal_cache: dict[bool, str] = {}
+    _doc_second_seal_lbl: list[str | None] = [None]
+    _doc_inline_m_style: list[str | None] = [None]
+    _doc_soc_suffix: list[str | None] = [None]
+    _doc_tare_style: list[int | None] = [None]
+
+    def _pick_inline_m_style(_rng: random.Random) -> str:
+        proposal = _rng.choice(["space", "nospace"])
+        if _doc_inline_m_style[0] is None:
+            _doc_inline_m_style[0] = proposal
+        return _doc_inline_m_style[0]
+
+    def _doc_eq_size_type(c: Mapping[str, Any]) -> str:
+        proposal = _format_eq_size_type(c, rng)
+        sz = c.get("sizeCategory")
+        tp = c.get("typeCategory")
+        if sz is None and tp is None:
+            return proposal
+        key = (sz, tp)
+        if key not in _doc_eq_sz_cache:
+            _doc_eq_sz_cache[key] = proposal
+        return _doc_eq_sz_cache[key]
+
+    def _doc_measure(
+        m: Mapping[str, Any] | None, _rng: random.Random, *, style: str = "space"
+    ) -> str:
+        if not m or m.get("value") is None:
+            return ""
+        u_key = str(m["unit"])
+        u_prop = _rng.choice(_UNIT_SURFACES.get(u_key, (u_key.upper(),)))
+        if u_key not in _doc_unit_cache:
+            _doc_unit_cache[u_key] = u_prop
+        return _format_measure(m, _rng, style=style, unit_override=_doc_unit_cache[u_key])
+
+    def _doc_seal_html(
+        seal: Mapping[str, Any], _rng: random.Random, *, allow_bare: bool = True
+    ) -> str:
+        num = str(seal["sealNumber"])
+        sp = seal.get("sealingParty")
+        if sp is not None:
+            sp_k = str(sp)
+            prop_owned = owned_caption(sp_k, _rng)
+            if sp_k not in _doc_owned_seal_cache:
+                _doc_owned_seal_cache[sp_k] = prop_owned
+            cap, sep_s, heading = _doc_owned_seal_cache[sp_k]
+            prefix = "Seal Number:<br/>" if heading else ""
+            return f"{prefix}{_nw(cap)}{sep_s}{_nw(num)}"
+        prop_pfx = _neutral_seal_prefix(_rng, allow_bare)
+        if allow_bare not in _doc_neutral_seal_cache:
+            _doc_neutral_seal_cache[allow_bare] = prop_pfx
+        return _doc_neutral_seal_cache[allow_bare] + _nw(num)
+
+    def _doc_second_seal_subline(seal: Mapping[str, Any], _rng: random.Random) -> str:
+        if seal.get("sealingParty"):
+            return _doc_seal_html(seal, _rng, allow_bare=False)
+        num = str(seal["sealNumber"])
+        prop_lbl = _rng.choice(["SEAL/", "SEAL NO:", "A.S.NO:", "2ND SEAL:", "SEAL : ", "E-SEAL: "])
+        if _doc_second_seal_lbl[0] is None:
+            _doc_second_seal_lbl[0] = prop_lbl
+        lbl = _doc_second_seal_lbl[0]
+        if lbl.endswith("/") or lbl.endswith(" "):
+            return f"{_nw(lbl)}{_nw(num)}"
+        return f"{_nw(lbl)} {_nw(num)}"
+
     shipment_ctr_sz_header = ""
     if shipment_level_ctr_sz:
-        sz_tok = _format_eq_size_type(all_ctrs[0], rng)
+        sz_tok = _doc_eq_size_type(all_ctrs[0])
         if sz_tok:
             hdr_suffix = rng.choice(["", " CONTAINER(S)", " CTR(S)", " CONTAINER" if len(all_ctrs) == 1 else " CONTAINERS"])
             x_sep = rng.choice([" X ", "X", " x "])
-            soc_hdr = rng.choice([" SOC", " (SOC)", " SHIPPER OWNED"]) if soc_container_tag else ""
+            if soc_container_tag:
+                soc_prop = rng.choice([" SOC", " (SOC)", " SHIPPER OWNED"])
+                if _doc_soc_suffix[0] is None:
+                    _doc_soc_suffix[0] = soc_prop
+                soc_hdr = _doc_soc_suffix[0]
+            else:
+                soc_hdr = ""
             shipment_ctr_sz_header = f"{len(all_ctrs)}{x_sep}{sz_tok}{hdr_suffix}{soc_hdr}"
 
     ctr_size_prefix_by_id: dict[str, str] = {}
@@ -4940,9 +5054,12 @@ def compile_flow_document_to_html(
             return ""
         if eq_k in ctr_size_prefix_by_id:
             return "SOC" if soc_container_tag else ""
-        sz_s = _format_eq_size_type(c, rng)
+        sz_s = _doc_eq_size_type(c)
         if soc_container_tag and sz_s and "SOC" not in sz_s.upper():
-            sz_s = f"{sz_s}{rng.choice([' SOC', ' (SOC)', ' SHIPPER OWNED'])}"
+            soc_prop = rng.choice([" SOC", " (SOC)", " SHIPPER OWNED"])
+            if _doc_soc_suffix[0] is None:
+                _doc_soc_suffix[0] = soc_prop
+            sz_s = f"{sz_s}{_doc_soc_suffix[0]}"
         return sz_s
 
     stack_ctr_size_below = bool((not slash_ctr_rows) and rng.random() < 0.28)
@@ -4959,7 +5076,8 @@ def compile_flow_document_to_html(
     def _ctr_pkg_line(c: Mapping[str, Any]) -> str:
         q_c = split_qty_by_ctr.get(str(c["equipmentIdentifier"]))
         if q_c is not None and (len(all_ctrs) >= 2 or cargo_qty_mode == "nested_different"):
-            return f'<span class="cargo-lo">{q_c} {_esc(primary_pkg_noun)}</span>'
+            count = allocation_count_html(q_c, primary_pkg_noun, in_column=False)
+            return f'<span class="cargo-lo">{count}</span>'
         return ""
 
     eff_per_ctr_p0_rider_total = bool(
@@ -4997,68 +5115,89 @@ def compile_flow_document_to_html(
         if not cm:
             return ""
         bits: list[str] = []
-        m_st = "euro_dot_comma" if measure_surface_style == "euro_dot_comma" else rng.choice(["space", "nospace"])
-        cw = _format_measure(cm.get("grossWeight"), rng, style=m_st)
+        m_st = "euro_dot_comma" if measure_surface_style == "euro_dot_comma" else _pick_inline_m_style(rng)
+        cw = _doc_measure(cm.get("grossWeight"), rng, style=m_st)
         if cw:
             bits.append(cw)
-        cv = _format_measure(cm.get("volume"), rng, style=m_st)
+        cv = _doc_measure(cm.get("volume"), rng, style=m_st)
         if cv:
             bits.append(cv)
         return " / ".join(bits)
 
     include_ctr_tare = bool(all_ctrs and rng.random() < 0.24)
-    ctr_tare_by_id: dict[str, int] = {
-        str(c["equipmentIdentifier"]): _synth_ctr_tare_kg(c, rng)
-        for c in all_ctrs
-        if c.get("equipmentIdentifier")
-    }
+    if "ctr_tare_by_id" in opts:
+        # A sampled VGM already includes this tare. Reuse it on every page.
+        ctr_tare_by_id: dict[str, int] = opts["ctr_tare_by_id"]
+        if set(ctr_tare_by_id) != {c["equipmentIdentifier"] for c in all_ctrs}:
+            raise ValueError("Tare map must cover exactly the listed equipment")
+    else:
+        ctr_tare_by_id = {
+            str(c["equipmentIdentifier"]): _synth_ctr_tare_kg(c, rng)
+            for c in all_ctrs
+            if c.get("equipmentIdentifier")
+        }
+
+    # Pin first container row's syntax choices across all rows in this document
+    # while consuming the ordinary draws per row (zero downstream RNG drift).
+    _slash_pinned: dict[str, Any] = {}
 
     def _format_slash_ctr_row(c: Mapping[str, Any]) -> str:
         # Match Real-Train-600: ~32% space-separated tabular inline rows (`MRKU8504207 ML-IN2387098 20 DRY 8'6 10 PKGS`),
         # ~22% CMA CGM / MSC inline `1x45HC 990 BAGS` / `CTRU/40HC | 3065 PACKAGE` rows, and ~46% slash-delimited rows!
-        row_roll = rng.random()
+        row_roll_p = rng.random()
+        if "row_roll" not in _slash_pinned:
+            _slash_pinned["row_roll"] = row_roll_p
+        row_roll = _slash_pinned["row_roll"]
         use_cma_msc_inline = bool(row_roll < 0.22)
         use_space_row = bool(0.22 <= row_roll < 0.54)
-        # Use `/<wbr>` so narrow table columns wrap cleanly after slashes instead of overflowing adjacent cells!
-        sep = " " if (use_space_row or use_cma_msc_inline) else ("/<wbr>" if rng.random() < 0.55 else " / ")
+        sep_p = " " if (use_space_row or use_cma_msc_inline) else ("/<wbr>" if rng.random() < 0.55 else " / ")
+        if "sep" not in _slash_pinned:
+            _slash_pinned["sep"] = sep_p
+        sep = _slash_pinned["sep"]
         parts: list[str] = [_eq_disp_html(c)]
         eq_sz = _row_eq_sz(c)
         q_c = split_qty_by_ctr.get(str(c["equipmentIdentifier"]))
-        # Include package count on BOTH multi-container AND 1-container floating rows (~72% on 1-ctr, matching
-        # Real-Train-600 `MRKU5872632 ML-AE0063829 40 DRY 9'6 990 BAGS 25344.000 KGS` & `SLVU.../816 CARTON(S)/...`!).
         include_row_pkg = bool(
             q_c is not None and (len(all_ctrs) >= 2 or cargo_qty_mode == "nested_different" or rng.random() < 0.72)
         )
         if use_cma_msc_inline:
             if eq_sz:
                 sz_compact = eq_sz.replace("'", "").replace(" ", "")
-                if rng.random() < 0.55:
+                use_1x_p = rng.random() < 0.55
+                if "cma_1x" not in _slash_pinned:
+                    _slash_pinned["cma_1x"] = use_1x_p
+                if _slash_pinned["cma_1x"]:
                     parts.append(f'<span class="cargo-lo">1x{_esc(sz_compact)}</span>')
                 else:
                     parts[0] = f"{parts[0]}/{_esc(sz_compact)}"
             if include_row_pkg:
-                q_tok = f"{q_c} {_esc(primary_pkg_noun)}"
-                parts.append(f'<span class="cargo-lo">| {q_tok}</span>' if rng.random() < 0.45 else f'<span class="cargo-lo">{q_tok}</span>')
+                q_tok = allocation_count_html(q_c, primary_pkg_noun, in_column=False)
+                pipe_p = rng.random() < 0.45
+                if "cma_pipe" not in _slash_pinned:
+                    _slash_pinned["cma_pipe"] = pipe_p
+                parts.append(f'<span class="cargo-lo">| {q_tok}</span>' if _slash_pinned["cma_pipe"] else f'<span class="cargo-lo">{q_tok}</span>')
             seals_c = list(c.get("seals") or [])
             extra_seal_sublines: list[str] = []
             for s_idx, s in enumerate(seals_c):
                 if s_idx >= 1 and rng.random() < 0.55:
-                    extra_seal_sublines.append(f'<span class="cargo-lo">{_format_second_seal_subline(s, rng)}</span>')
+                    extra_seal_sublines.append(f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng)}</span>')
                 elif s.get("sealingParty"):
-                    parts.append(f'<span class="cargo-lo">{_format_seal_html(s, rng, allow_bare=False)}</span>')
-                elif rng.random() < 0.65:
-                    parts.append(f'<span class="cargo-lo">{_nw(str(s["sealNumber"]))}</span>')
+                    parts.append(f'<span class="cargo-lo">{_doc_seal_html(s, rng, allow_bare=False)}</span>')
                 else:
-                    parts.append(f'<span class="cargo-lo">{rng.choice(["SEAL ", "SEAL: ", "SL:"])}{_nw(str(s["sealNumber"]))}</span>')
+                    bare_p = rng.random() < 0.65
+                    pfx_p = "" if bare_p else rng.choice(["SEAL ", "SEAL: ", "SL:"])
+                    if "cma_seal_pfx" not in _slash_pinned:
+                        _slash_pinned["cma_seal_pfx"] = pfx_p
+                    parts.append(f'<span class="cargo-lo">{_slash_pinned["cma_seal_pfx"]}{_nw(str(s["sealNumber"]))}</span>')
         elif use_space_row:
             # Maersk/liner space-separated order: CTR_ID SEAL SIZE/TYPE PKGS WEIGHT
             seals_c = list(c.get("seals") or [])
             extra_seal_sublines = []
             for s_idx, s in enumerate(seals_c):
                 if s_idx >= 1 and rng.random() < 0.60:
-                    extra_seal_sublines.append(f'<span class="cargo-lo">{_format_second_seal_subline(s, rng)}</span>')
+                    extra_seal_sublines.append(f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng)}</span>')
                 elif s.get("sealingParty"):
-                    parts.append(f'<span class="cargo-lo">{_format_seal_html(s, rng, allow_bare=False)}</span>')
+                    parts.append(f'<span class="cargo-lo">{_doc_seal_html(s, rng, allow_bare=False)}</span>')
                 else:
                     parts.append(f'<span class="cargo-lo">{_nw(str(s["sealNumber"]))}</span>')
             if eq_sz:
@@ -5066,36 +5205,45 @@ def compile_flow_document_to_html(
         else:
             if eq_sz:
                 parts.append(f'<span class="cargo-lo">{_esc(eq_sz)}</span>')
-            if sm_str and "FCL" in sm_str and rng.random() < 0.30:
-                parts.append('<span class="cargo-lo">FCL</span>')
+            if sm_str and "FCL" in sm_str:
+                fcl_p = rng.random() < 0.30
+                if "slash_fcl" not in _slash_pinned:
+                    _slash_pinned["slash_fcl"] = fcl_p
+                if _slash_pinned["slash_fcl"]:
+                    parts.append('<span class="cargo-lo">FCL</span>')
             seals_c = list(c.get("seals") or [])
             extra_seal_sublines = []
             for s_idx, s in enumerate(seals_c):
                 if s_idx >= 1 and rng.random() < 0.55:
-                    extra_seal_sublines.append(f'<span class="cargo-lo">{_format_second_seal_subline(s, rng)}</span>')
+                    extra_seal_sublines.append(f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng)}</span>')
                 elif s.get("sealingParty"):
-                    parts.append(f'<span class="cargo-lo">{_format_seal_html(s, rng, allow_bare=False)}</span>')
-                elif rng.random() < 0.70:
-                    parts.append(f'<span class="cargo-lo">{_nw(str(s["sealNumber"]))}</span>')
+                    parts.append(f'<span class="cargo-lo">{_doc_seal_html(s, rng, allow_bare=False)}</span>')
                 else:
-                    parts.append(f'<span class="cargo-lo">SEAL:{_nw(str(s["sealNumber"]))}</span>')
+                    pfx_p = "" if rng.random() < 0.70 else "SEAL:"
+                    if "slash_seal_pfx" not in _slash_pinned:
+                        _slash_pinned["slash_seal_pfx"] = pfx_p
+                    parts.append(f'<span class="cargo-lo">{_slash_pinned["slash_seal_pfx"]}{_nw(str(s["sealNumber"]))}</span>')
         if (not use_cma_msc_inline) and include_row_pkg:
-            parts.append(f'<span class="cargo-lo">{q_c} {_esc(primary_pkg_noun)}</span>')
+            count = allocation_count_html(q_c, primary_pkg_noun, in_column=False)
+            parts.append(f'<span class="cargo-lo">{count}</span>')
         cm_txt = _ctr_meas_text(c)
         if cm_txt:
             parts.append(f'<span class="cargo-lo">{_esc(cm_txt)}</span>')
         elif len(all_ctrs) == 1 and goods.get("grossWeight") and rng.random() < 0.45:
-            wt_inline = _format_measure(goods.get("grossWeight"), rng, style=rng.choice(["space", "nospace"]))
+            wt_inline = _doc_measure(goods.get("grossWeight"), rng, style=_pick_inline_m_style(rng))
             if wt_inline:
                 parts.append(f'<span class="cargo-lo">{_esc(wt_inline)}</span>')
         if c.get("verifiedGrossMass"):
-            vgm_s = _format_measure(c["verifiedGrossMass"], rng, style="space")
+            vgm_s = _doc_measure(c["verifiedGrossMass"], rng, style="space")
             if vgm_s:
                 parts.append(f'<span class="cargo-lo">VGM: {_nw(vgm_s)}</span>')
         if include_ctr_tare:
             t_kg = ctr_tare_by_id.get(str(c["equipmentIdentifier"]))
             if t_kg:
-                t_fmt = rng.choice([f"TARE: {t_kg} KGS", f"TARE {t_kg} KG", f"TARE: {t_kg}"])
+                t_idx_p = rng.choice([0, 1, 2])
+                if _doc_tare_style[0] is None:
+                    _doc_tare_style[0] = t_idx_p
+                t_fmt = [f"TARE: {t_kg} KGS", f"TARE {t_kg} KG", f"TARE: {t_kg}"][_doc_tare_style[0]]
                 parts.append(f'<span class="cargo-lo">{_esc(t_fmt)}</span>')
         if c.get("temperatureSetpoint"):
             ts = c["temperatureSetpoint"]
@@ -5133,7 +5281,7 @@ def compile_flow_document_to_html(
     # (prevents shortcutting exclusively to line-0 directly beneath the column header!).
     marks_lines_raw = list(goods.get("marksAndNumbers") or [])
     if marks_on_rider and marks_lines_raw:
-        # Authentic Maersk/CMA rider spillover: marks live on Page 1 continuation rider!
+        # Marks travel with the spill block on the selected continuation.
         if rng.random() < 0.40:
             marks_col.append('<span class="cargo-lo">SEE ATTACHED</span>')
         marks_below_ctr = False
@@ -5156,7 +5304,7 @@ def compile_flow_document_to_html(
             dest_col.extend(_ctr_hdr_lines(c))
         seals_c = list(c.get("seals") or [])
         seal_htmls = [
-            f'<span class="cargo-lo">{_format_second_seal_subline(s, rng) if (s_idx >= 1 and rng.random() < 0.55) else _format_seal_html(s, rng)}</span>'
+            f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng) if (s_idx >= 1 and rng.random() < 0.55) else _doc_seal_html(s, rng)}</span>'
             for s_idx, s in enumerate(seals_c)
         ]
         cp_l = _ctr_pkg_line(c)
@@ -5176,7 +5324,7 @@ def compile_flow_document_to_html(
             if cm_t:
                 dest_col.append(f'<span class="cargo-lo">{_esc(cm_t)}</span>')
         if c.get("verifiedGrossMass"):
-            vgm_s = _format_measure(c["verifiedGrossMass"], rng, style="space")
+            vgm_s = _doc_measure(c["verifiedGrossMass"], rng, style="space")
             if vgm_s:
                 dest_col.append(f'<span class="cargo-lo">VGM: {_nw(vgm_s)}</span>')
         if include_ctr_tare:
@@ -5221,18 +5369,47 @@ def compile_flow_document_to_html(
         c0_d_txt = rng.choice(
             [
                 f"PRIOR BOOKING / EXPORT FILE REF: {c0_iso_ref_distractor}",
-                f"NON-CONTAINERIZED BREAKBULK (REF: {c0_iso_ref_distractor})",
+                f"PREVIOUS BOOKING REF: {c0_iso_ref_distractor}",
                 f"CANCELLED CONTAINER RESERVATION REF: {c0_iso_ref_distractor}",
             ]
         )
         desc_col.append(f'<span class="cargo-lo">{_esc(c0_d_txt)}</span>')
+    # Hard-negative calibration on 0-marks docs: realistic invoice/incoterm/L/C references
+    # in the cargo body so the extractor never grabs them into `marksAndNumbers` or `partyIdentifiers`.
+    if (not marks_lines_raw) and rng.random() < 0.16:
+        inv_num = f"{rng.choice(['PI', 'INV', 'LC', 'DC'])}{rng.randint(100400, 999899)}"
+        pod_u = str((tgt.get("route") or {}).get("portOfDischarge", {}).get("name") or "PORT").upper()
+        neg_ref_txt = rng.choice(
+            [
+                f"AS PER PROFORMA INVOICE NO. {inv_num}",
+                f"INCOTERMS 2020: CIF {pod_u}",
+                f"DOCUMENTARY CREDIT NUMBER {inv_num}-XL",
+                f"TERMS: FOB / INVOICE REF. {inv_num}",
+            ]
+        )
+        desc_col.append(f'<span class="cargo-lo">{_esc(neg_ref_txt)}</span>')
 
     pkg_summary_bits: list[str] = []
+    inline_packages: list[str] = []
     for p_idx, pkg in enumerate(pkg_rows):
-        short_p, verbose_p = _format_pkg_surface(
+        bare_count = pkg.get("packageFamily") is None
+        if bare_count and pkg.get("packageQuantity") is None:
+            raise ValueError("A package declaration requires a quantity or a family")
+        _, verbose_p = _format_pkg_surface(
             pkg, rng, surface_alias=(package_surface_alias if p_idx == 0 else None)
         )
         pkg_summary_bits.append(verbose_p)
+        # A caption distinguishes a bare quantity from a seal, size or
+        # measurement when the count is repeated outside the package column.
+        inline_packages.append(f"PACKAGES: {verbose_p}" if bare_count else verbose_p)
+    if cargo_qty_mode in ("nested_different", "equal_unquantified_secondary") and len(inline_packages) == 2:
+        nest_join = rng.choice([" CONTAINING ", " STC ", " / ", " (PACKED IN ", " - "])
+        if nest_join == " (PACKED IN ":
+            inline_summary = f"{inline_packages[0]} (PACKED IN {inline_packages[1]})"
+        else:
+            inline_summary = f"{inline_packages[0]}{nest_join}{inline_packages[1]}"
+    else:
+        inline_summary = " + ".join(inline_packages)
     if ctr_count_in_pkgs_col and all_ctrs and (not eff_per_ctr_p0_rider_total):
         c_u_lbl = rng.choice(
             ["CTNR", "CNTR", "CONTAINER"] if len(all_ctrs) == 1 else ["CTNRS", "CNTRS", "CONTAINERS"]
@@ -5242,7 +5419,8 @@ def compile_flow_document_to_html(
         # v30: Page 0 prints ONLY per-container package counts; grand TOTAL prints ONLY on the final rider page!
         for c_p0 in p0_ctrs:
             q_p0 = split_qty_by_ctr[str(c_p0["equipmentIdentifier"])]
-            pkgs_col.append(f'<span class="cargo-hi">{_esc(f"{q_p0} {primary_pkg_noun}")}</span>')
+            count = allocation_count_html(q_p0, primary_pkg_noun, in_column=True)
+            pkgs_col.append(f'<span class="cargo-hi">{count}</span>')
     elif (
         cargo_qty_mode == "nested_different"
         and len(pkg_rows) == 2
@@ -5308,9 +5486,12 @@ def compile_flow_document_to_html(
                 ):
                     for c_p in p0_ctrs:
                         q_cp = split_qty_by_ctr[str(c_p["equipmentIdentifier"])]
-                        pkgs_col.append(f'<span class="cargo-lo">{_esc(f"{q_cp} {primary_pkg_noun}")}</span>')
+                        count = allocation_count_html(q_cp, primary_pkg_noun, in_column=True)
+                        pkgs_col.append(f'<span class="cargo-lo">{count}</span>')
                     pkgs_col.append(f'<span class="cargo-hi">TOTAL: {_esc(short_p)}</span>')
                 else:
+                    if cargo_table_mode == "compact_3col_cargo":
+                        short_p = inline_packages[p_idx]
                     pkgs_col.append(f'<span class="cargo-hi">{_esc(short_p)}</span>')
     if sm_str and sm_placement != "footer":
         if split_sm_parts:
@@ -5334,11 +5515,11 @@ def compile_flow_document_to_html(
         f"SAID TO CONTAIN ({len(all_ctrs)} CTR)",
         "SHIPPER'S LOAD, STOW AND COUNT",
         f"SLAC - {len(all_ctrs)} CONTAINER(S)",
-        "SHIPPER'S LOAD, COUNT & SEAL",
+        "SHIPPER'S LOAD, COUNT & WEIGHT",
         f"SHIPPER'S LOAD, STOW & COUNT ({len(all_ctrs)} UNIT(S))",
         "SAID TO WEIGH / SHIPPER'S LOAD AND COUNT",
         f"S.L.A.C. ({len(all_ctrs)} CONTAINER(S) ONLY)",
-        "STOWED, COUNTED AND SEALED BY SHIPPER",
+        "STOWED AND COUNTED BY SHIPPER",
         f"STC / SLAC - {len(all_ctrs)} SEALED CONTAINER(S)",
         "SHIPPER PACKED, LOADED, STOWED AND COUNTED",
         f"TOTAL: {len(all_ctrs)} CONTAINER(S) - SHIPPER'S LOAD & COUNT",
@@ -5364,9 +5545,9 @@ def compile_flow_document_to_html(
         n_c_lbl = "CONTAINER" if len(all_ctrs) == 1 else "CONTAINERS"
         stc_lead = rng.choice(
             [
-                f"{len(all_ctrs)} {n_c_lbl} SAID TO CONTAIN {' + '.join(pkg_summary_bits)}",
-                f"{len(all_ctrs)} {n_c_lbl} S.T.C. {' + '.join(pkg_summary_bits)}",
-                f"SAID TO CONTAIN: {' + '.join(pkg_summary_bits)} ({len(all_ctrs)} {n_c_lbl})",
+                f"{len(all_ctrs)} {n_c_lbl} SAID TO CONTAIN {inline_summary}",
+                f"{len(all_ctrs)} {n_c_lbl} S.T.C. {inline_summary}",
+                f"SAID TO CONTAIN: {inline_summary} ({len(all_ctrs)} {n_c_lbl})",
             ]
         )
         desc_col.append(f'<span class="cargo-lo">{_esc(stc_lead)}</span>')
@@ -5420,10 +5601,10 @@ def compile_flow_document_to_html(
         and desc_semicolon_join
     )
 
-    eff_desc_on_rider_only = bool(desc_on_rider_only and has_cont_pages and desc_lines_use)
+    eff_desc_on_rider_only = bool(desc_on_rider_only and spill_allowed and desc_lines_use)
     eff_desc_split_p0_rider = bool(
         desc_split_p0_rider
-        and has_cont_pages
+        and spill_allowed
         and (not eff_desc_on_rider_only)
         and (not eff_desc_disjoint_hs)
         and (not eff_desc_semicolon)
@@ -5559,14 +5740,18 @@ def compile_flow_document_to_html(
             )
             # Optional glued prefix on line 0 (`12 BUNDLES OF <desc>`, `1X40' HC STC: 500 BAGS <desc>`, `6 PALLETS WITH <desc>`)
             if desc_glued_prefix_mode and pkg_summary_bits and (not eff_per_ctr_p0_rider_total):
-                p0_bit = _esc(pkg_summary_bits[0])
-                if desc_glued_prefix_mode == "pkg_of":
+                p0_bit = _esc(inline_packages[0])
+                if pkg_rows[0].get("packageFamily") is None:
+                    rendered_desc_htmls[0] = (
+                        f'<span class="cargo-lo">{p0_bit} /</span> {rendered_desc_htmls[0]}'
+                    )
+                elif desc_glued_prefix_mode == "pkg_of":
                     rendered_desc_htmls[0] = f'<span class="cargo-lo">{p0_bit} OF</span> {rendered_desc_htmls[0]}'
                 elif desc_glued_prefix_mode == "pkg_with":
                     rendered_desc_htmls[0] = f'<span class="cargo-lo">{p0_bit} WITH</span> {rendered_desc_htmls[0]}'
                 elif desc_glued_prefix_mode == "ctr_stc_pkg":
                     if all_ctrs:
-                        sz_c0 = _format_eq_size_type(all_ctrs[0], rng) or "40'HC"
+                        sz_c0 = _doc_eq_size_type(all_ctrs[0]) or "40'HC"
                         c_pref = f"{len(all_ctrs)}X{sz_c0} CONTAINER STC: {pkg_summary_bits[0]}"
                     else:
                         c_pref = f"STC: {pkg_summary_bits[0]}"
@@ -5593,7 +5778,8 @@ def compile_flow_document_to_html(
                 prefix_with_eq = bool(same_page_ctr_repeat)
                 for idx_rep, c_rep in enumerate(p0_ctrs[:4], start=1):
                     q_rep = split_qty_by_ctr.get(str(c_rep["equipmentIdentifier"]))
-                    q_rep_s = f"{q_rep} {_esc(primary_pkg_noun)} - " if q_rep is not None else ""
+                    count = allocation_count_html(q_rep, primary_pkg_noun, in_column=False)
+                    q_rep_s = f"{count} - " if count else ""
                     hs_rep_s = (
                         f" | {hs_lbl_chosen} {hs_fmt_all}"
                         if (repeat_hs_per_ctr and hs_codes_list)
@@ -5610,7 +5796,7 @@ def compile_flow_document_to_html(
                     )
                 if repeat_hs_per_ctr and hs_codes_list:
                     hs_already_emitted = True
-            elif desc_repeat_mode == "on_rider" and has_cont_pages and len(desc_str_full) <= 130:
+            elif desc_repeat_mode == "on_rider" and spill_allowed and len(desc_str_full) <= 130:
                 rider_spillover_lines.append(f"<b>DESCRIPTION OF GOODS:</b> {_esc(desc_str_full)}")
                 if hs_codes_list and (not hs_on_rider) and rng.random() < 0.55:
                     rider_spillover_lines.append(f"<b>{hs_lbl_chosen}</b> {hs_fmt_all}")
@@ -5634,7 +5820,11 @@ def compile_flow_document_to_html(
                 desc_col.append(f'<span class="cargo-lo">{_esc(tot_w_line)}</span>')
         elif 1 <= tot_q_words <= 999_999:
             words_s = _int_to_english_words(tot_q_words)
-            if rng.random() < 0.45:
+            if primary_pkg_noun is None:
+                tot_w_line = (
+                    f"TOTAL NO. OF PACKAGES (IN WORDS): {words_s.upper()} ({tot_q_words}) ONLY"
+                )
+            elif rng.random() < 0.45:
                 tot_w_line = f"TOTAL: {words_s.upper()} ({tot_q_words}) {primary_pkg_noun.upper()} ONLY"
             else:
                 tot_w_line = (
@@ -5669,8 +5859,7 @@ def compile_flow_document_to_html(
                 ]
             )
             desc_col.append(f'<span class="cargo-lo">{_esc(fd_phrase)}</span>')
-    # Build continuation-page spillover items (rendered guaranteed on Page 1 so page_embed[1..5]
-    # learns real multi-page extraction for hsCodes, netWeight, handling, partyIds, and deliveryAgent!)
+    # Keep spill fields together. The destination is assigned after duplex reordering.
     if hs_codes_list and not hs_already_emitted:
         if hs_on_rider:
             rider_spillover_lines.append(f"<b>{hs_lbl_chosen}</b> {hs_fmt_all}")
@@ -5899,7 +6088,6 @@ def compile_flow_document_to_html(
                         "IMPORTER",
                         "IMPORTER",
                         "LOCAL IMPORTER",
-                        "NOTIFY PARTY",
                     )
                     if _is_eg_corridor
                     else ("IMPORTER", "IMPORTER", "LOCAL IMPORTER", "IMPORTER'S", "NOTIFY PARTY")
@@ -5909,6 +6097,10 @@ def compile_flow_document_to_html(
             ),
             "forwardingAgent": ("FORWARDER", "FORWARDING AGENT"),
         }
+        # Format in a stable draw order, then order complete declarations per
+        # surface. A registration type and value must move together.
+        cargo_declarations: dict[str, list[str]] = {}
+        rider_declarations: dict[str, list[str]] = {}
         for role_key, prefix_choices in _cargo_role_prefixes.items():
             if role_key == "consignee" and acid_prefix_tin_only:
                 # Disabled by policy (0/138 real docs); kept only if explicitly requested by a unit test.
@@ -5936,6 +6128,10 @@ def compile_flow_document_to_html(
                         if not ids_in_cargo:
                             continue
                         emit_on_rider = bool(party_id_on_rider)
+                    declarations = (
+                        rider_declarations if emit_on_rider and spill_allowed else cargo_declarations
+                    )
+                    role_lines = declarations.setdefault(role_key, [])
                     pid_t = str(pid["identifierType"])
                     if (
                         role_key == "shipper"
@@ -6005,12 +6201,9 @@ def compile_flow_document_to_html(
                             ]
                         )
                         reg_val = str(pid.get("value") or "").strip()
-                        if emit_on_rider and has_cont_pages:
-                            rider_spillover_lines.append(_esc(reg_type_lbl))
-                            rider_spillover_lines.append(f"{_esc(reg_id_lbl)}: {_nw(reg_val)}")
-                        else:
-                            desc_col.append(_esc(reg_type_lbl))
-                            desc_col.append(f"{_esc(reg_id_lbl)}: {_nw(reg_val)}")
+                        role_lines.extend(
+                            (_esc(reg_type_lbl), f"{_esc(reg_id_lbl)}: {_nw(reg_val)}")
+                        )
                         continue
                     raw_pid_line = _format_party_id_line(pid, p_c, prefix, rng, role_key=role_key)
                     if ": " in raw_pid_line:
@@ -6018,10 +6211,20 @@ def compile_flow_document_to_html(
                         pid_line = f"{_esc(cap_p)}: {_nw(val_p)}"
                     else:
                         pid_line = _esc(raw_pid_line)
-                    if emit_on_rider and has_cont_pages:
-                        rider_spillover_lines.append(pid_line)
-                    else:
-                        desc_col.append(pid_line)
+                    role_lines.append(pid_line)
+        # 343 of 394 nearby importer/exporter caption pairs in R34 real train
+        # were importer first. One document-level convention, independent of
+        # caption sampling and the cargo/rider allocation.
+        importer = "notifyParties" if _cng_is_bank_or_to else "consignee"
+        importer_first = random.Random(f"{seed}:declarations").random() < 343 / 394
+        for groups, destination in (
+            (cargo_declarations, desc_col),
+            (rider_declarations, rider_spillover_lines),
+        ):
+            if importer_first and importer in groups and "shipper" in groups:
+                destination.extend(groups.pop(importer))
+            for group in groups.values():
+                destination.extend(group)
 
     # Always print Page-0 containers (bottom full-width allocation strip OR slash rows OR structured lines)
     # Fix v35: NEVER accidentally double-print p0_ctrs in both marks_col AND desc_col; only repeat on Page 0
@@ -6048,18 +6251,33 @@ def compile_flow_document_to_html(
                 q_c = split_qty_by_ctr.get(str(c["equipmentIdentifier"]))
                 seals_list = list(c.get("seals") or [])
                 seal_s = "  ".join(
-                    (_format_seal_html(s, rng) if s.get("sealingParty") else _nw(str(s["sealNumber"])))
+                    (_doc_seal_html(s, rng) if s.get("sealingParty") else _nw(str(s["sealNumber"])))
                     for s in seals_list
                 )
-                pkg_s = f"{q_c} {_esc(primary_pkg_noun)}" if q_c is not None else ""
+                pkg_s = allocation_count_html(q_c, primary_pkg_noun, in_column=False)
                 cm_s = _ctr_meas_text(c) or (
-                    _format_measure(goods.get("grossWeight"), rng, style="space")
+                    _doc_measure(goods.get("grossWeight"), rng, style="space")
                     if (len(all_ctrs) == 1 and goods.get("grossWeight"))
                     else ""
                 )
+                vgm_s = (
+                    f"VGM: {_nw(_doc_measure(c['verifiedGrossMass'], rng, style='space'))}"
+                    if c.get("verifiedGrossMass")
+                    else ""
+                )
+                temp_s_bit = ""
+                if c.get("temperatureSetpoint"):
+                    ts = c["temperatureSetpoint"]
+                    u = (
+                        "°C"
+                        if (typo_profile.use_non_ascii_glyphs and ts["unit"] == "celsius")
+                        else ("C" if ts["unit"] == "celsius" else "F")
+                    )
+                    temp_val_s = f"{ts['value']:+.1f} {u}"
+                    temp_s_bit = f"SET TEMP: {_nw(temp_val_s)}"
                 indent_px = rng.choice([0, 8, 16, 24])
                 ln1 = f"{_eq_disp_html(c)}" + (f" &nbsp; {_esc(eq_sz)}" if eq_sz else "")
-                ln2_bits = [b for b in (seal_s, pkg_s, _esc(cm_s) if cm_s else "") if b]
+                ln2_bits = [b for b in (seal_s, pkg_s, _esc(cm_s) if cm_s else "", vgm_s, temp_s_bit) if b]
                 if ln2_bits:
                     st_rows.append(
                         f'{ln1}<br/><span class="cargo-lo" style="padding-left:{indent_px}px;">'
@@ -6094,11 +6312,11 @@ def compile_flow_document_to_html(
                 if len(seals_list) >= 2 and all(not s.get("sealingParty") for s in seals_list) and rng.random() < 0.45:
                     seals_txt = " / ".join(_nw(str(s["sealNumber"])) for s in seals_list)
                 else:
-                    seals_txt = " / ".join(_format_seal_html(s, rng) for s in seals_list)
+                    seals_txt = " / ".join(_doc_seal_html(s, rng) for s in seals_list)
                 eq_sz = _row_eq_sz(c)
                 q_c = split_qty_by_ctr.get(str(c["equipmentIdentifier"]))
                 q_bit = (
-                    f" / {q_c} {_esc(primary_pkg_noun)}"
+                    f" / {allocation_count_html(q_c, primary_pkg_noun, in_column=False)}"
                     if (q_c is not None and (len(all_ctrs) >= 2 or cargo_qty_mode == "nested_different"))
                     else ""
                 )
@@ -6106,7 +6324,7 @@ def compile_flow_document_to_html(
                 cm_bit = f" / {_esc(cm_t)}" if cm_t else ""
                 sz_bit = f" / {_esc(eq_sz)}" if eq_sz else ""
                 vgm_bit = (
-                    f" / VGM: {_nw(_format_measure(c['verifiedGrossMass'], rng, style='space'))}"
+                    f" / VGM: {_nw(_doc_measure(c['verifiedGrossMass'], rng, style='space'))}"
                     if c.get("verifiedGrossMass")
                     else ""
                 )
@@ -6115,9 +6333,19 @@ def compile_flow_document_to_html(
                     t_kg = ctr_tare_by_id.get(str(c["equipmentIdentifier"]))
                     if t_kg:
                         tare_bit = f" / TARE: {t_kg} KG"
+                temp_bit = ""
+                if c.get("temperatureSetpoint"):
+                    ts = c["temperatureSetpoint"]
+                    u = (
+                        "°C"
+                        if (typo_profile.use_non_ascii_glyphs and ts["unit"] == "celsius")
+                        else ("C" if ts["unit"] == "celsius" else "F")
+                    )
+                    temp_val_s = f"{ts['value']:+.1f} {u}"
+                    temp_bit = f" / SET TEMP: {_nw(temp_val_s)}"
                 desc_col.append(
                     f"{_eq_disp_html(c)}"
-                    f'<span class="cargo-lo">{sz_bit} / {seals_txt}{q_bit}{cm_bit}{vgm_bit}{tare_bit}</span>'
+                    f'<span class="cargo-lo">{sz_bit} / {seals_txt}{q_bit}{cm_bit}{vgm_bit}{tare_bit}{temp_bit}</span>'
                 )
     if all_ctrs_on_rider:
         att_notice = rng.choice(
@@ -6173,6 +6401,31 @@ def compile_flow_document_to_html(
         if same_page_ctr_repeat:
             emitted_same_page_ctr_repeat = True
 
+    # A second, differently ordered list describes the same physical boxes.
+    # Keep the existing treatment for already-repeated or inline-tare bills.
+    # Record every decision, including skips, without using the renderer RNG.
+    tare_contrast: dict[str, Any] = {}
+    tare_html = ""
+    if "complementary_tare" in opts:
+        if opts["complementary_tare"] is not True:
+            raise ValueError("complementary_tare requires an explicit positive request")
+        if len(all_ctrs) < 2:
+            tare_contrast["status"] = "not_multi"
+        elif same_page_ctr_repeat or repeat_ctr_summary or eff_cross_page_ctr_repeat:
+            tare_contrast["status"] = "repeat_selected"
+        elif include_ctr_tare:
+            tare_contrast["status"] = "inline_tare_selected"
+        else:
+            from document_ocr.synthesis.direct_layout.equipment_index import tare_index
+
+            listing = tare_index(all_ctrs, ctr_tare_by_id, seed=seed)
+            tare_html = listing.html
+            desc_col.append(tare_html)
+            tare_contrast = {
+                "status": "authored",
+                "rows": [[row.equipment_id, row.tare_kg] for row in listing.rows],
+            }
+
     # Guarantee notify / 2nd notify / forwarding / delivery agents print intact (NEVER truncate lines!)
     if notify_lines and not notify_printed:
         desc_col.append("<b>NOTIFY PARTY:</b>")
@@ -6220,16 +6473,16 @@ def compile_flow_document_to_html(
         for nc in rng.sample(coherent_neg_pool, k=min(n_neg, len(coherent_neg_pool))):
             desc_col.append(f'<span class="cargo-lo">{_esc(nc)}</span>')
 
-    gw_str = _format_measure(goods.get("grossWeight"), rng, style=eff_wt_style)
-    nw_str = _format_measure(goods.get("netWeight"), rng, style=eff_wt_style)
-    vol_str = _format_measure(goods.get("volume"), rng, style=eff_vol_style)
+    gw_str = _doc_measure(goods.get("grossWeight"), rng, style=eff_wt_style)
+    nw_str = _doc_measure(goods.get("netWeight"), rng, style=eff_wt_style)
+    vol_str = _doc_measure(goods.get("volume"), rng, style=eff_vol_style)
     gw_str_unit = (
-        _format_measure(goods.get("grossWeight"), rng, style="space")
+        _doc_measure(goods.get("grossWeight"), rng, style="space")
         if eff_wt_style == "bare_under_hdr"
         else gw_str
     )
     vol_str_unit = (
-        _format_measure(goods.get("volume"), rng, style="space")
+        _doc_measure(goods.get("volume"), rng, style="space")
         if eff_vol_style == "bare_under_hdr"
         else vol_str
     )
@@ -6253,8 +6506,8 @@ def compile_flow_document_to_html(
     omit_nw_from_wt_col = False
     if eff_dual_kg_mt:
         # Print BOTH GROSS WT & NET WT together in MT inside cargo body, and equivalent KGS in wt_col!
-        gw_mt_s = _format_measure(goods.get("grossWeight"), rng, style=rng.choice(["space", "nospace"]))
-        nw_mt_s = _format_measure(goods.get("netWeight"), rng, style=rng.choice(["space", "nospace"]))
+        gw_mt_s = _doc_measure(goods.get("grossWeight"), rng, style=_pick_inline_m_style(rng))
+        nw_mt_s = _doc_measure(goods.get("netWeight"), rng, style=_pick_inline_m_style(rng))
         desc_col.append(f'<span class="cargo-lo">GROSS WT: {_fmt_m_html(gw_mt_s)}</span>')
         desc_col.append(f'<span class="cargo-lo">NET WT: {_fmt_m_html(nw_mt_s)}</span>')
         gw_kg_equiv = round(float(goods["grossWeight"]["value"]) * 1000.0, 2)
@@ -6262,12 +6515,12 @@ def compile_flow_document_to_html(
         nw_in_desc_emitted = True
         omit_nw_from_wt_col = True
     elif nw_str and net_wt_on_rider:
-        nw_r_str = _format_measure(goods.get("netWeight"), rng, style=rng.choice(["space", "nospace"]))
+        nw_r_str = _doc_measure(goods.get("netWeight"), rng, style=_pick_inline_m_style(rng))
         rider_spillover_lines.append(f"<b>TOTAL NET WEIGHT:</b> {_fmt_m_html(nw_r_str)}")
         omit_nw_from_wt_col = True
     elif nw_str and net_weight_in_desc:
         nw_desc_str = (
-            _format_measure(goods.get("netWeight"), rng, style=rng.choice(["space", "nospace"]))
+            _doc_measure(goods.get("netWeight"), rng, style=_pick_inline_m_style(rng))
             if eff_wt_style == "bare_under_hdr"
             else nw_str
         )
@@ -6285,21 +6538,22 @@ def compile_flow_document_to_html(
     if dual_imperial_units:
         gw_o = goods.get("grossWeight")
         if gw_o and gw_o.get("unit") == "kilogram" and gw_o.get("value") is not None:
-            lbs_v = round(float(gw_o["value"]) * 2.20462, 2)
+            lbs_v = float(gw_o["value"]) / KG_PER_POUND
             lbs_sub = f"{lbs_v:,.2f} LBS"
         vo_o = goods.get("volume")
         if vo_o and vo_o.get("unit") == "cubic_metre" and vo_o.get("value") is not None and rng.random() < 0.25:
-            cft_v = round(float(vo_o["value"]) * 35.3147, 2)
+            # One international foot is exactly 0.3048 metres.
+            cft_v = float(vo_o["value"]) / 0.3048**3
             cft_sub = f"{cft_v:,.2f} CFT"
 
     if eff_per_ctr_p0_rider_total:
         # v30: Page 0 prints ONLY per-container weights/volumes; grand TOTAL prints ONLY on final rider page!
         for c_w in p0_ctrs:
             cm_w = per_ctr_measures.get(str(c_w["equipmentIdentifier"])) or {}
-            cw_s = _format_measure(cm_w.get("grossWeight"), rng, style=eff_wt_style)
+            cw_s = _doc_measure(cm_w.get("grossWeight"), rng, style=eff_wt_style)
             if cw_s:
                 wt_col.append(f'<span class="cargo-hi">{_fmt_m_html(cw_s)}</span>')
-            cv_s = _format_measure(cm_w.get("volume"), rng, style=eff_vol_style)
+            cv_s = _doc_measure(cm_w.get("volume"), rng, style=eff_vol_style)
             if cv_s:
                 vol_col.append(f'<span class="cargo-hi">{_fmt_m_html(cv_s)}</span>')
         if nw_str and not omit_nw_from_wt_col:
@@ -6309,10 +6563,10 @@ def compile_flow_document_to_html(
         # followed by shipment TOTAL at the bottom (eliminates the "grab 1st weight" shortcut!).
         for c_w in p0_ctrs:
             cm_w = per_ctr_measures.get(str(c_w["equipmentIdentifier"])) or {}
-            cw_s = _format_measure(cm_w.get("grossWeight"), rng, style=eff_wt_style)
+            cw_s = _doc_measure(cm_w.get("grossWeight"), rng, style=eff_wt_style)
             if cw_s:
                 wt_col.append(f'<span class="cargo-lo">{_fmt_m_html(cw_s)}</span>')
-            cv_s = _format_measure(cm_w.get("volume"), rng, style=eff_vol_style)
+            cv_s = _doc_measure(cm_w.get("volume"), rng, style=eff_vol_style)
             if cv_s:
                 vol_col.append(f'<span class="cargo-lo">{_fmt_m_html(cv_s)}</span>')
         tot_wt_lbl = _apply_caption_style(rng.choice(["TOTAL:", "TOTAL GROSS WEIGHT:", "TOTAL"]), caption_casing)
@@ -6488,7 +6742,7 @@ def compile_flow_document_to_html(
     eff_col_ptop = want_ptop
     max_used_mm = cb_raw_mm
     for step_c in range(30):
-        cand_pt = max(4.4, target_cargo_pt - step_c * 0.22)
+        cand_pt = max(5.2, target_cargo_pt - step_c * 0.22)
         cand_lh = want_lh if step_c == 0 else max(1.13, want_lh - min(0.24, step_c * 0.025))
         cand_ptop = want_ptop if step_c == 0 else 2.0
         avail_mm = max(12.0, cb_raw_mm - alloc_reserve_mm - (cand_ptop + 4.0) * 0.2646 - 2.0)
@@ -6506,7 +6760,7 @@ def compile_flow_document_to_html(
             if used_mm > avail_mm:
                 fits_all = False
                 break
-        if fits_all or cand_pt <= 4.4:
+        if fits_all or cand_pt <= 5.2:
             cargo_body_pt = round(cand_pt, 2)
             eff_col_lh = round(cand_lh, 2)
             eff_col_ptop = round(cand_ptop, 1)
@@ -6593,10 +6847,16 @@ def compile_flow_document_to_html(
         "TRANSPORT DOCUMENT, HAGUE-VISBY RULES, AND LOCAL PORT "
         "REGULATIONS."
     ]
-    disc_txt_raw = compose_particulars_disclaimer(rng) if rng.random() < 0.85 else str(rng.choice(disc_pool))
+    disc_txt_raw = (
+        compose_particulars_disclaimer(rng, has_containers=bool(all_ctrs))
+        if rng.random() < 0.85
+        else str(rng.choice(disc_pool))
+    )
     # Never trigger Gate-B duplicate cargo header regex on a mid-page disclaimer sentence;
     # render in authentic sentence case on dense_p0_legal docs so Page 0 reflects real prose!
-    disc_txt = _sanitize_midpage_disclaimer(disc_txt_raw)
+    if doc_type == "SEA_WAYBILL":
+        disc_txt_raw = re.sub(r"\bTHIS BILL OF LADING\b", "THIS WAYBILL", disc_txt_raw, flags=re.I)
+    disc_txt = _sanitize_midpage_disclaimer(neutral_seal_text(disc_txt_raw))
     if dense_p0_legal or caption_casing != "upper":
         disc_txt = to_realistic_mixed_case(disc_txt, mode="sentence")
     # ZERO "VOL N/A" / "GROSS N/A" shortcuts & kill 65x BREAKBULK spam (Real 0.3% vs Synth 19.5%!).
@@ -6608,7 +6868,7 @@ def compile_flow_document_to_html(
     )
     tot_line_parts: list[str] = [
         f"{len(all_ctrs)} CONTAINER(S)" if all_ctrs else non_ctr_tot_label,
-        _esc(" + ".join(pkg_summary_bits) or "AS DECLARED"),
+        _esc(inline_summary or "AS DECLARED"),
     ]
     if gw_str_unit:
         tot_line_parts.append(f"GROSS {_esc(gw_str_unit)}")
@@ -6622,7 +6882,7 @@ def compile_flow_document_to_html(
             if all_ctrs
             else f"<span><b>{_esc(non_ctr_tot_label)}</b></span>"
         ),
-        f"<span><b>{_esc(' + '.join(pkg_summary_bits) or 'AS DECLARED')}</b></span>",
+        f"<span><b>{_esc(inline_summary or 'AS DECLARED')}</b></span>",
     ]
     if gw_str_unit:
         tot_row_spans.append(f"<span>GROSS <b>{_esc(gw_str_unit)}</b></span>")
@@ -6633,13 +6893,26 @@ def compile_flow_document_to_html(
 
     mid_band_max_h = max(0.030, footer_top - tot_strip_y - 0.003)
     tot_bar_html = (
-        f'<div class="totals-band" style="left:{cargo_x1 * 100:.2f}%;top:{tot_strip_y * 100:.2f}%;'
+        f'<div class="totals-band" {BOXED_MARKER} '
+        f'style="left:{cargo_x1 * 100:.2f}%;top:{tot_strip_y * 100:.2f}%;'
         f'width:{cargo_span * 100:.2f}%;height:{mid_band_max_h * 100:.2f}%;overflow:hidden;">'
     )
     frt_item_pool = list(PROCEDURAL_FREIGHT_CHARGE_ITEMS) + list(pb.get("freight_charge_items") or [])
+    if not all_ctrs:
+        non_ctr_frt = [
+            f
+            for f in frt_item_pool
+            if str(f.get("basis") or "").upper() != "CNTR"
+            and not any(
+                kw in str(f.get("description") or "").upper()
+                for kw in ("CONTAINER", "CNTR", "FCL", "SEAL", "VGM", "EMPTY EQUIPMENT")
+            )
+        ]
+        if non_ctr_frt:
+            frt_item_pool = non_ctr_frt
     if freight_band_mode in ("split_footer_table", "split_footer_clauses", "split_footer_compact"):
         extra_wit_sf = (
-            f'<div class="disc-row">{_esc(_pick_coherent_witness_clause(pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill))}</div>'
+            f'<div class="disc-row">{_esc(_pick_coherent_witness_clause(pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)))}</div>'
             if mid_band_max_h >= 0.068
             else ""
         )
@@ -6650,7 +6923,7 @@ def compile_flow_document_to_html(
         )
     elif freight_band_mode in ("full_4row", "compact_2row"):
         extra_wit_fw = (
-            f'<div class="disc-row">{_esc(_pick_coherent_witness_clause(pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill))}</div>'
+            f'<div class="disc-row">{_esc(_pick_coherent_witness_clause(pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)))}</div>'
             if mid_band_max_h >= 0.115
             else ""
         )
@@ -6680,7 +6953,7 @@ def compile_flow_document_to_html(
         )
     elif freight_band_mode == "two_col_clauses":
         extra_clause = _pick_coherent_witness_clause(
-            pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill
+            pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
         )
         if mid_band_max_h < 0.095 and len(extra_clause) > 210:
             cut_pos = extra_clause.rfind(" ", 0, 210)
@@ -6712,7 +6985,7 @@ def compile_flow_document_to_html(
         )
     else:
         extra_clause = _pick_coherent_witness_clause(
-            pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill
+            pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
         )
         repeat_pay_in_mid = (not get_slot("freight_terms").present) or (rng.random() < 0.35)
         pay_at_bit = f" | PAYABLE AT {_esc(frt_place)}" if (repeat_pay_in_mid and frt_place) else ""
@@ -6764,6 +7037,7 @@ def compile_flow_document_to_html(
         neg=neg,
         num_orig=num_orig,
         rng=rng,
+        has_containers=bool(all_ctrs),
         n_extra_clauses=1,
         bare_waybill=bare_waybill,
     )
@@ -7053,7 +7327,7 @@ def compile_flow_document_to_html(
                         ]
                     )
                 else:
-                    pkg_sum_txt = " + ".join(pkg_summary_bits) if pkg_summary_bits else "CARGO AS DECLARED"
+                    pkg_sum_txt = inline_summary or "CARGO AS DECLARED"
                     ctr_rec_line = (
                         "BREAKBULK CARGO AS DECLARED"
                         if is_explicit_bb_mode
@@ -7672,7 +7946,7 @@ def compile_flow_document_to_html(
             if c0_short_non_roro
             else (
                 _build_p0_dense_legal_paragraph(
-                    pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=1, bare_waybill=bare_waybill
+                    pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=1, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
                 ),
             )
         )
@@ -7681,9 +7955,10 @@ def compile_flow_document_to_html(
             x for x in export_ref_lines if len(str(x).strip()) <= 55
         )
         tot_pkg_bar = (
-            pkg_summary_bits[0]
-            if (cargo_qty_mode in ("nested_different", "equal_unquantified_secondary") and pkg_summary_bits)
-            else (" + ".join(pkg_summary_bits) or "AS DECLARED")
+            inline_packages[0]
+            if cargo_qty_mode in ("nested_different", "equal_unquantified_secondary")
+            and inline_packages
+            else (inline_summary or "AS DECLARED")
         )
         tot_cells_b = [
             f"{len(all_ctrs)} CONTAINER(S)" if all_ctrs else non_ctr_tot_label,
@@ -7697,15 +7972,15 @@ def compile_flow_document_to_html(
         hull_y1_eff = min((bx.y1 for bx in slots.values() if bx.present), default=0.025)
         hull_y2_eff = max((bx.y2 for bx in slots.values() if bx.present), default=0.955)
         _bundle_wit = (
-            "IN WITNESS WHEREOF the Carrier has signed this Bill of Lading."
+            "IN WITNESS WHEREOF the Carrier has signed this transport document."
             if c0_short_non_roro
             else _pick_coherent_witness_clause(
-                pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill
+                pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
             )
         )
         if upper_legals and _bundle_wit.strip() in " ".join(upper_legals):
             _bundle_wit = _pick_coherent_witness_clause(
-                pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill
+                pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
             )
         p0_bundle = Page0ContentBundle(
             page0=page0,
@@ -7885,12 +8160,10 @@ def compile_flow_document_to_html(
 
     # Duplex T&C ordering (~22% of multi-page docs with both `legal_terms` and a container rider):
     # place the reverse-side T&C page at P1 (r_idx=0) BEFORE the P2+ container rider, matching REAL-749!
-    cont_order: list[int] = list(range(len(cont_pages)))
-    legal_indices = [
-        i for i, cbp in enumerate(cont_pages) if cbp.condition.archetype == "legal_terms" and not rider_ctrs.get(i)
-    ]
+    cont_order = list(rider_plan.retained)
+    legal_indices = [i for i in cont_order if rider_plan.roles[i] == "legal_terms"]
     duplex_tc_pre_ctr = False
-    if len(cont_pages) >= 2 and legal_indices and rider_ctrs and rng.random() < 0.42:
+    if len(cont_order) >= 2 and legal_indices and rider_ctrs and rng.random() < 0.42:
         first_legal = legal_indices[0]
         cont_order = [first_legal] + [i for i in cont_order if i != first_legal]
         duplex_tc_pre_ctr = True
@@ -7900,10 +8173,10 @@ def compile_flow_document_to_html(
         new_i: rider_ctrs[old_i] for new_i, old_i in enumerate(cont_order) if old_i in rider_ctrs
     }
     last_ctr_rider_idx = max(ordered_rider_ctrs.keys()) if ordered_rider_ctrs else -1
-    non_legal_new = [
-        new_i for new_i, cbp in enumerate(ordered_cont_pages) if cbp.condition.archetype != "legal_terms"
-    ]
-    spillover_r_idx = non_legal_new[0] if non_legal_new else 0
+    spill_destination = rider_plan.spill_page(cont_order, rider_ctrs)
+    if rider_spillover_lines and spill_destination is None:
+        raise ValueError("Cargo spill has no eligible continuation page")
+    spillover_r_idx = spill_destination if spill_destination is not None else -1
 
     cont_ctx = ContinuationRenderContext(
         theme_accent=theme.accent_color,
@@ -7959,9 +8232,12 @@ def compile_flow_document_to_html(
 
     def _pick_witness_cont() -> str:
         return _pick_coherent_witness_clause(
-            pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill
+            pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
         )
 
+    share_seal_style = "section_seal_style" in opts
+    if share_seal_style and opts["section_seal_style"] is not True:
+        raise ValueError("section_seal_style requires an explicit positive request")
     # Build Continuation Pages (`p2..p5`) faithfully driven by Stage-2b Flow `ContinuationPageBlueprint`s
     for r_idx, cbp in enumerate(ordered_cont_pages):
         pages_html.append(
@@ -7974,8 +8250,9 @@ def compile_flow_document_to_html(
                 rider_spillover_lines=rider_spillover_lines,
                 eq_disp_fn=_eq_disp,
                 row_eq_sz_fn=_row_eq_sz,
-                format_seal_fn=_format_seal_html,
-                format_measure_fn=_format_measure,
+                format_seal_fn=_doc_seal_html,
+                section_seal_fn=_InlineSealStyle() if share_seal_style else None,
+                format_measure_fn=_doc_measure,
                 pick_witness_fn=_pick_witness_cont,
                 word_trunc_fn=_word_trunc,
                 rng=rng,
@@ -8166,8 +8443,12 @@ html, body {{
         "<!doctype html><html><head><meta charset='utf-8'>"
         f"<style>{css}\n{extra_engine_css}</style></head><body>{''.join(pages_html)}</body></html>"
     )
+    if tare_html and pages_html[0].count(tare_html) != 1:
+        raise ValueError("The cover must contain the complete complementary tare list once")
     meta = {
         "blueprint_id": page0.blueprint_id,
+        "fit_protocol": 1,
+        **({"boxed_fit_protocol": 1} if structural_engine == "flow_boxed_liner" else {}),
         "structural_engine": structural_engine,
         "jinja_template_id": jinja_template_id_used,
         "theme": theme.name,
@@ -8176,7 +8457,22 @@ html, body {{
         "page_w_mm": page_w_mm,
         "page_h_mm": page_h_mm,
         "total_pages": total_pages,
+        "continuation_proposals": list(rider_plan.roles),
+        "continuation_retired": [
+            {"proposed_page": i + 1, "reason": reason} for i, reason in rider_plan.retired
+        ],
+        "cover_equipment_proposed": proposed_cover,
+        "cover_equipment_rows": cover_count,
         "continuation_archetypes": [c.condition.archetype for c in ordered_cont_pages],
+        # Assignments follow print order and retain their original proposal numbers.
+        "continuation_assignments": [
+            {
+                "proposed_page": source_idx + 1,
+                "equipment_rows": len(ordered_rider_ctrs.get(index, ())),
+                "spillover_lines": len(rider_spillover_lines) if index == spillover_r_idx else 0,
+            }
+            for index, source_idx in enumerate(cont_order)
+        ],
         "duplex_tc_pre_ctr": duplex_tc_pre_ctr,
         "bare_waybill": bare_waybill,
         "bold_party_names": bold_party_names,
@@ -8218,6 +8514,7 @@ html, body {{
         "blank_route_mask_slots": emitted_blank_route_masks,
         "repeat_ctr_summary": emitted_repeat_ctr_summary,
         "same_page_ctr_repeat": emitted_same_page_ctr_repeat,
+        **({"complementary_tare": tare_contrast} if tare_contrast else {}),
         "shipment_level_ctr_sz": shipment_level_ctr_sz,
         "carrier_placement_style": carrier_placement_style,
         "disp_carrier": disp_carrier,

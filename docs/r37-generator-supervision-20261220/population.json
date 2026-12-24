@@ -1,0 +1,126 @@
+{
+  "population": {
+    "calibration": {
+      "documents": 57,
+      "groups": 48,
+      "historical_real": 0,
+      "pages": 82
+    },
+    "diagnostic": {
+      "documents": 49,
+      "groups": 48,
+      "historical_real": 13,
+      "pages": 67
+    },
+    "protected": {
+      "documents": 914,
+      "groups": 34,
+      "historical_real": 282,
+      "pages": 2010
+    },
+    "regression": {
+      "documents": 150,
+      "groups": 73,
+      "historical_real": 44,
+      "pages": 289
+    },
+    "repeated": {
+      "documents": 95,
+      "groups": 24,
+      "historical_real": 11,
+      "pages": 210
+    },
+    "reserved": {
+      "documents": 58,
+      "groups": 48,
+      "historical_real": 0,
+      "pages": 95
+    },
+    "train": {
+      "documents": 547,
+      "groups": 422,
+      "historical_real": 140,
+      "pages": 841
+    }
+  },
+  "schema": "r37-generator-observations-v1",
+  "splits": {
+    "calibration": {
+      "anchors": 758,
+      "complete_demand": 11372,
+      "documents": 57,
+      "known_font_weight": 701,
+      "nonblank": 11387,
+      "pages": 82,
+      "regions": 11483,
+      "rules": 248,
+      "visible": 10096
+    },
+    "diagnostic": {
+      "anchors": 868,
+      "body_unions": 22,
+      "complete_demand": 7587,
+      "delivery_reviewed": 55,
+      "delivery_uncertain": 10,
+      "documents": 49,
+      "equipment_reviewed": 55,
+      "equipment_uncertain": 10,
+      "fused": 5,
+      "heading_sets": 23,
+      "ids": 89,
+      "known_font_weight": 725,
+      "memberships": 82,
+      "nonblank": 7619,
+      "pages": 67,
+      "records": 89,
+      "regions": 7634,
+      "rules": 149,
+      "visible": 7332,
+      "weight_links": 78
+    },
+    "regression": {
+      "anchors": 4093,
+      "complete_demand": 28878,
+      "documents": 150,
+      "known_font_weight": 3559,
+      "nonblank": 28981,
+      "pages": 289,
+      "regions": 29038,
+      "rules": 1712,
+      "visible": 27383
+    },
+    "reserved": {
+      "anchors": 661,
+      "complete_demand": 10151,
+      "documents": 58,
+      "known_font_weight": 527,
+      "nonblank": 10220,
+      "pages": 95,
+      "regions": 10241,
+      "rules": 277,
+      "visible": 9334
+    },
+    "train": {
+      "anchors": 10892,
+      "body_unions": 45,
+      "complete_demand": 95382,
+      "delivery_reviewed": 127,
+      "delivery_uncertain": 19,
+      "documents": 547,
+      "equipment_reviewed": 153,
+      "equipment_uncertain": 57,
+      "fused": 18,
+      "heading_sets": 53,
+      "ids": 243,
+      "known_font_weight": 7578,
+      "memberships": 214,
+      "nonblank": 95734,
+      "pages": 841,
+      "records": 243,
+      "regions": 96357,
+      "rules": 4073,
+      "visible": 89639,
+      "weight_links": 193
+    }
+  }
+}

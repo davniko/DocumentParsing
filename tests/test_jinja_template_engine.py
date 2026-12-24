@@ -154,6 +154,9 @@ def test_every_validated_jinja_template_renders_cleanly_with_single_print_da_and
     for idx, entry in enumerate(pool):
         _cond, scen, _rm = sample_r35_document_spec(seed=77000 + idx * 17, phrase_bank=pb)
         tgt = scen["target"]
+        # The sampler can omit the B/L or reuse it as the booking number. Give
+        # each template a distinct positive control for the B/L assertion.
+        tgt["billOfLadingNumber"] = f"TSTX{idx:010d}"
         tgt["parties"]["deliveryAgent"] = {
             "name": "SOLARIS PORT CLEARANCE AGENCY LLC",
             "addressLine": "BLDG:7 PORT RASHID, DUBAI, UNITED ARAB EMIRATES",
@@ -205,6 +208,26 @@ def test_every_validated_jinja_template_renders_cleanly_with_single_print_da_and
         assert not (neg == "non_negotiable" and has_exp_neg and not has_non_neg), (
             f"{entry.template_id} Gate-B neg conflict (non_negotiable)"
         )
+
+
+def test_omitted_bill_number_leaves_booking_in_its_own_cell() -> None:
+    pb = load_carrier_phrase_bank()
+    bp = _sample_clean_bp()
+    # This draw has a booking number and deliberately omits the B/L number.
+    _, scen, _ = sample_r35_document_spec(seed=77136, phrase_bank=pb)
+    target = scen["target"]
+    assert "billOfLadingNumber" not in target
+    scen["render_options"].update(
+        structural_engine="jinja_pool", jinja_template_id="f102_for_top_right_open_r2_foote"
+    )
+    blank, _ = compile_flow_document_to_html(bp, [], scen, seed=78008, phrase_bank=pb)
+    bill = "TSTX0000000008"
+    paired = {**scen, "target": {**target, "billOfLadingNumber": bill}}
+    filled, _ = compile_flow_document_to_html(bp, [], paired, seed=78008, phrase_bank=pb)
+
+    assert blank.count(target["bookingNumber"]) == 1
+    assert filled.count(bill) == 1
+    assert blank == filled.replace(bill, "")
 
 
 def test_jinja_pool_auto_dispatch_ratio_and_template_coverage() -> None:

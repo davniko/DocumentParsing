@@ -1,0 +1,24 @@
+{
+  "files": {
+    "dlA.json": "2b5309d8c27a98e72ac5d9e3ae57b98564f39401150417c9513a9b1ebbbd95af",
+    "dlB.json": "7d8f00c41d53090042b3f3dba04839506142a4dc00ecf9c256b9e29193355eac",
+    "dlFinal.json": "2b5309d8c27a98e72ac5d9e3ae57b98564f39401150417c9513a9b1ebbbd95af",
+    "eqA.json": "9d09fa1fbf8f6a9801f5bb62a2429450114b3638b9386cd8be960ab28b9ad5fc",
+    "eqB.json": "4b7b6472f7434b5013c1b68e63426a2078282b90226e86be09723106eb19c4da",
+    "eqFinal.json": "4cd33a8bf4204ad00e51e4c6e4c9f87ce24160d07771a6fc2cda8665e0849b8d"
+  },
+  "ledger": "6c0595a521972992c827a0657a562df8344e9d93216e0b9c0fca140184e5c0e3",
+  "schema": "r37-link-reviews-v1",
+  "selection": {
+    "challenge_eligible_groups": 29,
+    "challenge_groups": 16,
+    "challenge_pages": 16,
+    "development_sha256": "3d5878eab87ef490114168ee6771b81330da206910451312bb9de4d5d4bce982",
+    "eligible_groups": 512,
+    "previous_groups": 54,
+    "routine_documents": 32,
+    "routine_groups": 32,
+    "routine_pages": 39,
+    "test_sha256": "f32921c5fedd101032291c72b41db525f303f181a7329b2909e36a213df80662"
+  }
+}

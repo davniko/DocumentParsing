@@ -1,0 +1,431 @@
+{
+  "audit_sha256": "f12dab1c0a1999112f2b68cbb2c58c3153b4159f798d7ba63763fa4089c7b9e9",
+  "candidate": {
+    "all": {
+      "arm_collisions": {
+        "bare_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 1,
+          "TAX_IDENTIFICATION_NUMBER": 1
+        },
+        "importer_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 6,
+          "TAX_IDENTIFICATION_NUMBER": 2
+        },
+        "importer_reg_no": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 1,
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 5
+        },
+        "registration_no": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 3,
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 1
+        }
+      },
+      "id_statuses": {
+        "multiple_or_absent": 179,
+        "not_standalone": 88,
+        "ocr_label_mismatch": 8,
+        "ok": 404,
+        "registry_type_in_doc": 67,
+        "repeat": 112,
+        "uscc": 13
+      },
+      "stats": {
+        "docs_with_arm_collisions": 20,
+        "documents": 336,
+        "ids": 871,
+        "ids_in_arm_collisions": 20,
+        "ids_within_subset_collisions": 20,
+        "title_veto": 8
+      },
+      "titles": {
+        "combined": {
+          "aligned_wrap": 3
+        },
+        "explicit": {
+          "aligned_wrap": 2
+        },
+        "multimodal_bill": {
+          "aligned_wrap": 3
+        },
+        "multimodal_transport_bill": {
+          "aligned_wrap": 1,
+          "one_region": 1
+        }
+      }
+    },
+    "matched": {
+      "arm_collisions": {
+        "bare_number": {},
+        "importer_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 3,
+          "TAX_IDENTIFICATION_NUMBER": 2
+        },
+        "importer_reg_no": {},
+        "registration_no": {}
+      },
+      "id_statuses": {
+        "multiple_or_absent": 53,
+        "not_standalone": 27,
+        "ocr_label_mismatch": 1,
+        "ok": 121,
+        "registry_type_in_doc": 9,
+        "repeat": 24,
+        "uscc": 3
+      },
+      "stats": {
+        "docs_with_arm_collisions": 5,
+        "documents": 96,
+        "ids": 238,
+        "ids_in_arm_collisions": 5,
+        "ids_within_subset_collisions": 5,
+        "title_veto": 1
+      },
+      "titles": {
+        "combined": {
+          "aligned_wrap": 1
+        },
+        "explicit": {
+          "aligned_wrap": 1
+        }
+      }
+    },
+    "pool": {
+      "arm_collisions": {
+        "bare_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 1
+        },
+        "importer_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 5,
+          "TAX_IDENTIFICATION_NUMBER": 2
+        },
+        "importer_reg_no": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 1,
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 2
+        },
+        "registration_no": {}
+      },
+      "id_statuses": {
+        "multiple_or_absent": 105,
+        "not_standalone": 51,
+        "ocr_label_mismatch": 4,
+        "ok": 240,
+        "registry_type_in_doc": 35,
+        "repeat": 56,
+        "uscc": 11
+      },
+      "stats": {
+        "docs_with_arm_collisions": 11,
+        "documents": 200,
+        "ids": 502,
+        "ids_in_arm_collisions": 11,
+        "ids_within_subset_collisions": 10,
+        "title_veto": 4
+      },
+      "titles": {
+        "combined": {
+          "aligned_wrap": 2
+        },
+        "explicit": {
+          "aligned_wrap": 1
+        },
+        "multimodal_bill": {
+          "aligned_wrap": 2
+        }
+      }
+    },
+    "report": "paired",
+    "summary_sha256": "685d61e1518e92369520c3fbfaac105ce383f108d870b3cea2196d983dbca50c"
+  },
+  "claims_sha256": "57f75c0cf81321f20ab27ce6814574541aec493c7186386eb1ae675289d6897d",
+  "control": {
+    "all": {
+      "arm_collisions": {
+        "bare_number": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 1,
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 1,
+          "TAX_IDENTIFICATION_NUMBER": 1
+        },
+        "importer_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 5,
+          "TAX_IDENTIFICATION_NUMBER": 1
+        },
+        "importer_reg_no": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 1,
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 6
+        },
+        "registration_no": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 3,
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 1
+        }
+      },
+      "id_statuses": {
+        "multiple_or_absent": 179,
+        "not_standalone": 88,
+        "ocr_label_mismatch": 7,
+        "ok": 404,
+        "registry_type_in_doc": 69,
+        "repeat": 112,
+        "uscc": 12
+      },
+      "stats": {
+        "docs_with_arm_collisions": 20,
+        "documents": 336,
+        "ids": 871,
+        "ids_in_arm_collisions": 20,
+        "ids_within_subset_collisions": 20,
+        "title_veto": 8
+      },
+      "titles": {
+        "combined": {
+          "aligned_wrap": 3
+        },
+        "explicit": {
+          "aligned_wrap": 2
+        },
+        "multimodal_bill": {
+          "aligned_wrap": 3
+        },
+        "multimodal_transport_bill": {
+          "aligned_wrap": 1,
+          "one_region": 1
+        }
+      }
+    },
+    "matched": {
+      "arm_collisions": {
+        "bare_number": {},
+        "importer_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 3,
+          "TAX_IDENTIFICATION_NUMBER": 1
+        },
+        "importer_reg_no": {},
+        "registration_no": {}
+      },
+      "id_statuses": {
+        "multiple_or_absent": 53,
+        "not_standalone": 28,
+        "ocr_label_mismatch": 2,
+        "ok": 116,
+        "registry_type_in_doc": 12,
+        "repeat": 24,
+        "uscc": 3
+      },
+      "stats": {
+        "docs_with_arm_collisions": 4,
+        "documents": 96,
+        "ids": 238,
+        "ids_in_arm_collisions": 4,
+        "ids_within_subset_collisions": 4,
+        "title_veto": 1
+      },
+      "titles": {
+        "combined": {
+          "aligned_wrap": 1
+        },
+        "explicit": {
+          "aligned_wrap": 1
+        }
+      }
+    },
+    "pool": {
+      "arm_collisions": {
+        "bare_number": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 1
+        },
+        "importer_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 3,
+          "TAX_IDENTIFICATION_NUMBER": 1
+        },
+        "importer_reg_no": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 2
+        },
+        "registration_no": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 1
+        }
+      },
+      "id_statuses": {
+        "multiple_or_absent": 96,
+        "not_standalone": 45,
+        "ocr_label_mismatch": 3,
+        "ok": 204,
+        "registry_type_in_doc": 28,
+        "repeat": 42,
+        "uscc": 3
+      },
+      "stats": {
+        "docs_with_arm_collisions": 8,
+        "documents": 175,
+        "ids": 421,
+        "ids_in_arm_collisions": 8,
+        "ids_within_subset_collisions": 4,
+        "title_veto": 5
+      },
+      "titles": {
+        "combined": {
+          "aligned_wrap": 3
+        },
+        "explicit": {
+          "aligned_wrap": 1
+        },
+        "multimodal_bill": {
+          "aligned_wrap": 2
+        }
+      }
+    },
+    "report": "paired",
+    "summary_sha256": "685d61e1518e92369520c3fbfaac105ce383f108d870b3cea2196d983dbca50c"
+  },
+  "next": {
+    "all": {
+      "arm_collisions": {
+        "bare_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 1,
+          "TAX_IDENTIFICATION_NUMBER": 1
+        },
+        "importer_id": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 4,
+          "NATIONAL_IDENTITY_NUMBER": 1
+        },
+        "importer_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 7,
+          "TAX_IDENTIFICATION_NUMBER": 2
+        },
+        "importer_reg_no": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 1,
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 4
+        },
+        "registration_no": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 3,
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 1
+        }
+      },
+      "id_statuses": {
+        "multiple_or_absent": 179,
+        "not_standalone": 91,
+        "ocr_label_mismatch": 9,
+        "ok": 399,
+        "registry_type_in_doc": 69,
+        "repeat": 112,
+        "uscc": 12
+      },
+      "stats": {
+        "docs_with_arm_collisions": 25,
+        "documents": 336,
+        "ids": 871,
+        "ids_in_arm_collisions": 25,
+        "ids_within_subset_collisions": 25,
+        "title_veto": 8
+      },
+      "titles": {
+        "combined": {
+          "aligned_wrap": 3
+        },
+        "explicit": {
+          "aligned_wrap": 2
+        },
+        "multimodal_bill": {
+          "aligned_wrap": 3
+        },
+        "multimodal_transport_bill": {
+          "aligned_wrap": 1,
+          "one_region": 1
+        }
+      }
+    },
+    "matched": {
+      "arm_collisions": {
+        "bare_number": {},
+        "importer_id": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 1
+        },
+        "importer_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 4,
+          "TAX_IDENTIFICATION_NUMBER": 2
+        },
+        "importer_reg_no": {},
+        "registration_no": {}
+      },
+      "id_statuses": {
+        "multiple_or_absent": 46,
+        "not_standalone": 18,
+        "ocr_label_mismatch": 1,
+        "ok": 123,
+        "registry_type_in_doc": 12,
+        "repeat": 32,
+        "uscc": 1
+      },
+      "stats": {
+        "docs_with_arm_collisions": 7,
+        "documents": 96,
+        "ids": 233,
+        "ids_in_arm_collisions": 7,
+        "ids_within_subset_collisions": 6,
+        "title_veto": 4
+      },
+      "titles": {
+        "combined": {
+          "aligned_wrap": 2
+        },
+        "explicit": {
+          "aligned_wrap": 1
+        },
+        "multimodal_bill": {
+          "aligned_wrap": 2
+        }
+      }
+    },
+    "pool": {
+      "arm_collisions": {
+        "bare_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 1
+        },
+        "importer_id": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 3
+        },
+        "importer_number": {
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 6,
+          "TAX_IDENTIFICATION_NUMBER": 2
+        },
+        "importer_reg_no": {
+          "COMMERCIAL_REGISTRATION_NUMBER": 1,
+          "IMPORTER_EXPORTER_REGISTRATION_NUMBER": 2
+        },
+        "registration_no": {}
+      },
+      "id_statuses": {
+        "multiple_or_absent": 112,
+        "not_standalone": 49,
+        "ocr_label_mismatch": 6,
+        "ok": 235,
+        "registry_type_in_doc": 37,
+        "repeat": 60,
+        "uscc": 11
+      },
+      "stats": {
+        "docs_with_arm_collisions": 15,
+        "documents": 207,
+        "ids": 510,
+        "ids_in_arm_collisions": 15,
+        "ids_within_subset_collisions": 11,
+        "title_veto": 5
+      },
+      "titles": {
+        "combined": {
+          "aligned_wrap": 2
+        },
+        "explicit": {
+          "aligned_wrap": 1
+        },
+        "multimodal_bill": {
+          "aligned_wrap": 2
+        },
+        "multimodal_transport_bill": {
+          "one_region": 1
+        }
+      }
+    },
+    "report": "repaired",
+    "summary_sha256": "41d2c9f5a093263a0734fb3727ca923d4287156d9c309295efa7d1600b966f8c"
+  },
+  "title_guard_sha256": "cee2d76be683d35e76676d3d95810927de647b0b1c9f70f795e2857a3963bf6e"
+}

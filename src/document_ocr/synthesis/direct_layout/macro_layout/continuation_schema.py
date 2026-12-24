@@ -31,6 +31,7 @@ from document_ocr.synthesis.direct_layout.macro_layout.schema import (
     ASPECT_MAX,
     ASPECT_MIN,
     CONDITION_DIM,
+    CONDITION_DIM_NO_CORRIDOR,
     DENSITY_MAX,
     FONT_H_MAX,
     FONT_H_MIN,
@@ -153,6 +154,13 @@ CONT_CONDITION_DIM: int = (
     + PAGE0_STYLE_DIM
     + PREV_PAGE_DIM
 )  # 20 + 8 + 4 + 12 + 13 = 57
+CONT_CONDITION_DIM_NO_CORRIDOR: int = (
+    CONDITION_DIM_NO_CORRIDOR
+    + len(RIDER_ARCHETYPE_CHOICES)
+    + CONT_POS_DIM
+    + PAGE0_STYLE_DIM
+    + PREV_PAGE_DIM
+)  # 17 + 8 + 4 + 12 + 13 = 54
 
 
 class Page0StyleSummary(BaseModel):
@@ -305,9 +313,9 @@ class ContinuationPageCondition(BaseModel):
             )
         return self
 
-    def to_vector(self) -> np.ndarray:
-        """Encode full continuation conditioning into a deterministic 57-D float32 vector."""
-        doc_vec = self.doc_condition.to_vector()
+    def to_vector(self, *, include_corridor: bool = True) -> np.ndarray:
+        """Encode full continuation conditioning into a 57-D (or corridor-free 54-D) vector."""
+        doc_vec = self.doc_condition.to_vector(include_corridor=include_corridor)
         arch_vec = np.asarray(
             _one_hot(self.archetype, RIDER_ARCHETYPE_CHOICES), dtype=np.float32
         )
@@ -324,7 +332,8 @@ class ContinuationPageCondition(BaseModel):
             [doc_vec, arch_vec, pos_vec, self.p0_style.to_vector(), self.prev_summary.to_vector()],
             axis=0,
         )
-        assert vec.shape == (CONT_CONDITION_DIM,)
+        expected_dim = CONT_CONDITION_DIM if include_corridor else CONT_CONDITION_DIM_NO_CORRIDOR
+        assert vec.shape == (expected_dim,)
         return vec
 
 

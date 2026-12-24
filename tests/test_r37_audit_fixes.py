@@ -2,21 +2,40 @@
 
 from __future__ import annotations
 
+import copy
 import json
+import random
 import re
 import statistics
+from pathlib import Path
 
 import pytest
+from test_html_realizer import _sample_blueprint
+from test_large_carrier_profiles import _dummy_pool_entries
 
 from document_ocr.label_schemas.bill_of_lading_r35 import BillOfLadingR35DirectTarget
-from document_ocr.labeling_agents.r35_validation_gold import build_r35_policy_prompt
+from document_ocr.labeling_agents.r35_validation_gold import (
+    build_r35_policy_prompt,
+    run_r35_deterministic_gate,
+)
+from document_ocr.synthesis.country_presentations import DEFAULT_MANIFEST_SHA256
+from document_ocr.synthesis.country_presentations import Registry as CountryRegistry
+from document_ocr.synthesis.direct_layout.engines import load_jinja_template_pool
+from document_ocr.synthesis.direct_layout.engines.large_carrier_profiles import (
+    sample_large_carrier_document_spec,
+)
 from document_ocr.synthesis.direct_layout.html_realizer import (
     _COUNTRY_TAX_CAPTIONS,
     _ID_TYPE_CAPTIONS,
+    _fit_font_pt,
     _format_party_block,
     _format_pkg_surface,
+    compile_flow_document_to_html,
 )
+from document_ocr.synthesis.direct_layout.macro_layout.schema import MacroZoneBox
+from document_ocr.synthesis.direct_layout.open_vocab_entities import sample_carrier_hq_distractor
 from document_ocr.synthesis.direct_layout.r35_scenario_sampler import sample_r35_document_spec
+from document_ocr.synthesis.evidence.plausibility import authored_constraint_findings
 from document_ocr.training.grpo_rewards import (
     _SINGLE_VALUED_CATEGORY_KINDS,
     _key_aligned_fact_accuracy,
@@ -467,7 +486,7 @@ def test_six_centralized_v3plus_synthesis_fixes() -> None:
     uuid_or_short_pids = 0
     interleave_subrow = 0
 
-    for seed in range(60000, 60300):
+    for seed in range(60000, 60600):
         _, sc, _ = sample_r35_document_spec(seed=seed)
         tgt = sc["target"]
         opts = sc["render_options"]
@@ -616,3 +635,306 @@ def test_post_ocr_align_glued_tokens_no_phone_bleed() -> None:
     assert "Ph:" not in addr
     assert addr.endswith("P.O. BOX 31064")
     assert "ST./BLDG.6/3RD" in addr
+
+
+def test_party_id_calibration_no_non_eg_9d_shipper_tin_and_monotonic_order() -> None:
+    """Verify Dec 18-20 party-ID, Bank+ACID, contact, DA sparsity, and missing-gross row fixes."""
+    loc_rank = {"PARTY_BOX": 0, "BOTH": 1, "CARGO_BODY": 2, "RIDER_PAGE": 3}
+    id_roles = 0
+    multi_roles = 0
+    triple_roles = 0
+    non_eg_multi_shipper_9d_tin = 0
+    order_inversions = 0
+    narrow_bank_acid_tin = 0
+    orphan_notify_country = 0
+    notify_only_contacts = 0
+    da_total = 0
+    da_sparse = 0
+    missing_gross_with_rows = 0
+
+    for idx in range(400):
+        _, sc, _ = sample_r35_document_spec(seed=880000 + idx * 13)
+        tgt = sc["target"]
+        opts = sc["render_options"]
+        pts = tgt.get("parties") or {}
+        mentions = opts.get("party_id_mentions") or {}
+
+        # Physical / authored constraints must be 100% clean on fresh sampler output
+        findings = authored_constraint_findings(tgt, opts)
+        assert findings == (), (idx, findings)
+
+        g0 = (tgt.get("goodsItemDetails") or [{}])[0]
+        if (
+            len(tgt.get("containerInformation") or []) >= 2
+            and "grossWeight" not in g0
+            and opts.get("per_ctr_measures")
+        ):
+            missing_gross_with_rows += 1
+
+        if isinstance(pts.get("deliveryAgent"), dict):
+            da_total += 1
+            da = pts["deliveryAgent"]
+            if not da.get("name") or not da.get("addressLine"):
+                da_sparse += 1
+
+        cng = pts.get("consignee")
+        nps = pts.get("notifyParties") or []
+        np0 = nps[0] if (nps and isinstance(nps[0], dict) and not nps[0].get("sameAs")) else None
+        if isinstance(cng, dict) and np0 is not None:
+            if cng.get("name") == np0.get("name"):
+                if not cng.get("addressLine") and not cng.get("country") and np0.get("country"):
+                    orphan_notify_country += 1
+                if not cng.get("contactDetails") and np0.get("contactDetails"):
+                    notify_only_contacts += 1
+            if "BANK" in str(cng.get("name") or "").upper() and opts.get("acid_distractor"):
+                np_pids = np0.get("partyIdentifiers") or []
+                np_locs = mentions.get("notifyParties") or []
+                if any(
+                    pid.get("identifierType") == "TAX_IDENTIFICATION_NUMBER"
+                    and len(re.sub(r"\D+", "", str(pid.get("value") or ""))) == 9
+                    for pid in np_pids
+                ) and "CARGO_BODY" in np_locs:
+                    narrow_bank_acid_tin += 1
+
+        role_objs: list[tuple[str, str, dict]] = []
+        for rk in ("shipper", "consignee", "forwardingAgent", "deliveryAgent", "consolidator"):
+            if isinstance(pts.get(rk), dict):
+                role_objs.append((rk, rk, pts[rk]))
+        if np0 is not None:
+            role_objs.append(("notify", "notifyParties", np0))
+
+        for rk, m_key, obj in role_objs:
+            pids = obj.get("partyIdentifiers") or []
+            if not pids:
+                continue
+            id_roles += 1
+            if len(pids) >= 2:
+                multi_roles += 1
+                if len(pids) >= 3:
+                    triple_roles += 1
+                locs = mentions.get(m_key) or []
+                if len(locs) == len(pids):
+                    ranks = [loc_rank[str(loc)] for loc in locs]
+                    if ranks != sorted(ranks):
+                        order_inversions += 1
+                if rk == "shipper" and str(obj.get("country") or "").upper() != "EGYPT":
+                    for pid in pids:
+                        val = str(pid.get("value") or "")
+                        if (
+                            pid.get("identifierType") == "TAX_IDENTIFICATION_NUMBER"
+                            and val.isdigit()
+                            and len(val) == 9
+                        ):
+                            non_eg_multi_shipper_9d_tin += 1
+
+    assert non_eg_multi_shipper_9d_tin == 0
+    assert order_inversions == 0
+    assert orphan_notify_country == 0
+    assert narrow_bank_acid_tin >= 1
+    assert notify_only_contacts >= 2
+    assert missing_gross_with_rows >= 2
+    multi_rate = multi_roles / max(1, id_roles)
+    assert 0.08 <= multi_rate <= 0.20, f"multi_rate={multi_rate:.3f} ({multi_roles}/{id_roles})"
+    assert (triple_roles / max(1, id_roles)) <= 0.04, (triple_roles, id_roles)
+    assert (da_sparse / max(1, da_total)) <= 0.05, (da_sparse, da_total)
+
+
+def test_large_carrier_preserves_omitted_bl_and_leading_zero_serials() -> None:
+    """Large-carrier profile must preserve omitted B/L numbers and allow 0-leading serials."""
+    pool_entries = _dummy_pool_entries()
+    lead0_found = 0
+    omitted_bl_preserved = 0
+    for seed in range(10000, 10250):
+        _, base_sc, _ = sample_r35_document_spec(seed=seed)
+        base_has_bl = bool(base_sc["target"].get("billOfLadingNumber"))
+        _, lc_sc, _ = sample_large_carrier_document_spec(
+            seed=seed,
+            pool_entries=pool_entries,
+            brand_swap_prob=0.0,
+        )
+        if not base_has_bl:
+            assert "billOfLadingNumber" not in lc_sc["target"], f"Seed {seed} invented omitted B/L"
+            omitted_bl_preserved += 1
+        for ctr in lc_sc["target"].get("containerInformation") or []:
+            if str(ctr["equipmentIdentifier"])[4] == "0":
+                lead0_found += 1
+
+    assert omitted_bl_preserved >= 1
+    assert lead0_found >= 10
+
+
+def test_page0_reefer_temp_nested_containment_font_floor_and_hq_phone() -> None:
+    """Verify Page-0 reefer temp, nested containment, >=5.2pt floor, and HQ phone diversity."""
+    # 1. Font floor must never drop below 5.2pt
+    tiny_box = MacroZoneBox(present=True, x1=0.05, y1=0.05, x2=0.35, y2=0.10)
+    pt, _ = _fit_font_pt(
+        tiny_box,
+        ["LONG LINE " * 8] * 8,
+        page_w_mm=210.0,
+        page_h_mm=297.0,
+        has_caption=True,
+        max_pt=8.0,
+    )
+    assert pt >= 5.2, pt
+
+    # 2. Carrier HQ distractor must use varied national phone formats, NOT 100% +dd-dd-ddd-dddd
+    tell_re = re.compile(r"\+\d{2}-\d{2}-\d{3}-\d{4}")
+    phone_re = re.compile(r"(?:Tel:|Customer Care:)([^|]+)")
+    carrier = {"name": "MERIDIAN LINE", "hq_city": "ROTTERDAM", "hq_country": "NETHERLANDS"}
+    tel_count = 0
+    tell_hits = 0
+    non_hyphen_formats = 0
+    for s in range(120):
+        line = sample_carrier_hq_distractor(carrier, random.Random(s))
+        m_tel = phone_re.search(line)
+        if m_tel:
+            tel_count += 1
+            tel_s = m_tel.group(1).strip()
+            if tell_re.fullmatch(tel_s):
+                tell_hits += 1
+            if " " in tel_s or "(" in tel_s or "." in tel_s:
+                non_hyphen_formats += 1
+    assert tel_count >= 50
+    assert (tell_hits / tel_count) < 0.35, (tell_hits, tel_count)
+    assert non_hyphen_formats >= int(0.40 * tel_count), (non_hyphen_formats, tel_count)
+
+    # 3. Page-0 reefer SET TEMP & VGM survive across staggered_float and need_ctrs_in_desc paths
+    bp = _sample_blueprint()
+    reefer_checked = 0
+    nested_checked = 0
+    for s in range(910000, 910500):
+        _, sc, _ = sample_r35_document_spec(seed=s)
+        tgt = sc["target"]
+        opts = sc["render_options"]
+        ctrs = tgt.get("containerInformation") or []
+        if any(c.get("temperatureSetpoint") for c in ctrs):
+            opts["structural_engine"] = "flow_boxed_liner"
+            opts["bottom_alloc_strip"] = True
+            opts["slash_ctr_rows"] = False
+            html_out, _ = compile_flow_document_to_html(bp, [], sc, seed=s + 1)
+            assert "SET TEMP:" in html_out, f"Missing Page-0 SET TEMP on seed {s}"
+            reefer_checked += 1
+        if opts.get("cargo_qty_mode") == "nested_different":
+            opts["structural_engine"] = "flow_boxed_liner"
+            html_out, _ = compile_flow_document_to_html(bp, [], sc, seed=s + 2)
+            g0 = tgt["goodsItemDetails"][0]
+            pkgs = g0.get("numberAndTypeOfPackages") or []
+            if len(pkgs) == 2 and all(p.get("packageQuantity") is not None for p in pkgs):
+                q0, q1 = pkgs[0]["packageQuantity"], pkgs[1]["packageQuantity"]
+                assert f"{q0} " not in html_out or f" + {q1}" not in html_out
+                nested_checked += 1
+        if reefer_checked >= 8 and nested_checked >= 8:
+            break
+    assert reefer_checked >= 5
+    assert nested_checked >= 5
+
+
+def test_gold_gate_bank_id_scoping_and_shared_projection_id_only_party() -> None:
+    """Gold gate flags importer TIN on Bank consignee; shared projection drops empty {}."""
+    repo_root = Path(__file__).resolve().parents[1]
+    country_reg = CountryRegistry.load(repo_root, expected_sha256=DEFAULT_MANIFEST_SHA256)
+    ocr = (
+        "CONSIGNEE: COMMERCIAL INTERNATIONAL BANK EGYPT\n"
+        "NOTIFY PARTY: NILE IMPORTS LLC, ALEXANDRIA, EGYPT\n"
+        "IMPORTER TAX ID: 204889123\n"
+        "BILL OF LADING NO: TESTBL0001\n"
+    )
+    bad_target = _minimal_valid_r35_c0_doc()
+    bad_target["parties"]["consignee"] = {
+        "name": "COMMERCIAL INTERNATIONAL BANK EGYPT",
+        "partyIdentifiers": [
+            {"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": "204889123"}
+        ],
+    }
+    bad_target["parties"]["notifyParties"] = [
+        {
+            "sameAs": None,
+            "name": "NILE IMPORTS LLC",
+            "addressLine": "ALEXANDRIA, EGYPT",
+            "country": "EGYPT",
+        }
+    ]
+    _, bad_findings = run_r35_deterministic_gate(
+        bad_target, ocr, country_registry=country_reg
+    )
+    assert any(
+        f.code == "importer_tax_id_on_bank_consignee" for f in bad_findings
+    ), bad_findings
+
+    good_target = _minimal_valid_r35_c0_doc()
+    good_target["parties"]["consignee"] = {"name": "COMMERCIAL INTERNATIONAL BANK EGYPT"}
+    good_target["parties"]["notifyParties"] = [
+        {
+            "sameAs": None,
+            "name": "NILE IMPORTS LLC",
+            "addressLine": "ALEXANDRIA, EGYPT",
+            "country": "EGYPT",
+            "partyIdentifiers": [
+                {"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": "204889123"}
+            ],
+        }
+    ]
+    _, good_findings = run_r35_deterministic_gate(
+        good_target, ocr, country_registry=country_reg
+    )
+    assert not any(
+        f.code in ("importer_tax_id_on_bank_consignee", "unattached_importer_tax_id")
+        for f in good_findings
+    ), good_findings
+
+    # ID-only party must not leave empty {} after stripping partyIdentifiers in shared projection
+    id_only_doc = _minimal_valid_r35_c0_doc()
+    id_only_doc["parties"]["forwardingAgent"] = {
+        "partyIdentifiers": [
+            {"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": "999888777"}
+        ]
+    }
+    id_only_doc["parties"]["notifyParties"] = [
+        {
+            "partyIdentifiers": [
+                {"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": "111222333"}
+            ]
+        }
+    ]
+    proj = project_dict_to_shared_r34_r35_core(id_only_doc)
+    assert "forwardingAgent" not in proj["parties"]
+    assert "notifyParties" not in proj["parties"]
+    r34_task = get_training_task("bill_of_lading_extraction_r34_reduced_direct")
+    r34_task.canonicalize(proj)
+
+
+def test_jinja_da_clause_decoupled_from_da_presence() -> None:
+    """Adding a tall deliveryAgent block must not suppress Jinja legal/disclaimer clauses."""
+    bp = _sample_blueprint()
+    pool = load_jinja_template_pool()
+    assert pool, "Validated Jinja template pool must be non-empty"
+    tpl_id = pool[0].template_id
+
+    lc_with_da = 0
+    lc_without_da = 0
+    pairs_checked = 0
+    for s in range(930000, 930120):
+        _, sc, _ = sample_r35_document_spec(seed=s)
+        pts = sc["target"]["parties"]
+        if not pts.get("deliveryAgent"):
+            continue
+        sc["render_options"]["structural_engine"] = "jinja_pool"
+        sc["render_options"]["jinja_template_id"] = tpl_id
+        sc["render_options"]["delivery_agent_placement"] = "footer_box"
+        sc["render_options"]["delivery_agent_on_rider"] = False
+
+        sc_no_da = copy.deepcopy(sc)
+        sc_no_da["target"]["parties"].pop("deliveryAgent", None)
+
+        html_da, _ = compile_flow_document_to_html(bp, [], sc, seed=s + 7)
+        html_no, _ = compile_flow_document_to_html(bp, [], sc_no_da, seed=s + 7)
+        lc_with_da += int('class="jt-lc"' in html_da)
+        lc_without_da += int('class="jt-lc"' in html_no)
+        pairs_checked += 1
+        if pairs_checked >= 40:
+            break
+
+    assert pairs_checked >= 30
+    assert abs(lc_with_da - lc_without_da) <= 2, (lc_with_da, lc_without_da, pairs_checked)
+
+

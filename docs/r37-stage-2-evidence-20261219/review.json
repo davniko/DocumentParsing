@@ -1,0 +1,1820 @@
+{
+  "adjudicated": 2,
+  "initial": {
+    "estimates": {
+      "accepted": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.1150070126227209,
+              1.0
+            ],
+            "observed": 4,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.021037868162692847,
+              0.9943899018232819
+            ],
+            "observed": 3,
+            "rate": 0.5624123422159888
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.1150070126227209,
+              1.0
+            ],
+            "observed": 4,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.10098176718092566,
+              0.9985974754558204
+            ],
+            "observed": 3,
+            "rate": 0.9375876577840112
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "any_defect": {
+            "interval_95": [
+              0.10098176718092566,
+              0.9985974754558204
+            ],
+            "observed": 3,
+            "rate": 0.9375876577840112
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.1150070126227209,
+              1.0
+            ],
+            "observed": 4,
+            "rate": 1.0
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.884992987377279
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.001402524544179523,
+              0.8990182328190743
+            ],
+            "observed": 1,
+            "rate": 0.06241234221598878
+          },
+          "both_minor": {
+            "interval_95": [
+              0.005610098176718092,
+              0.9789621318373072
+            ],
+            "observed": 1,
+            "rate": 0.4375876577840112
+          },
+          "both_none": {
+            "interval_95": [
+              0.0,
+              0.884992987377279
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.884992987377279
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.884992987377279
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "minor": {
+            "interval_95": [
+              0.005610098176718092,
+              0.9789621318373072
+            ],
+            "observed": 1,
+            "rate": 0.4375876577840112
+          },
+          "none": {
+            "interval_95": [
+              0.0,
+              0.884992987377279
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "uncertain": {
+            "interval_95": [
+              0.001402524544179523,
+              0.8990182328190743
+            ],
+            "observed": 1,
+            "rate": 0.06241234221598878
+          }
+        },
+        "population": 713,
+        "reviewed": 4
+      },
+      "all_attempts": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.09473684210526316,
+              1.0
+            ],
+            "observed": 6,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.02236842105263158,
+              0.9960526315789474
+            ],
+            "observed": 5,
+            "rate": 0.5894736842105263
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.09473684210526316,
+              1.0
+            ],
+            "observed": 6,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.08421052631578947,
+              0.9986842105263158
+            ],
+            "observed": 5,
+            "rate": 0.9414473684210526
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.011842105263157895,
+              0.9947368421052631
+            ],
+            "observed": 4,
+            "rate": 0.530921052631579
+          },
+          "any_defect": {
+            "interval_95": [
+              0.07894736842105263,
+              0.9973684210526316
+            ],
+            "observed": 4,
+            "rate": 0.9105263157894737
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.08947368421052632,
+              0.9986842105263158
+            ],
+            "observed": 5,
+            "rate": 0.969078947368421
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.9052631578947369
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.002631578947368421,
+              0.9210526315789473
+            ],
+            "observed": 2,
+            "rate": 0.08947368421052632
+          },
+          "both_minor": {
+            "interval_95": [
+              0.003947368421052632,
+              0.9776315789473684
+            ],
+            "observed": 1,
+            "rate": 0.4105263157894737
+          },
+          "both_none": {
+            "interval_95": [
+              0.0013157894736842105,
+              0.9105263157894737
+            ],
+            "observed": 1,
+            "rate": 0.030921052631578946
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.9052631578947369
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.9052631578947369
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.006578947368421052,
+              0.993421052631579
+            ],
+            "observed": 3,
+            "rate": 0.5
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.006578947368421052,
+              0.993421052631579
+            ],
+            "observed": 3,
+            "rate": 0.5
+          },
+          "minor": {
+            "interval_95": [
+              0.003947368421052632,
+              0.9776315789473684
+            ],
+            "observed": 1,
+            "rate": 0.4105263157894737
+          },
+          "none": {
+            "interval_95": [
+              0.0013157894736842105,
+              0.9105263157894737
+            ],
+            "observed": 1,
+            "rate": 0.030921052631578946
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.005263157894736842,
+              0.9881578947368421
+            ],
+            "observed": 2,
+            "rate": 0.46907894736842104
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.011842105263157895,
+              0.9947368421052631
+            ],
+            "observed": 4,
+            "rate": 0.530921052631579
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.011842105263157895,
+              0.9947368421052631
+            ],
+            "observed": 4,
+            "rate": 0.530921052631579
+          },
+          "uncertain": {
+            "interval_95": [
+              0.0013157894736842105,
+              0.9157894736842105
+            ],
+            "observed": 1,
+            "rate": 0.05855263157894737
+          }
+        },
+        "population": 760,
+        "reviewed": 6
+      },
+      "excluded": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "any_defect": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_minor": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_none": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "minor": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "none": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "uncertain": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          }
+        },
+        "population": 47,
+        "reviewed": 2
+      },
+      "holdout": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.16853932584269662,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.16853932584269662,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.16853932584269662,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "any_defect": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.16853932584269662,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_minor": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_none": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "minor": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "none": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "uncertain": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          }
+        },
+        "population": 89,
+        "reviewed": 2
+      },
+      "train": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.16025641025641027,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.16025641025641027,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.16025641025641027,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "any_defect": {
+            "interval_95": [
+              0.16025641025641027,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.16025641025641027,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_minor": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_none": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "minor": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "none": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "uncertain": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          }
+        },
+        "population": 624,
+        "reviewed": 2
+      }
+    },
+    "private_score_sha256": "198a4025a99ac63be67196b8dd24e2be89cc861c6f2308276f89c110a564a6b7"
+  },
+  "limitations": [
+    "All reviewers used the same AI model family. This was an exploratory pilot without independent human review.",
+    "Before adjudication, the third reader saw a general interpretation from reader B about freight clauses and email domains, without individual decisions. This introduces possible dependence.",
+    "One initial adjudication relied on a non-schema freight category. Reassessment applies FreightV7 after unblinding and does not change A/B readings or agreement. See the report for the two distinct freight cases."
+  ],
+  "method": [
+    "One maximum severity per attempt. Published targets for accepted bills. Raw post-OCR proposals for exclusions.",
+    "Simple random sampling without replacement in each historical file stratum. Rates weight each stratum by its population share. Counts are unweighted.",
+    "Each 95% interval inverts finite-population hypergeometric tails with Bonferroni correction across the contributing strata. Intervals are pointwise across events and groups.",
+    "The third decision replaces disputes on severity or field and any uncertain rating. Matching first readings retain both rationales. Unresolved uncertainty remains in all denominators.",
+    "For each severity, both measures the share where both readers assigned it. One-vs-rest agreement adds cases where neither reader assigned it, so rare severities can have high agreement with no matching positives.",
+    "Any defect excludes uncertain. Any defect or uncertain is the opposite sensitivity extreme. None among exclusions is a false-rejection candidate, subject to all other eligibility rules.",
+    "Intervals describe sampling uncertainty in this frozen archive only. They assume stable judgments and exclude reviewer error, family transfer and deployment uncertainty. Reviewer IDs cannot prove independence."
+  ],
+  "packet_sha256": "75197ff2d6f339417a5ed88ee4ab5f4240e8a94ec5441fd92fd73d06a15a1076",
+  "pilot": true,
+  "population": {
+    "excluded": 47,
+    "holdout": 89,
+    "train": 624
+  },
+  "reassessed": {
+    "estimates": {
+      "accepted": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.1150070126227209,
+              1.0
+            ],
+            "observed": 4,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.021037868162692847,
+              0.9943899018232819
+            ],
+            "observed": 3,
+            "rate": 0.5624123422159888
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.1150070126227209,
+              1.0
+            ],
+            "observed": 4,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.10098176718092566,
+              0.9985974754558204
+            ],
+            "observed": 3,
+            "rate": 0.9375876577840112
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "any_defect": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.021037868162692847,
+              0.9943899018232819
+            ],
+            "observed": 3,
+            "rate": 0.5624123422159888
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.884992987377279
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.001402524544179523,
+              0.8990182328190743
+            ],
+            "observed": 1,
+            "rate": 0.06241234221598878
+          },
+          "both_minor": {
+            "interval_95": [
+              0.005610098176718092,
+              0.9789621318373072
+            ],
+            "observed": 1,
+            "rate": 0.4375876577840112
+          },
+          "both_none": {
+            "interval_95": [
+              0.0,
+              0.884992987377279
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.884992987377279
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.884992987377279
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.001402524544179523,
+              0.8990182328190743
+            ],
+            "observed": 1,
+            "rate": 0.06241234221598878
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.001402524544179523,
+              0.8990182328190743
+            ],
+            "observed": 1,
+            "rate": 0.06241234221598878
+          },
+          "minor": {
+            "interval_95": [
+              0.005610098176718092,
+              0.9789621318373072
+            ],
+            "observed": 1,
+            "rate": 0.4375876577840112
+          },
+          "none": {
+            "interval_95": [
+              0.005610098176718092,
+              0.9789621318373072
+            ],
+            "observed": 1,
+            "rate": 0.4375876577840112
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.0070126227208976155,
+              0.9929873772791024
+            ],
+            "observed": 2,
+            "rate": 0.5
+          },
+          "uncertain": {
+            "interval_95": [
+              0.001402524544179523,
+              0.8990182328190743
+            ],
+            "observed": 1,
+            "rate": 0.06241234221598878
+          }
+        },
+        "population": 713,
+        "reviewed": 4
+      },
+      "all_attempts": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.09473684210526316,
+              1.0
+            ],
+            "observed": 6,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.02236842105263158,
+              0.9960526315789474
+            ],
+            "observed": 5,
+            "rate": 0.5894736842105263
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.09473684210526316,
+              1.0
+            ],
+            "observed": 6,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.08421052631578947,
+              0.9986842105263158
+            ],
+            "observed": 5,
+            "rate": 0.9414473684210526
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.011842105263157895,
+              0.9947368421052631
+            ],
+            "observed": 4,
+            "rate": 0.530921052631579
+          },
+          "any_defect": {
+            "interval_95": [
+              0.006578947368421052,
+              0.993421052631579
+            ],
+            "observed": 3,
+            "rate": 0.5
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.017105263157894738,
+              0.9947368421052631
+            ],
+            "observed": 4,
+            "rate": 0.5585526315789474
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.9052631578947369
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.002631578947368421,
+              0.9210526315789473
+            ],
+            "observed": 2,
+            "rate": 0.08947368421052632
+          },
+          "both_minor": {
+            "interval_95": [
+              0.003947368421052632,
+              0.9776315789473684
+            ],
+            "observed": 1,
+            "rate": 0.4105263157894737
+          },
+          "both_none": {
+            "interval_95": [
+              0.0013157894736842105,
+              0.9105263157894737
+            ],
+            "observed": 1,
+            "rate": 0.030921052631578946
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.9052631578947369
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.9052631578947369
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.002631578947368421,
+              0.9210526315789473
+            ],
+            "observed": 2,
+            "rate": 0.08947368421052632
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.002631578947368421,
+              0.9210526315789473
+            ],
+            "observed": 2,
+            "rate": 0.08947368421052632
+          },
+          "minor": {
+            "interval_95": [
+              0.003947368421052632,
+              0.9776315789473684
+            ],
+            "observed": 1,
+            "rate": 0.4105263157894737
+          },
+          "none": {
+            "interval_95": [
+              0.005263157894736842,
+              0.9828947368421053
+            ],
+            "observed": 2,
+            "rate": 0.44144736842105264
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.005263157894736842,
+              0.9881578947368421
+            ],
+            "observed": 2,
+            "rate": 0.46907894736842104
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.011842105263157895,
+              0.9947368421052631
+            ],
+            "observed": 4,
+            "rate": 0.530921052631579
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.011842105263157895,
+              0.9947368421052631
+            ],
+            "observed": 4,
+            "rate": 0.530921052631579
+          },
+          "uncertain": {
+            "interval_95": [
+              0.0013157894736842105,
+              0.9157894736842105
+            ],
+            "observed": 1,
+            "rate": 0.05855263157894737
+          }
+        },
+        "population": 760,
+        "reviewed": 6
+      },
+      "excluded": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "any_defect": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_minor": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_none": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "minor": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "none": {
+            "interval_95": [
+              0.02127659574468085,
+              0.9787234042553191
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.1702127659574468,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "uncertain": {
+            "interval_95": [
+              0.0,
+              0.8297872340425532
+            ],
+            "observed": 0,
+            "rate": 0.0
+          }
+        },
+        "population": 47,
+        "reviewed": 2
+      },
+      "holdout": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.16853932584269662,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.16853932584269662,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.16853932584269662,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "any_defect": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.16853932584269662,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_minor": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_none": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "minor": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "none": {
+            "interval_95": [
+              0.0,
+              0.8314606741573034
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "uncertain": {
+            "interval_95": [
+              0.02247191011235955,
+              0.9775280898876404
+            ],
+            "observed": 1,
+            "rate": 0.5
+          }
+        },
+        "population": 89,
+        "reviewed": 2
+      },
+      "train": {
+        "events": {
+          "agreement_critical_vs_rest": {
+            "interval_95": [
+              0.16025641025641027,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_major_vs_rest": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "agreement_minor_vs_rest": {
+            "interval_95": [
+              0.16025641025641027,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_none_vs_rest": {
+            "interval_95": [
+              0.16025641025641027,
+              1.0
+            ],
+            "observed": 2,
+            "rate": 1.0
+          },
+          "agreement_uncertain_vs_rest": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "any_defect": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "any_defect_or_uncertain": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_critical": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_major": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_minor": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "both_none": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "both_uncertain": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "critical": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "major_or_critical": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          },
+          "minor": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "none": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "requires_adjudication": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "severity_agreement": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "severity_and_field_agreement": {
+            "interval_95": [
+              0.01282051282051282,
+              0.9871794871794872
+            ],
+            "observed": 1,
+            "rate": 0.5
+          },
+          "uncertain": {
+            "interval_95": [
+              0.0,
+              0.8397435897435898
+            ],
+            "observed": 0,
+            "rate": 0.0
+          }
+        },
+        "population": 624,
+        "reviewed": 2
+      }
+    },
+    "private_score_sha256": "69fbd84c7c646bf655659e2e98f8fe02fc6a23d961503bfc1b931480fd93d5d4"
+  },
+  "reviewed": 6,
+  "reviewer_type": "ai",
+  "sample_sizes": {
+    "excluded": 2,
+    "holdout": 2,
+    "train": 2
+  },
+  "schema": "r37-blind-review-paired-aggregate-v1",
+  "seed": 20261219,
+  "unweighted_confusion_a_by_b": {
+    "critical": {
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "none": 0,
+      "uncertain": 0
+    },
+    "major": {
+      "critical": 0,
+      "major": 2,
+      "minor": 0,
+      "none": 0,
+      "uncertain": 0
+    },
+    "minor": {
+      "critical": 0,
+      "major": 0,
+      "minor": 1,
+      "none": 0,
+      "uncertain": 0
+    },
+    "none": {
+      "critical": 0,
+      "major": 0,
+      "minor": 0,
+      "none": 1,
+      "uncertain": 0
+    },
+    "uncertain": {
+      "critical": 0,
+      "major": 1,
+      "minor": 0,
+      "none": 1,
+      "uncertain": 0
+    }
+  }
+}

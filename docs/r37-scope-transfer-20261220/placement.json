@@ -1,0 +1,1418 @@
+{
+  "arms": {
+    "calibrated": {
+      "first_height": {
+        "digital": [
+          0.009465746843203603,
+          0.009941089837997054,
+          0.010445921870247251
+        ],
+        "noisy_scan_fax": [
+          0.009812390589641774,
+          0.011087645195353749,
+          0.011692595143069407
+        ],
+        "photocopy": [
+          0.01004441342251077,
+          0.010771219302024989,
+          0.011142190382092427
+        ],
+        "scan": [
+          0.009223219052784013,
+          0.010189902732746642,
+          0.010834930632907575
+        ]
+      },
+      "geometry": {
+        "first_height": [
+          0.009431243223505336,
+          0.010093470639005783,
+          0.011128755789320368
+        ],
+        "first_regions": [
+          36.0,
+          50.0,
+          95.0
+        ],
+        "pages": [
+          1.0,
+          1.0,
+          2.0
+        ],
+        "pitch": []
+      },
+      "rows": {
+        "absent_weight_ids": 306,
+        "available_grossWeight": 180,
+        "available_volume": 121,
+        "bills": 96,
+        "gated_emissions": 0,
+        "linked_ids": 306,
+        "other_proposal_vgm": 10,
+        "predicted": 308,
+        "predicted_weights": 10,
+        "printed_id": 306,
+        "printed_vgm": 10,
+        "registered_id": 306,
+        "registered_vgm": 10,
+        "scoped_emissions": 0,
+        "spurious_on_absent": 10,
+        "unpaired_predictions": 2,
+        "unpaired_weight_predictions": 0
+      },
+      "summary": {
+        "cases": "a91c1703d1fafd0a7b41a766db8debfde0ec6ca5840969338f7d5a853181f2b8",
+        "config": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+        "policy": "r37-bounded-evidence-v3",
+        "profiles": {
+          "digital": {
+            "attempted": 53,
+            "conflict": 6,
+            "leaf_contradicted": 8,
+            "leaf_supported": 2815,
+            "leaf_unresolved": 665,
+            "lines": 3066,
+            "lines_printed": 3066,
+            "pages": 60,
+            "populated": 3488,
+            "printed": 53,
+            "registered": 2972,
+            "registered_disclosures": 3406,
+            "review": 47,
+            "source_conflict": 3,
+            "tokens": 34036,
+            "truncated": 0
+          },
+          "noisy_scan_fax": {
+            "attempted": 7,
+            "leaf_supported": 377,
+            "leaf_unresolved": 79,
+            "lines": 398,
+            "lines_printed": 398,
+            "pages": 7,
+            "populated": 456,
+            "printed": 7,
+            "registered": 373,
+            "registered_disclosures": 429,
+            "review": 7,
+            "source_conflict": 0,
+            "tokens": 4605,
+            "truncated": 0
+          },
+          "photocopy": {
+            "attempted": 13,
+            "conflict": 1,
+            "leaf_contradicted": 4,
+            "leaf_supported": 695,
+            "leaf_unresolved": 126,
+            "lines": 733,
+            "lines_printed": 733,
+            "pages": 13,
+            "populated": 825,
+            "printed": 13,
+            "registered": 712,
+            "registered_disclosures": 809,
+            "review": 12,
+            "source_conflict": 0,
+            "tokens": 8428,
+            "truncated": 0
+          },
+          "scan": {
+            "attempted": 23,
+            "conflict": 1,
+            "leaf_contradicted": 1,
+            "leaf_supported": 1239,
+            "leaf_unresolved": 159,
+            "lines": 1229,
+            "lines_printed": 1229,
+            "pages": 23,
+            "populated": 1399,
+            "printed": 23,
+            "registered": 1183,
+            "registered_disclosures": 1357,
+            "review": 22,
+            "source_conflict": 1,
+            "tokens": 13953,
+            "truncated": 0
+          }
+        },
+        "registration": {
+          "exact": 5240,
+          "incomplete_text": 2,
+          "multiple_lines": 2,
+          "text_mismatch": 182
+        },
+        "totals": {
+          "attempted": 96,
+          "conflict": 8,
+          "leaf_contradicted": 13,
+          "leaf_supported": 5126,
+          "leaf_unresolved": 1029,
+          "lines": 5426,
+          "lines_printed": 5426,
+          "pages": 103,
+          "populated": 6168,
+          "printed": 96,
+          "registered": 5240,
+          "registered_disclosures": 6001,
+          "review": 88,
+          "source_conflict": 4,
+          "tokens": 61022,
+          "truncated": 0
+        },
+        "trace": "8b37cc95cf066a05342acbecd961880d27f925c6e5c119039ac6995f16191b67"
+      },
+      "transitions": {
+        "contradicted to contradicted": 7,
+        "contradicted to supported": 4,
+        "supported to contradicted": 6,
+        "supported to supported": 5052,
+        "supported to unresolved": 90,
+        "unresolved to supported": 70,
+        "unresolved to unresolved": 939
+      },
+      "vs": "conditioned"
+    },
+    "conditioned": {
+      "first_height": {
+        "digital": [
+          0.009213151258274693,
+          0.009850419554906968,
+          0.010766798418972332
+        ],
+        "noisy_scan_fax": [
+          0.012810127663208232,
+          0.014271151885830785,
+          0.014779461585074314
+        ],
+        "photocopy": [
+          0.012028356384648605,
+          0.012925463162429988,
+          0.013697806444039378
+        ],
+        "scan": [
+          0.011200673659534699,
+          0.011841567986933442,
+          0.01265576253218234
+        ]
+      },
+      "geometry": {
+        "first_height": [
+          0.009374698887107076,
+          0.010446291966167257,
+          0.013764114955833337
+        ],
+        "first_regions": [
+          36.0,
+          50.0,
+          94.5
+        ],
+        "pages": [
+          1.0,
+          1.0,
+          2.0
+        ],
+        "pitch": []
+      },
+      "rows": {
+        "absent_weight_ids": 306,
+        "available_grossWeight": 180,
+        "available_volume": 121,
+        "bills": 96,
+        "gated_emissions": 0,
+        "linked_ids": 306,
+        "other_proposal_vgm": 10,
+        "predicted": 308,
+        "predicted_weights": 10,
+        "printed_id": 306,
+        "printed_vgm": 10,
+        "registered_id": 306,
+        "registered_vgm": 10,
+        "scoped_emissions": 0,
+        "spurious_on_absent": 10,
+        "unpaired_predictions": 2,
+        "unpaired_weight_predictions": 0
+      },
+      "summary": {
+        "cases": "2e4739ba569a75eb662b6191058119755c3fe11b7e26af160b1a974930ef4806",
+        "config": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+        "policy": "r37-bounded-evidence-v3",
+        "profiles": {
+          "digital": {
+            "attempted": 53,
+            "conflict": 6,
+            "leaf_contradicted": 7,
+            "leaf_supported": 2804,
+            "leaf_unresolved": 677,
+            "lines": 3064,
+            "lines_printed": 3064,
+            "pages": 60,
+            "populated": 3488,
+            "printed": 53,
+            "registered": 2975,
+            "registered_disclosures": 3401,
+            "review": 47,
+            "source_conflict": 3,
+            "tokens": 34022,
+            "truncated": 0
+          },
+          "noisy_scan_fax": {
+            "attempted": 7,
+            "conflict": 1,
+            "leaf_contradicted": 1,
+            "leaf_supported": 384,
+            "leaf_unresolved": 71,
+            "lines": 403,
+            "lines_printed": 403,
+            "pages": 8,
+            "populated": 456,
+            "printed": 7,
+            "registered": 384,
+            "registered_disclosures": 436,
+            "review": 6,
+            "source_conflict": 0,
+            "tokens": 4639,
+            "truncated": 0
+          },
+          "photocopy": {
+            "attempted": 13,
+            "conflict": 1,
+            "leaf_contradicted": 2,
+            "leaf_supported": 716,
+            "leaf_unresolved": 107,
+            "lines": 751,
+            "lines_printed": 751,
+            "pages": 14,
+            "populated": 825,
+            "printed": 13,
+            "registered": 730,
+            "registered_disclosures": 807,
+            "review": 12,
+            "source_conflict": 0,
+            "tokens": 8475,
+            "truncated": 0
+          },
+          "scan": {
+            "attempted": 23,
+            "conflict": 1,
+            "leaf_contradicted": 1,
+            "leaf_supported": 1244,
+            "leaf_unresolved": 154,
+            "lines": 1257,
+            "lines_printed": 1257,
+            "pages": 23,
+            "populated": 1399,
+            "printed": 23,
+            "registered": 1222,
+            "registered_disclosures": 1373,
+            "review": 22,
+            "source_conflict": 1,
+            "tokens": 13986,
+            "truncated": 0
+          }
+        },
+        "registration": {
+          "exact": 5311,
+          "text_mismatch": 164
+        },
+        "totals": {
+          "attempted": 96,
+          "conflict": 9,
+          "leaf_contradicted": 11,
+          "leaf_supported": 5148,
+          "leaf_unresolved": 1009,
+          "lines": 5475,
+          "lines_printed": 5475,
+          "pages": 105,
+          "populated": 6168,
+          "printed": 96,
+          "registered": 5311,
+          "registered_disclosures": 6017,
+          "review": 87,
+          "source_conflict": 4,
+          "tokens": 61122,
+          "truncated": 0
+        },
+        "trace": "3f47ab8936f7e9d264cd3a2c008a5e69db73e8746168dcbca23071b4e9e7ba50"
+      }
+    },
+    "context": {
+      "first_height": {
+        "digital": [
+          0.00930820068140062,
+          0.009941089837997054,
+          0.011140282067502697
+        ],
+        "noisy_scan_fax": [
+          0.012142807998923108,
+          0.013428120063191152,
+          0.01413112981076647
+        ],
+        "photocopy": [
+          0.01182266453072107,
+          0.012376237623762377,
+          0.01325957902682121
+        ],
+        "scan": [
+          0.011200125056004984,
+          0.011612903225806452,
+          0.012035765327702466
+        ]
+      },
+      "geometry": {
+        "abs_dx_residual": [
+          0.014512126765264926,
+          0.04672580805175447,
+          0.08884921378745592
+        ],
+        "dx": [
+          0.45676227058625385,
+          0.6810287793867054,
+          0.8103448275862069
+        ],
+        "dy": [
+          -0.003990610328638485,
+          0.0,
+          0.005718184203621095
+        ],
+        "first_height": [
+          0.009490495077406435,
+          0.010678271505683285,
+          0.013260248242410604
+        ],
+        "first_regions": [
+          59.0,
+          75.5,
+          103.25
+        ],
+        "pages": [
+          1.0,
+          2.0,
+          2.0
+        ],
+        "pitch": [
+          0.021369760236562736,
+          0.03405405405405404,
+          0.04826325411334553
+        ],
+        "requested_dx_per_bill": [
+          0.4654530494641372,
+          0.6329865373116756,
+          0.831046298344435
+        ],
+        "wx": [
+          0.5382275655576789,
+          0.7853761178327197,
+          0.8844827586206896
+        ],
+        "wy": [
+          0.11448454203683868,
+          0.44105538922155685,
+          0.9315365000789754
+        ],
+        "x": [
+          0.07072593371909522,
+          0.0892731570778213,
+          0.1259506172839506
+        ],
+        "y": [
+          0.11370821860149792,
+          0.44068113772455086,
+          0.9313369695625435
+        ]
+      },
+      "rows": {
+        "absent_weight_ids": 126,
+        "available_grossWeight": 180,
+        "available_volume": 121,
+        "bills": 96,
+        "fused": 0,
+        "gated_emissions": 159,
+        "gated_exact": 152,
+        "gated_vgm": 0,
+        "linked_ids": 306,
+        "linked_pairs": 152,
+        "other_proposal_unattributed": 10,
+        "other_proposal_vgm": 7,
+        "predicted": 308,
+        "predicted_weights": 169,
+        "printed_id": 306,
+        "printed_vgm": 10,
+        "printed_volume": 121,
+        "printed_weight": 180,
+        "registered_id": 306,
+        "registered_pairs": 180,
+        "registered_vgm": 7,
+        "registered_volume": 121,
+        "registered_weight": 180,
+        "scoped_emissions": 152,
+        "scoped_exact": 152,
+        "spurious_on_absent": 8,
+        "unpaired_predictions": 2,
+        "unpaired_weight_predictions": 0
+      },
+      "summary": {
+        "cases": "9d338d89bfa5db53d9b47e727060e6ad61c3969942aaa68def0b56e5628a4de6",
+        "config": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+        "policy": "r37-bounded-evidence-v3",
+        "profiles": {
+          "digital": {
+            "attempted": 53,
+            "conflict": 7,
+            "leaf_contradicted": 9,
+            "leaf_supported": 1913,
+            "leaf_unresolved": 1566,
+            "lines": 5468,
+            "lines_printed": 5468,
+            "pages": 97,
+            "populated": 3488,
+            "printed": 53,
+            "registered": 5348,
+            "registered_disclosures": 3391,
+            "review": 46,
+            "source_conflict": 3,
+            "tokens": 52447,
+            "truncated": 0
+          },
+          "noisy_scan_fax": {
+            "attempted": 7,
+            "conflict": 1,
+            "leaf_supported": 263,
+            "leaf_unresolved": 193,
+            "lines": 740,
+            "lines_printed": 740,
+            "pages": 13,
+            "populated": 456,
+            "printed": 7,
+            "registered": 721,
+            "registered_disclosures": 445,
+            "review": 6,
+            "source_conflict": 0,
+            "tokens": 6908,
+            "truncated": 0
+          },
+          "photocopy": {
+            "attempted": 13,
+            "leaf_supported": 522,
+            "leaf_unresolved": 303,
+            "lines": 1354,
+            "lines_printed": 1354,
+            "pages": 25,
+            "populated": 825,
+            "printed": 13,
+            "registered": 1337,
+            "registered_disclosures": 812,
+            "review": 13,
+            "source_conflict": 0,
+            "tokens": 13170,
+            "truncated": 0
+          },
+          "scan": {
+            "attempted": 23,
+            "conflict": 1,
+            "leaf_contradicted": 1,
+            "leaf_supported": 914,
+            "leaf_unresolved": 484,
+            "lines": 2266,
+            "lines_printed": 2266,
+            "pages": 42,
+            "populated": 1399,
+            "printed": 23,
+            "registered": 2239,
+            "registered_disclosures": 1378,
+            "review": 22,
+            "source_conflict": 1,
+            "tokens": 21977,
+            "truncated": 0
+          }
+        },
+        "registration": {
+          "exact": 9645,
+          "incomplete_text": 4,
+          "multiple_lines": 2,
+          "text_mismatch": 177
+        },
+        "totals": {
+          "attempted": 96,
+          "conflict": 9,
+          "leaf_contradicted": 10,
+          "leaf_supported": 3612,
+          "leaf_unresolved": 2546,
+          "lines": 9828,
+          "lines_printed": 9828,
+          "pages": 177,
+          "populated": 6168,
+          "printed": 96,
+          "registered": 9645,
+          "registered_disclosures": 6026,
+          "review": 87,
+          "source_conflict": 4,
+          "tokens": 94502,
+          "truncated": 0
+        },
+        "trace": "e42d31e3c5948596063089922b34925e28cbb38958111139672713d8fc1198c4"
+      },
+      "transitions": {
+        "contradicted to contradicted": 6,
+        "contradicted to supported": 4,
+        "supported to contradicted": 4,
+        "supported to supported": 3511,
+        "supported to unresolved": 85,
+        "unresolved to supported": 97,
+        "unresolved to unresolved": 2461
+      },
+      "vs": "panels"
+    },
+    "manifest": {
+      "first_height": {
+        "digital": [
+          0.009213151258274693,
+          0.009850419554906968,
+          0.011245617855198694
+        ],
+        "noisy_scan_fax": [
+          0.01318850604158661,
+          0.014271151885830785,
+          0.014779461585074314
+        ],
+        "photocopy": [
+          0.012028356384648605,
+          0.012925463162429988,
+          0.013697806444039378
+        ],
+        "scan": [
+          0.011208518715609416,
+          0.011841567986933442,
+          0.012470421099769917
+        ]
+      },
+      "geometry": {
+        "dx": [
+          0.5307464827186089,
+          0.6248027354024197,
+          0.7370617283950617
+        ],
+        "dy": [
+          -0.004325277244541492,
+          0.0,
+          0.0046948356807512415
+        ],
+        "first_height": [
+          0.009374698887107076,
+          0.010704615480377207,
+          0.013764114955833337
+        ],
+        "first_regions": [
+          36.0,
+          50.5,
+          115.5
+        ],
+        "pages": [
+          1.0,
+          1.0,
+          2.0
+        ],
+        "pitch": [
+          0.021259294588119503,
+          0.03403902034039019,
+          0.0481352833638026
+        ],
+        "wx": [
+          0.6367701209889531,
+          0.7119936875328774,
+          0.84
+        ],
+        "wy": [
+          0.45270496129486276,
+          0.6746299548269004,
+          0.8905315414709614
+        ],
+        "x": [
+          0.06962809917355371,
+          0.08940466680954144,
+          0.12569135802469136
+        ],
+        "y": [
+          0.4571304271333721,
+          0.6744703459431243,
+          0.890364317832736
+        ]
+      },
+      "rows": {
+        "absent_weight_ids": 126,
+        "available_grossWeight": 180,
+        "available_volume": 121,
+        "bills": 96,
+        "fused": 0,
+        "gated_emissions": 159,
+        "gated_exact": 159,
+        "gated_vgm": 0,
+        "linked_ids": 306,
+        "linked_pairs": 159,
+        "other_proposal_vgm": 10,
+        "predicted": 308,
+        "predicted_weights": 169,
+        "printed_id": 306,
+        "printed_vgm": 10,
+        "printed_volume": 121,
+        "printed_weight": 180,
+        "registered_id": 306,
+        "registered_pairs": 180,
+        "registered_vgm": 10,
+        "registered_volume": 121,
+        "registered_weight": 180,
+        "scoped_emissions": 159,
+        "scoped_exact": 159,
+        "spurious_on_absent": 1,
+        "unpaired_predictions": 2,
+        "unpaired_weight_predictions": 0
+      },
+      "summary": {
+        "cases": "7dd529a4d08d179e4640fd01bee7ff3fb3e8e35949ebabf78946ccc3a8ea340f",
+        "config": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+        "policy": "r37-bounded-evidence-v3",
+        "profiles": {
+          "digital": {
+            "attempted": 53,
+            "conflict": 7,
+            "leaf_contradicted": 8,
+            "leaf_supported": 2807,
+            "leaf_unresolved": 673,
+            "lines": 3260,
+            "lines_printed": 3260,
+            "pages": 60,
+            "populated": 3488,
+            "printed": 53,
+            "registered": 3175,
+            "registered_disclosures": 3406,
+            "review": 46,
+            "source_conflict": 3,
+            "tokens": 35544,
+            "truncated": 0
+          },
+          "noisy_scan_fax": {
+            "attempted": 7,
+            "conflict": 1,
+            "leaf_contradicted": 1,
+            "leaf_supported": 384,
+            "leaf_unresolved": 71,
+            "lines": 439,
+            "lines_printed": 439,
+            "pages": 8,
+            "populated": 456,
+            "printed": 7,
+            "registered": 418,
+            "registered_disclosures": 433,
+            "review": 6,
+            "source_conflict": 0,
+            "tokens": 4889,
+            "truncated": 0
+          },
+          "photocopy": {
+            "attempted": 13,
+            "conflict": 1,
+            "leaf_contradicted": 2,
+            "leaf_supported": 716,
+            "leaf_unresolved": 107,
+            "lines": 810,
+            "lines_printed": 810,
+            "pages": 14,
+            "populated": 825,
+            "printed": 13,
+            "registered": 793,
+            "registered_disclosures": 812,
+            "review": 12,
+            "source_conflict": 0,
+            "tokens": 8921,
+            "truncated": 0
+          },
+          "scan": {
+            "attempted": 23,
+            "conflict": 1,
+            "leaf_contradicted": 1,
+            "leaf_supported": 1244,
+            "leaf_unresolved": 154,
+            "lines": 1307,
+            "lines_printed": 1307,
+            "pages": 23,
+            "populated": 1399,
+            "printed": 23,
+            "registered": 1272,
+            "registered_disclosures": 1371,
+            "review": 22,
+            "source_conflict": 1,
+            "tokens": 14362,
+            "truncated": 0
+          }
+        },
+        "registration": {
+          "exact": 5658,
+          "incomplete_text": 1,
+          "text_mismatch": 157
+        },
+        "totals": {
+          "attempted": 96,
+          "conflict": 10,
+          "leaf_contradicted": 12,
+          "leaf_supported": 5151,
+          "leaf_unresolved": 1005,
+          "lines": 5816,
+          "lines_printed": 5816,
+          "pages": 105,
+          "populated": 6168,
+          "printed": 96,
+          "registered": 5658,
+          "registered_disclosures": 6022,
+          "review": 86,
+          "source_conflict": 4,
+          "tokens": 63716,
+          "truncated": 0
+        },
+        "trace": "1df92ebd35b034932735340c8b32a684fc67e6b6ac475a03a0ad357d40dd29e7"
+      },
+      "transitions": {
+        "contradicted to contradicted": 11,
+        "supported to contradicted": 1,
+        "supported to supported": 5147,
+        "unresolved to supported": 4,
+        "unresolved to unresolved": 1005
+      },
+      "vs": "conditioned"
+    },
+    "panels": {
+      "first_height": {
+        "digital": [
+          0.00930820068140062,
+          0.009941089837997054,
+          0.010958135495078168
+        ],
+        "noisy_scan_fax": [
+          0.012652149780111865,
+          0.013281682346430549,
+          0.01413112981076647
+        ],
+        "photocopy": [
+          0.011972701263027812,
+          0.012304779933743492,
+          0.013253187812784017
+        ],
+        "scan": [
+          0.010968747625571715,
+          0.011583011583011582,
+          0.0121959414220848
+        ]
+      },
+      "geometry": {
+        "abs_dx_residual": [
+          0.014675283022948241,
+          0.04685731778347457,
+          0.0884588937250047
+        ],
+        "dx": [
+          0.45706462577403234,
+          0.6808258811152026,
+          0.8103599516031459
+        ],
+        "dy": [
+          -0.004105445116681095,
+          0.0,
+          0.0048543689320388345
+        ],
+        "first_height": [
+          0.009490495077406435,
+          0.010597075160428713,
+          0.013259258507096933
+        ],
+        "first_regions": [
+          57.75,
+          69.5,
+          111.0
+        ],
+        "pages": [
+          1.0,
+          1.0,
+          2.0
+        ],
+        "pitch": [
+          0.021309243337514872,
+          0.033831465338314604,
+          0.04840950639853748
+        ],
+        "requested_dx_per_bill": [
+          0.4654530494641372,
+          0.6329865373116756,
+          0.831046298344435
+        ],
+        "wx": [
+          0.5382275655576789,
+          0.7852446081009995,
+          0.8853750756200848
+        ],
+        "wy": [
+          0.11027295160416495,
+          0.6525435348017019,
+          0.934135922330097
+        ],
+        "x": [
+          0.07009446187211478,
+          0.08914970028769784,
+          0.12593827160493826
+        ],
+        "y": [
+          0.11031101104769883,
+          0.6526025938884926,
+          0.9393308344870405
+        ]
+      },
+      "rows": {
+        "absent_weight_ids": 126,
+        "available_grossWeight": 180,
+        "available_volume": 121,
+        "bills": 96,
+        "fused": 0,
+        "gated_emissions": 139,
+        "gated_exact": 139,
+        "gated_vgm": 0,
+        "linked_ids": 306,
+        "linked_pairs": 139,
+        "other_proposal_vgm": 10,
+        "predicted": 308,
+        "predicted_weights": 149,
+        "printed_id": 306,
+        "printed_vgm": 10,
+        "printed_volume": 121,
+        "printed_weight": 180,
+        "registered_id": 306,
+        "registered_pairs": 180,
+        "registered_vgm": 10,
+        "registered_volume": 121,
+        "registered_weight": 180,
+        "scoped_emissions": 139,
+        "scoped_exact": 139,
+        "spurious_on_absent": 1,
+        "unpaired_predictions": 2,
+        "unpaired_weight_predictions": 0
+      },
+      "summary": {
+        "cases": "0473dc2b849a680ce258c859396017c8e6cc21315fe78167ab53deefa33c6067",
+        "config": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+        "policy": "r37-bounded-evidence-v3",
+        "profiles": {
+          "digital": {
+            "attempted": 53,
+            "conflict": 4,
+            "leaf_contradicted": 5,
+            "leaf_supported": 1935,
+            "leaf_unresolved": 1548,
+            "lines": 4683,
+            "lines_printed": 4683,
+            "pages": 76,
+            "populated": 3488,
+            "printed": 53,
+            "registered": 4648,
+            "registered_disclosures": 3461,
+            "review": 49,
+            "source_conflict": 3,
+            "tokens": 37060,
+            "truncated": 0
+          },
+          "noisy_scan_fax": {
+            "attempted": 7,
+            "leaf_supported": 260,
+            "leaf_unresolved": 196,
+            "lines": 646,
+            "lines_printed": 646,
+            "pages": 11,
+            "populated": 456,
+            "printed": 7,
+            "registered": 636,
+            "registered_disclosures": 449,
+            "review": 7,
+            "source_conflict": 0,
+            "tokens": 5122,
+            "truncated": 0
+          },
+          "photocopy": {
+            "attempted": 13,
+            "conflict": 1,
+            "leaf_contradicted": 2,
+            "leaf_supported": 509,
+            "leaf_unresolved": 314,
+            "lines": 1151,
+            "lines_printed": 1151,
+            "pages": 19,
+            "populated": 825,
+            "printed": 13,
+            "registered": 1137,
+            "registered_disclosures": 811,
+            "review": 12,
+            "source_conflict": 0,
+            "tokens": 9324,
+            "truncated": 0
+          },
+          "scan": {
+            "attempted": 23,
+            "conflict": 2,
+            "leaf_contradicted": 3,
+            "leaf_supported": 896,
+            "leaf_unresolved": 500,
+            "lines": 1910,
+            "lines_printed": 1910,
+            "pages": 30,
+            "populated": 1399,
+            "printed": 23,
+            "registered": 1887,
+            "registered_disclosures": 1372,
+            "review": 21,
+            "source_conflict": 1,
+            "tokens": 15001,
+            "truncated": 0
+          }
+        },
+        "registration": {
+          "exact": 8308,
+          "incomplete_text": 5,
+          "text_mismatch": 77
+        },
+        "totals": {
+          "attempted": 96,
+          "conflict": 7,
+          "leaf_contradicted": 10,
+          "leaf_supported": 3600,
+          "leaf_unresolved": 2558,
+          "lines": 8390,
+          "lines_printed": 8390,
+          "pages": 136,
+          "populated": 6168,
+          "printed": 96,
+          "registered": 8308,
+          "registered_disclosures": 6093,
+          "review": 89,
+          "source_conflict": 4,
+          "tokens": 66507,
+          "truncated": 0
+        },
+        "trace": "e895b20f62119fd7c91dba311230d80a46492a277ab06260aa5780837f460e0a"
+      },
+      "transitions": {
+        "contradicted to contradicted": 4,
+        "contradicted to supported": 6,
+        "contradicted to unresolved": 2,
+        "supported to contradicted": 6,
+        "supported to supported": 3503,
+        "supported to unresolved": 1642,
+        "unresolved to supported": 91,
+        "unresolved to unresolved": 914
+      },
+      "vs": "tracks"
+    },
+    "tracks": {
+      "first_height": {
+        "digital": [
+          0.009213151258274693,
+          0.009850419554906968,
+          0.011245617855198694
+        ],
+        "noisy_scan_fax": [
+          0.01318850604158661,
+          0.014271151885830785,
+          0.014779461585074314
+        ],
+        "photocopy": [
+          0.012028356384648605,
+          0.012925463162429988,
+          0.013697806444039378
+        ],
+        "scan": [
+          0.011208518715609416,
+          0.011841567986933442,
+          0.012470421099769917
+        ]
+      },
+      "geometry": {
+        "abs_dx_residual": [
+          0.015458092829358902,
+          0.046594298320034255,
+          0.08884942789123969
+        ],
+        "dx": [
+          0.4570514748008603,
+          0.6808972696549852,
+          0.8106473079249849
+        ],
+        "dy": [
+          -0.005373548674059442,
+          0.0,
+          0.0038253825382538187
+        ],
+        "first_height": [
+          0.009374698887107076,
+          0.010704615480377207,
+          0.013764114955833337
+        ],
+        "first_regions": [
+          36.0,
+          50.5,
+          115.5
+        ],
+        "pages": [
+          1.0,
+          1.0,
+          2.0
+        ],
+        "pitch": [
+          0.021259294588119503,
+          0.03403902034039019,
+          0.0481352833638026
+        ],
+        "requested_dx_per_bill": [
+          0.4654530494641372,
+          0.6329865373116756,
+          0.831046298344435
+        ],
+        "wx": [
+          0.5401903754750342,
+          0.7853761178327197,
+          0.8841651542649728
+        ],
+        "wy": [
+          0.4552337989168681,
+          0.6745236616443124,
+          0.8905315414709614
+        ],
+        "x": [
+          0.06962809917355371,
+          0.08940466680954144,
+          0.12569135802469136
+        ],
+        "y": [
+          0.4571304271333721,
+          0.6744703459431243,
+          0.890364317832736
+        ]
+      },
+      "rows": {
+        "absent_weight_ids": 126,
+        "available_grossWeight": 180,
+        "available_volume": 121,
+        "bills": 96,
+        "fused": 0,
+        "gated_emissions": 144,
+        "gated_exact": 144,
+        "gated_vgm": 0,
+        "linked_ids": 306,
+        "linked_pairs": 144,
+        "other_proposal_vgm": 10,
+        "predicted": 308,
+        "predicted_weights": 154,
+        "printed_id": 306,
+        "printed_vgm": 10,
+        "printed_volume": 121,
+        "printed_weight": 180,
+        "registered_id": 306,
+        "registered_pairs": 180,
+        "registered_vgm": 10,
+        "registered_volume": 121,
+        "registered_weight": 180,
+        "scoped_emissions": 144,
+        "scoped_exact": 144,
+        "spurious_on_absent": 1,
+        "unpaired_predictions": 2,
+        "unpaired_weight_predictions": 0
+      },
+      "summary": {
+        "cases": "7c331b39d9fbf1f4d882c09ae7fe045a5c04c232fd9b47d1b1bf12b44dbecaa3",
+        "config": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+        "policy": "r37-bounded-evidence-v3",
+        "profiles": {
+          "digital": {
+            "attempted": 53,
+            "conflict": 7,
+            "leaf_contradicted": 8,
+            "leaf_supported": 2807,
+            "leaf_unresolved": 673,
+            "lines": 3260,
+            "lines_printed": 3260,
+            "pages": 60,
+            "populated": 3488,
+            "printed": 53,
+            "registered": 3175,
+            "registered_disclosures": 3406,
+            "review": 46,
+            "source_conflict": 3,
+            "tokens": 35544,
+            "truncated": 0
+          },
+          "noisy_scan_fax": {
+            "attempted": 7,
+            "conflict": 1,
+            "leaf_contradicted": 1,
+            "leaf_supported": 384,
+            "leaf_unresolved": 71,
+            "lines": 439,
+            "lines_printed": 439,
+            "pages": 8,
+            "populated": 456,
+            "printed": 7,
+            "registered": 418,
+            "registered_disclosures": 433,
+            "review": 6,
+            "source_conflict": 0,
+            "tokens": 4889,
+            "truncated": 0
+          },
+          "photocopy": {
+            "attempted": 13,
+            "conflict": 1,
+            "leaf_contradicted": 2,
+            "leaf_supported": 716,
+            "leaf_unresolved": 107,
+            "lines": 810,
+            "lines_printed": 810,
+            "pages": 14,
+            "populated": 825,
+            "printed": 13,
+            "registered": 793,
+            "registered_disclosures": 812,
+            "review": 12,
+            "source_conflict": 0,
+            "tokens": 8921,
+            "truncated": 0
+          },
+          "scan": {
+            "attempted": 23,
+            "conflict": 1,
+            "leaf_contradicted": 1,
+            "leaf_supported": 1244,
+            "leaf_unresolved": 154,
+            "lines": 1307,
+            "lines_printed": 1307,
+            "pages": 23,
+            "populated": 1399,
+            "printed": 23,
+            "registered": 1272,
+            "registered_disclosures": 1371,
+            "review": 22,
+            "source_conflict": 1,
+            "tokens": 14362,
+            "truncated": 0
+          }
+        },
+        "registration": {
+          "exact": 5658,
+          "incomplete_text": 1,
+          "text_mismatch": 157
+        },
+        "totals": {
+          "attempted": 96,
+          "conflict": 10,
+          "leaf_contradicted": 12,
+          "leaf_supported": 5151,
+          "leaf_unresolved": 1005,
+          "lines": 5816,
+          "lines_printed": 5816,
+          "pages": 105,
+          "populated": 6168,
+          "printed": 96,
+          "registered": 5658,
+          "registered_disclosures": 6022,
+          "review": 86,
+          "source_conflict": 4,
+          "tokens": 63716,
+          "truncated": 0
+        },
+        "trace": "338224e5a142fbf03142649f1b1da4fd637797cc82b618bc1248de6816e5570e"
+      },
+      "transitions": {
+        "contradicted to contradicted": 12,
+        "supported to supported": 5151,
+        "unresolved to unresolved": 1005
+      },
+      "vs": "manifest"
+    }
+  },
+  "code": {
+    "probe_r37_bills.py": "51c24a9cfd4543955d33571a38a772a879dcc30aa32d3c46ca1260f47d87c15b",
+    "probe_r37_document_plan.py": "fd8017ca72672bae906d770559b3a86e1a0523a796fbfe525e53057f6a48a42e",
+    "probe_r37_placement.py": "a8eb68c55ea96babe7eaeaf8ea9be14f3f3b0cf36420cfbec8d97979cee0a3f9",
+    "r37_links_equipment.py": "865e8bc4a6027224b765f82792bef11780ca923c3204cfb2f5d998b3c2e56830",
+    "r37_mass_mentions.py": "7cdacbb2161d6182681c6668cba524cbd8172191a5ccba596899561f705ad1f4",
+    "r37_placement.py": "8d6335818d17203c68899d66216bd559e107709870fe5774b1fd2b6f34d9a3b2"
+  },
+  "observed_pt": {
+    "digital": 8.23066331368265,
+    "noisy_scan_fax": 11.55201786041053,
+    "photocopy": 10.649692154201915,
+    "scan": 10.111242810720917
+  },
+  "ordinary": {
+    "ambiguous_or_malformed": 47,
+    "bills": 24,
+    "blocked_different": 1,
+    "candidate_includes_expected": 46,
+    "different": 8,
+    "different_matches_other_row": 2,
+    "different_matches_total": 6,
+    "document_ambiguous": 7,
+    "document_conflict": 7,
+    "document_correct": 33,
+    "exact": 83,
+    "gated": 146,
+    "missing_or_wrong_unit": 6,
+    "page_ambiguous": 8,
+    "page_correct": 38,
+    "page_wrong": 1,
+    "partitions": 180,
+    "predictions": 176,
+    "unique_exact": 83,
+    "unique_id": 171,
+    "unresolved_id": 2,
+    "weights": 149
+  },
+  "partitions": {
+    "fresh": {
+      "counts": {
+        "above_exterior": 4,
+        "above_vgm": 6,
+        "additional_bills": 0,
+        "bills": 96,
+        "checked_vgm": 9,
+        "checked_volume": 117,
+        "exceeds_sampler_cap": 20,
+        "partitioned_bills": 24,
+        "partitioned_rows": 180,
+        "row_conflict_bills": 2,
+        "shipment_conflicts": 4
+      },
+      "failures": [
+        {
+          "ordinal": 1,
+          "rows": [
+            [
+              0,
+              "above_exterior"
+            ],
+            [
+              1,
+              "above_exterior"
+            ],
+            [
+              2,
+              "above_exterior"
+            ],
+            [
+              3,
+              "above_exterior"
+            ]
+          ],
+          "shipment": [
+            "cargo_volume_exceeds_iso_exterior"
+          ]
+        },
+        {
+          "ordinal": 58,
+          "rows": [
+            [
+              1,
+              "above_vgm"
+            ],
+            [
+              3,
+              "above_vgm"
+            ],
+            [
+              4,
+              "above_vgm"
+            ],
+            [
+              6,
+              "above_vgm"
+            ],
+            [
+              7,
+              "above_vgm"
+            ],
+            [
+              8,
+              "above_vgm"
+            ]
+          ],
+          "shipment": [
+            "cargo_gross_exceeds_total_vgm"
+          ]
+        }
+      ]
+    },
+    "previous": {
+      "counts": {
+        "above_exterior": 7,
+        "additional_bills": 2,
+        "bills": 96,
+        "checked_volume": 106,
+        "exceeds_sampler_cap": 29,
+        "partitioned_bills": 34,
+        "partitioned_rows": 222,
+        "row_conflict_bills": 3,
+        "shipment_conflicts": 6
+      },
+      "failures": [
+        {
+          "ordinal": 67,
+          "rows": [
+            [
+              0,
+              "above_exterior"
+            ],
+            [
+              1,
+              "above_exterior"
+            ],
+            [
+              2,
+              "above_exterior"
+            ]
+          ],
+          "shipment": [
+            "cargo_volume_exceeds_iso_exterior"
+          ]
+        },
+        {
+          "ordinal": 78,
+          "rows": [
+            [
+              0,
+              "above_exterior"
+            ],
+            [
+              1,
+              "above_exterior"
+            ]
+          ],
+          "shipment": []
+        },
+        {
+          "ordinal": 81,
+          "rows": [
+            [
+              2,
+              "above_exterior"
+            ],
+            [
+              3,
+              "above_exterior"
+            ]
+          ],
+          "shipment": []
+        }
+      ]
+    }
+  },
+  "quantiles": [
+    0.05,
+    0.5,
+    0.95
+  ],
+  "reader": "expanded_cap on native indices. Exact registered fields. Also test gated links.",
+  "training_height": 0.00983326207781099,
+  "training_pages": 153
+}

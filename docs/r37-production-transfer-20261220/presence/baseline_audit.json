@@ -1,0 +1,63 @@
+{
+  "inputs": {
+    "ext89.jsonl": "5768a2f514f918c36087645244570ae919fe8fe8ad6287efb5c7c503796c1182",
+    "val60.jsonl": "1bdd014129f3cbfd249633d8fda0d48b48392e45057acf6c78c1d08b92da7300"
+  },
+  "scores_sha256": "90bb8a5b5ef964d2956470516b8b89ecc525029335f73845a157e6d61a39b4e5",
+  "summary": {
+    "absent_json": {
+      "any_normalized_substring_in_native_OCR": 1,
+      "any_reference_id_matched": 0,
+      "any_valid_checksum": 3,
+      "bills": 17,
+      "both_id_paths": 10,
+      "container_only": 0,
+      "different_path_sets": 7,
+      "distinct_ids_summed_per_bill": 23,
+      "exact_id_set": 0,
+      "mentions_container_key": 10,
+      "mentions_placement_key": 17,
+      "neither": 0,
+      "placement_only": 7,
+      "raw_nonempty_id": 17
+    },
+    "absent_malformed": {
+      "any_normalized_substring_in_native_OCR": 0,
+      "any_reference_id_matched": 0,
+      "any_valid_checksum": 2,
+      "bills": 3,
+      "distinct_ids_summed_per_bill": 13,
+      "exact_id_set": 0,
+      "mentions_container_key": 1,
+      "mentions_placement_key": 2,
+      "raw_nonempty_id": 3
+    },
+    "present_json": {
+      "any_normalized_substring_in_native_OCR": 111,
+      "any_reference_id_matched": 111,
+      "any_valid_checksum": 111,
+      "bills": 117,
+      "both_id_paths": 110,
+      "container_only": 2,
+      "different_path_sets": 8,
+      "distinct_ids_summed_per_bill": 355,
+      "exact_id_set": 99,
+      "mentions_container_key": 112,
+      "mentions_placement_key": 114,
+      "neither": 1,
+      "placement_only": 4,
+      "raw_nonempty_id": 116
+    },
+    "present_malformed": {
+      "any_normalized_substring_in_native_OCR": 11,
+      "any_reference_id_matched": 11,
+      "any_valid_checksum": 11,
+      "bills": 12,
+      "distinct_ids_summed_per_bill": 34,
+      "exact_id_set": 7,
+      "mentions_container_key": 11,
+      "mentions_placement_key": 0,
+      "raw_nonempty_id": 11
+    }
+  }
+}

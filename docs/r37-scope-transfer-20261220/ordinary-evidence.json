@@ -1,0 +1,1551 @@
+{
+  "allocation_controls": {
+    "drop_last_link": {
+      "missing_link": 38
+    },
+    "missing_parent": {
+      "unknown_parent": 38
+    },
+    "swap_row_counts": {
+      "both_distinguished": 11,
+      "one_distinguished": 8,
+      "unresolved": 5
+    }
+  },
+  "candidate_sha256": "83ad8e43f0ea98b10b54487980591d08bb57992c598457a2dad14af208b7717a",
+  "checks": {
+    "allocation": {
+      "contradicted": 8,
+      "supported": 852,
+      "unresolved": 255
+    },
+    "core": {
+      "contradicted": 1,
+      "supported": 468,
+      "unresolved": 1642
+    },
+    "equipment": {
+      "supported": 261,
+      "unresolved": 657
+    },
+    "fields": {
+      "supported": 267,
+      "unresolved": 455
+    },
+    "parties": {
+      "contradicted": 6,
+      "supported": 2867,
+      "unresolved": 1273
+    }
+  },
+  "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+  "coverage": {
+    "billOfLadingNumber": {
+      "present.supported": 55,
+      "present.unresolved": 41
+    },
+    "bookingNumber": {
+      "omitted.unchecked": 39,
+      "present.contradicted": 1,
+      "present.supported": 12,
+      "present.unresolved": 44
+    },
+    "containerInformation[].equipmentIdentifier": {
+      "omitted.supported": 13,
+      "omitted.unresolved": 2,
+      "present.contradicted": 4,
+      "present.supported": 201,
+      "present.unresolved": 101
+    },
+    "containerInformation[].seals[].sealNumber": {
+      "omitted.unchecked": 27,
+      "present.supported": 107,
+      "present.unresolved": 225
+    },
+    "containerInformation[].seals[].sealingParty": {
+      "omitted.unchecked": 253,
+      "omitted.unresolved": 57,
+      "present.supported": 11,
+      "present.unresolved": 38
+    },
+    "containerInformation[].sizeCategory": {
+      "omitted.unchecked": 15,
+      "present.supported": 56,
+      "present.unresolved": 250
+    },
+    "containerInformation[].temperatureSetpoint.unit": {
+      "omitted.unchecked": 252,
+      "omitted.unresolved": 45,
+      "present.supported": 2,
+      "present.unresolved": 22
+    },
+    "containerInformation[].temperatureSetpoint.value": {
+      "omitted.unchecked": 252,
+      "omitted.unresolved": 45,
+      "present.supported": 2,
+      "present.unresolved": 22
+    },
+    "containerInformation[].typeCategory": {
+      "omitted.unchecked": 15,
+      "present.supported": 56,
+      "present.unresolved": 250
+    },
+    "containerInformation[].typeDescription": {
+      "omitted.supported": 56,
+      "omitted.unchecked": 15,
+      "omitted.unresolved": 250
+    },
+    "containerInformation[].verifiedGrossMass.unit": {
+      "omitted.unchecked": 253,
+      "omitted.unresolved": 58,
+      "present.supported": 1,
+      "present.unresolved": 9
+    },
+    "containerInformation[].verifiedGrossMass.value": {
+      "omitted.unchecked": 253,
+      "omitted.unresolved": 58,
+      "present.supported": 1,
+      "present.unresolved": 9
+    },
+    "documentType": {
+      "present.supported": 61,
+      "present.unresolved": 35
+    },
+    "freight.paymentArrangement": {
+      "omitted.unchecked": 7,
+      "present.supported": 81,
+      "present.unresolved": 8
+    },
+    "freight.paymentPlace.country": {
+      "omitted.unchecked": 89,
+      "present.supported": 3,
+      "present.unresolved": 4
+    },
+    "freight.paymentPlace.name": {
+      "omitted.unchecked": 61,
+      "present.supported": 24,
+      "present.unresolved": 11
+    },
+    "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.unit": {
+      "omitted.unchecked": 96
+    },
+    "goodsItemDetails[].dangerousGoods[].flashPoint.temperature.value": {
+      "omitted.unchecked": 96
+    },
+    "goodsItemDetails[].dangerousGoods[].hazardCategory": {
+      "omitted.unchecked": 92,
+      "present.supported": 2,
+      "present.unresolved": 2
+    },
+    "goodsItemDetails[].dangerousGoods[].packingGroupCategory": {
+      "omitted.unchecked": 93,
+      "present.supported": 1,
+      "present.unresolved": 2
+    },
+    "goodsItemDetails[].dangerousGoods[].subsidiaryHazardCategories[]": {
+      "omitted.unchecked": 95,
+      "present.unresolved": 1
+    },
+    "goodsItemDetails[].dangerousGoods[].unNumber": {
+      "omitted.unchecked": 92,
+      "present.supported": 2,
+      "present.unresolved": 2
+    },
+    "goodsItemDetails[].description": {
+      "omitted.unchecked": 1,
+      "present.supported": 5,
+      "present.unresolved": 90
+    },
+    "goodsItemDetails[].grossWeight.unit": {
+      "omitted.unchecked": 5,
+      "present.supported": 8,
+      "present.unresolved": 83
+    },
+    "goodsItemDetails[].grossWeight.value": {
+      "omitted.unchecked": 5,
+      "present.supported": 8,
+      "present.unresolved": 83
+    },
+    "goodsItemDetails[].handlingInstructions[]": {
+      "omitted.unchecked": 74,
+      "present.supported": 10,
+      "present.unresolved": 25
+    },
+    "goodsItemDetails[].hsCodes[]": {
+      "omitted.unchecked": 45,
+      "present.supported": 17,
+      "present.unresolved": 56
+    },
+    "goodsItemDetails[].marksAndNumbers[]": {
+      "omitted.unchecked": 32,
+      "present.unresolved": 117
+    },
+    "goodsItemDetails[].netWeight.unit": {
+      "omitted.unchecked": 70,
+      "present.supported": 2,
+      "present.unresolved": 24
+    },
+    "goodsItemDetails[].netWeight.value": {
+      "omitted.unchecked": 70,
+      "present.supported": 2,
+      "present.unresolved": 24
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].packageFamily": {
+      "present.supported": 46,
+      "present.unresolved": 59
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].packageMaterial": {
+      "omitted.unchecked": 44,
+      "omitted.unresolved": 55,
+      "present.supported": 2,
+      "present.unresolved": 4
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].packageQualifiers[]": {
+      "omitted.unchecked": 46,
+      "omitted.unresolved": 56,
+      "present.supported": 1,
+      "present.unresolved": 2
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].packageQuantity": {
+      "omitted.supported": 1,
+      "omitted.unresolved": 6,
+      "present.supported": 26,
+      "present.unresolved": 72
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].typeOfPackages": {
+      "omitted.unchecked": 47,
+      "omitted.unresolved": 57,
+      "present.unresolved": 1
+    },
+    "goodsItemDetails[].origin.identifier": {
+      "omitted.unchecked": 91,
+      "present.unresolved": 5
+    },
+    "goodsItemDetails[].origin.name": {
+      "omitted.unchecked": 81,
+      "present.unresolved": 15
+    },
+    "goodsItemDetails[].splitGoodsPlacement[].equipmentIdentifier": {
+      "omitted.supported": 13,
+      "omitted.unresolved": 2,
+      "present.contradicted": 4,
+      "present.supported": 261,
+      "present.unresolved": 41
+    },
+    "goodsItemDetails[].splitGoodsPlacement[].packageQuantity": {
+      "omitted.supported": 13,
+      "omitted.unresolved": 6,
+      "present.supported": 218,
+      "present.unresolved": 84
+    },
+    "goodsItemDetails[].volume.unit": {
+      "omitted.unchecked": 39,
+      "present.supported": 1,
+      "present.unresolved": 56
+    },
+    "goodsItemDetails[].volume.value": {
+      "omitted.unchecked": 39,
+      "present.supported": 1,
+      "present.unresolved": 56
+    },
+    "issueDate": {
+      "omitted.unchecked": 11,
+      "present.unresolved": 85
+    },
+    "masterBillOfLadingNumber": {
+      "omitted.unchecked": 96
+    },
+    "negotiability": {
+      "present.supported": 20,
+      "present.unresolved": 76
+    },
+    "numberOfOriginals": {
+      "omitted.unchecked": 12,
+      "present.supported": 4,
+      "present.unresolved": 80
+    },
+    "originalBillOfLadingNumber": {
+      "omitted.unchecked": 94,
+      "present.unresolved": 2
+    },
+    "parties.consignee.addressLine": {
+      "omitted.supported": 6,
+      "omitted.unresolved": 2,
+      "present.supported": 56,
+      "present.unresolved": 32
+    },
+    "parties.consignee.contactDetails.contactName": {
+      "omitted.supported": 78,
+      "omitted.unresolved": 9,
+      "present.supported": 2,
+      "present.unresolved": 7
+    },
+    "parties.consignee.contactDetails.emailAddresses[]": {
+      "omitted.unchecked": 73,
+      "omitted.unresolved": 6,
+      "present.supported": 11,
+      "present.unresolved": 8
+    },
+    "parties.consignee.contactDetails.phoneNumbers[]": {
+      "omitted.unchecked": 53,
+      "omitted.unresolved": 10,
+      "present.supported": 15,
+      "present.unresolved": 37
+    },
+    "parties.consignee.contactDetails.websiteUrls[]": {
+      "omitted.unchecked": 86,
+      "omitted.unresolved": 7,
+      "present.supported": 2,
+      "present.unresolved": 1
+    },
+    "parties.consignee.country": {
+      "omitted.supported": 13,
+      "omitted.unresolved": 3,
+      "present.supported": 56,
+      "present.unresolved": 24
+    },
+    "parties.consignee.name": {
+      "omitted.supported": 5,
+      "omitted.unresolved": 1,
+      "present.supported": 71,
+      "present.unresolved": 19
+    },
+    "parties.consignee.partyIdentifiers[].identifierType": {
+      "omitted.contradicted": 1,
+      "omitted.unchecked": 18,
+      "omitted.unresolved": 7,
+      "present.supported": 55,
+      "present.unresolved": 35
+    },
+    "parties.consignee.partyIdentifiers[].value": {
+      "omitted.contradicted": 1,
+      "omitted.unchecked": 18,
+      "omitted.unresolved": 7,
+      "present.supported": 55,
+      "present.unresolved": 35
+    },
+    "parties.consignee.sameAs": {
+      "omitted.unchecked": 89,
+      "omitted.unresolved": 7
+    },
+    "parties.consolidator.addressLine": {
+      "omitted.unchecked": 96
+    },
+    "parties.consolidator.contactDetails.contactName": {
+      "omitted.unchecked": 96
+    },
+    "parties.consolidator.contactDetails.emailAddresses[]": {
+      "omitted.unchecked": 96
+    },
+    "parties.consolidator.contactDetails.phoneNumbers[]": {
+      "omitted.unchecked": 96
+    },
+    "parties.consolidator.contactDetails.websiteUrls[]": {
+      "omitted.unchecked": 96
+    },
+    "parties.consolidator.country": {
+      "omitted.unchecked": 96
+    },
+    "parties.consolidator.name": {
+      "omitted.unchecked": 96
+    },
+    "parties.consolidator.partyIdentifiers[].identifierType": {
+      "omitted.unchecked": 96
+    },
+    "parties.consolidator.partyIdentifiers[].value": {
+      "omitted.unchecked": 96
+    },
+    "parties.consolidator.sameAs": {
+      "omitted.unchecked": 96
+    },
+    "parties.deliveryAgent.addressLine": {
+      "omitted.supported": 11,
+      "omitted.unchecked": 34,
+      "omitted.unresolved": 10,
+      "present.supported": 25,
+      "present.unresolved": 16
+    },
+    "parties.deliveryAgent.contactDetails.contactName": {
+      "omitted.supported": 42,
+      "omitted.unchecked": 34,
+      "omitted.unresolved": 9,
+      "present.supported": 4,
+      "present.unresolved": 7
+    },
+    "parties.deliveryAgent.contactDetails.emailAddresses[]": {
+      "omitted.unchecked": 73,
+      "omitted.unresolved": 21,
+      "present.supported": 9,
+      "present.unresolved": 5
+    },
+    "parties.deliveryAgent.contactDetails.phoneNumbers[]": {
+      "omitted.unchecked": 56,
+      "omitted.unresolved": 29,
+      "present.supported": 8,
+      "present.unresolved": 27
+    },
+    "parties.deliveryAgent.contactDetails.websiteUrls[]": {
+      "omitted.unchecked": 82,
+      "omitted.unresolved": 15,
+      "present.supported": 1,
+      "present.unresolved": 3
+    },
+    "parties.deliveryAgent.country": {
+      "omitted.supported": 16,
+      "omitted.unchecked": 34,
+      "omitted.unresolved": 12,
+      "present.supported": 20,
+      "present.unresolved": 14
+    },
+    "parties.deliveryAgent.name": {
+      "omitted.supported": 10,
+      "omitted.unchecked": 34,
+      "omitted.unresolved": 10,
+      "present.supported": 36,
+      "present.unresolved": 6
+    },
+    "parties.deliveryAgent.partyIdentifiers[].identifierType": {
+      "omitted.unchecked": 74,
+      "omitted.unresolved": 17,
+      "present.supported": 4,
+      "present.unresolved": 2
+    },
+    "parties.deliveryAgent.partyIdentifiers[].value": {
+      "omitted.unchecked": 74,
+      "omitted.unresolved": 17,
+      "present.supported": 4,
+      "present.unresolved": 2
+    },
+    "parties.deliveryAgent.sameAs": {
+      "omitted.unchecked": 86,
+      "omitted.unresolved": 10
+    },
+    "parties.forwardingAgent.addressLine": {
+      "omitted.unchecked": 74,
+      "omitted.unresolved": 12,
+      "present.supported": 7,
+      "present.unresolved": 3
+    },
+    "parties.forwardingAgent.contactDetails.contactName": {
+      "omitted.supported": 10,
+      "omitted.unchecked": 74,
+      "omitted.unresolved": 12
+    },
+    "parties.forwardingAgent.contactDetails.emailAddresses[]": {
+      "omitted.unchecked": 82,
+      "omitted.unresolved": 12,
+      "present.supported": 2
+    },
+    "parties.forwardingAgent.contactDetails.phoneNumbers[]": {
+      "omitted.unchecked": 79,
+      "omitted.unresolved": 15,
+      "present.supported": 1,
+      "present.unresolved": 6
+    },
+    "parties.forwardingAgent.contactDetails.websiteUrls[]": {
+      "omitted.unchecked": 84,
+      "omitted.unresolved": 12
+    },
+    "parties.forwardingAgent.country": {
+      "omitted.supported": 1,
+      "omitted.unchecked": 74,
+      "omitted.unresolved": 12,
+      "present.supported": 6,
+      "present.unresolved": 3
+    },
+    "parties.forwardingAgent.name": {
+      "omitted.unchecked": 74,
+      "omitted.unresolved": 12,
+      "present.supported": 8,
+      "present.unresolved": 2
+    },
+    "parties.forwardingAgent.partyIdentifiers[].identifierType": {
+      "omitted.unchecked": 83,
+      "omitted.unresolved": 13
+    },
+    "parties.forwardingAgent.partyIdentifiers[].value": {
+      "omitted.unchecked": 83,
+      "omitted.unresolved": 13
+    },
+    "parties.forwardingAgent.sameAs": {
+      "omitted.unchecked": 84,
+      "omitted.unresolved": 12
+    },
+    "parties.notifyParties[].addressLine": {
+      "omitted.supported": 21,
+      "omitted.unchecked": 2,
+      "omitted.unresolved": 3,
+      "present.supported": 50,
+      "present.unresolved": 25
+    },
+    "parties.notifyParties[].contactDetails.contactName": {
+      "omitted.supported": 84,
+      "omitted.unchecked": 2,
+      "omitted.unresolved": 9,
+      "present.supported": 3,
+      "present.unresolved": 3
+    },
+    "parties.notifyParties[].contactDetails.emailAddresses[]": {
+      "omitted.unchecked": 79,
+      "omitted.unresolved": 6,
+      "present.supported": 12,
+      "present.unresolved": 5
+    },
+    "parties.notifyParties[].contactDetails.phoneNumbers[]": {
+      "omitted.unchecked": 63,
+      "omitted.unresolved": 8,
+      "present.supported": 14,
+      "present.unresolved": 28
+    },
+    "parties.notifyParties[].contactDetails.websiteUrls[]": {
+      "omitted.unchecked": 92,
+      "omitted.unresolved": 7,
+      "present.supported": 2
+    },
+    "parties.notifyParties[].country": {
+      "omitted.supported": 32,
+      "omitted.unchecked": 2,
+      "omitted.unresolved": 5,
+      "present.supported": 45,
+      "present.unresolved": 17
+    },
+    "parties.notifyParties[].name": {
+      "omitted.supported": 20,
+      "omitted.unchecked": 2,
+      "omitted.unresolved": 3,
+      "present.supported": 58,
+      "present.unresolved": 18
+    },
+    "parties.notifyParties[].partyIdentifiers[].identifierType": {
+      "omitted.unchecked": 61,
+      "omitted.unresolved": 11,
+      "present.contradicted": 1,
+      "present.supported": 13,
+      "present.unresolved": 17
+    },
+    "parties.notifyParties[].partyIdentifiers[].value": {
+      "omitted.unchecked": 61,
+      "omitted.unresolved": 11,
+      "present.contradicted": 1,
+      "present.supported": 13,
+      "present.unresolved": 17
+    },
+    "parties.notifyParties[].sameAs": {
+      "null.supported": 72,
+      "null.unresolved": 4,
+      "omitted.unchecked": 2,
+      "omitted.unresolved": 2,
+      "present.supported": 20,
+      "present.unresolved": 1
+    },
+    "parties.shipper.addressLine": {
+      "omitted.supported": 2,
+      "present.supported": 50,
+      "present.unresolved": 44
+    },
+    "parties.shipper.contactDetails.contactName": {
+      "omitted.supported": 72,
+      "omitted.unresolved": 18,
+      "present.supported": 2,
+      "present.unresolved": 4
+    },
+    "parties.shipper.contactDetails.emailAddresses[]": {
+      "omitted.unchecked": 70,
+      "omitted.unresolved": 18,
+      "present.supported": 6,
+      "present.unresolved": 2
+    },
+    "parties.shipper.contactDetails.phoneNumbers[]": {
+      "omitted.unchecked": 57,
+      "omitted.unresolved": 12,
+      "present.supported": 4,
+      "present.unresolved": 30
+    },
+    "parties.shipper.contactDetails.websiteUrls[]": {
+      "omitted.unchecked": 76,
+      "omitted.unresolved": 18,
+      "present.supported": 1,
+      "present.unresolved": 1
+    },
+    "parties.shipper.country": {
+      "omitted.supported": 18,
+      "omitted.unresolved": 6,
+      "present.supported": 40,
+      "present.unresolved": 32
+    },
+    "parties.shipper.name": {
+      "present.supported": 63,
+      "present.unresolved": 33
+    },
+    "parties.shipper.partyIdentifiers[].identifierType": {
+      "omitted.unchecked": 22,
+      "omitted.unresolved": 4,
+      "present.supported": 38,
+      "present.unresolved": 59
+    },
+    "parties.shipper.partyIdentifiers[].value": {
+      "omitted.unchecked": 22,
+      "omitted.unresolved": 4,
+      "present.supported": 38,
+      "present.unresolved": 59
+    },
+    "parties.shipper.sameAs": {
+      "omitted.unchecked": 77,
+      "omitted.unresolved": 19
+    },
+    "placeOfIssue.country": {
+      "omitted.unchecked": 76,
+      "present.unresolved": 20
+    },
+    "placeOfIssue.name": {
+      "omitted.unchecked": 12,
+      "present.unresolved": 84
+    },
+    "route.finalDestination.country": {
+      "omitted.unchecked": 95,
+      "present.unresolved": 1
+    },
+    "route.finalDestination.name": {
+      "omitted.unchecked": 90,
+      "present.supported": 1,
+      "present.unresolved": 5
+    },
+    "route.placeOfDelivery.country": {
+      "omitted.unchecked": 81,
+      "present.supported": 1,
+      "present.unresolved": 14
+    },
+    "route.placeOfDelivery.name": {
+      "omitted.unchecked": 62,
+      "present.supported": 4,
+      "present.unresolved": 30
+    },
+    "route.placeOfReceipt.country": {
+      "omitted.unchecked": 79,
+      "present.supported": 4,
+      "present.unresolved": 13
+    },
+    "route.placeOfReceipt.name": {
+      "omitted.unchecked": 62,
+      "present.supported": 6,
+      "present.unresolved": 28
+    },
+    "route.portOfDischarge.country": {
+      "omitted.unchecked": 50,
+      "present.supported": 7,
+      "present.unresolved": 39
+    },
+    "route.portOfDischarge.name": {
+      "omitted.unchecked": 2,
+      "present.supported": 17,
+      "present.unresolved": 77
+    },
+    "route.portOfLoading.country": {
+      "omitted.unchecked": 53,
+      "present.supported": 8,
+      "present.unresolved": 35
+    },
+    "route.portOfLoading.name": {
+      "present.supported": 20,
+      "present.unresolved": 76
+    },
+    "route.transshipmentPort.country": {
+      "omitted.unchecked": 94,
+      "present.unresolved": 2
+    },
+    "route.transshipmentPort.name": {
+      "omitted.unchecked": 88,
+      "present.unresolved": 8
+    },
+    "serviceMode.destinationHandover": {
+      "omitted.unchecked": 50,
+      "present.supported": 41,
+      "present.unresolved": 5
+    },
+    "serviceMode.loadMode": {
+      "omitted.unchecked": 54,
+      "present.supported": 38,
+      "present.unresolved": 4
+    },
+    "serviceMode.originHandover": {
+      "omitted.unchecked": 50,
+      "present.supported": 41,
+      "present.unresolved": 5
+    },
+    "shippedOnBoardDate": {
+      "omitted.unchecked": 27,
+      "present.supported": 18,
+      "present.unresolved": 51
+    },
+    "transport.carrierCode": {
+      "omitted.unchecked": 75,
+      "present.supported": 1,
+      "present.unresolved": 20
+    },
+    "transport.carrierName": {
+      "omitted.unchecked": 1,
+      "present.supported": 20,
+      "present.unresolved": 75
+    },
+    "transport.vesselImoNumber": {
+      "omitted.unchecked": 82,
+      "present.supported": 1,
+      "present.unresolved": 13
+    },
+    "transport.vesselName": {
+      "omitted.unchecked": 3,
+      "present.supported": 2,
+      "present.unresolved": 91
+    },
+    "transport.voyageNumber": {
+      "omitted.unchecked": 10,
+      "present.supported": 27,
+      "present.unresolved": 59
+    }
+  },
+  "decisions_sha256": "e11c974b9a23142f918a115920712e97fb81f9bf2d0ecf79c33309e71a1795c3",
+  "dispositions": {
+    "conflict": 5,
+    "review": 91
+  },
+  "documents": 96,
+  "documents_with_finding": {
+    "allocation": {
+      "contradicted": 3,
+      "supported": 74,
+      "unresolved": 82
+    },
+    "core": {
+      "contradicted": 1,
+      "supported": 94,
+      "unresolved": 96
+    },
+    "equipment": {
+      "supported": 39,
+      "unresolved": 56
+    },
+    "fields": {
+      "supported": 90,
+      "unresolved": 88
+    },
+    "parties": {
+      "contradicted": 1,
+      "supported": 96,
+      "unresolved": 96
+    }
+  },
+  "policy": "r37-bounded-evidence-v3",
+  "rule_findings": {
+    "billOfLadingNumber": {
+      "core": {
+        "supported": 55,
+        "unresolved": 41
+      }
+    },
+    "bookingNumber": {
+      "core": {
+        "contradicted": 1,
+        "supported": 12,
+        "unresolved": 44
+      }
+    },
+    "containerInformation": {
+      "fields": {
+        "unresolved": 15
+      }
+    },
+    "containerInformation[].equipmentIdentifier": {
+      "allocation": {
+        "contradicted": 4,
+        "supported": 274,
+        "unresolved": 43
+      }
+    },
+    "containerInformation[].seals[].sealNumber": {
+      "fields": {
+        "supported": 125,
+        "unresolved": 207
+      }
+    },
+    "containerInformation[].seals[].sealingParty": {
+      "fields": {
+        "supported": 14,
+        "unresolved": 35
+      }
+    },
+    "containerInformation[].sizeCategory": {
+      "equipment": {
+        "supported": 87,
+        "unresolved": 219
+      }
+    },
+    "containerInformation[].temperatureSetpoint.unit": {
+      "fields": {
+        "supported": 2,
+        "unresolved": 22
+      }
+    },
+    "containerInformation[].temperatureSetpoint.value": {
+      "fields": {
+        "supported": 2,
+        "unresolved": 22
+      }
+    },
+    "containerInformation[].typeCategory": {
+      "equipment": {
+        "supported": 87,
+        "unresolved": 219
+      }
+    },
+    "containerInformation[].typeDescription": {
+      "equipment": {
+        "supported": 87,
+        "unresolved": 219
+      }
+    },
+    "containerInformation[].verifiedGrossMass.unit": {
+      "fields": {
+        "supported": 6,
+        "unresolved": 4
+      }
+    },
+    "containerInformation[].verifiedGrossMass.value": {
+      "fields": {
+        "supported": 6,
+        "unresolved": 4
+      }
+    },
+    "documentType": {
+      "core": {
+        "supported": 61,
+        "unresolved": 35
+      }
+    },
+    "freight.paymentArrangement": {
+      "fields": {
+        "supported": 81,
+        "unresolved": 8
+      }
+    },
+    "freight.paymentPlace.country": {
+      "fields": {
+        "supported": 3,
+        "unresolved": 4
+      }
+    },
+    "freight.paymentPlace.name": {
+      "fields": {
+        "supported": 24,
+        "unresolved": 11
+      }
+    },
+    "goodsItemDetails[].dangerousGoods[].hazardCategory": {
+      "core": {
+        "supported": 2,
+        "unresolved": 2
+      }
+    },
+    "goodsItemDetails[].dangerousGoods[].packingGroupCategory": {
+      "core": {
+        "supported": 1,
+        "unresolved": 2
+      }
+    },
+    "goodsItemDetails[].dangerousGoods[].subsidiaryHazardCategories[]": {
+      "core": {
+        "unresolved": 1
+      }
+    },
+    "goodsItemDetails[].dangerousGoods[].unNumber": {
+      "core": {
+        "supported": 2,
+        "unresolved": 2
+      }
+    },
+    "goodsItemDetails[].description": {
+      "core": {
+        "supported": 5,
+        "unresolved": 90
+      }
+    },
+    "goodsItemDetails[].grossWeight.unit": {
+      "core": {
+        "supported": 8,
+        "unresolved": 83
+      }
+    },
+    "goodsItemDetails[].grossWeight.value": {
+      "core": {
+        "supported": 8,
+        "unresolved": 83
+      }
+    },
+    "goodsItemDetails[].handlingInstructions[]": {
+      "core": {
+        "supported": 10,
+        "unresolved": 25
+      }
+    },
+    "goodsItemDetails[].hsCodes[]": {
+      "core": {
+        "supported": 17,
+        "unresolved": 56
+      }
+    },
+    "goodsItemDetails[].marksAndNumbers[]": {
+      "fields": {
+        "unresolved": 117
+      }
+    },
+    "goodsItemDetails[].netWeight.unit": {
+      "core": {
+        "supported": 2,
+        "unresolved": 24
+      }
+    },
+    "goodsItemDetails[].netWeight.value": {
+      "core": {
+        "supported": 2,
+        "unresolved": 24
+      }
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[]": {
+      "allocation": {
+        "unresolved": 58
+      }
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].packageFamily": {
+      "allocation": {
+        "supported": 46,
+        "unresolved": 1
+      }
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].packageMaterial": {
+      "fields": {
+        "supported": 3,
+        "unresolved": 3
+      }
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].packageQualifiers[]": {
+      "fields": {
+        "supported": 1,
+        "unresolved": 2
+      }
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].packageQuantity": {
+      "allocation": {
+        "supported": 27,
+        "unresolved": 20
+      }
+    },
+    "goodsItemDetails[].numberAndTypeOfPackages[].typeOfPackages": {
+      "fields": {
+        "unresolved": 1
+      }
+    },
+    "goodsItemDetails[].origin.identifier": {
+      "core": {
+        "unresolved": 5
+      }
+    },
+    "goodsItemDetails[].origin.name": {
+      "core": {
+        "unresolved": 15
+      }
+    },
+    "goodsItemDetails[].splitGoodsPlacement[].equipmentIdentifier": {
+      "allocation": {
+        "contradicted": 4,
+        "supported": 274,
+        "unresolved": 43
+      }
+    },
+    "goodsItemDetails[].splitGoodsPlacement[].packageQuantity": {
+      "allocation": {
+        "supported": 231,
+        "unresolved": 90
+      }
+    },
+    "goodsItemDetails[].volume.unit": {
+      "core": {
+        "supported": 1,
+        "unresolved": 56
+      }
+    },
+    "goodsItemDetails[].volume.value": {
+      "core": {
+        "supported": 1,
+        "unresolved": 56
+      }
+    },
+    "issueDate": {
+      "core": {
+        "unresolved": 85
+      }
+    },
+    "negotiability": {
+      "core": {
+        "supported": 20,
+        "unresolved": 76
+      }
+    },
+    "numberOfOriginals": {
+      "core": {
+        "supported": 4,
+        "unresolved": 80
+      }
+    },
+    "originalBillOfLadingNumber": {
+      "core": {
+        "unresolved": 2
+      }
+    },
+    "parties.consignee": {
+      "parties": {
+        "supported": 89,
+        "unresolved": 7
+      }
+    },
+    "parties.consignee.addressLine": {
+      "parties": {
+        "supported": 62,
+        "unresolved": 34
+      }
+    },
+    "parties.consignee.contactDetails.contactName": {
+      "parties": {
+        "supported": 80,
+        "unresolved": 16
+      }
+    },
+    "parties.consignee.contactDetails.emailAddresses": {
+      "parties": {
+        "supported": 84,
+        "unresolved": 12
+      }
+    },
+    "parties.consignee.contactDetails.emailAddresses[]": {
+      "parties": {
+        "supported": 12,
+        "unresolved": 8
+      }
+    },
+    "parties.consignee.contactDetails.phoneNumbers": {
+      "parties": {
+        "supported": 67,
+        "unresolved": 29
+      }
+    },
+    "parties.consignee.contactDetails.phoneNumbers[]": {
+      "parties": {
+        "supported": 15,
+        "unresolved": 42
+      }
+    },
+    "parties.consignee.contactDetails.websiteUrls": {
+      "parties": {
+        "supported": 88,
+        "unresolved": 8
+      }
+    },
+    "parties.consignee.contactDetails.websiteUrls[]": {
+      "parties": {
+        "supported": 2,
+        "unresolved": 1
+      }
+    },
+    "parties.consignee.country": {
+      "parties": {
+        "supported": 69,
+        "unresolved": 27
+      }
+    },
+    "parties.consignee.name": {
+      "parties": {
+        "supported": 76,
+        "unresolved": 20
+      }
+    },
+    "parties.consignee.partyIdentifiers": {
+      "parties": {
+        "contradicted": 1,
+        "supported": 62,
+        "unresolved": 33
+      }
+    },
+    "parties.consignee.partyIdentifiers[].identifierType": {
+      "parties": {
+        "contradicted": 1,
+        "supported": 56,
+        "unresolved": 34
+      }
+    },
+    "parties.consignee.partyIdentifiers[].value": {
+      "parties": {
+        "contradicted": 1,
+        "supported": 56,
+        "unresolved": 34
+      }
+    },
+    "parties.deliveryAgent": {
+      "parties": {
+        "supported": 52,
+        "unresolved": 10
+      }
+    },
+    "parties.deliveryAgent.addressLine": {
+      "parties": {
+        "supported": 36,
+        "unresolved": 25
+      }
+    },
+    "parties.deliveryAgent.contactDetails.contactName": {
+      "parties": {
+        "supported": 46,
+        "unresolved": 15
+      }
+    },
+    "parties.deliveryAgent.contactDetails.emailAddresses": {
+      "parties": {
+        "supported": 48,
+        "unresolved": 13
+      }
+    },
+    "parties.deliveryAgent.contactDetails.emailAddresses[]": {
+      "parties": {
+        "supported": 9,
+        "unresolved": 16
+      }
+    },
+    "parties.deliveryAgent.contactDetails.phoneNumbers": {
+      "parties": {
+        "supported": 30,
+        "unresolved": 31
+      }
+    },
+    "parties.deliveryAgent.contactDetails.phoneNumbers[]": {
+      "parties": {
+        "supported": 8,
+        "unresolved": 46
+      }
+    },
+    "parties.deliveryAgent.contactDetails.websiteUrls": {
+      "parties": {
+        "supported": 49,
+        "unresolved": 12
+      }
+    },
+    "parties.deliveryAgent.contactDetails.websiteUrls[]": {
+      "parties": {
+        "supported": 1,
+        "unresolved": 8
+      }
+    },
+    "parties.deliveryAgent.country": {
+      "parties": {
+        "supported": 36,
+        "unresolved": 25
+      }
+    },
+    "parties.deliveryAgent.name": {
+      "parties": {
+        "supported": 46,
+        "unresolved": 15
+      }
+    },
+    "parties.deliveryAgent.partyIdentifiers": {
+      "parties": {
+        "supported": 43,
+        "unresolved": 18
+      }
+    },
+    "parties.deliveryAgent.partyIdentifiers[].identifierType": {
+      "parties": {
+        "supported": 4,
+        "unresolved": 2
+      }
+    },
+    "parties.deliveryAgent.partyIdentifiers[].value": {
+      "parties": {
+        "supported": 4,
+        "unresolved": 2
+      }
+    },
+    "parties.forwardingAgent": {
+      "parties": {
+        "supported": 10,
+        "unresolved": 12
+      }
+    },
+    "parties.forwardingAgent.addressLine": {
+      "parties": {
+        "supported": 7,
+        "unresolved": 15
+      }
+    },
+    "parties.forwardingAgent.contactDetails.contactName": {
+      "parties": {
+        "supported": 10,
+        "unresolved": 12
+      }
+    },
+    "parties.forwardingAgent.contactDetails.emailAddresses": {
+      "parties": {
+        "supported": 10,
+        "unresolved": 12
+      }
+    },
+    "parties.forwardingAgent.contactDetails.emailAddresses[]": {
+      "parties": {
+        "supported": 2
+      }
+    },
+    "parties.forwardingAgent.contactDetails.phoneNumbers": {
+      "parties": {
+        "supported": 6,
+        "unresolved": 16
+      }
+    },
+    "parties.forwardingAgent.contactDetails.phoneNumbers[]": {
+      "parties": {
+        "supported": 1,
+        "unresolved": 9
+      }
+    },
+    "parties.forwardingAgent.contactDetails.websiteUrls": {
+      "parties": {
+        "supported": 10,
+        "unresolved": 12
+      }
+    },
+    "parties.forwardingAgent.country": {
+      "parties": {
+        "supported": 7,
+        "unresolved": 15
+      }
+    },
+    "parties.forwardingAgent.name": {
+      "parties": {
+        "supported": 8,
+        "unresolved": 14
+      }
+    },
+    "parties.forwardingAgent.partyIdentifiers": {
+      "parties": {
+        "supported": 9,
+        "unresolved": 13
+      }
+    },
+    "parties.notifyParties[]": {
+      "parties": {
+        "supported": 92,
+        "unresolved": 7
+      }
+    },
+    "parties.notifyParties[].addressLine": {
+      "parties": {
+        "supported": 71,
+        "unresolved": 25
+      }
+    },
+    "parties.notifyParties[].contactDetails.contactName": {
+      "parties": {
+        "supported": 87,
+        "unresolved": 9
+      }
+    },
+    "parties.notifyParties[].contactDetails.emailAddresses": {
+      "parties": {
+        "supported": 89,
+        "unresolved": 7
+      }
+    },
+    "parties.notifyParties[].contactDetails.emailAddresses[]": {
+      "parties": {
+        "supported": 13,
+        "unresolved": 4
+      }
+    },
+    "parties.notifyParties[].contactDetails.phoneNumbers": {
+      "parties": {
+        "supported": 74,
+        "unresolved": 22
+      }
+    },
+    "parties.notifyParties[].contactDetails.phoneNumbers[]": {
+      "parties": {
+        "supported": 14,
+        "unresolved": 30
+      }
+    },
+    "parties.notifyParties[].contactDetails.websiteUrls": {
+      "parties": {
+        "supported": 92,
+        "unresolved": 4
+      }
+    },
+    "parties.notifyParties[].contactDetails.websiteUrls[]": {
+      "parties": {
+        "supported": 2
+      }
+    },
+    "parties.notifyParties[].country": {
+      "parties": {
+        "supported": 77,
+        "unresolved": 19
+      }
+    },
+    "parties.notifyParties[].name": {
+      "parties": {
+        "supported": 78,
+        "unresolved": 18
+      }
+    },
+    "parties.notifyParties[].partyIdentifiers": {
+      "parties": {
+        "contradicted": 1,
+        "supported": 71,
+        "unresolved": 24
+      }
+    },
+    "parties.notifyParties[].partyIdentifiers[].identifierType": {
+      "parties": {
+        "contradicted": 1,
+        "supported": 13,
+        "unresolved": 16
+      }
+    },
+    "parties.notifyParties[].partyIdentifiers[].value": {
+      "parties": {
+        "contradicted": 1,
+        "supported": 13,
+        "unresolved": 16
+      }
+    },
+    "parties.notifyParties[].sameAs": {
+      "parties": {
+        "supported": 92,
+        "unresolved": 4
+      }
+    },
+    "parties.shipper": {
+      "parties": {
+        "supported": 77,
+        "unresolved": 19
+      }
+    },
+    "parties.shipper.addressLine": {
+      "parties": {
+        "supported": 52,
+        "unresolved": 41
+      }
+    },
+    "parties.shipper.contactDetails.contactName": {
+      "parties": {
+        "supported": 74,
+        "unresolved": 19
+      }
+    },
+    "parties.shipper.contactDetails.emailAddresses": {
+      "parties": {
+        "supported": 76,
+        "unresolved": 17
+      }
+    },
+    "parties.shipper.contactDetails.emailAddresses[]": {
+      "parties": {
+        "supported": 6,
+        "unresolved": 1
+      }
+    },
+    "parties.shipper.contactDetails.phoneNumbers": {
+      "parties": {
+        "supported": 61,
+        "unresolved": 32
+      }
+    },
+    "parties.shipper.contactDetails.phoneNumbers[]": {
+      "parties": {
+        "supported": 4,
+        "unresolved": 29
+      }
+    },
+    "parties.shipper.contactDetails.websiteUrls": {
+      "parties": {
+        "supported": 77,
+        "unresolved": 16
+      }
+    },
+    "parties.shipper.contactDetails.websiteUrls[]": {
+      "parties": {
+        "supported": 1,
+        "unresolved": 1
+      }
+    },
+    "parties.shipper.country": {
+      "parties": {
+        "supported": 58,
+        "unresolved": 35
+      }
+    },
+    "parties.shipper.name": {
+      "parties": {
+        "supported": 63,
+        "unresolved": 30
+      }
+    },
+    "parties.shipper.partyIdentifiers": {
+      "parties": {
+        "supported": 54,
+        "unresolved": 39
+      }
+    },
+    "parties.shipper.partyIdentifiers[].identifierType": {
+      "parties": {
+        "supported": 38,
+        "unresolved": 58
+      }
+    },
+    "parties.shipper.partyIdentifiers[].value": {
+      "parties": {
+        "supported": 38,
+        "unresolved": 58
+      }
+    },
+    "placeOfIssue.country": {
+      "core": {
+        "unresolved": 20
+      }
+    },
+    "placeOfIssue.name": {
+      "core": {
+        "unresolved": 84
+      }
+    },
+    "route.finalDestination.country": {
+      "core": {
+        "unresolved": 1
+      }
+    },
+    "route.finalDestination.name": {
+      "core": {
+        "supported": 1,
+        "unresolved": 5
+      }
+    },
+    "route.placeOfDelivery.country": {
+      "core": {
+        "supported": 1,
+        "unresolved": 14
+      }
+    },
+    "route.placeOfDelivery.name": {
+      "core": {
+        "supported": 4,
+        "unresolved": 30
+      }
+    },
+    "route.placeOfReceipt.country": {
+      "core": {
+        "supported": 4,
+        "unresolved": 13
+      }
+    },
+    "route.placeOfReceipt.name": {
+      "core": {
+        "supported": 6,
+        "unresolved": 28
+      }
+    },
+    "route.portOfDischarge.country": {
+      "core": {
+        "supported": 7,
+        "unresolved": 39
+      }
+    },
+    "route.portOfDischarge.name": {
+      "core": {
+        "supported": 17,
+        "unresolved": 77
+      }
+    },
+    "route.portOfLoading.country": {
+      "core": {
+        "supported": 8,
+        "unresolved": 35
+      }
+    },
+    "route.portOfLoading.name": {
+      "core": {
+        "supported": 20,
+        "unresolved": 76
+      }
+    },
+    "route.transshipmentPort.country": {
+      "core": {
+        "unresolved": 2
+      }
+    },
+    "route.transshipmentPort.name": {
+      "core": {
+        "unresolved": 8
+      }
+    },
+    "serviceMode.destinationHandover": {
+      "core": {
+        "supported": 41,
+        "unresolved": 5
+      }
+    },
+    "serviceMode.loadMode": {
+      "core": {
+        "supported": 38,
+        "unresolved": 4
+      }
+    },
+    "serviceMode.originHandover": {
+      "core": {
+        "supported": 41,
+        "unresolved": 5
+      }
+    },
+    "shippedOnBoardDate": {
+      "core": {
+        "supported": 18,
+        "unresolved": 51
+      }
+    },
+    "transport.carrierCode": {
+      "core": {
+        "supported": 1,
+        "unresolved": 20
+      }
+    },
+    "transport.carrierName": {
+      "core": {
+        "supported": 20,
+        "unresolved": 75
+      }
+    },
+    "transport.vesselImoNumber": {
+      "core": {
+        "supported": 1,
+        "unresolved": 13
+      }
+    },
+    "transport.vesselName": {
+      "core": {
+        "supported": 2,
+        "unresolved": 91
+      }
+    },
+    "transport.voyageNumber": {
+      "core": {
+        "supported": 27,
+        "unresolved": 59
+      }
+    }
+  },
+  "schema_leaves": 129,
+  "truncated": 0
+}

@@ -1,0 +1,31 @@
+{
+  "files": {
+    "adjudicated.json": "6f1b5d535780eb53ccf0ad6254a9d8c1e23d08fe93246ca41ef18e3aa84b6b41",
+    "naturalA.json": "c301f863b3353abee81fc683296423ccf7a0892953269144b6c913dd25f270f7",
+    "naturalB.json": "5c5349f41299b54c0771f14c752fd4a4a42f69ab8b4ed1a1308cee14da717465",
+    "naturalFinal.json": "2e6fdaf6cd7f45e664142197aceb3d98961caf3d3159de2b965571c8c19f51f0",
+    "naturalReader.json": "be6ee17cf8b34f33f9f6652cacd16ecc6e392e2d4636c9a6df96c2fdda167d13",
+    "reader.json": "30a62e2fdcdd1a441e99f108142288cb7f4e3e67c25032126853dc80b402cb1d",
+    "reviewerA.json": "710ec2a7239eecdf00cb8fdf8bdea45aa8a52cb198ab2aa64be7da510dfdb855",
+    "reviewerB.json": "8bf431bee3bc4f1e0773f6684b38a7c28531917f903389ba6d1dfaceb5d4d56f",
+    "scheduleReader.json": "2500561730bd8757389579408a8d7049c4716cdc8629314e82d023eb0f5c298e",
+    "structA.json": "21bed37015f2739be98f52343e3174d173eee71fb83b02a6ffaae45beb7be126",
+    "structB.json": "6d6a8ac56f1c3e388d5712c8e8d4cc7d83e0d7e361e19099f507b1439b1da10f",
+    "structFinal.json": "21bed37015f2739be98f52343e3174d173eee71fb83b02a6ffaae45beb7be126"
+  },
+  "inventory_sha256": "be65217845cf45b8ad56988ebbb2d648cea23e88787c5462a19fa1d4f093b804",
+  "sampling": {
+    "draw_documents": 33,
+    "draw_groups": 32,
+    "draw_sha256": "5d1ec848a02523b9cf2d3c4dfc36759819d7d7ff04e0e0869f76068465abde75",
+    "eligible_documents": 711,
+    "eligible_groups": 566,
+    "shared_documents": 2,
+    "shared_groups": 2,
+    "stress_documents": 27,
+    "stress_groups": 24,
+    "stress_pages": 28,
+    "stress_sha256": "643121491f665dc244fc46a4c312045c4b33cd792ff078ac16404dff45f09932"
+  },
+  "schema": "r37-blind-reviews-v1"
+}

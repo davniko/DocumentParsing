@@ -23,6 +23,15 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
+from document_ocr.synthesis.direct_layout.package_policy import validate_commodity_package
+from document_ocr.synthesis.direct_layout.party_language import (
+    OFFICE_SERVICES,
+    address_start,
+    company_name,
+    email_local_parts,
+    street_line,
+)
+
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 
 DEFAULT_GEONAMES_PATH: Path = (
@@ -190,7 +199,7 @@ _INDUSTRY_CORES: tuple[str, ...] = (
 )
 
 _LEGAL_SUFFIX_BY_CC: dict[str, tuple[str, ...]] = {
-    "AE": ("LLC", "L.L.C.", "FZE", "FZCO", "TRADING LLC", "EST."),
+    "AE": ("LLC", "L.L.C.", "FZE", "FZCO", "FZ-LLC", "EST."),
     "AR": ("S.A.", "S.R.L."),
     "AU": ("PTY LTD", "PTY. LTD.", "LIMITED"),
     "BD": ("LTD.", "LIMITED", "PVT. LTD."),
@@ -199,11 +208,11 @@ _LEGAL_SUFFIX_BY_CC: dict[str, tuple[str, ...]] = {
     "BR": ("LTDA", "LTDA.", "S.A.", "EIRELI"),
     "CA": ("INC.", "LTD.", "CORP."),
     "CL": ("LTDA.", "S.A.", "SPA"),
-    "CN": ("CO., LTD.", "CO., LTD", "LTD.", "IMPORT & EXPORT CO., LTD."),
+    "CN": ("CO., LTD.", "CO., LTD", "LTD.", "CO. LTD."),
     "CO": ("S.A.S.", "S.A.", "LTDA."),
     "DE": ("GMBH", "GMBH & CO. KG", "AG"),
     "DK": ("A/S", "APS"),
-    "EG": ("S.A.E.", "CO.", "FOR IMPORT & EXPORT", "TRADING CO.", "LLC"),
+    "EG": ("S.A.E.", "CO.", "SAE", "COMPANY", "LLC"),
     "ES": ("S.L.", "S.A.", "S.L.U."),
     "FI": ("OY", "OYJ"),
     "FR": ("S.A.S.", "S.A.R.L.", "S.A."),
@@ -212,12 +221,12 @@ _LEGAL_SUFFIX_BY_CC: dict[str, tuple[str, ...]] = {
     "HK": ("LIMITED", "LTD.", "CO., LIMITED"),
     "ID": ("PT", "TBK", "CO., LTD."),
     "IE": ("LTD", "LIMITED", "DAC"),
-    "IN": ("PVT. LTD.", "PRIVATE LIMITED", "EXPORTS", "LLP", "LIMITED"),
+    "IN": ("PVT. LTD.", "PRIVATE LIMITED", "PVT LTD", "LLP", "LIMITED"),
     "IT": ("S.R.L.", "S.P.A.", "S.A.S."),
-    "JO": ("CO.", "LTD.", "TRADING CO."),
+    "JO": ("CO.", "LTD.", "COMPANY"),
     "JP": ("CO., LTD.", "CORPORATION", "INC.", "K.K."),
     "KR": ("CO., LTD.", "CORP.", "INC."),
-    "KW": ("W.L.L.", "K.S.C.", "TRADING CO."),
+    "KW": ("W.L.L.", "K.S.C.", "COMPANY"),
     "LK": ("(PVT) LTD", "PLC", "LIMITED"),
     "MA": ("S.A.R.L.", "S.A."),
     "MX": ("S.A. DE C.V.", "S. DE R.L. DE C.V."),
@@ -225,22 +234,22 @@ _LEGAL_SUFFIX_BY_CC: dict[str, tuple[str, ...]] = {
     "NL": ("B.V.", "N.V.", "HOLDING B.V."),
     "NO": ("AS", "ASA"),
     "NZ": ("LIMITED", "LTD."),
-    "OM": ("LLC", "L.L.C.", "S.A.O.G.", "TRADING LLC"),
+    "OM": ("LLC", "L.L.C.", "S.A.O.G.", "LTD."),
     "PH": ("INC.", "CORP.", "CORPORATION"),
-    "PK": ("(PVT.) LTD.", "LIMITED", "EXPORTS"),
+    "PK": ("(PVT.) LTD.", "LIMITED", "PVT LTD"),
     "PL": ("SP. Z O.O.", "S.A."),
     "PT": ("LDA.", "S.A."),
-    "QA": ("W.L.L.", "LLC", "TRADING W.L.L."),
+    "QA": ("W.L.L.", "LLC", "WLL"),
     "RO": ("S.R.L.", "S.A."),
-    "SA": ("CO. LTD.", "EST.", "LLC", "TRADING CO."),
-    "SE": ("AB", "TRADING AB"),
+    "SA": ("CO. LTD.", "EST.", "LLC", "COMPANY"),
+    "SE": ("AB", "AKTIEBOLAG"),
     "SG": ("PTE. LTD.", "PTE LTD", "HOLDINGS PTE LTD"),
     "SI": ("D.O.O.", "D.D."),
     "TH": ("CO., LTD.", "PUBLIC CO., LTD."),
     "TR": ("A.S.", "LTD. STI.", "SAN. VE TIC. A.S.", "DIS TICARET LTD."),
     "TW": ("CO., LTD.", "CORP.", "ENTERPRISE CO., LTD."),
     "US": ("INC.", "LLC", "CORP.", "CORPORATION", "CO."),
-    "VN": ("CO., LTD.", "JSC", "TRADING CO., LTD."),
+    "VN": ("CO., LTD.", "JSC", "COMPANY LIMITED"),
     "ZA": ("(PTY) LTD", "PTY LTD", "LIMITED"),
 }
 
@@ -832,11 +841,12 @@ _PARTICULARS_UNKNOWNS: tuple[str, ...] = (
     "Contents, weight, measurement, and commercial quality of shipper-packed units are unknown to Carrier.",
     "The Carrier accepts no liability for discrepancies in declared weight, measure, count, or contents.",
 )
+# Particulars are printed on every form. The witness owns document release terms.
 _PARTICULARS_TAILS: tuple[str, ...] = (
-    "One of the Bills of Lading must be surrendered duly endorsed in exchange for the Goods or Delivery Order.",
+    "The Merchant warrants that all furnished particulars, weights, HS codes, and customs manifest filings are accurate.",
     "Received by the Carrier from the Shipper in apparent good order and condition unless otherwise noted herein.",
-    "The Terms and Conditions of this Bill of Lading are available on request at Carrier's offices or website.",
-    "Subject to the terms and conditions of the Carrier's Bill of Lading tariff, including Hague-Visby Rules where applicable.",
+    "The Terms and Conditions of this transport document are available on request at Carrier's offices or website.",
+    "Subject to the terms and conditions of the Carrier's applicable tariff, including Hague-Visby Rules where applicable.",
     "Freight and charges payable in accordance with the booking contract; Carrier retains a lien on the Goods for sums due.",
     "Shipper is responsible for accurate declaration of cargo weight, packing, and compliance with port customs rules.",
     "All local terminal handling, storage, demurrage, and container return charges at discharge port are for Receiver's account.",
@@ -851,9 +861,15 @@ def compose_witness_clause(
     neg: str,
     num_orig: int | None,
     bare_waybill: bool = False,
+    has_containers: bool = True,
 ) -> str:
     """Procedurally compose a unique, strictly coherent maritime witness/receipt clause (>3,800 variants)."""
-    opening = rng.choice(_WITNESS_OPENINGS)
+    openings = (
+        _WITNESS_OPENINGS
+        if has_containers
+        else tuple(op for op in _WITNESS_OPENINGS if "container" not in op.lower())
+    )
+    opening = rng.choice(openings or _WITNESS_OPENINGS)
     scope = rng.choice(_WITNESS_SCOPES)
     regime = rng.choice(_WITNESS_REGIMES) if rng.random() < 0.55 else ""
     if doc_type == "SEA_WAYBILL":
@@ -883,9 +899,14 @@ def compose_witness_clause(
     return " ".join(parts)
 
 
-def compose_particulars_disclaimer(rng: random.Random) -> str:
+def compose_particulars_disclaimer(rng: random.Random, *, has_containers: bool = True) -> str:
     """Procedurally compose a unique shipper-particulars / weight-unknown disclaimer (>640 variants)."""
-    return f"{rng.choice(_PARTICULARS_OPENINGS)} {rng.choice(_PARTICULARS_UNKNOWNS)} {rng.choice(_PARTICULARS_TAILS)}"
+    tails = (
+        _PARTICULARS_TAILS
+        if has_containers
+        else tuple(t for t in _PARTICULARS_TAILS if "container" not in t.lower())
+    )
+    return f"{rng.choice(_PARTICULARS_OPENINGS)} {rng.choice(_PARTICULARS_UNKNOWNS)} {rng.choice(tails or _PARTICULARS_TAILS)}"
 
 
 def sample_modular_legal_clauses(
@@ -895,6 +916,7 @@ def sample_modular_legal_clauses(
     is_waybill: bool = False,
     is_negotiable: bool = True,
     bare_waybill: bool = False,
+    has_containers: bool = True,
 ) -> list[dict[str, str]]:
     """Compose a unique subset of authentic maritime T&C clauses for legal/rider pages."""
     pool = [
@@ -902,6 +924,15 @@ def sample_modular_legal_clauses(
         for item in _MODULAR_LEGAL_CLAUSES
         if not ((is_waybill or not is_negotiable) and item[0].startswith("27."))
         and not (not is_waybill and item[0].startswith("28."))
+        and (
+            has_containers
+            or (
+                "container" not in item[0].lower()
+                and "container" not in item[1].lower()
+                and "empty equipment" not in item[1].lower()
+                and "bolt seal" not in item[1].lower()
+            )
+        )
     ]
     k = min(max(4, count), len(pool))
     chosen = rng.sample(pool, k=k)
@@ -1380,8 +1411,9 @@ def sample_open_vocab_company(
     mixed_case_name: bool = False,
     mixed_case_addr: bool = False,
     include_cty_prob: float = 0.78,
+    logistics: bool = False,
 ) -> dict[str, Any]:
-    """Procedurally generate a 100% unique, country-authentic synthetic company & contact."""
+    """Construct one reusable company, address, and contact record from public vocabulary."""
     cities = (cities_by_cc or load_geonames_cities())[cc]
     # Weight major commercial cities slightly higher while sampling across the full city list
     if len(cities) > 12 and rng.random() < 0.65:
@@ -1389,37 +1421,54 @@ def sample_open_vocab_company(
     else:
         city = rng.choice(cities)
 
-    region = _COUNTRY_TO_REGION.get(cc, "EU")
-    pref_pool = _COMPANY_PREFIXES_BY_REGION[region]
-    suffix = rng.choice(_LEGAL_SUFFIX_BY_CC.get(cc, ("LTD.", "INC.")))
-
-    pattern = rng.choices(["pref_ind", "city_pref_ind", "two_word_ind", "surname_ind"], weights=[0.42, 0.24, 0.20, 0.14], k=1)[0]
-    ind = rng.choice(_INDUSTRY_CORES)
-    if pattern == "pref_ind":
-        raw_name = f"{rng.choice(pref_pool)} {ind} {suffix}"
-    elif pattern == "city_pref_ind":
-        raw_name = f"{city} {rng.choice(pref_pool)} {ind} {suffix}"
-    elif pattern == "two_word_ind":
-        w1 = rng.choice(_STREET_NOUNS)
-        w2 = rng.choice(("GLOBAL", "PRIME", "UNITED", "METRO", "INTER", "FIRST", "STAR", "CREST", "LINK", "APEX"))
-        raw_name = f"{w1} {w2} {ind} {suffix}"
+    region = _COUNTRY_TO_REGION[cc]
+    prefixes = _COMPANY_PREFIXES_BY_REGION[region]
+    suffix = rng.choice(_LEGAL_SUFFIX_BY_CC[cc])
+    pattern = rng.random()
+    trade = rng.choice(OFFICE_SERVICES if logistics else _INDUSTRY_CORES)
+    if pattern < 0.66:
+        brand = rng.choice(prefixes)
+        if pattern >= 0.42 and brand != city:
+            brand = f"{city} {brand}"
+    elif pattern < 0.86:
+        word = rng.choice(_STREET_NOUNS)
+        partner = rng.choice(
+            (
+                "GLOBAL", "PRIME", "UNITED", "METRO", "INTER",
+                "FIRST", "STAR", "CREST", "LINK", "APEX",
+            )
+        )
+        brand = f"{word}-{partner}" if pattern >= 0.80 else f"{word} {partner}"
     else:
-        ln = rng.choice(_LAST_NAMES).replace("AL ", "")
-        raw_name = f"{ln} & {rng.choice(_LAST_NAMES).split()[-1]} {ind} {suffix}"
+        first = rng.choice(_LAST_NAMES).removeprefix("AL ")
+        second = rng.choice(_LAST_NAMES).split()[-1]
+        if first.split()[-1] == second:
+            brand = f"{first} & SONS"
+        else:
+            brand = f"{first} {second}" if pattern < 0.95 else f"{first} & {second}"
 
-    # Match Real-Train-600 quoted company/trade aliases (~2.5%, e.g. 'LLC "APEX"' / 'CO. "VALTRON"')
-    # so JSON decoders master escaped `\"` inside party names!
-    if rng.random() < 0.025:
-        alias = rng.choice(_BRAND_STUB_WORDS)
-        raw_name = f'{raw_name} "{alias}"'
+    style = rng.random()
+    raw_name = company_name(
+        brand, trade, suffix, city,
+        middle_east=region == "ME", logistics=logistics, style=style,
+    )
+    if style < 0.025:
+        raw_name += f' "{rng.choice(_BRAND_STUB_WORDS)}"'
 
-    # Build authentic multi-component address calibrated to Real-Train-600 (avgLen ~59.8c,
-    # 0 commas ~33%, 1 comma ~25%, 2+ commas ~42%, ' - ' dash ~8.5%)!
+    # Keep the location and country separate from the printable street form.
     st_types = _STREET_TYPES_BY_CC.get(cc, _DEFAULT_STREET_TYPES)
     st_type = rng.choice(st_types)
     st_noun = rng.choice(_STREET_NOUNS)
     st_num = rng.randint(1, 2480)
-    addr_tier = rng.choices(["compact", "standard", "detailed"], weights=[0.46, 0.40, 0.14], k=1)[0]
+    # Keep the existing tier probabilities while giving each tier its own
+    # range of line openings. A single uniform draw supplies both decisions.
+    draw = rng.random()
+    if draw < 0.46:
+        addr_tier, style = "compact", draw / 0.46
+    elif draw < 0.86:
+        addr_tier, style = "standard", (draw - 0.46) / 0.40
+    else:
+        addr_tier, style = "detailed", (draw - 0.86) / 0.14
 
     unit_bit = ""
     if addr_tier != "compact" or rng.random() < 0.35:
@@ -1427,19 +1476,24 @@ def sample_open_vocab_company(
         u_val = f"{rng.choice('ABCD')}{rng.randint(1, 45)}" if rng.random() < 0.4 else str(rng.randint(1, 900))
         unit_bit = f"{u_pref} {u_val}"
         if addr_tier == "detailed":
-            fl_str = rng.choice([f"{rng.randint(2, 18)}/F", f"{rng.randint(2, 12)}TH FLOOR", f"TOWER {rng.choice('ABCD')}{rng.randint(1, 4)}", f"BLOCK {rng.randint(1, 14)}"])
-            park_nm = f"{rng.choice(_STREET_NOUNS)} {rng.choice(('SCIENCE PARK', 'TRADE CENTER', 'INDUSTRIAL COMPLEX', 'PLAZA', 'COMMERCIAL TOWER'))}"
-            unit_bit = f"{unit_bit}, {fl_str}, {park_nm}"
+            section = rng.choice([
+                f"{rng.randint(2, 18)}/F", f"FLOOR {rng.randint(2, 12)}",
+                f"TOWER {rng.choice('ABCD')}{rng.randint(1, 4)}", f"BLOCK {rng.randint(1, 14)}",
+            ])
+            estate = rng.choice(_STREET_NOUNS)
+            building = rng.choice(("PARK", "CENTER", "COMPLEX", "PLAZA", "TOWER"))
+            if estate == building:
+                building = "CENTER"
+            if u_pref in ("FLOOR", "BLOCK"):
+                unit_bit = f"UNIT {u_val}"
+            unit_bit = f"{unit_bit}, {section}, {estate} {building}"
 
-    if st_type in ("VIA", "VIALE", "CORSO", "RUE", "AVENUE", "BOULEVARD", "CALLE", "AVENIDA", "RUA", "AV."):
-        street_part = f"{st_type} {st_noun} {st_num}"
-    elif st_type in ("STRASSE", "ALLEE", "WEG", "RING", "STRAAT", "LAAN", "KADE"):
-        street_part = f"{st_noun}{st_type} {st_num}"
-    elif st_type in ("FREE ZONE", "INDUSTRIAL AREA", "INDUSTRIAL PARK", "INDUSTRIAL ZONE", "HIGH-TECH ZONE", "DEVELOPMENT ZONE", "BUSINESS BAY", "INVESTMENT PARK", "ORGANIZE SANAYI BOLGESI", "POLIGONO INDUSTRIAL", "PARQUE INDUSTRIAL", "ZONA INDUSTRIALE"):
-        street_part = f"{st_noun} {st_type}, PLOT {rng.randint(1, 180)}" if rng.random() < 0.45 else f"NO. {st_num} {st_noun} {st_type}"
-    else:
-        street_part = f"{st_num} {st_noun} {st_type}"
-
+    # The unnumbered variant is common for a trading estate and uncommon
+    # for delivery offices. Postal and country evidence stay independent.
+    landmark = not unit_bit and style < (0.14 if logistics else 0.85)
+    street = street_line(
+        rng, noun=st_noun, kind=st_type, number=st_num, style=style, landmark=landmark,
+    )
     district_bit = ""
     if addr_tier == "detailed" or (addr_tier == "standard" and rng.random() < 0.35):
         district_bit = rng.choice(_DISTRICT_SUFFIXES).format(
@@ -1448,7 +1502,8 @@ def sample_open_vocab_company(
 
     postal = _synth_postal(cc, rng)
     country_full = TRADING_COUNTRY_NAMES[cc]
-    addr_parts = [p for p in (unit_bit, street_part, district_bit, city) if p]
+    addr_parts = address_start(street, unit_bit, district_bit, style=style, logistics=logistics)
+    addr_parts.append(city)
     parenthesize_postal = bool(postal and cc in ("CN", "IN", "EG", "AE", "TR", "IT") and rng.random() < 0.08)
     if postal and (not parenthesize_postal) and rng.random() < 0.72:
         addr_parts.append(postal)
@@ -1468,12 +1523,13 @@ def sample_open_vocab_company(
     elif parenthesize_postal:
         addr_parts.append(f"({postal})")
 
-    # Authentic Real-Train-600 address punctuation parity:
-    # ~33% 0-comma (space-only), ~25% 1-comma, ~8.5% ' - ' dash, ~33.5% multi-comma / tight / dot!
+    # Vary separators within and between parts, including compact final joins.
     parts_nocomma = [p.replace(", ", " ").replace(",", " ") for p in addr_parts]
     punct_roll = rng.random()
-    if punct_roll < 0.31:
+    if punct_roll < 0.24:
         raw_addr = " ".join(parts_nocomma)
+    elif punct_roll < 0.31:
+        raw_addr = ", ".join(addr_parts[:-1]) + " - " + addr_parts[-1]
     elif punct_roll < 0.56:
         # Exactly 1 comma (e.g. before city/country tail, matching Real-Train-600's 25.3% 1-comma rate!)
         if len(parts_nocomma) >= 2:
@@ -1519,18 +1575,22 @@ def sample_open_vocab_company(
     phone = synth_phone_number(cc, rng)
     phone2 = synth_phone_number(cc, rng)
     fax = synth_phone_number(cc, rng)
-    slug_tokens = [re.sub(r"[^a-z]", "", w.lower()) for w in raw_name.split()[:2]]
-    slug = "".join(t for t in slug_tokens if t)[:14] or "maritime"
+    slug = re.sub(r"[^a-z]", "", brand.lower())[:14]
     tld_pool = _CC_TLDS.get(cc, _BIZ_TLDS)
     biz_dom = f"{slug}.{rng.choice(tld_pool if rng.random() < 0.72 else _BIZ_TLDS)}"
-    if rng.random() < 0.25:
+    free_mail = rng.random()
+    if free_mail < 0.25:
         dom = rng.choice(_FREEMAIL_DOMAINS)
-        mbox = f"{slug}{rng.randint(10, 999)}"
+        mailbox_name = (
+            f"{first_n.lower()}.{last_n.split()[-1].lower()}" if free_mail < 0.09 else slug
+        )
+        mbox = f"{mailbox_name}{rng.randint(10, 999)}"
+        lowercase = rng.random() < 0.55
+        mbox2 = rng.choice(_MAILBOX_ROLES)
     else:
         dom = biz_dom
-        mbox = rng.choice(_MAILBOX_ROLES) if rng.random() < 0.72 else contact_name.split()[0].lower()
-    email = f"{mbox}@{dom}" if rng.random() < 0.55 else f"{mbox}@{dom}".upper()
-    mbox2 = rng.choice([r for r in _MAILBOX_ROLES if r != mbox] or ["ops"])
+        mbox, mbox2, lowercase = email_local_parts(rng, _MAILBOX_ROLES, first_n, last_n)
+    email = f"{mbox}@{dom}" if lowercase else f"{mbox}@{dom}".upper()
     email2 = f"{mbox2}@{biz_dom}" if rng.random() < 0.55 else f"{mbox2}@{biz_dom}".upper()
     website = f"www.{biz_dom}"
 
@@ -1617,12 +1677,17 @@ def sample_carrier_corporate_footer(
 def sample_carrier_hq_distractor(carrier: Mapping[str, Any], rng: random.Random) -> str:
     """Synthesize a clean mixed-case carrier head-office masthead/footnote distractor line."""
     hq_city = to_realistic_mixed_case(str(carrier.get("hq_city") or "ROTTERDAM"), mode="title")
-    hq_cty = to_realistic_mixed_case(str(carrier.get("hq_country") or "NETHERLANDS"), mode="title")
+    hq_cty_raw = str(carrier.get("hq_country") or "NETHERLANDS").strip().upper()
+    hq_cty = to_realistic_mixed_case(hq_cty_raw, mode="title")
+    hq_cc = next(
+        (cc for cc, nm in TRADING_COUNTRY_NAMES.items() if nm.upper() == hq_cty_raw),
+        "NL",
+    )
     st_num = rng.randint(10, 480)
     st_nm = to_realistic_mixed_case(rng.choice(("HARBOR", "MARITIME", "QUAY", "PORT", "OCEAN", "TRADE", "COMMERCE")), mode="title")
     st_tp = rng.choice(("Quay", "Tower", "Avenue", "House", "Plaza", "Street"))
     slug = re.sub(r"[^a-z]", "", str(carrier.get("name") or "carrier").lower().split()[0])[:12] or "carrierline"
-    tel = f"+{rng.randint(20, 86)}-{rng.randint(10, 99)}-{rng.randint(200, 899)}-{rng.randint(1000, 9999)}"
+    tel = synth_phone_number(hq_cc if hq_cc in _PHONE_DIAL_BY_CC else "NL", rng)
     style = rng.choice(["full", "compact", "web"])
     if style == "full":
         return f"Head Office: {st_num} {st_nm} {st_tp}, {hq_city}, {hq_cty} | Tel:{tel} | www.{slug}lines.com"
@@ -1733,16 +1798,12 @@ def sample_open_vocab_commodity(
         else:
             cands = [c for c in phrase_bank_commodities if not c.get("is_reefer") and not c.get("is_breakbulk")] or phrase_bank_commodities
         base = dict(rng.choice(cands))
-        fam_pb = str(base.get("package_family") or "PACKAGE")
-        if fam_pb == "OTHER_PACKAGE_TYPE":
-            if not base.get("type_of_packages"):
-                base["type_of_packages"] = rng.choice(_OTHER_PACKAGE_NOUNS)
-        else:
-            # Strict §17.1: NEVER emit typeOfPackages when packageFamily != OTHER_PACKAGE_TYPE!
-            base["type_of_packages"] = None
-            if rng.random() < 0.78:
-                base["package_material"] = None
-                base["package_qualifiers"] = []
+        # Direct callers can bypass the file loader. Never repair a missing
+        # noun at draw time or erase conflicting source evidence.
+        validate_commodity_package(base)
+        if base["package_family"] != "OTHER_PACKAGE_TYPE" and rng.random() < 0.78:
+            base["package_material"] = None
+            base["package_qualifiers"] = []
         base["package_qualifiers"] = sorted(set(base.get("package_qualifiers") or []))
         desc_s = str(base["description"]).upper()
         if rng.random() < 0.09:

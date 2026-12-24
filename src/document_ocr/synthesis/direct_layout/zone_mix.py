@@ -335,10 +335,13 @@ def _load_country_registry() -> Registry:
     return Registry.load(_PROJECT_ROOT)
 
 
-def _resolve_party_country(target: dict[str, Any], role: str) -> tuple[str | None, str | None]:
+def _resolve_party_country(
+    target: dict[str, Any], role: str, *, registry: Registry | None = None
+) -> tuple[str | None, str | None]:
     """Return `(preferred_country_name, iso2_code)` for a party (POD fallback for consignee)."""
 
-    registry = _load_country_registry()
+    if registry is None:
+        registry = _load_country_registry()
     parties = target.get("parties") or {}
     party = parties.get(role)
     candidates: list[str] = []

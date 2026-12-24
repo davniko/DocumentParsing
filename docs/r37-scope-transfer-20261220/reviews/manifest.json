@@ -1,0 +1,13 @@
+{
+  "dataset_sha256": "543596fe7f69741ea47e940b9ff27421a2ab9c8c1bbbfa8e64e397d662bff1cd",
+  "files": {
+    "dlA.json": "070341ed23dc6f7a46aff7ee1b8c2e749d7e140610d1d9c183f85cec7941ebbd",
+    "dlB.json": "ed0ba9e87f7f2df0fbe38774a827b6e8518a9f84333a385ac1a6761574054e28",
+    "dlFinal.json": "b631dc1132d1844a772cf36ab10baf657a088fd895559477b09f90bd8cacd4c2",
+    "eqA.json": "ef5d8a3842c8e44ff5caf5085c7a4064b36bc38d26eee8feea13b4dc9780247d",
+    "eqB.json": "abba55ff4efa8f035f8778925c27f23308e0829afa828dd51a01bfb693e29b23",
+    "eqFinal.json": "abba55ff4efa8f035f8778925c27f23308e0829afa828dd51a01bfb693e29b23"
+  },
+  "schema": "r37-scope-review-v1",
+  "selection_sha256": "636a9e154f30e8bc0542c6f19f150b1aef4fe82b31de813d39e6118b44ebad26"
+}

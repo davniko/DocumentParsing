@@ -1,0 +1,29 @@
+{
+  "counts": {
+    "explicit_kg_source_docs": 1,
+    "seal_both_docs_joint_complete": 6,
+    "seal_correct_exact_change": 12,
+    "seal_informative": 12,
+    "seal_new_pair_supported": 12,
+    "seal_old_pair_supported": 12,
+    "seal_other_changes": 0,
+    "seal_stale_pair_retained": 0,
+    "source_docs": 2,
+    "tare_both_docs_joint_complete": 5,
+    "tare_correct_exact_change": 5,
+    "tare_informative": 5,
+    "tare_new_pair_supported": 5,
+    "tare_old_pair_supported": 5,
+    "tare_other_changes": 0,
+    "tare_same_value_skip": 7,
+    "tare_stale_pair_retained": 0
+  },
+  "input_index_sha256": "b7c8a2692f8f148a9e3fccad464cc1626845fa675225a3acc096bb72f8eb65b8",
+  "pins": {
+    "analyst": "86688020d99fdc011fa5bdef24c1c00de6efdab50e7c28a245530855a526833c",
+    "automatic": "240662165d8e675b44e04f2c2a3e9056f0eb5664d20969c5439524d40ebf752e",
+    "index": "b7c8a2692f8f148a9e3fccad464cc1626845fa675225a3acc096bb72f8eb65b8",
+    "reader-a": "a693abfcc06df7b2a309b2b3be675aae67a22a7a1abda869839845cd12001791",
+    "reader-b": "ac7dd13eb15dc4f0ddf5a76c34b64991d99ebcb302d4cbf4158701dae6b7f544"
+  }
+}

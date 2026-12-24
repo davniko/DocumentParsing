@@ -49,7 +49,7 @@ from document_ocr.synthesis.direct_layout.r35_llm_linguistics import (
 from document_ocr.training.tasks import get_training_task
 
 R35_TASK_NAME = "bill_of_lading_extraction_r35_reduced_direct"
-PROMPT_VERSION = "r35_real_val_gold_v4"
+PROMPT_VERSION = "r35_real_val_gold_v5"
 DEFAULT_PASS1_MODEL = "anthropic/claude-haiku-5.5"
 DEFAULT_PASS2_MODEL = "openai/gpt-6-luna"
 DEFAULT_ADJUDICATOR_MODEL = "anthropic/claude-haiku-5.5"
@@ -775,20 +775,51 @@ def run_r35_deterministic_gate(
                                 )
                             )
 
-    # Check if an explicit Importer Tax ID in cargo body was left unattached to any party
-    all_emitted_pids: set[str] = set()
+    # Check if an explicit Importer Tax ID in cargo body was left unattached to the importer role
+    # (role-scoped so attaching an importer Tax ID to a Bank consignee/shipper triggers a warning).
+    importer_emitted_pids: set[str] = set()
+    bank_consignee_pids: set[str] = set()
+    cng_obj = parties.get("consignee") if isinstance(parties, Mapping) else None
+    cng_name_u = str(cng_obj.get("name") or "").upper() if isinstance(cng_obj, Mapping) else ""
+    cng_is_bank_or_to = bool(
+        cng_obj is None
+        or not cng_name_u.strip()
+        or any(
+            tok in cng_name_u
+            for tok in ("BANK", "BANQUE", "CREDIT AGRICOLE", "TO ORDER", "TO THE ORDER")
+        )
+    )
     if isinstance(parties, Mapping):
-        for _, p_obj in _iter_party_entries(parties):
-            for pid in p_obj.get("partyIdentifiers") or []:
+        if isinstance(cng_obj, Mapping):
+            target_set = bank_consignee_pids if cng_is_bank_or_to else importer_emitted_pids
+            for pid in cng_obj.get("partyIdentifiers") or []:
                 if isinstance(pid, Mapping) and pid.get("value"):
-                    all_emitted_pids.add(_compact_alnum(str(pid["value"])))
+                    target_set.add(_compact_alnum(str(pid["value"])))
+        np_list = parties.get("notifyParties")
+        if isinstance(np_list, list) and np_list and isinstance(np_list[0], Mapping):
+            for pid in np_list[0].get("partyIdentifiers") or []:
+                if isinstance(pid, Mapping) and pid.get("value"):
+                    importer_emitted_pids.add(_compact_alnum(str(pid["value"])))
     for imp_match in _IMPORTER_TAX_OCR_RE.finditer(joined_raw_text):
         cand_id = imp_match.group(1).strip("-")
         if _EGYPT_ACID_RE.fullmatch(re.sub(r"[\s./-]+", "", cand_id)):
             continue
         if len(re.sub(r"\D+", "", cand_id)) < 6:
             continue
-        if _compact_alnum(cand_id) not in all_emitted_pids:
+        cand_norm = _compact_alnum(cand_id)
+        if cand_norm in bank_consignee_pids and cand_norm not in importer_emitted_pids:
+            findings.append(
+                R35DeterministicFinding(
+                    severity="warning",
+                    code="importer_tax_id_on_bank_consignee",
+                    path="parties.consignee.partyIdentifiers",
+                    message=(
+                        f"Importer tax/reg ID {cand_id!r} ({imp_match.group(0)!r}) is attached to "
+                        "a Bank/TO-ORDER consignee instead of notifyParties[0]."
+                    ),
+                )
+            )
+        elif cand_norm not in importer_emitted_pids:
             findings.append(
                 R35DeterministicFinding(
                     severity="warning",
@@ -1406,10 +1437,15 @@ EVALUATION GOLD labels for the locked R35 Bill of Lading direct-extraction contr
     `equipmentIdentifier` in `containerInformation[]` via `[{{"equipmentIdentifier": ...,
     "packageQuantity": ...?}}]` (include `packageQuantity` per container whenever OCR gives
     per-container counts, or total count for a 1-container shipment). Omit when 0 containers.
-- **`freight`**: `paymentArrangement` (`prepaid`, `collect`, `payable_elsewhere`,
-  `as_arranged`), `paymentPlace` (`{{"name": ..., "country": ...?}}` ONLY when a real place
-  name is printed; when `Freight payable at` says `DESTINATION`, set
-  `paymentArrangement: "collect"` and OMIT `paymentPlace`!).
+- **`freight`**: Set `paymentArrangement` only when shipment freight terms are explicit.
+  Use `prepaid` for payment at origin, `collect` for payment at destination, `third_party`
+  for an explicit third-party payer, and `payable_elsewhere` for explicit payment elsewhere.
+  Leave the arrangement unspecified for "as arranged", charter-party or contract references,
+  empty captions and payment localities alone. An individual surcharge does not establish
+  the shipment terms. Emit `paymentPlace` (`{{"name": ..., "country": ...?}}`) only for a
+  real place named in a freight payment context, even when the arrangement is unspecified.
+  When `Freight payable at` says `DESTINATION`, set `paymentArrangement: "collect"` and
+  OMIT `paymentPlace`. Omit `freight` when neither field is supported.
 - **`numberOfOriginals`**: Integer `0..99` ONLY when an explicit Number of Originals box/field
   is populated (`THREE (3)` -> `3`, `0 Of THREE` / `1 Of Three` -> `3` [the denominator is the
   total originals issued!], `ZERO (0)` -> `0`). Ignore boilerplate `"if not otherwise stated

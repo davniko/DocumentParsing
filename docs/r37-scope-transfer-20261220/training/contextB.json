@@ -1,0 +1,808 @@
+[
+  {
+    "i": 0,
+    "summary": [
+      63
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 1,
+    "summary": [
+      60
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 2,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 3,
+    "summary": [
+      63
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 4,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 5,
+    "summary": [
+      51
+    ],
+    "net": [
+      61
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 6,
+    "summary": [],
+    "net": [
+      27
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 7,
+    "summary": [
+      50,
+      63
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 8,
+    "summary": [
+      47
+    ],
+    "net": [
+      44
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 9,
+    "summary": [
+      54
+    ],
+    "net": [
+      61
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 10,
+    "summary": [
+      70
+    ],
+    "net": [
+      64
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 11,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 12,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 13,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 14,
+    "summary": [
+      73,
+      83
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 15,
+    "summary": [
+      77
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 16,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 17,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 18,
+    "summary": [
+      74
+    ],
+    "net": [],
+    "tare": [
+      62,
+      66,
+      71
+    ],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 19,
+    "summary": [
+      82
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 20,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 21,
+    "summary": [
+      68
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 22,
+    "summary": [
+      57,
+      59
+    ],
+    "net": [
+      56
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 23,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 24,
+    "summary": [
+      70
+    ],
+    "net": [
+      50
+    ],
+    "tare": [
+      55
+    ],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 25,
+    "summary": [
+      63
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 26,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 27,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 28,
+    "summary": [
+      25,
+      26
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 29,
+    "summary": [
+      34
+    ],
+    "net": [
+      32
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 30,
+    "summary": [
+      28
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 31,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 32,
+    "summary": [
+      49
+    ],
+    "net": [
+      52,
+      57,
+      62,
+      67,
+      71,
+      72,
+      78,
+      82
+    ],
+    "tare": [
+      50,
+      55,
+      60,
+      65,
+      70,
+      76,
+      81
+    ],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 33,
+    "summary": [
+      51
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 34,
+    "summary": [
+      55
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 35,
+    "summary": [
+      56
+    ],
+    "net": [
+      64,
+      70
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 36,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 37,
+    "summary": [
+      26
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 38,
+    "summary": [
+      22
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 39,
+    "summary": [
+      81,
+      102
+    ],
+    "net": [
+      79,
+      83
+    ],
+    "tare": [
+      82
+    ],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 40,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 41,
+    "summary": [
+      64,
+      68,
+      77
+    ],
+    "net": [
+      76
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 42,
+    "summary": [],
+    "net": [
+      77
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 43,
+    "summary": [
+      63
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 44,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 45,
+    "summary": [
+      40
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 46,
+    "summary": [
+      57
+    ],
+    "net": [],
+    "tare": [
+      72
+    ],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 47,
+    "summary": [
+      11
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 48,
+    "summary": [],
+    "net": [],
+    "tare": [
+      73,
+      85,
+      97,
+      109,
+      121,
+      133,
+      145,
+      157,
+      169,
+      181,
+      193,
+      205
+    ],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 49,
+    "summary": [
+      88
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": [
+      90,
+      97
+    ]
+  },
+  {
+    "i": 50,
+    "summary": [
+      56
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 51,
+    "summary": [
+      37
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 52,
+    "summary": [
+      68,
+      70
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 53,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 54,
+    "summary": [
+      13,
+      15
+    ],
+    "net": [
+      29
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 55,
+    "summary": [
+      58
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 56,
+    "summary": [
+      11
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 57,
+    "summary": [
+      50
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 58,
+    "summary": [
+      74
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 59,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 60,
+    "summary": [
+      56
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 61,
+    "summary": [
+      9,
+      23
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 62,
+    "summary": [
+      37
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 63,
+    "summary": [
+      57
+    ],
+    "net": [],
+    "tare": [
+      64
+    ],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 64,
+    "summary": [
+      44
+    ],
+    "net": [
+      45
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 65,
+    "summary": [
+      33,
+      37,
+      41,
+      45,
+      49,
+      53,
+      57,
+      61
+    ],
+    "net": [
+      32,
+      36,
+      40,
+      44,
+      48,
+      52,
+      56,
+      60
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 66,
+    "summary": [
+      74
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 67,
+    "summary": [],
+    "net": [
+      30
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 68,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 69,
+    "summary": [
+      64
+    ],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 70,
+    "summary": [],
+    "net": [],
+    "tare": [],
+    "vgm": [],
+    "uncertain": []
+  },
+  {
+    "i": 71,
+    "summary": [
+      65,
+      76,
+      80,
+      92,
+      96
+    ],
+    "net": [
+      64,
+      75,
+      80,
+      91,
+      96
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": [
+      61,
+      74,
+      90
+    ]
+  },
+  {
+    "i": 72,
+    "summary": [
+      26,
+      36
+    ],
+    "net": [
+      25
+    ],
+    "tare": [],
+    "vgm": [],
+    "uncertain": [
+      24
+    ]
+  }
+]

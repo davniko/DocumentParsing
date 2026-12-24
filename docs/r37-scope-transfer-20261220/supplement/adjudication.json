@@ -1,0 +1,173 @@
+{
+  "equipment": [
+    {
+      "i": 11,
+      "addresses": [
+        74
+      ],
+      "decision": 2,
+      "reason": 1
+    },
+    {
+      "i": 12,
+      "addresses": [
+        45
+      ],
+      "decision": 2,
+      "reason": 2
+    },
+    {
+      "i": 41,
+      "addresses": [
+        80
+      ],
+      "decision": 2,
+      "reason": 3
+    },
+    {
+      "i": 47,
+      "addresses": [
+        46
+      ],
+      "decision": 2,
+      "reason": 4
+    },
+    {
+      "i": 48,
+      "addresses": [
+        41
+      ],
+      "decision": 2,
+      "reason": 2
+    },
+    {
+      "i": 69,
+      "addresses": [
+        58,
+        59,
+        60,
+        61
+      ],
+      "decision": 2,
+      "reason": 5
+    }
+  ],
+  "spans": [
+    {
+      "i": 42,
+      "addresses": [
+        60
+      ],
+      "decision": 1,
+      "reason": 6
+    }
+  ],
+  "delivery": [
+    {
+      "i": 4,
+      "addresses": [
+        30,
+        33,
+        36,
+        37,
+        40,
+        42,
+        44
+      ],
+      "decision": 2,
+      "reason": 7
+    },
+    {
+      "i": 5,
+      "addresses": [
+        43
+      ],
+      "decision": 1,
+      "reason": 8
+    },
+    {
+      "i": 10,
+      "addresses": [
+        110
+      ],
+      "decision": 1,
+      "reason": 8
+    },
+    {
+      "i": 22,
+      "addresses": [
+        22,
+        24,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "decision": 2,
+      "reason": 9
+    }
+  ],
+  "owners": [
+    {
+      "i": 3,
+      "addresses": [
+        15,
+        48,
+        51,
+        53,
+        55,
+        57,
+        58
+      ],
+      "decision": 1,
+      "reason": 10
+    },
+    {
+      "i": 4,
+      "addresses": [
+        30,
+        33,
+        36,
+        37,
+        40,
+        42,
+        44
+      ],
+      "decision": 2,
+      "reason": 7
+    },
+    {
+      "i": 5,
+      "addresses": [
+        43
+      ],
+      "decision": 1,
+      "reason": 8
+    },
+    {
+      "i": 10,
+      "addresses": [
+        110
+      ],
+      "decision": 1,
+      "reason": 8
+    },
+    {
+      "i": 22,
+      "addresses": [
+        22,
+        24,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "decision": 2,
+      "reason": 9
+    }
+  ]
+}

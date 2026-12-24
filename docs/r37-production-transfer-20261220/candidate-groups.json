@@ -1,0 +1,36 @@
+{
+  "arm": "candidate",
+  "code_sha256": "7d4d73cc22707387cf7b7fd1f80623977988a09af11b61e670b187fb6d5de186",
+  "contract": "Code points and encoder tokens are half-open. Cells preserve DOM order. Caption precedes value. Rows contain occupied cells. Other evidence is masked.",
+  "counts": {
+    "bills": 200,
+    "bills_labelled": 167,
+    "caption_value_flagged": 384,
+    "caption_value_incomplete": 153,
+    "caption_value_kept": 1393,
+    "caption_value_proposed": 2024,
+    "caption_value_spans": 4406,
+    "caption_value_split_or_merged": 94,
+    "row_flagged": 76,
+    "row_incomplete": 261,
+    "row_kept": 510,
+    "row_proposed": 1023,
+    "row_spans": 1816,
+    "row_split_or_merged": 176
+  },
+  "dom_summary_sha256": "58365cc153b509d83bfb50c092fa3765c1201711f9ab287dd14daee609c698bf",
+  "labels_sha256": "1e2c5393e2482778b145438a168aab95c708658d0c54b7f5a8137e1405b79753",
+  "paired_sha256": "685d61e1518e92369520c3fbfaac105ce383f108d870b3cea2196d983dbca50c",
+  "pool_sha256": "88b14e3171f2848c587bb48090cdf82be828246f7ed082499bd125d884066d26",
+  "purpose": "positive structural training labels only",
+  "schema_version": 1,
+  "span_fields": [
+    "page",
+    "ordered_region",
+    "start",
+    "end",
+    "token_start",
+    "token_end",
+    "native_region"
+  ]
+}

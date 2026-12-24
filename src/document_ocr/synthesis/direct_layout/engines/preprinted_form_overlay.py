@@ -45,6 +45,8 @@ def render_preprinted_overlay_page0(
 ) -> tuple[str, str]:
     """Render Page 0 as a two-layer pre-printed form + drifted monospace typed ERP overlay."""
     sheet = sample_physical_sheet_frame(
+        page_w_mm=b.page_w_mm,
+        page_h_mm=b.page_h_mm,
         hull_x1=b.hull_x1,
         hull_x2=b.hull_x2,
         hull_y1=b.hull_y1,

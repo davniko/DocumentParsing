@@ -1,0 +1,86 @@
+{
+  "calibration": {
+    "anchors": 758,
+    "documents": 57,
+    "documents_with_anchors": 14,
+    "nonblank_regions": 11387,
+    "pages": 82,
+    "scores": {
+      "all": {
+        "anchors": 758,
+        "corrected": {
+          "clipped": 0,
+          "document_mean_iou": 0.8765307444889511,
+          "document_mean_side_mae_px": 1.439292127847681,
+          "invalid_after_clipping": 0,
+          "mean_iou": 0.8778962632548438,
+          "mean_side_mae_px": 1.4723747064281372
+        },
+        "documents": 14,
+        "glyph": {
+          "clipped": 0,
+          "document_mean_iou": 0.7326044693993258,
+          "document_mean_side_mae_px": 3.0499513182277886,
+          "invalid_after_clipping": 0,
+          "mean_iou": 0.7379366458525223,
+          "mean_side_mae_px": 3.0458443271767828
+        }
+      },
+      "first": {
+        "anchors": 686,
+        "corrected": {
+          "clipped": 0,
+          "document_mean_iou": 0.8775613936253241,
+          "document_mean_side_mae_px": 1.399198861492156,
+          "invalid_after_clipping": 0,
+          "mean_iou": 0.8789469022253625,
+          "mean_side_mae_px": 1.4204561534189826
+        },
+        "documents": 14,
+        "glyph": {
+          "clipped": 0,
+          "document_mean_iou": 0.7345961685963208,
+          "document_mean_side_mae_px": 2.983001759123932,
+          "invalid_after_clipping": 0,
+          "mean_iou": 0.7402711624825691,
+          "mean_side_mae_px": 2.950072886297378
+        }
+      },
+      "later": {
+        "anchors": 72,
+        "corrected": {
+          "clipped": 0,
+          "document_mean_iou": 0.8680514051839966,
+          "document_mean_side_mae_px": 1.8748802982731523,
+          "invalid_after_clipping": 0,
+          "mean_iou": 0.8678860086190697,
+          "mean_side_mae_px": 1.96704314204314
+        },
+        "documents": 3,
+        "glyph": {
+          "clipped": 0,
+          "document_mean_iou": 0.7139371008903134,
+          "document_mean_side_mae_px": 3.872817460317458,
+          "invalid_after_clipping": 0,
+          "mean_iou": 0.71569389018291,
+          "mean_side_mae_px": 3.9583333333333317
+        }
+      }
+    }
+  },
+  "dataset_sha256": "543596fe7f69741ea47e940b9ff27421a2ab9c8c1bbbfa8e64e397d662bff1cd",
+  "ocr_minus_glyph_median_in_glyph_heights": {
+    "bottom": 0.05,
+    "left": -0.23076923076923078,
+    "right": 0.09523809523809627,
+    "top": -0.2
+  },
+  "schema": "r37-glyph-to-ocr-calibration-v1",
+  "train": {
+    "anchors": 10892,
+    "documents": 547,
+    "documents_with_anchors": 142,
+    "nonblank_regions": 95734,
+    "pages": 841
+  }
+}

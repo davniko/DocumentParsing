@@ -385,3 +385,106 @@ def test_yaml_inpaint_config_parses_cleanly() -> None:
     assert args.sf_warmup_steps == 500
     assert args.val_t_grid_size == 8
     assert InpaintMaskConfig(**yaml_cfg["inpaint_mask"]).empty_mask_prob == pytest.approx(0.20)
+
+
+def test_corridor_free_flow_v51_invariance_and_unified_split(tmp_path: Path) -> None:
+    """Corridor-free Flow v5.1 uses 17-D/54-D conditions and is bit-invariant to corridor."""
+    from document_ocr.synthesis.direct_layout.macro_layout.continuation_flow import (
+        sample_continuation_blueprints,
+    )
+    from document_ocr.synthesis.direct_layout.macro_layout.continuation_schema import (
+        CONT_CONDITION_DIM_NO_CORRIDOR,
+        ContinuationPageCondition,
+    )
+    from document_ocr.synthesis.direct_layout.macro_layout.flow_model import (
+        sample_dit_flow_blueprints,
+    )
+    from document_ocr.synthesis.direct_layout.macro_layout.schema import (
+        CONDITION_DIM_NO_CORRIDOR,
+        LayoutCondition,
+    )
+
+    c_uae = LayoutCondition(corridor="uae", form_style="ruled_grid", container_bucket="2_4_ctr")
+    c_eg = LayoutCondition(corridor="egypt_acid", form_style="ruled_grid", container_bucket="2_4_ctr")
+    c_oth = LayoutCondition(corridor="other", form_style="ruled_grid", container_bucket="2_4_ctr")
+    v_uae = c_uae.to_vector(include_corridor=False)
+    v_eg = c_eg.to_vector(include_corridor=False)
+    assert v_uae.shape == (CONDITION_DIM_NO_CORRIDOR,) == (17,)
+    assert torch.equal(torch.from_numpy(v_uae), torch.from_numpy(v_eg))
+    assert (
+        ContinuationPageCondition(doc_condition=c_uae).to_vector(include_corridor=False).shape
+        == (CONT_CONDITION_DIM_NO_CORRIDOR,)
+        == (54,)
+    )
+
+    bps = _make_p0_blueprints(14)
+    cbps = _make_cont_blueprints(14)
+    val_ids = frozenset({bps[0].source_document_id, bps[1].source_document_id})
+
+    p0_cfg = MacroLayoutDiTConfig(
+        d_model=48,
+        n_heads=4,
+        n_layers=2,
+        epochs=4,
+        batch_size=8,
+        val_t_grid_size=4,
+        inpaint_conditioning=True,
+        include_corridor=False,
+        optimizer=FlowOptimizerConfig(name="schedule_free_adamw"),
+        seed=501,
+    )
+    p0_model, p0_rep = train_macro_dit_flow(
+        bps, config=p0_cfg, device="cpu", val_doc_ids=val_ids
+    )
+    assert p0_model.cond_dim == 17 and p0_model.include_corridor is False
+    assert p0_rep["n_val"] == 2 and p0_rep["include_corridor"] is False
+    p0_ckpt = save_macro_dit_flow_checkpoint(p0_model, p0_rep, tmp_path / "p0_nocorr")
+    p0_reloaded = load_macro_dit_flow_checkpoint(p0_ckpt, device="cpu")
+    assert p0_reloaded.cond_dim == 17 and p0_reloaded.include_corridor is False
+
+    # Same noise seed with different corridors MUST produce exact identical Page-0 geometry!
+    s_uae = sample_dit_flow_blueprints(p0_reloaded, [c_uae], n_steps=6, cfg_scale=1.2, seed=99)[0]
+    s_eg = sample_dit_flow_blueprints(p0_reloaded, [c_eg], n_steps=6, cfg_scale=1.2, seed=99)[0]
+    s_oth = sample_dit_flow_blueprints(p0_reloaded, [c_oth], n_steps=6, cfg_scale=1.2, seed=99)[0]
+    assert torch.allclose(
+        torch.from_numpy(s_uae.to_dit_flow_vector()),
+        torch.from_numpy(s_eg.to_dit_flow_vector()),
+        atol=1e-6,
+    )
+    assert torch.allclose(
+        torch.from_numpy(s_uae.to_dit_flow_vector()),
+        torch.from_numpy(s_oth.to_dit_flow_vector()),
+        atol=1e-6,
+    )
+
+    c_val_ids = frozenset({cbps[0].source_document_id, cbps[1].source_document_id})
+    cont_cfg = ContinuationDiTConfig(
+        d_model=48,
+        n_heads=4,
+        n_layers=2,
+        epochs=4,
+        batch_size=8,
+        val_t_grid_size=4,
+        inpaint_conditioning=True,
+        include_corridor=False,
+        optimizer=FlowOptimizerConfig(name="schedule_free_adamw"),
+        seed=502,
+    )
+    c_model, c_rep = train_continuation_dit_flow(
+        cbps, config=cont_cfg, device="cpu", val_doc_ids=c_val_ids
+    )
+    assert c_model.cond_dim == 54 and c_model.include_corridor is False
+    c_ckpt = save_continuation_dit_checkpoint(c_model, c_rep, tmp_path / "cont_nocorr")
+    c_reloaded = load_continuation_dit_checkpoint(c_ckpt, device="cpu")
+    assert c_reloaded.cond_dim == 54 and c_reloaded.include_corridor is False
+
+    cc_uae = ContinuationPageCondition(doc_condition=c_uae)
+    cc_eg = ContinuationPageCondition(doc_condition=c_eg)
+    g_uae = sample_continuation_blueprints(c_reloaded, [cc_uae], n_steps=6, cfg_scale=1.2, seed=77)[0]
+    g_eg = sample_continuation_blueprints(c_reloaded, [cc_eg], n_steps=6, cfg_scale=1.2, seed=77)[0]
+    assert torch.allclose(
+        torch.from_numpy(g_uae.to_dit_flow_vector()),
+        torch.from_numpy(g_eg.to_dit_flow_vector()),
+        atol=1e-6,
+    )
+

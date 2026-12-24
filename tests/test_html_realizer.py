@@ -1974,12 +1974,15 @@ def test_v24_carrier_origin_party_wrapping_and_distractor_invariants() -> None:
             else:
                 da_non_upper_cnt += 1
 
-        sh_name = str(parties["shipper"].get("name") or "")
-        if len(sh_name) >= 39 and sh_name not in plain:
-            # Verify 2-line wrapped name recovers verbatim with single-space join
-            plain_flat = " ".join(plain.split())
-            assert sh_name in plain_flat, f"Wrapped party name did not recover cleanly: {sh_name!r}"
-            wrapped_name_hits += 1
+        for p_wrap in (parties.get("shipper"), parties.get("consignee"), parties.get("deliveryAgent")):
+            if not isinstance(p_wrap, dict):
+                continue
+            p_name = str(p_wrap.get("name") or "")
+            if len(p_name) >= 39 and p_name not in plain:
+                # Verify 2-line wrapped name recovers verbatim with single-space join
+                plain_flat = " ".join(plain.split())
+                assert p_name in plain_flat, f"Wrapped party name did not recover cleanly: {p_name!r}"
+                wrapped_name_hits += 1
 
     assert {"brand_logo_plus_sig_legal", "header_and_sig", "header_only", "signature_only"} <= carrier_styles
     assert code_styles == {"scac_colon", "scac_space", "carrier_code_colon", "dedicated_box"}
@@ -2499,6 +2502,37 @@ def test_v30_all_ten_blueprint_fixes_and_invariants() -> None:
     assert disjoint_addr_cnt >= 3, f"Too few disjoint interrupted address docs: {disjoint_addr_cnt}"
 
 
+def _check_manifest_and_terms(html: str, meta: dict, scenario: dict) -> str:
+    """Verify the two proposed roles and return the actual terms page after duplex ordering."""
+    count = len(scenario["target"].get("containerInformation") or [])
+    opts = scenario["render_options"]
+    cover_only = (
+        3 <= count <= 5
+        and opts.get("keep_3_5_ctrs_on_p0")
+        and not opts.get("cross_page_ctr_repeat")
+    )
+    pages = html.split('<div class="page">')[1:]
+    roles = meta["continuation_archetypes"]
+    assert meta["continuation_proposals"] == ["tabular_ctr_cargo", "legal_terms"]
+    assert len(pages) == meta["total_pages"]
+    if not count or cover_only:
+        assert len(pages) == 2 and roles == ["legal_terms"]
+        reason = "reserved_on_cover" if count else "no_equipment"
+        assert meta["continuation_retired"] == [{"proposed_page": 1, "reason": reason}]
+    else:
+        assert len(pages) == 3 and sorted(roles) == ["legal_terms", "tabular_ctr_cargo"]
+        assert not meta["continuation_retired"]
+        manifest = meta["continuation_assignments"][roles.index("tabular_ctr_cargo")]
+        assert manifest["proposed_page"] == 1 and manifest["equipment_rows"] > 0
+    legal = roles.index("legal_terms")
+    assert meta["continuation_assignments"][legal] == {
+        "proposed_page": 2,
+        "equipment_rows": 0,
+        "spillover_lines": 0,
+    }
+    return pages[legal + 1]
+
+
 def test_group1_flow_v5_hack_free_invariants() -> None:
     """Guard all Group-1 Flow-v5 hack-free template invariants & realism bug fixes."""
     pb = load_carrier_phrase_bank()
@@ -2595,18 +2629,18 @@ def test_group1_flow_v5_hack_free_invariants() -> None:
             rot_margin_cnt += 1
         if meta["all_ctrs_on_rider"]:
             all_rider_cnt += 1
-            plain_g1 = re.sub(r"[\s\-]", "", html_lib.unescape(re.sub(r"<[^>]+>", "", html_out)))
+            manifest_page = meta["continuation_archetypes"].index("tabular_ctr_cargo") + 1
+            manifest = html_out.split('<div class="page">')[1:][manifest_page]
+            plain_g1 = re.sub(r"[\s\-]", "", html_lib.unescape(re.sub(r"<[^>]+>", "", manifest)))
             for ctr in scen["target"].get("containerInformation") or []:
                 eq_id = ctr["equipmentIdentifier"]
+                if meta["ctr_id_surface_style"] == "dot_hyphen":
+                    # ABCU 123.456-7 retains the separator after the third digit.
+                    eq_id = f"{eq_id[:7]}.{eq_id[7:]}"
                 assert eq_id in plain_g1
         # Dense T&C page (page 2 or page 3 under v32 duplex ordering, n_regions=240) must produce rich >14k char content!
-        pages = html_out.split('<div class="page">')[1:]
-        assert len(pages) == 3
-        max_tc_len = max(
-            len(re.sub(r"<[^>]+>", " ", pages[1])),
-            len(re.sub(r"<[^>]+>", " ", pages[2])),
-        )
-        if max_tc_len >= 14_000:
+        terms = _check_manifest_and_terms(html_out, meta, scen)
+        if len(re.sub(r"<[^>]+>", " ", terms)) >= 14_000:
             dense_tc_ok += 1
 
     assert p0_pgnum_cnt <= 22, f"Page-0 page-num rate too high: {p0_pgnum_cnt}/80"
@@ -2663,7 +2697,7 @@ def test_v31_modular_5_engines_invariants() -> None:
             )
             assert meta["structural_engine"] == eng
             assert markers[eng] in html_out, f"Missing structural marker for {eng}"
-            assert len(html_out.split('<div class="page">')[1:]) == 3
+            _check_manifest_and_terms(html_out, meta, scen_eng)
             plain = " ".join(html_lib.unescape(re.sub(r"<[^>]+>", " ", html_out)).split())
             plain_ns = re.sub(r"[\s\-]", "", plain)
             tgt = scen["target"]
@@ -2813,6 +2847,23 @@ def test_v31b_policy_surfaces_and_layout_breakthrough_invariants() -> None:
         assert scen_probe["target"]["transport"]["voyageNumber"] in plain_p, f"Top-left voyage missing in {eng}"
 
 
+def _delivery_name_prints(text: str, agent: dict[str, object]) -> int:
+    """A company name in its own email address is not a second printed name."""
+    details = agent.get("contactDetails")
+    if isinstance(details, dict):
+        for address in details.get("emailAddresses") or []:
+            text = text.replace(str(address).upper(), "")
+    return text.count(str(agent["name"]).strip().upper())
+
+
+def test_delivery_agent_name_count_ignores_mailboxes_and_keeps_real_duplicates() -> None:
+    agent = {"name": "Example", "contactDetails": {"emailAddresses": ["office@example.org"]}}
+    body = "EXAMPLE\nPHONE 123\nEMAIL:OFFICE@EXAMPLE.ORG"
+    assert _delivery_name_prints(body, agent) == 1
+    assert _delivery_name_prints(body + "\nEXAMPLE", agent) == 2
+    assert _delivery_name_prints("MAIL:OFFICE@EXAMPLE.ORG", agent) == 0
+
+
 def test_v32_remediation_invariants() -> None:
     """Guard all Pass-5 v32 remediation fixes across sampler, realizer, and all 4 structural engines:
     1. Full 2022-2026 years + December dates (no 0.0% Dec cliff).
@@ -2915,8 +2966,7 @@ def test_v32_remediation_invariants() -> None:
 
         da_obj = (tgt.get("parties") or {}).get("deliveryAgent")
         if da_obj and da_obj.get("name"):
-            da_nm = str(da_obj["name"]).strip().upper()
-            occ = plain_u.count(da_nm)
+            occ = _delivery_name_prints(plain_u, da_obj)
             if occ >= 2:
                 da_double_prints += 1
             if meta.get("da_footer_mode") or (
@@ -3431,7 +3481,7 @@ def test_r37_native_r35_bugfixes_and_json_crash_triggers() -> None:
        non_pid_reference_distractors, bare EU VAT & COC NUMBER captions.
     2. c=0 Ro-Ro/breakbulk: 0% CONTAINER/SEAL cargo headers, 0% '0 CONTAINER(S)'/'BREAKBULK CONTAINER(S)',
        >=28% VEHICLE/UNPACKAGED/UNIT share, UNPACKED -> UNPACKAGED surface mapping.
-    3. sealingParty: bare role cues ('Shipper <num>' / 'Carrier <num>'), 'A/Seal No:', negative bare
+    3. sealingParty: bare role cues ('Shipper <num>' / 'Carrier <num>'), 'Shipper Seal No:', negative bare
        contrasts ('C.S.NO:' / 'A.S.NO:'), and mixed dual-seal party assignment.
     4. marksAndNumbers: as_per_ref, label_like_stencil (['PRODUCT NAME', 'LOT NO. ...']), VIN/CHASSIS.
     5. splitGoodsPlacement.packageQuantity: <=3.0% omission (down from 9.3%), 45HC boosted + fixed
@@ -3473,13 +3523,14 @@ def test_r37_native_r35_bugfixes_and_json_crash_triggers() -> None:
     assert lz_small.startswith("0020.0"), f"Expected leading zero on small weight: {lz_small!r}"
     assert lz_big.startswith("01450.5"), f"Expected leading zero on large weight: {lz_big!r}"
 
-    # 3. sealingParty surfaces: bare role, A/Seal No:, and negative bare-seal C.S.NO:/A.S.NO:
+    # 3. sealingParty surfaces: explicit roles and negative bare-seal C.S.NO:/A.S.NO:
     sp_shipper_surfs = [
         _format_seal_html({"sealNumber": "1218045", "sealingParty": "SHIPPER"}, random.Random(k))
         for k in range(80)
     ]
     assert any("Shipper" in s and "Seal" not in s for s in sp_shipper_surfs), "Missing bare 'Shipper <seal>' cue"
-    assert any("A/Seal No" in s for s in sp_shipper_surfs), "Missing 'A/Seal No:' cue"
+    assert any("Shipper Seal No" in s for s in sp_shipper_surfs)
+    assert not any("A/Seal No" in s or "S/Seal No" in s for s in sp_shipper_surfs)
     bare_surfs = [
         _format_seal_html({"sealNumber": "4506394"}, random.Random(k))
         for k in range(120)
@@ -3645,6 +3696,64 @@ def test_r37_native_r35_bugfixes_and_json_crash_triggers() -> None:
     assert footer_only_carrier_cnt / max(1, branded_carrier_cnt) >= 0.44, (
         f"Footer-only legal carrierName too low: {footer_only_carrier_cnt}/{branded_carrier_cnt}"
     )
+
+
+def test_html_realizer_intra_doc_surface_consistency() -> None:
+    """Within one rendered B/L, identical equipment categories, neutral seals, and weight/volume units stay uniform."""
+    pb = load_carrier_phrase_bank()
+    bp = _sample_blueprint(overlapping=False, omit_header=False)
+    for idx in range(24):
+        scen = _sample_r35_scenario(marks=["BATCH 9"], other_pkg=False)
+        scen["target"]["containerInformation"] = [
+            {
+                "equipmentIdentifier": f"MSDU{100000 + idx * 10 + k}0",
+                "sizeCategory": "FORTY_FOOT_HIGH_CUBE",
+                "typeCategory": "GENERAL_PURPOSE",
+                "seals": [{"sealNumber": f"SL{idx:02d}{k:04d}"}],
+            }
+            for k in range(4)
+        ]
+        scen["target"]["goodsItemDetails"][0]["grossWeight"] = {"value": 48000.0, "unit": "kilogram"}
+        scen["target"]["goodsItemDetails"][0]["volume"] = {"value": 120.0, "unit": "cubic_metre"}
+        scen["target"]["goodsItemDetails"][0]["splitGoodsPlacement"] = [
+            {"equipmentIdentifier": f"MSDU{100000 + idx * 10 + k}0", "packageQuantity": 25}
+            for k in range(4)
+        ]
+        opts = dict(scen["render_options"])
+        opts.update(
+            {
+                "ctr_id_surface_style": "plain",
+                "all_ctrs_on_rider": False,
+                "dual_kg_col_mt_body": False,
+                "dual_imperial_units": False,
+                "per_ctr_measures": {
+                    f"MSDU{100000 + idx * 10 + k}0": {
+                        "grossWeight": {"value": 12000.0, "unit": "kilogram"},
+                        "volume": {"value": 30.0, "unit": "cubic_metre"},
+                    }
+                    for k in range(4)
+                },
+            }
+        )
+        html_out, _ = compile_flow_document_to_html(
+            bp, [], {**scen, "render_options": opts}, seed=94000 + idx, phrase_bank=pb
+        )
+        plain = " ".join(html_lib.unescape(re.sub(r"<[^>]+>", " ", html_out)).split())
+        # 1. Weight unit token must not mix KG / KGS / KGM within one document (ignoring TARE lines)
+        wt_units = set(re.findall(r"(?<!TARE: )(?<!TARE )\b(?:12,000|12000|48,000|48000)(?:\.\d+)?\s*(KGS|KG|KGM)\b", plain))
+        assert len(wt_units) <= 1, f"Seed {idx} mixed weight units: {wt_units}"
+        # 2. Volume unit token must not mix CBM / M3 / MTQ within one document
+        vol_units = set(re.findall(r"\b(?:30|120)(?:\.\d+)?\s*(CBM|M3|MTQ)\b", plain))
+        assert len(vol_units) <= 1, f"Seed {idx} mixed volume units: {vol_units}"
+        # 3. Identical 40'HC equipment rows must not mix distinct size/type aliases within one document
+        eq_aliases = set(
+            re.findall(
+                r"\b(40'?\s*DRY\s*HI-CUBE|40\s*DRY\s*9'6|40'?\s*HIGH\s*CUBE|40'HC|40HC|40HQ|45G1|45GP)\b",
+                plain,
+            )
+        )
+        assert len(eq_aliases) <= 1, f"Seed {idx} mixed 40HC aliases: {eq_aliases}"
+
 
 
 

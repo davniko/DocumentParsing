@@ -1,0 +1,1633 @@
+{
+  "distribution_comparison": {
+    "comparison": {
+      "five_or_more": {
+        "calibrated": {
+          "cube_fraction": {
+            "n": 594,
+            "p10_p25_p50_p75_p90": [
+              0.20101,
+              0.33964,
+              0.67232,
+              0.88402,
+              0.96365
+            ]
+          },
+          "kg_equipment_mean": {
+            "n": 941,
+            "p10_p25_p50_p75_p90": [
+              5761.42857,
+              10560.0,
+              18647.2,
+              23054.83333,
+              25650.0
+            ]
+          },
+          "kg_whole": {
+            "n": 941,
+            "p10_p25_p50_p75_p90": [
+              49056.0,
+              98261.0,
+              155437.78,
+              234936.0,
+              299383.3
+            ]
+          },
+          "m3_equipment_mean": {
+            "n": 594,
+            "p10_p25_p50_p75_p90": [
+              12.685,
+              21.20625,
+              31.9,
+              48.7075,
+              60.31917
+            ]
+          },
+          "m3_whole": {
+            "n": 594,
+            "p10_p25_p50_p75_p90": [
+              109.13,
+              182.66,
+              297.15,
+              451.605,
+              642.527
+            ]
+          },
+          "paired": 573,
+          "payload_fraction": {
+            "n": 941,
+            "p10_p25_p50_p75_p90": [
+              0.206,
+              0.37986,
+              0.66621,
+              0.82405,
+              0.91693
+            ]
+          },
+          "placement_qty_equipment_mean": {
+            "n": 938,
+            "p10_p25_p50_p75_p90": [
+              12.255,
+              24.157,
+              102.944,
+              582.487,
+              913.456
+            ]
+          },
+          "placements_unequal": 629,
+          "raw_mean_spearman": -0.09852,
+          "shipment_spearman": 0.22965,
+          "utilization_spearman": -0.12975
+        },
+        "clipped": {
+          "cube_fraction": {
+            "n": 594,
+            "p10_p25_p50_p75_p90": [
+              0.17064,
+              0.30238,
+              0.62121,
+              0.95855,
+              1.0
+            ]
+          },
+          "kg_equipment_mean": {
+            "n": 941,
+            "p10_p25_p50_p75_p90": [
+              13757.18333,
+              19185.09091,
+              21640.164,
+              24984.415,
+              28000.0
+            ]
+          },
+          "kg_whole": {
+            "n": 941,
+            "p10_p25_p50_p75_p90": [
+              104002.7,
+              140000.0,
+              198906.7,
+              269416.0,
+              325994.0
+            ]
+          },
+          "m3_equipment_mean": {
+            "n": 594,
+            "p10_p25_p50_p75_p90": [
+              9.96708,
+              18.34587,
+              32.628,
+              47.76315,
+              66.83615
+            ]
+          },
+          "m3_whole": {
+            "n": 594,
+            "p10_p25_p50_p75_p90": [
+              90.8714,
+              163.0125,
+              279.6,
+              455.1275,
+              694.6939
+            ]
+          },
+          "paired": 573,
+          "payload_fraction": {
+            "n": 941,
+            "p10_p25_p50_p75_p90": [
+              0.49133,
+              0.68591,
+              0.77326,
+              0.8937,
+              1.0
+            ]
+          },
+          "placement_qty_equipment_mean": {
+            "n": 938,
+            "p10_p25_p50_p75_p90": [
+              11.0,
+              22.864,
+              120.0,
+              711.382,
+              1346.922
+            ]
+          },
+          "placements_unequal": 625,
+          "raw_mean_spearman": 0.30782,
+          "shipment_spearman": 0.51656,
+          "utilization_spearman": 0.34678
+        },
+        "real_group_train": {
+          "cube_fraction": {
+            "n": 3,
+            "p10_p25_p50_p75_p90": [
+              0.30721,
+              0.41791,
+              0.60241,
+              0.63012,
+              0.64675
+            ]
+          },
+          "kg_equipment_mean": {
+            "n": 5,
+            "p10_p25_p50_p75_p90": [
+              15871.64663,
+              18256.0,
+              20100.0,
+              21254.94333,
+              25357.17733
+            ]
+          },
+          "kg_whole": {
+            "n": 5,
+            "p10_p25_p50_p75_p90": [
+              94757.8176,
+              99974.544,
+              127529.66,
+              140700.0,
+              174266.4
+            ]
+          },
+          "m3_equipment_mean": {
+            "n": 3,
+            "p10_p25_p50_p75_p90": [
+              16.69771,
+              17.93607,
+              20.0,
+              20.92,
+              21.472
+            ]
+          },
+          "m3_whole": {
+            "n": 3,
+            "p10_p25_p50_p75_p90": [
+              109.581,
+              110.1525,
+              111.105,
+              115.5525,
+              118.221
+            ]
+          },
+          "paired": 3,
+          "payload_fraction": {
+            "n": 5,
+            "p10_p25_p50_p75_p90": [
+              0.56684,
+              0.652,
+              0.71786,
+              0.75911,
+              0.90561
+            ]
+          },
+          "raw_mean_spearman": 0.5,
+          "shipment_spearman": 1.0,
+          "utilization_spearman": 0.5
+        }
+      },
+      "multi": {
+        "calibrated": {
+          "cube_fraction": {
+            "n": 1311,
+            "p10_p25_p50_p75_p90": [
+              0.21005,
+              0.33544,
+              0.67102,
+              0.88216,
+              0.96084
+            ]
+          },
+          "kg_equipment_mean": {
+            "n": 2048,
+            "p10_p25_p50_p75_p90": [
+              5997.6,
+              11130.9375,
+              18725.75,
+              23178.96042,
+              25639.64286
+            ]
+          },
+          "kg_whole": {
+            "n": 2048,
+            "p10_p25_p50_p75_p90": [
+              23825.59,
+              43108.0,
+              72697.595,
+              143269.5,
+              246251.6
+            ]
+          },
+          "m3_equipment_mean": {
+            "n": 1311,
+            "p10_p25_p50_p75_p90": [
+              13.475,
+              21.00993,
+              31.92,
+              48.49067,
+              60.24722
+            ]
+          },
+          "m3_whole": {
+            "n": 1311,
+            "p10_p25_p50_p75_p90": [
+              43.02,
+              79.5295,
+              140.4,
+              267.217,
+              492.54
+            ]
+          },
+          "paired": 1261,
+          "payload_fraction": {
+            "n": 2048,
+            "p10_p25_p50_p75_p90": [
+              0.2142,
+              0.39753,
+              0.67193,
+              0.82859,
+              0.91607
+            ]
+          },
+          "placement_qty_equipment_mean": {
+            "n": 2023,
+            "p10_p25_p50_p75_p90": [
+              11.0,
+              25.0,
+              105.0,
+              572.0,
+              932.943
+            ]
+          },
+          "placements_unequal": 1289,
+          "raw_mean_spearman": -0.11039,
+          "shipment_spearman": 0.53796,
+          "utilization_spearman": -0.14244
+        },
+        "clipped": {
+          "cube_fraction": {
+            "n": 1311,
+            "p10_p25_p50_p75_p90": [
+              0.17895,
+              0.30564,
+              0.61124,
+              0.95635,
+              1.0
+            ]
+          },
+          "kg_equipment_mean": {
+            "n": 2048,
+            "p10_p25_p50_p75_p90": [
+              9834.39667,
+              17652.09842,
+              21374.25,
+              25093.281,
+              28000.0
+            ]
+          },
+          "kg_whole": {
+            "n": 2048,
+            "p10_p25_p50_p75_p90": [
+              29411.28,
+              56000.0,
+              89221.0,
+              192684.1125,
+              278603.4
+            ]
+          },
+          "m3_equipment_mean": {
+            "n": 1311,
+            "p10_p25_p50_p75_p90": [
+              10.4,
+              18.79,
+              32.49657,
+              47.66267,
+              67.35925
+            ]
+          },
+          "m3_whole": {
+            "n": 1311,
+            "p10_p25_p50_p75_p90": [
+              40.0,
+              72.4465,
+              136.0,
+              269.1685,
+              476.0
+            ]
+          },
+          "paired": 1261,
+          "payload_fraction": {
+            "n": 2048,
+            "p10_p25_p50_p75_p90": [
+              0.35123,
+              0.63244,
+              0.76495,
+              0.89835,
+              1.0
+            ]
+          },
+          "placement_qty_equipment_mean": {
+            "n": 2023,
+            "p10_p25_p50_p75_p90": [
+              11.0,
+              23.361,
+              124.5,
+              687.833,
+              1298.517
+            ]
+          },
+          "placements_unequal": 1318,
+          "raw_mean_spearman": 0.38476,
+          "shipment_spearman": 0.72944,
+          "utilization_spearman": 0.39223
+        },
+        "held_group_scores": {
+          "joint_utilization": {
+            "delta_95_group_bootstrap": [
+              -0.020227,
+              0.038324
+            ],
+            "delta_pct": 0.041,
+            "folds": [
+              {
+                "n": 3,
+                "new": 136.341548,
+                "old": 136.331592
+              },
+              {
+                "n": 2,
+                "new": 0.222891,
+                "old": 0.234303
+              },
+              {
+                "n": 5,
+                "new": 0.240974,
+                "old": 0.238507
+              },
+              {
+                "n": 5,
+                "new": 0.277464,
+                "old": 0.235721
+              },
+              {
+                "n": 4,
+                "new": 0.270233,
+                "old": 0.300976
+              }
+            ],
+            "groups": 18,
+            "n": 19,
+            "new": 22.934706,
+            "old": 22.92522
+          },
+          "mass_fraction": {
+            "delta_95_group_bootstrap": [
+              -0.022333,
+              0.039245
+            ],
+            "delta_pct": 6.193,
+            "folds": [
+              {
+                "n": 4,
+                "new": 0.112604,
+                "old": 0.094103
+              },
+              {
+                "n": 4,
+                "new": 0.130586,
+                "old": 0.144645
+              },
+              {
+                "n": 6,
+                "new": 0.155921,
+                "old": 0.172563
+              },
+              {
+                "n": 8,
+                "new": 0.181106,
+                "old": 0.134661
+              },
+              {
+                "n": 4,
+                "new": 0.138816,
+                "old": 0.178469
+              }
+            ],
+            "groups": 25,
+            "n": 26,
+            "new": 0.149378,
+            "old": 0.140666
+          },
+          "mass_kg_per_equipment": {
+            "delta_95_group_bootstrap": [
+              -616.990922,
+              1106.494266
+            ],
+            "delta_pct": 6.426,
+            "folds": [
+              {
+                "n": 4,
+                "new": 3162.661036,
+                "old": 2632.171393
+              },
+              {
+                "n": 4,
+                "new": 3657.598703,
+                "old": 4039.519571
+              },
+              {
+                "n": 6,
+                "new": 4365.296439,
+                "old": 4824.996185
+              },
+              {
+                "n": 8,
+                "new": 5081.121524,
+                "old": 3773.957131
+              },
+              {
+                "n": 4,
+                "new": 3876.143083,
+                "old": 4975.380355
+              }
+            ],
+            "groups": 25,
+            "n": 26,
+            "new": 4186.540459,
+            "old": 3933.766596
+          },
+          "volume_fraction": {
+            "delta_95_group_bootstrap": [
+              -0.005775,
+              0.034926
+            ],
+            "delta_pct": 0.064,
+            "folds": [
+              {
+                "n": 3,
+                "new": 136.355378,
+                "old": 136.315235
+              },
+              {
+                "n": 2,
+                "new": 0.107328,
+                "old": 0.116537
+              },
+              {
+                "n": 5,
+                "new": 0.153562,
+                "old": 0.133632
+              },
+              {
+                "n": 5,
+                "new": 0.15756,
+                "old": 0.154566
+              },
+              {
+                "n": 4,
+                "new": 0.226143,
+                "old": 0.202679
+              }
+            ],
+            "groups": 18,
+            "n": 19,
+            "new": 22.859323,
+            "old": 22.844797
+          },
+          "volume_per_equipment": {
+            "delta_95_group_bootstrap": [
+              0.385699,
+              2.185164
+            ],
+            "delta_pct": 0.168,
+            "folds": [
+              {
+                "n": 3,
+                "new": 4528.692784,
+                "old": 4525.74315
+              },
+              {
+                "n": 2,
+                "new": 11.325324,
+                "old": 11.056626
+              },
+              {
+                "n": 5,
+                "new": 7.934568,
+                "old": 6.670327
+              },
+              {
+                "n": 5,
+                "new": 12.016586,
+                "old": 11.272692
+              },
+              {
+                "n": 4,
+                "new": 22.367296,
+                "old": 20.773352
+              }
+            ],
+            "groups": 18,
+            "n": 19,
+            "new": 765.104821,
+            "old": 763.82161
+          }
+        },
+        "real_group_train": {
+          "cube_fraction": {
+            "n": 19,
+            "p10_p25_p50_p75_p90": [
+              0.44704,
+              0.58824,
+              0.67373,
+              0.9611,
+              1.0
+            ]
+          },
+          "kg_equipment_mean": {
+            "n": 26,
+            "p10_p25_p50_p75_p90": [
+              9784.535,
+              13402.26943,
+              19410.0,
+              25070.625,
+              26594.1
+            ]
+          },
+          "kg_whole": {
+            "n": 26,
+            "p10_p25_p50_p75_p90": [
+              26209.0,
+              39877.0,
+              50680.55,
+              87579.375,
+              113864.83
+            ]
+          },
+          "m3_equipment_mean": {
+            "n": 19,
+            "p10_p25_p50_p75_p90": [
+              19.17443,
+              24.6,
+              40.0,
+              65.35467,
+              68.0
+            ]
+          },
+          "m3_whole": {
+            "n": 19,
+            "p10_p25_p50_p75_p90": [
+              62.448,
+              80.0,
+              111.105,
+              176.5445,
+              272.0
+            ]
+          },
+          "paired": 19,
+          "payload_fraction": {
+            "n": 26,
+            "p10_p25_p50_p75_p90": [
+              0.34945,
+              0.47865,
+              0.69321,
+              0.89538,
+              0.94979
+            ]
+          },
+          "raw_mean_spearman": -0.28408,
+          "shipment_spearman": 0.00615,
+          "utilization_spearman": -0.17678
+        }
+      },
+      "single": {
+        "calibrated": {
+          "cube_fraction": {
+            "n": 1381,
+            "p10_p25_p50_p75_p90": [
+              0.0237,
+              0.12053,
+              0.48971,
+              0.88676,
+              0.98193
+            ]
+          },
+          "kg_equipment_mean": {
+            "n": 2137,
+            "p10_p25_p50_p75_p90": [
+              713.4,
+              3178.0,
+              9224.2,
+              16516.0,
+              21468.048
+            ]
+          },
+          "kg_whole": {
+            "n": 2137,
+            "p10_p25_p50_p75_p90": [
+              713.4,
+              3178.0,
+              9224.2,
+              16516.0,
+              21468.048
+            ]
+          },
+          "m3_equipment_mean": {
+            "n": 1381,
+            "p10_p25_p50_p75_p90": [
+              1.5,
+              7.1,
+              27.326,
+              44.0,
+              63.0
+            ]
+          },
+          "m3_whole": {
+            "n": 1381,
+            "p10_p25_p50_p75_p90": [
+              1.5,
+              7.1,
+              27.326,
+              44.0,
+              63.0
+            ]
+          },
+          "paired": 1326,
+          "payload_fraction": {
+            "n": 2137,
+            "p10_p25_p50_p75_p90": [
+              0.02548,
+              0.1135,
+              0.33004,
+              0.59221,
+              0.76672
+            ]
+          },
+          "placement_qty_equipment_mean": {
+            "n": 2143,
+            "p10_p25_p50_p75_p90": [
+              2.0,
+              9.0,
+              45.0,
+              400.0,
+              767.4
+            ]
+          },
+          "placements_unequal": 0,
+          "raw_mean_spearman": 0.74347,
+          "shipment_spearman": 0.74347,
+          "utilization_spearman": 0.73271
+        },
+        "clipped": {
+          "cube_fraction": {
+            "n": 1382,
+            "p10_p25_p50_p75_p90": [
+              0.19562,
+              0.33588,
+              0.58162,
+              1.0,
+              1.0
+            ]
+          },
+          "kg_equipment_mean": {
+            "n": 2137,
+            "p10_p25_p50_p75_p90": [
+              4926.0,
+              9725.1,
+              17311.9,
+              26130.0,
+              28000.0
+            ]
+          },
+          "kg_whole": {
+            "n": 2137,
+            "p10_p25_p50_p75_p90": [
+              4926.0,
+              9725.1,
+              17311.9,
+              26130.0,
+              28000.0
+            ]
+          },
+          "m3_equipment_mean": {
+            "n": 1382,
+            "p10_p25_p50_p75_p90": [
+              11.5,
+              19.8,
+              33.2,
+              46.8,
+              68.0
+            ]
+          },
+          "m3_whole": {
+            "n": 1382,
+            "p10_p25_p50_p75_p90": [
+              11.5,
+              19.8,
+              33.2,
+              46.8,
+              68.0
+            ]
+          },
+          "paired": 1327,
+          "payload_fraction": {
+            "n": 2137,
+            "p10_p25_p50_p75_p90": [
+              0.17629,
+              0.34865,
+              0.619,
+              0.94161,
+              1.0
+            ]
+          },
+          "placement_qty_equipment_mean": {
+            "n": 2143,
+            "p10_p25_p50_p75_p90": [
+              10.0,
+              24.0,
+              129.0,
+              667.0,
+              1278.4
+            ]
+          },
+          "placements_unequal": 0,
+          "raw_mean_spearman": 0.60132,
+          "shipment_spearman": 0.60132,
+          "utilization_spearman": 0.59907
+        },
+        "held_group_scores": {
+          "joint_utilization": {
+            "delta_95_group_bootstrap": [
+              -0.113529,
+              -0.037388
+            ],
+            "delta_pct": -19.68,
+            "folds": [
+              {
+                "n": 12,
+                "new": 0.326794,
+                "old": 0.42612
+              },
+              {
+                "n": 15,
+                "new": 0.298536,
+                "old": 0.413565
+              },
+              {
+                "n": 12,
+                "new": 0.311644,
+                "old": 0.301663
+              },
+              {
+                "n": 11,
+                "new": 0.326497,
+                "old": 0.417774
+              },
+              {
+                "n": 10,
+                "new": 0.283874,
+                "old": 0.354837
+              }
+            ],
+            "groups": 56,
+            "n": 60,
+            "new": 0.310461,
+            "old": 0.386528
+          },
+          "mass_fraction": {
+            "delta_95_group_bootstrap": [
+              -0.077128,
+              -0.012047
+            ],
+            "delta_pct": -19.742,
+            "folds": [
+              {
+                "n": 19,
+                "new": 0.192836,
+                "old": 0.230764
+              },
+              {
+                "n": 22,
+                "new": 0.186191,
+                "old": 0.261765
+              },
+              {
+                "n": 17,
+                "new": 0.15209,
+                "old": 0.18544
+              },
+              {
+                "n": 17,
+                "new": 0.224249,
+                "old": 0.243941
+              },
+              {
+                "n": 17,
+                "new": 0.158885,
+                "old": 0.207356
+              }
+            ],
+            "groups": 87,
+            "n": 92,
+            "new": 0.182502,
+            "old": 0.227394
+          },
+          "mass_kg_per_equipment": {
+            "delta_95_group_bootstrap": [
+              -2162.367435,
+              -348.164547
+            ],
+            "delta_pct": -19.846,
+            "folds": [
+              {
+                "n": 19,
+                "new": 5327.217612,
+                "old": 6435.789926
+              },
+              {
+                "n": 22,
+                "new": 5210.973102,
+                "old": 7317.904794
+              },
+              {
+                "n": 17,
+                "new": 4260.320827,
+                "old": 5172.4583
+              },
+              {
+                "n": 17,
+                "new": 6288.803974,
+                "old": 6841.460611
+              },
+              {
+                "n": 17,
+                "new": 4457.257589,
+                "old": 5817.950767
+              }
+            ],
+            "groups": 87,
+            "n": 92,
+            "new": 5097.622235,
+            "old": 6359.783692
+          },
+          "volume_fraction": {
+            "delta_95_group_bootstrap": [
+              -0.036716,
+              0.009373
+            ],
+            "delta_pct": -5.406,
+            "folds": [
+              {
+                "n": 12,
+                "new": 0.250139,
+                "old": 0.293561
+              },
+              {
+                "n": 15,
+                "new": 0.224407,
+                "old": 0.250419
+              },
+              {
+                "n": 12,
+                "new": 0.243353,
+                "old": 0.190766
+              },
+              {
+                "n": 11,
+                "new": 0.231637,
+                "old": 0.259893
+              },
+              {
+                "n": 10,
+                "new": 0.207425,
+                "old": 0.22252
+              }
+            ],
+            "groups": 56,
+            "n": 60,
+            "new": 0.232258,
+            "old": 0.245532
+          },
+          "volume_per_equipment": {
+            "delta_95_group_bootstrap": [
+              -2.379123,
+              0.262523
+            ],
+            "delta_pct": -6.421,
+            "folds": [
+              {
+                "n": 12,
+                "new": 17.066254,
+                "old": 19.354202
+              },
+              {
+                "n": 15,
+                "new": 14.640497,
+                "old": 16.451113
+              },
+              {
+                "n": 12,
+                "new": 15.783597,
+                "old": 13.926755
+              },
+              {
+                "n": 11,
+                "new": 15.100178,
+                "old": 17.111031
+              },
+              {
+                "n": 10,
+                "new": 13.636392,
+                "old": 14.528618
+              }
+            ],
+            "groups": 56,
+            "n": 60,
+            "new": 15.356779,
+            "old": 16.410452
+          }
+        },
+        "real_group_train": {
+          "cube_fraction": {
+            "n": 60,
+            "p10_p25_p50_p75_p90": [
+              0.03345,
+              0.07522,
+              0.54002,
+              0.8839,
+              1.0
+            ]
+          },
+          "kg_equipment_mean": {
+            "n": 92,
+            "p10_p25_p50_p75_p90": [
+              590.446,
+              2568.375,
+              8509.015,
+              17587.5,
+              24427.74
+            ]
+          },
+          "kg_whole": {
+            "n": 92,
+            "p10_p25_p50_p75_p90": [
+              590.446,
+              2568.375,
+              8509.015,
+              17587.5,
+              24427.74
+            ]
+          },
+          "m3_equipment_mean": {
+            "n": 60,
+            "p10_p25_p50_p75_p90": [
+              2.269,
+              4.13875,
+              20.0,
+              60.0,
+              68.0
+            ]
+          },
+          "m3_whole": {
+            "n": 60,
+            "p10_p25_p50_p75_p90": [
+              2.269,
+              4.13875,
+              20.0,
+              60.0,
+              68.0
+            ]
+          },
+          "paired": 60,
+          "payload_fraction": {
+            "n": 92,
+            "p10_p25_p50_p75_p90": [
+              0.02148,
+              0.09173,
+              0.30389,
+              0.62813,
+              0.87482
+            ]
+          },
+          "raw_mean_spearman": 0.80366,
+          "shipment_spearman": 0.80366,
+          "utilization_spearman": 0.79931
+        }
+      }
+    },
+    "independent_synthetic_checks": {
+      "all_loads": 15499,
+      "at_nominal_kg": 3,
+      "at_nominal_volume": 3,
+      "authored_constraint_failures": 0,
+      "capacity_failures": 0,
+      "catalog_range_failures": 0,
+      "containerized_documents": 4373,
+      "schema_failures": 0,
+      "unit_kg_limit": 6443,
+      "unit_volume_limit": 5030
+    },
+    "multi_score_sensitivity": {
+      "joint_utilization": {
+        "delta_95_group_bootstrap": [
+          -0.024242,
+          0.036097
+        ],
+        "delta_pct": 2.775,
+        "folds": [
+          {
+            "n": 2,
+            "new": 0.187844,
+            "old": 0.201918
+          },
+          {
+            "n": 2,
+            "new": 0.222891,
+            "old": 0.234303
+          },
+          {
+            "n": 5,
+            "new": 0.240974,
+            "old": 0.238507
+          },
+          {
+            "n": 5,
+            "new": 0.277464,
+            "old": 0.235721
+          },
+          {
+            "n": 4,
+            "new": 0.270233,
+            "old": 0.300976
+          }
+        ],
+        "groups": 17,
+        "n": 18,
+        "new": 0.245633,
+        "old": 0.239001
+      },
+      "mass_fraction": {
+        "delta_95_group_bootstrap": [
+          -0.025507,
+          0.038125
+        ],
+        "delta_pct": 4.498,
+        "folds": [
+          {
+            "n": 3,
+            "new": 0.099393,
+            "old": 0.095929
+          },
+          {
+            "n": 4,
+            "new": 0.130586,
+            "old": 0.144645
+          },
+          {
+            "n": 6,
+            "new": 0.155921,
+            "old": 0.172563
+          },
+          {
+            "n": 8,
+            "new": 0.181106,
+            "old": 0.134661
+          },
+          {
+            "n": 4,
+            "new": 0.138816,
+            "old": 0.178469
+          }
+        ],
+        "groups": 24,
+        "n": 25,
+        "new": 0.149259,
+        "old": 0.142834
+      },
+      "mass_kg_per_equipment": {
+        "delta_95_group_bootstrap": [
+          -705.778969,
+          1074.543079
+        ],
+        "delta_pct": 4.725,
+        "folds": [
+          {
+            "n": 3,
+            "new": 2785.618679,
+            "old": 2675.144123
+          },
+          {
+            "n": 4,
+            "new": 3657.598703,
+            "old": 4039.519571
+          },
+          {
+            "n": 6,
+            "new": 4365.296439,
+            "old": 4824.996185
+          },
+          {
+            "n": 8,
+            "new": 5081.121524,
+            "old": 3773.957131
+          },
+          {
+            "n": 4,
+            "new": 3876.143083,
+            "old": 4975.380355
+          }
+        ],
+        "groups": 24,
+        "n": 25,
+        "new": 4182.071806,
+        "old": 3993.371321
+      },
+      "volume_fraction": {
+        "delta_95_group_bootstrap": [
+          -0.009799,
+          0.030816
+        ],
+        "delta_pct": 6.997,
+        "folds": [
+          {
+            "n": 2,
+            "new": 0.165988,
+            "old": 0.147124
+          },
+          {
+            "n": 2,
+            "new": 0.107328,
+            "old": 0.116537
+          },
+          {
+            "n": 5,
+            "new": 0.153562,
+            "old": 0.133632
+          },
+          {
+            "n": 5,
+            "new": 0.15756,
+            "old": 0.154566
+          },
+          {
+            "n": 4,
+            "new": 0.226143,
+            "old": 0.202679
+          }
+        ],
+        "groups": 17,
+        "n": 18,
+        "new": 0.160803,
+        "old": 0.150288
+      },
+      "volume_per_equipment": {
+        "delta_95_group_bootstrap": [
+          0.235539,
+          1.942873
+        ],
+        "delta_pct": 9.208,
+        "folds": [
+          {
+            "n": 2,
+            "new": 16.73862,
+            "old": 14.618586
+          },
+          {
+            "n": 2,
+            "new": 11.325324,
+            "old": 11.056626
+          },
+          {
+            "n": 5,
+            "new": 7.934568,
+            "old": 6.670327
+          },
+          {
+            "n": 5,
+            "new": 12.016586,
+            "old": 11.272692
+          },
+          {
+            "n": 4,
+            "new": 22.367296,
+            "old": 20.773352
+          }
+        ],
+        "groups": 17,
+        "n": 18,
+        "new": 12.899157,
+        "old": 11.81157
+      }
+    },
+    "real_placement_counts": {
+      "multi": {
+        "n": 23,
+        "p10_p25_p50_p75_p90": [
+          19.942857142857143,
+          30.0,
+          720.0,
+          990.0,
+          1178.4
+        ],
+        "unequal": 11
+      },
+      "single": {
+        "n": 94,
+        "p10_p25_p50_p75_p90": [
+          1.0,
+          6.0,
+          29.0,
+          471.5,
+          1175.0000000000007
+        ],
+        "unequal": 0
+      }
+    },
+    "sampling": "Fresh 5000-seed window for the clipped and calibrated generators with the same route and equipment draws. No rejection, rendering or external services. Scalar summaries count only disclosures. Real values are shipment declarations from eligible historical groups. Equipment means use shipment values divided by count, never an inferred row.",
+    "score_definition": [
+      "Five folds assigned by integer group hash modulo five. Fits leave the entire corresponding training fold out. Shares of synthetic demand for fit use the original 10000-seed proposal window. Each score uses a separate 1000-seed block of the fresh window, one block per fold.",
+      "For each disclosed real measurement, compare the empirical synthetic distribution for the same equipment count stratum with the energy score. Mean Euclidean distance to that observation minus half the mean pairwise Euclidean distance of the forecasts. Lower is better. Marginal scores use absolute distance. Joint scores use normalized mass and volume together.",
+      "Historical scores are first averaged by group for overall comparisons. Individual fold means are by record. Absolute difference intervals resample paired group means with replacement 10000 times using NumPy default_rng(375). They describe between-group variability, conditional on the trained fits. Raw units use average kg or cubic metres per equipment. Fractional scores divide by summed R35 limits.",
+      "All eligible disclosed values enter the primary score, including historical declarations beyond the synthesis policy. A separate sensitivity measurement omits only one multi-equipment holdout value above twice the summed volume ceiling, leaving the training fits unchanged."
+    ],
+    "start_seed": 59370000,
+    "stop_seed_exclusive": 59375000
+  },
+  "fit": {
+    "containerized": 121,
+    "containerized_groups": 113,
+    "fits": {
+      "multi": {
+        "leave_group_fold_out": [
+          [
+            1.9354,
+            2.2391,
+            0.5476,
+            -1.498,
+            1.6056
+          ],
+          [
+            1.9143,
+            2.1968,
+            0.7228,
+            -3.1111,
+            3.5758
+          ],
+          [
+            2.026,
+            2.0713,
+            0.7159,
+            -3.7358,
+            3.4008
+          ],
+          [
+            1.5129,
+            2.0478,
+            1.7658,
+            -1.8036,
+            3.2803
+          ],
+          [
+            2.0541,
+            2.1274,
+            0.5166,
+            -0.8461,
+            1.1321
+          ]
+        ],
+        "mass": 26,
+        "paired": 19,
+        "parameters": [
+          1.9143,
+          2.1968,
+          0.8339,
+          -2.7428,
+          3.237
+        ],
+        "samples": 4314,
+        "volume": 19
+      },
+      "single": {
+        "leave_group_fold_out": [
+          [
+            0.5045,
+            2.6648,
+            2.3333,
+            1.046,
+            3.2286
+          ],
+          [
+            0.6256,
+            2.2945,
+            2.4228,
+            0.7092,
+            3.3068
+          ],
+          [
+            0.5851,
+            2.8394,
+            1.8864,
+            1.5312,
+            2.6472
+          ],
+          [
+            0.3494,
+            2.3554,
+            2.4843,
+            0.7524,
+            3.4361
+          ],
+          [
+            0.5373,
+            2.731,
+            2.3074,
+            0.9912,
+            3.2921
+          ]
+        ],
+        "mass": 92,
+        "paired": 60,
+        "parameters": [
+          0.4939,
+          2.6439,
+          2.2957,
+          1.037,
+          3.1723
+        ],
+        "samples": 4477,
+        "volume": 60
+      }
+    },
+    "inputs_sha256": {
+      "artifacts/r37-generator-data-20261220/dataset/private.json": "1472bc64dc1b804e92615fe9d2b5dc981bd4789eb528b2521cfa5ee36f3faab0",
+      "artifacts/r37-structure-20261220/sources.json": "be65217845cf45b8ad56988ebbb2d648cea23e88787c5462a19fa1d4f093b804",
+      "data/curated/mpci-bl-r34-paddle-spatial-v1/real-train.jsonl": "ad917e7b5fbbe3e30be5dd7eae580a187d57d3df26620c2be115bc43cf23f07e"
+    },
+    "scores_sha256": "f8f7609f3ebddf97ce395d2a13742c6a4014ad066912e920782982eeef9e3570",
+    "split_counts": {
+      "diagnostic": 13,
+      "protected": 282,
+      "regression": 44,
+      "repeated": 11,
+      "train": 140,
+      "unmatched": 110
+    },
+    "start": 49370000,
+    "stop_exclusive": 49380000
+  },
+  "fit_stdout_sha256": "ede878c25931fef44230dab24bf2fe6c94d65f6399af514de40208d10a2c3650",
+  "limitations": [
+    "These data do not establish true row volume or row weight distributions. Only 19 multi-container paired training measurements are available and one extreme historical volume materially affects relative score scales.",
+    "The new sampler removes most artificial concentrations at the equipment limits, but also loses exact 68 cubic metre repeats present in the full historical panel. Whole-package selection concentrates unit measures on catalogue boundaries. Package count distributions change and multiple-equipment count medians remain far below the small historical reference.",
+    "Physical ranges concern generated quantities and measures. They are not certification of actual packing geometry, container suitability, commodity chemistry or material properties. No extraction accuracy is measured."
+  ],
+  "python": "3.12.13",
+  "source_sha256": {
+    "artifacts/r37-production-20261220/after/r35_loads.py": "d39f5ca4ff37e513e39538dc271f3a1ad67e5eebfd799a154d3415862c0c6abd",
+    "artifacts/r37-production-20261220/after/r35_scenario_sampler.py": "8c7c1f7bfc9fd9e49f6d9766b4be1a002f1f69e781abae6ec4a55e4c9049e8ff",
+    "artifacts/r37-production-20261220/load-sampler.json": "5a48b6e91414a391244b62c9c59a0705ae8629dd4bbd65a3f7a6fa692ce66140",
+    "scripts/fit_r37_loads.py": "296e1da0df5855e46ce2eb1ed99fdfebfe20ad545163a2301c49890aa2d3f184",
+    "src/document_ocr/synthesis/direct_layout/open_vocab_entities.py": "bfe28265d0f314f40dadba30b3bf0f7d38d0e2a104b3d7c070f8cec3ec8ac6f7",
+    "src/document_ocr/synthesis/direct_layout/party_language.py": "21db0aac55bf814337530de87401c6e60a46bc6c756b7ec2e171716b23107f30",
+    "src/document_ocr/synthesis/direct_layout/r35_loads.py": "f2f48663750ee3c81936c442c1be9ab3e007cb91e9c832247b6be4c43d8d6ed4",
+    "src/document_ocr/synthesis/direct_layout/r35_scenario_sampler.py": "d3ca44baaebf74ebd9900ba28cc6ff2242020ae713af2f69c7e44544ecbda4f4",
+    "src/document_ocr/synthesis/evidence/plausibility.py": "e318edd3319f296568425eb89bd7b6e127cb790cc30f318527d8987be1efe4ac",
+    "src/document_ocr/synthesis/transport_capacity.py": "a548eb13a32c5574946fccdf4d1f08b851d40b4486aad9cc90a588004a01ed24"
+  },
+  "timing": {
+    "calibrated_mean_us": 1449.2545486,
+    "calibrated_peak_traced_bytes": 133856,
+    "calibrated_per_second": 690.01,
+    "clipped_mean_us": 1444.3325584,
+    "clipped_peak_traced_bytes": 140889,
+    "clipped_per_second": 692.361,
+    "combined_process_peak_rss_kib": 78324,
+    "interpretation": "Mean and paired median move in opposite directions below one percent. No material sampler timing change resolved during concurrent CPU work.",
+    "median_paired_latency_ratio": 0.9933826839704387,
+    "procedure": "CPU only. Clipped candidate and calibrated sampler in one process, warmed for 500 seeds each. Alternate call order over 100 paired batches of 100 seeds. Time includes only sampling. Separately trace peak bytes on 1000 more warmed calls per arm."
+  },
+  "training_context": [
+    "Use training environment with PYTHONPATH=.:src:scripts and run python scripts/fit_r37_loads.py. Parameters are deterministic aggregates only.",
+    "Historical observations were eligible only with an exact historical source to staged PDF join, historical-real flag and unblocked generator train membership. The 140 eligible records span 130 groups. Breakbulk does not enter the utilization model.",
+    "No matched R34 historical training records belonged to generator calibration or reserved. Protected and repeated groups, diagnostic and regression records and unmatched sources are excluded. Other evaluation panels were not added.",
+    "Initial descriptive exploration measured the previous sampler against the full historical 600 training aggregate before overlap filtering. Only the linked training subset contributes to the final fitted parameters and group scores. Grouped results are exploratory.",
+    "Single and multiple equipment strata have independent coefficients. Quantities times sampled unit measures give two proposal scores, expressed as log fractions of available capacity. Historical normalized masses and volumes set their medians and interquartile spreads on the logit scale. A linear mixing of the standardized volume and mass scores uses the observed rank dependence.",
+    "At inference each ID gets its own nominal capacity and any additional tare-dependent headroom. The continuous fills imply a preferred density. Package mass and volume move in equal and opposite log steps before restriction to the catalogue ranges. The larger fill guides whole package count against the limiting capacity. Totals and any alternative levels follow that packing."
+  ],
+  "wire_replay": {
+    "capacity_before": {
+      "all": {
+        "containerized": 8791,
+        "documents": 10000
+      },
+      "multi": {
+        "all_28000": 440,
+        "all_equal_mass": 641,
+        "all_equal_volume": 484,
+        "any_28000": 829,
+        "at_28000_per_count": 571,
+        "at_68_per_count": 212,
+        "at_sum_mass_limits": 606,
+        "at_sum_volume_limits": 533,
+        "items": 4314,
+        "masses": 4128,
+        "over_sum_volume_limits": 0,
+        "volumes": 2631,
+        "with_row_volumes": 1939,
+        "with_rows": 3144
+      },
+      "row": {
+        "above_mass_limit": 0,
+        "above_volume_limit": 0,
+        "at_mass_limit": 4345,
+        "at_volume_limit": 3255,
+        "equal_28000": 4058,
+        "equal_33.2": 1462,
+        "equal_67.7": 103,
+        "equal_68": 1460,
+        "gp_at_33.2": 1382,
+        "gp_at_67.7": 103,
+        "gp_at_68.0": 1258,
+        "gp_n_33.2": 2920,
+        "gp_n_67.7": 661,
+        "gp_n_68.0": 6620,
+        "gp_over_33.2": 0,
+        "gp_over_67.7": 0,
+        "gp_over_68.0": 0,
+        "items": 19509,
+        "masses": 19509,
+        "over_28000": 0,
+        "volumes": 12029
+      },
+      "singleton": {
+        "above_mass_limit": 0,
+        "above_volume_limit": 0,
+        "at_mass_limit": 950,
+        "at_volume_limit": 736,
+        "equal_28000": 890,
+        "equal_33.2": 364,
+        "equal_67.7": 21,
+        "equal_68": 294,
+        "gp_at_33.2": 351,
+        "gp_at_67.7": 20,
+        "gp_at_68.0": 264,
+        "gp_n_33.2": 697,
+        "gp_n_67.7": 118,
+        "gp_n_68.0": 1536,
+        "gp_over_33.2": 0,
+        "gp_over_67.7": 0,
+        "gp_over_68.0": 0,
+        "items": 4477,
+        "masses": 4315,
+        "over_28000": 0,
+        "volumes": 2725
+      }
+    },
+    "capacity_calibrated": {
+      "all": {
+        "containerized": 8791,
+        "documents": 10000
+      },
+      "multi": {
+        "all_28000": 0,
+        "all_equal_mass": 616,
+        "all_equal_volume": 296,
+        "any_28000": 0,
+        "at_28000_per_count": 0,
+        "at_68_per_count": 0,
+        "at_sum_mass_limits": 0,
+        "at_sum_volume_limits": 1,
+        "items": 4314,
+        "masses": 4128,
+        "over_sum_volume_limits": 0,
+        "volumes": 2631,
+        "with_row_volumes": 1939,
+        "with_rows": 3144
+      },
+      "row": {
+        "above_mass_limit": 0,
+        "above_volume_limit": 0,
+        "at_mass_limit": 0,
+        "at_volume_limit": 16,
+        "equal_28000": 0,
+        "equal_33.2": 21,
+        "equal_67.7": 2,
+        "equal_68": 0,
+        "gp_at_33.2": 16,
+        "gp_at_67.7": 0,
+        "gp_at_68.0": 0,
+        "gp_n_33.2": 2920,
+        "gp_n_67.7": 661,
+        "gp_n_68.0": 6620,
+        "gp_over_33.2": 0,
+        "gp_over_67.7": 0,
+        "gp_over_68.0": 0,
+        "items": 19509,
+        "masses": 19509,
+        "over_28000": 0,
+        "volumes": 12029
+      },
+      "singleton": {
+        "above_mass_limit": 0,
+        "above_volume_limit": 0,
+        "at_mass_limit": 7,
+        "at_volume_limit": 21,
+        "equal_28000": 7,
+        "equal_33.2": 21,
+        "equal_67.7": 3,
+        "equal_68": 0,
+        "gp_at_33.2": 19,
+        "gp_at_67.7": 0,
+        "gp_at_68.0": 0,
+        "gp_n_33.2": 697,
+        "gp_n_67.7": 118,
+        "gp_n_68.0": 1536,
+        "gp_over_33.2": 0,
+        "gp_over_67.7": 0,
+        "gp_over_68.0": 0,
+        "items": 4477,
+        "masses": 4315,
+        "over_28000": 0,
+        "volumes": 2725
+      }
+    },
+    "capacity_definition": "See load-sampler.json for key definitions. Per-ID measurements are raw authored amounts, neither inferred nor duplicated from printing. GP groups use the sampler ceilings in cubic metres. The before comparator is the first source correction with direct maximum clipping.",
+    "changed": {
+      "bl_number_and_issue_date": 19,
+      "equipment_count": 0,
+      "full_spec": 8790,
+      "layout_condition_and_scan_profile_and_dpi": 38,
+      "ordered_equipment_ids_sizes_types_seals": 0,
+      "per_ctr_measures_and_tares": 3144,
+      "placement_rows_and_ordered_ids": 8195,
+      "quantity_mode": 62,
+      "seed": 0,
+      "shipment_gross_and_volume": 8658,
+      "target": 8787
+    },
+    "comparison": "Clipped first candidate under after versus calibrated sampler. Same seed window and upstream role generation.",
+    "counts": {
+      "at_least_12_containers": 642,
+      "authored_constraint_failures": 0,
+      "context_level_conflicts": 0,
+      "equipment": 31121,
+      "explicit_non_gp_equipment": 4107,
+      "kg_rows": 18176,
+      "lb_rows": 330,
+      "mixed_documents": 558,
+      "mt_rows": 1003,
+      "post_issue_on_board": 0,
+      "schema_failures": 0,
+      "vgm_equipment": 610,
+      "vgm_with_rows": 409
+    },
+    "quantity_mode_changes": {
+      "equal->nested_different": 2,
+      "equal_unquantified_secondary->equal": 5,
+      "nested_different->equal": 55
+    },
+    "replay_mismatches": 0,
+    "serialization": "Per seed comparison of SHA256 of json.dumps([condition.model_dump(mode=\"json\"), scenario, render_meta], sort_keys=True, ensure_ascii=False).encode() in two fresh processes, second with PYTHONHASHSEED=123.",
+    "spec_digest_sequence_sha256": "91390a7ce47e0abdfa95982693beaa39308de07d40aeaa30e5d755e8eec0857b",
+    "specs": 10000,
+    "start_seed": 49370000,
+    "stop_seed_exclusive": 49380000
+  }
+}

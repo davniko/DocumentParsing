@@ -34,6 +34,7 @@ import torch.nn.functional as F
 from document_ocr.synthesis.direct_layout.macro_layout.continuation_schema import (
     CONT_BODY_SLOTS,
     CONT_CONDITION_DIM,
+    CONT_CONDITION_DIM_NO_CORRIDOR,
     CONT_DIT_FLOW_DIM,
     CONT_FOOTER_SLOTS,
     CONT_GLOBAL_DIM,
@@ -124,6 +125,7 @@ class ContinuationDiTConfig:
     inpaint_mask: InpaintMaskConfig = field(
         default_factory=lambda: InpaintMaskConfig(min_local_unpinned=1, max_local_unpinned=2)
     )
+    include_corridor: bool = True
     warm_start_checkpoint: str | None = None
     optimizer: FlowOptimizerConfig = field(default_factory=FlowOptimizerConfig)
     seed: int = 3811
@@ -164,6 +166,7 @@ class ContinuationPageDiTFlow(MacroLayoutDiTFlow):
         cond_embed_dim: int = 96,
         dropout: float = 0.05,
         inpaint_conditioning: bool = False,
+        include_corridor: bool | None = None,
     ) -> None:
         super().__init__(
             n_slots=n_slots,
@@ -178,6 +181,11 @@ class ContinuationPageDiTFlow(MacroLayoutDiTFlow):
             cond_embed_dim=cond_embed_dim,
             dropout=dropout,
             inpaint_conditioning=inpaint_conditioning,
+            include_corridor=(
+                include_corridor
+                if include_corridor is not None
+                else (cond_dim != CONT_CONDITION_DIM_NO_CORRIDOR)
+            ),
         )
 
 
@@ -372,6 +380,7 @@ def train_continuation_dit_flow(
     *,
     config: ContinuationDiTConfig | None = None,
     device: str = "cpu",
+    val_doc_ids: frozenset[str] | None = None,
 ) -> tuple[ContinuationPageDiTFlow, dict[str, Any]]:
     """Train `ContinuationPageDiTFlow` (base OT-CFM or warm-started mask-conditioned Inpainting)."""
     if len(blueprints) < 8:
@@ -389,7 +398,13 @@ def train_continuation_dit_flow(
     dev = torch.device(device)
 
     x_np = np.stack([bp.to_dit_flow_vector() for bp in blueprints], axis=0)
-    c_np = np.stack([bp.condition.to_vector() for bp in blueprints], axis=0)
+    c_np = np.stack(
+        [bp.condition.to_vector(include_corridor=cfg.include_corridor) for bp in blueprints],
+        axis=0,
+    )
+    eff_cond_dim = CONT_CONDITION_DIM if cfg.include_corridor else CONT_CONDITION_DIM_NO_CORRIDOR
+    if c_np.shape[1] != eff_cond_dim:
+        raise ValueError(f"Condition dim mismatch: got {c_np.shape[1]}, expected {eff_cond_dim}")
     source_w = {
         "gold_real": cfg.gold_sample_weight,
         "silver_r33": cfg.silver_sample_weight,
@@ -405,7 +420,20 @@ def train_continuation_dit_flow(
     # Split strictly by `source_document_id` so pages from the same PDF never straddle train/val.
     unique_docs = sorted({bp.source_document_id for bp in blueprints})
     rng = np.random.default_rng(cfg.seed)
-    if len(unique_docs) >= 4:
+    if val_doc_ids is not None:
+        val_idx = np.asarray(
+            [i for i, bp in enumerate(blueprints) if bp.source_document_id in val_doc_ids],
+            dtype=np.int64,
+        )
+        tr_idx = np.asarray(
+            [i for i, bp in enumerate(blueprints) if bp.source_document_id not in val_doc_ids],
+            dtype=np.int64,
+        )
+        if len(val_idx) < 2 or len(tr_idx) < 4:
+            raise ValueError(
+                f"val_doc_ids split invalid for Continuation blueprints: tr={len(tr_idx)}, val={len(val_idx)}"
+            )
+    elif len(unique_docs) >= 4:
         perm_docs = list(rng.permutation(unique_docs))
         n_val_docs = max(1, min(120, round(0.10 * len(unique_docs))))
         val_doc_set = set(perm_docs[:n_val_docs])
@@ -435,13 +463,17 @@ def train_continuation_dit_flow(
         base_model = load_continuation_dit_checkpoint(
             Path(cfg.warm_start_checkpoint).resolve(), device="cpu"
         )
+        if base_model.cond_dim != eff_cond_dim:
+            raise ValueError(
+                f"Warm-start cond_dim ({base_model.cond_dim}) != target ({eff_cond_dim})"
+            )
         model = warm_start_inpaint_dit_from_base(base_model, dropout=cfg.dropout).to(dev)
     else:
         model = ContinuationPageDiTFlow(
             n_slots=NUM_CONT_SLOTS,
             slot_dim=CONT_SLOT_TOKEN_DIM,
             global_dim=CONT_GLOBAL_DIM,
-            cond_dim=CONT_CONDITION_DIM,
+            cond_dim=eff_cond_dim,
             d_model=cfg.d_model,
             n_heads=cfg.n_heads,
             n_layers=cfg.n_layers,
@@ -450,6 +482,7 @@ def train_continuation_dit_flow(
             cond_embed_dim=cfg.cond_embed_dim,
             dropout=cfg.dropout,
             inpaint_conditioning=cfg.inpaint_conditioning,
+            include_corridor=cfg.include_corridor,
         ).to(dev)
 
     t0 = time.perf_counter()
@@ -639,6 +672,8 @@ def train_continuation_dit_flow(
             else "ContinuationPageDiTFlow_14Slots_OT_CFM"
         ),
         "inpaint_conditioning": cfg.inpaint_conditioning,
+        "include_corridor": cfg.include_corridor,
+        "cond_dim": int(model.cond_dim),
         "warm_start_checkpoint": cfg.warm_start_checkpoint,
         "n_pages_total": len(blueprints),
         "n_unique_documents": len(unique_docs),
@@ -702,6 +737,7 @@ def save_continuation_dit_checkpoint(
                 "time_embed_dim": model.time_embed_dim,
                 "cond_embed_dim": model.cond_embed_dim,
                 "inpaint_conditioning": model.inpaint_conditioning,
+                "include_corridor": model.include_corridor,
             },
         },
         ckpt_path,
@@ -732,6 +768,9 @@ def load_continuation_dit_checkpoint(
         time_embed_dim=int(arch["time_embed_dim"]),
         cond_embed_dim=int(arch["cond_embed_dim"]),
         inpaint_conditioning=bool(arch.get("inpaint_conditioning", False)),
+        include_corridor=bool(
+            arch.get("include_corridor", int(arch["cond_dim"]) == CONT_CONDITION_DIM)
+        ),
     )
     model.load_state_dict(payload["state_dict"])
     model.to(device)
@@ -760,7 +799,13 @@ def sample_continuation_blueprints(
     model.eval()
     gen = torch.Generator(device="cpu").manual_seed(seed)
 
-    cond_t = torch.from_numpy(np.stack([c.to_vector() for c in conditions], axis=0)).to(dev)
+    inc_corr = bool(getattr(model, "include_corridor", model.cond_dim == CONT_CONDITION_DIM))
+    c_mat = np.stack([c.to_vector(include_corridor=inc_corr) for c in conditions], axis=0)
+    if c_mat.shape[1] != model.cond_dim:
+        raise ValueError(
+            f"Continuation cond_dim ({c_mat.shape[1]}) != model.cond_dim ({model.cond_dim})"
+        )
+    cond_t = torch.from_numpy(c_mat).to(dev)
     eps = torch.randn((len(conditions), CONT_DIT_FLOW_DIM), generator=gen, dtype=torch.float32).to(
         dev
     )
@@ -839,9 +884,13 @@ def inpaint_continuation_blueprints(
     x1_seed = torch.from_numpy(
         np.stack([bp.to_dit_flow_vector() for bp in expanded], axis=0)
     ).to(dev)
-    cond_t = torch.from_numpy(
-        np.stack([bp.condition.to_vector() for bp in expanded], axis=0)
-    ).to(dev)
+    inc_corr = bool(getattr(model, "include_corridor", model.cond_dim == CONT_CONDITION_DIM))
+    c_mat = np.stack([bp.condition.to_vector(include_corridor=inc_corr) for bp in expanded], axis=0)
+    if c_mat.shape[1] != model.cond_dim:
+        raise ValueError(
+            f"Continuation cond_dim ({c_mat.shape[1]}) != model.cond_dim ({model.cond_dim})"
+        )
+    cond_t = torch.from_numpy(c_mat).to(dev)
     pin_mask = torch.from_numpy(pin_mask_np).unsqueeze(0).to(dev)
 
     eps = torch.randn(x1_seed.shape, generator=gen, dtype=torch.float32).to(dev)

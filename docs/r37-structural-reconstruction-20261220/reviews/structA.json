@@ -1,0 +1,797 @@
+[
+  {
+    "doc": 0,
+    "page": 0,
+    "head": [
+      43
+    ],
+    "body": [
+      44,
+      45,
+      47,
+      48,
+      49
+    ],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 1,
+    "page": 0,
+    "head": [
+      38
+    ],
+    "body": [
+      41,
+      43,
+      45,
+      46,
+      49,
+      52
+    ],
+    "carry": [],
+    "equipment": [
+      85,
+      91
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 2,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      65,
+      66
+    ],
+    "legal": true,
+    "uncertain": [
+      82,
+      83,
+      85,
+      87,
+      88,
+      89,
+      92
+    ]
+  },
+  {
+    "doc": 2,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 3,
+    "page": 0,
+    "head": [
+      53
+    ],
+    "body": [
+      56,
+      57,
+      58
+    ],
+    "carry": [],
+    "equipment": [
+      71,
+      76
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 3,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 4,
+    "page": 0,
+    "head": [
+      20
+    ],
+    "body": [
+      22,
+      23,
+      24,
+      25,
+      26,
+      27
+    ],
+    "carry": [],
+    "equipment": [
+      61
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 5,
+    "page": 0,
+    "head": [
+      42
+    ],
+    "body": [
+      45,
+      46,
+      49,
+      50,
+      53,
+      56
+    ],
+    "carry": [],
+    "equipment": [
+      67,
+      79,
+      99,
+      106
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 6,
+    "page": 0,
+    "head": [
+      117
+    ],
+    "body": [
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125
+    ],
+    "carry": [],
+    "equipment": [
+      78
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 6,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 7,
+    "page": 0,
+    "head": [
+      35
+    ],
+    "body": [
+      36,
+      39,
+      42,
+      43,
+      46,
+      49
+    ],
+    "carry": [],
+    "equipment": [
+      82
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 8,
+    "page": 0,
+    "head": [
+      27
+    ],
+    "body": [
+      29,
+      31,
+      33,
+      35
+    ],
+    "carry": [],
+    "equipment": [
+      61
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 8,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 9,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      46
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 9,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 9,
+    "page": 2,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      26
+    ],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 9,
+    "page": 3,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 10,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": [
+      84
+    ]
+  },
+  {
+    "doc": 10,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 11,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 11,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      8
+    ],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 11,
+    "page": 2,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 12,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 13,
+    "page": 0,
+    "head": [
+      31
+    ],
+    "body": [
+      34,
+      37,
+      38
+    ],
+    "carry": [],
+    "equipment": [
+      50
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 14,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 14,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      15,
+      32
+    ],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 14,
+    "page": 2,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 15,
+    "page": 0,
+    "head": [
+      30
+    ],
+    "body": [
+      32,
+      34,
+      36,
+      38,
+      40
+    ],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 15,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 15,
+    "page": 2,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 16,
+    "page": 0,
+    "head": [
+      42
+    ],
+    "body": [
+      43,
+      44,
+      45,
+      46,
+      47,
+      48
+    ],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 17,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      72
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 18,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      65
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 19,
+    "page": 0,
+    "head": [
+      17
+    ],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 19,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      23,
+      33,
+      39
+    ],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 19,
+    "page": 2,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 20,
+    "page": 0,
+    "head": [
+      40
+    ],
+    "body": [
+      42,
+      44,
+      47,
+      48,
+      51,
+      54
+    ],
+    "carry": [],
+    "equipment": [
+      65,
+      79
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 20,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      18,
+      25
+    ],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 21,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 22,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      89,
+      91,
+      94,
+      98,
+      100
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 23,
+    "page": 0,
+    "head": [
+      21
+    ],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      45
+    ],
+    "legal": false,
+    "uncertain": []
+  },
+  {
+    "doc": 24,
+    "page": 0,
+    "head": [
+      32
+    ],
+    "body": [
+      34,
+      36,
+      38,
+      40,
+      41,
+      42,
+      43,
+      44
+    ],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 24,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 25,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      55
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 26,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      11
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 26,
+    "page": 1,
+    "head": [
+      8
+    ],
+    "body": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 27,
+    "page": 0,
+    "head": [
+      60
+    ],
+    "body": [
+      62,
+      64,
+      65,
+      66,
+      68
+    ],
+    "carry": [],
+    "equipment": [
+      49
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 28,
+    "page": 0,
+    "head": [
+      16
+    ],
+    "body": [
+      18
+    ],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 29,
+    "page": 0,
+    "head": [
+      91
+    ],
+    "body": [
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98
+    ],
+    "carry": [],
+    "equipment": [
+      71
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 30,
+    "page": 0,
+    "head": [
+      29
+    ],
+    "body": [
+      30,
+      33,
+      36,
+      37,
+      40,
+      43
+    ],
+    "carry": [],
+    "equipment": [
+      55
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 31,
+    "page": 0,
+    "head": [
+      14,
+      46
+    ],
+    "body": [
+      49,
+      50,
+      52,
+      53,
+      54,
+      55
+    ],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 31,
+    "page": 1,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      18
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 32,
+    "page": 0,
+    "head": [],
+    "body": [],
+    "carry": [],
+    "equipment": [
+      38,
+      39
+    ],
+    "legal": true,
+    "uncertain": []
+  },
+  {
+    "doc": 32,
+    "page": 1,
+    "head": [
+      52
+    ],
+    "body": [
+      53,
+      54,
+      55,
+      56,
+      57,
+      58
+    ],
+    "carry": [],
+    "equipment": [],
+    "legal": true,
+    "uncertain": []
+  }
+]

@@ -1,0 +1,1947 @@
+{
+  "full": {
+    "candidate": {
+      "documents": 336,
+      "nearby_caption_order": {
+        "both": 10,
+        "exporter_first_only": 28,
+        "importer_first_only": 52,
+        "neither": 246
+      },
+      "nearby_id_pair": {
+        "consignee_then_consignee": 37,
+        "consignee_then_notify": 8,
+        "consignee_then_shipper": 75,
+        "no_pair": 141,
+        "notify_then_notify": 1,
+        "notify_then_shipper": 14,
+        "shipper_then_consignee": 25,
+        "shipper_then_notify": 6,
+        "shipper_then_shipper": 29
+      },
+      "ocr_owner_captions": {
+        "exporter_first": 24,
+        "importer_first": 59,
+        "neither": 95,
+        "only_exporter": 87,
+        "only_importer": 71
+      },
+      "ocr_recovery": {
+        "addressLine": {
+          "adjacent": 299,
+          "interrupted": 400,
+          "interrupted_geometry": {
+            "count": 400,
+            "first_le25": 260,
+            "first_length_median": 24.0,
+            "first_width_fraction_median": 0.21187394485087224,
+            "pitch_over_height_median": 1.1980392156862747
+          },
+          "multiline_geometry": {
+            "count": 699,
+            "first_le25": 421,
+            "first_length_median": 24,
+            "first_width_fraction_median": 0.21294615849969753,
+            "pitch_over_height_median": 1.1923076923076918
+          },
+          "one_region": 88,
+          "total": 966,
+          "unmatched": 179
+        },
+        "addressLine_30_60": {
+          "adjacent": 232,
+          "interrupted": 267,
+          "interrupted_geometry": {
+            "count": 267,
+            "first_le25": 174,
+            "first_length_median": 23,
+            "first_width_fraction_median": 0.21234119782214156,
+            "pitch_over_height_median": 1.2068965517241383
+          },
+          "multiline_geometry": {
+            "count": 499,
+            "first_le25": 298,
+            "first_length_median": 24,
+            "first_width_fraction_median": 0.2130457653866386,
+            "pitch_over_height_median": 1.1960784313725479
+          },
+          "one_region": 23,
+          "total": 641,
+          "unmatched": 119
+        },
+        "name": {
+          "adjacent": 53,
+          "interrupted": 69,
+          "interrupted_geometry": {
+            "count": 69,
+            "first_le25": 37,
+            "first_length_median": 25,
+            "first_width_fraction_median": 0.23076923076923078,
+            "pitch_over_height_median": 1.1951219512195126
+          },
+          "multiline_geometry": {
+            "count": 122,
+            "first_le25": 59,
+            "first_length_median": 26.0,
+            "first_width_fraction_median": 0.23629401362986865,
+            "pitch_over_height_median": 1.212765957446809
+          },
+          "one_region": 853,
+          "total": 987,
+          "unmatched": 12
+        },
+        "name_30_60": {
+          "adjacent": 49,
+          "interrupted": 67,
+          "interrupted_geometry": {
+            "count": 67,
+            "first_le25": 35,
+            "first_length_median": 25,
+            "first_width_fraction_median": 0.23198316675433983,
+            "pitch_over_height_median": 1.1999999999999993
+          },
+          "multiline_geometry": {
+            "count": 116,
+            "first_le25": 53,
+            "first_length_median": 26.5,
+            "first_width_fraction_median": 0.2422622397298818,
+            "pitch_over_height_median": 1.212765957446809
+          },
+          "one_region": 138,
+          "total": 263,
+          "unmatched": 9
+        }
+      },
+      "sha256": "d2b5e7738266bb4aa92c1c10f137cdfd753e91f4126f5681218819f973b8cf4c",
+      "source": {
+        "agents": {
+          "addresses": {
+            "comma": 126,
+            "digit_first": 115,
+            "hyphen": 58,
+            "mean": 66.61,
+            "mixed_or_lower": 82,
+            "n": 194,
+            "p10": 41,
+            "p50": 65,
+            "p90": 96,
+            "slash": 12,
+            "unit_first": 24,
+            "unnumbered": 5
+          },
+          "emails": {
+            "dot_before_at": 15,
+            "mean": 22.62,
+            "n": 48,
+            "p10": 18,
+            "p50": 22,
+            "p90": 30
+          },
+          "names": {
+            "at_least_42": 34,
+            "distinct_casefolded": 180,
+            "for": 24,
+            "legal_tail": 78,
+            "mean": 33.52,
+            "mixed_or_lower": 67,
+            "n": 192,
+            "p10": 20,
+            "p50": 34,
+            "p90": 47,
+            "parenthesis": 56,
+            "shipping_term": 136,
+            "under_17": 16
+          },
+          "parties": 199,
+          "phones": {
+            "mean": 13.52,
+            "n": 170,
+            "p10": 10,
+            "p50": 14,
+            "p90": 17
+          },
+          "typed_ids_per_party": {
+            "0": 177,
+            "1": 19,
+            "2": 3
+          },
+          "with_contacts": 149
+        },
+        "all": {
+          "addresses": {
+            "comma": 723,
+            "digit_first": 435,
+            "hyphen": 325,
+            "mean": 62.62,
+            "mixed_or_lower": 260,
+            "n": 1090,
+            "p10": 37,
+            "p50": 60,
+            "p90": 92,
+            "slash": 67,
+            "unit_first": 153,
+            "unnumbered": 135
+          },
+          "emails": {
+            "dot_before_at": 85,
+            "mean": 23.2,
+            "n": 201,
+            "p10": 18,
+            "p50": 23,
+            "p90": 29
+          },
+          "names": {
+            "at_least_42": 159,
+            "distinct_casefolded": 951,
+            "for": 185,
+            "legal_tail": 598,
+            "mean": 29.44,
+            "mixed_or_lower": 158,
+            "n": 1124,
+            "p10": 16,
+            "p50": 28,
+            "p90": 45,
+            "parenthesis": 122,
+            "shipping_term": 169,
+            "under_17": 117
+          },
+          "parties": 1131,
+          "phones": {
+            "mean": 13.69,
+            "n": 598,
+            "p10": 9,
+            "p50": 14,
+            "p90": 17
+          },
+          "typed_ids_per_party": {
+            "0": 488,
+            "1": 467,
+            "2": 124,
+            "3": 52
+          },
+          "with_contacts": 532
+        },
+        "consignee": {
+          "addresses": {
+            "comma": 209,
+            "digit_first": 109,
+            "hyphen": 79,
+            "mean": 64.83,
+            "mixed_or_lower": 60,
+            "n": 307,
+            "p10": 39,
+            "p50": 62,
+            "p90": 93,
+            "slash": 17,
+            "unit_first": 51,
+            "unnumbered": 53
+          },
+          "emails": {
+            "dot_before_at": 31,
+            "mean": 23.95,
+            "n": 58,
+            "p10": 19,
+            "p50": 24,
+            "p90": 29
+          },
+          "names": {
+            "at_least_42": 48,
+            "distinct_casefolded": 313,
+            "for": 75,
+            "legal_tail": 155,
+            "mean": 28.37,
+            "mixed_or_lower": 34,
+            "n": 324,
+            "p10": 14,
+            "p50": 26,
+            "p90": 47,
+            "parenthesis": 23,
+            "shipping_term": 11,
+            "under_17": 46
+          },
+          "parties": 324,
+          "phones": {
+            "mean": 14,
+            "n": 151,
+            "p10": 9,
+            "p50": 14,
+            "p90": 17
+          },
+          "typed_ids_per_party": {
+            "0": 75,
+            "1": 174,
+            "2": 52,
+            "3": 23
+          },
+          "with_contacts": 139
+        },
+        "notifyParties": {
+          "addresses": {
+            "comma": 179,
+            "digit_first": 97,
+            "hyphen": 82,
+            "mean": 63.46,
+            "mixed_or_lower": 58,
+            "n": 267,
+            "p10": 38,
+            "p50": 61,
+            "p90": 92,
+            "slash": 15,
+            "unit_first": 41,
+            "unnumbered": 49
+          },
+          "emails": {
+            "dot_before_at": 20,
+            "mean": 23.6,
+            "n": 47,
+            "p10": 18,
+            "p50": 24,
+            "p90": 29
+          },
+          "names": {
+            "at_least_42": 45,
+            "distinct_casefolded": 266,
+            "for": 73,
+            "legal_tail": 131,
+            "mean": 29.74,
+            "mixed_or_lower": 26,
+            "n": 272,
+            "p10": 17,
+            "p50": 28,
+            "p90": 47,
+            "parenthesis": 19,
+            "shipping_term": 11,
+            "under_17": 26
+          },
+          "parties": 272,
+          "phones": {
+            "mean": 13.63,
+            "n": 156,
+            "p10": 9,
+            "p50": 14,
+            "p90": 17
+          },
+          "typed_ids_per_party": {
+            "0": 165,
+            "1": 91,
+            "2": 12,
+            "3": 4
+          },
+          "with_contacts": 132
+        },
+        "shipper": {
+          "addresses": {
+            "comma": 209,
+            "digit_first": 114,
+            "hyphen": 106,
+            "mean": 57.42,
+            "mixed_or_lower": 60,
+            "n": 322,
+            "p10": 34,
+            "p50": 54,
+            "p90": 89,
+            "slash": 23,
+            "unit_first": 37,
+            "unnumbered": 28
+          },
+          "emails": {
+            "dot_before_at": 19,
+            "mean": 22.5,
+            "n": 48,
+            "p10": 17,
+            "p50": 23,
+            "p90": 30
+          },
+          "names": {
+            "at_least_42": 32,
+            "distinct_casefolded": 336,
+            "for": 13,
+            "legal_tail": 234,
+            "mean": 27.92,
+            "mixed_or_lower": 31,
+            "n": 336,
+            "p10": 17,
+            "p50": 27,
+            "p90": 41,
+            "parenthesis": 24,
+            "shipping_term": 11,
+            "under_17": 29
+          },
+          "parties": 336,
+          "phones": {
+            "mean": 13.62,
+            "n": 121,
+            "p10": 10,
+            "p50": 13,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 71,
+            "1": 183,
+            "2": 57,
+            "3": 25
+          },
+          "with_contacts": 112
+        }
+      }
+    },
+    "control": {
+      "documents": 336,
+      "nearby_caption_order": {
+        "exporter_first_only": 89,
+        "neither": 247
+      },
+      "nearby_id_pair": {
+        "consignee_then_consignee": 24,
+        "consignee_then_notify": 10,
+        "no_pair": 140,
+        "shipper_then_consignee": 101,
+        "shipper_then_notify": 14,
+        "shipper_then_shipper": 47
+      },
+      "ocr_owner_captions": {
+        "exporter_first": 79,
+        "importer_first": 5,
+        "neither": 96,
+        "only_exporter": 85,
+        "only_importer": 71
+      },
+      "ocr_recovery": {
+        "addressLine": {
+          "adjacent": 313,
+          "interrupted": 420,
+          "interrupted_geometry": {
+            "count": 420,
+            "first_le25": 263,
+            "first_length_median": 24.0,
+            "first_width_fraction_median": 0.20493207079403666,
+            "pitch_over_height_median": 1.2666666666666688
+          },
+          "multiline_geometry": {
+            "count": 733,
+            "first_le25": 421,
+            "first_length_median": 24,
+            "first_width_fraction_median": 0.21234119782214156,
+            "pitch_over_height_median": 1.2580645161290323
+          },
+          "one_region": 64,
+          "total": 966,
+          "unmatched": 169
+        },
+        "addressLine_30_60": {
+          "adjacent": 237,
+          "interrupted": 282,
+          "interrupted_geometry": {
+            "count": 282,
+            "first_le25": 174,
+            "first_length_median": 24.0,
+            "first_width_fraction_median": 0.21023372689408282,
+            "pitch_over_height_median": 1.2728481222997665
+          },
+          "multiline_geometry": {
+            "count": 519,
+            "first_le25": 294,
+            "first_length_median": 24,
+            "first_width_fraction_median": 0.2140978432403998,
+            "pitch_over_height_median": 1.2592592592592597
+          },
+          "one_region": 21,
+          "total": 652,
+          "unmatched": 112
+        },
+        "name": {
+          "adjacent": 8,
+          "interrupted": 17,
+          "interrupted_geometry": {
+            "count": 17,
+            "first_le25": 4,
+            "first_length_median": 31,
+            "first_width_fraction_median": 0.28641975308641976,
+            "pitch_over_height_median": 1.2622950819672114
+          },
+          "multiline_geometry": {
+            "count": 25,
+            "first_le25": 6,
+            "first_length_median": 31,
+            "first_width_fraction_median": 0.2779966235227912,
+            "pitch_over_height_median": 1.2553191489361737
+          },
+          "one_region": 935,
+          "total": 987,
+          "unmatched": 27
+        },
+        "name_30_60": {
+          "adjacent": 8,
+          "interrupted": 16,
+          "interrupted_geometry": {
+            "count": 16,
+            "first_le25": 3,
+            "first_length_median": 31.5,
+            "first_width_fraction_median": 0.28961036051175193,
+            "pitch_over_height_median": 1.2902384500745137
+          },
+          "multiline_geometry": {
+            "count": 24,
+            "first_le25": 5,
+            "first_length_median": 31.0,
+            "first_width_fraction_median": 0.2796130926639463,
+            "pitch_over_height_median": 1.2588071154516927
+          },
+          "one_region": 168,
+          "total": 213,
+          "unmatched": 21
+        }
+      },
+      "sha256": "eeb4a54cbdd8eb8b12d454255177cf91fa517e88f080c52d13e67b455d3c2809",
+      "source": {
+        "agents": {
+          "addresses": {
+            "comma": 114,
+            "digit_first": 27,
+            "hyphen": 36,
+            "mean": 66.81,
+            "mixed_or_lower": 82,
+            "n": 194,
+            "p10": 41,
+            "p50": 63,
+            "p90": 98,
+            "slash": 5,
+            "unit_first": 151,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 2,
+            "mean": 20.54,
+            "n": 48,
+            "p10": 16,
+            "p50": 20,
+            "p90": 25
+          },
+          "names": {
+            "at_least_42": 15,
+            "distinct_casefolded": 180,
+            "for": 5,
+            "legal_tail": 168,
+            "mean": 31.74,
+            "mixed_or_lower": 67,
+            "n": 192,
+            "p10": 22,
+            "p50": 32,
+            "p90": 40,
+            "parenthesis": 23,
+            "shipping_term": 36,
+            "under_17": 0
+          },
+          "parties": 199,
+          "phones": {
+            "mean": 13.52,
+            "n": 170,
+            "p10": 10,
+            "p50": 14,
+            "p90": 17
+          },
+          "typed_ids_per_party": {
+            "0": 177,
+            "1": 19,
+            "2": 3
+          },
+          "with_contacts": 149
+        },
+        "all": {
+          "addresses": {
+            "comma": 661,
+            "digit_first": 159,
+            "hyphen": 197,
+            "mean": 63.87,
+            "mixed_or_lower": 260,
+            "n": 1090,
+            "p10": 40,
+            "p50": 60,
+            "p90": 94,
+            "slash": 34,
+            "unit_first": 840,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 12,
+            "mean": 20.63,
+            "n": 201,
+            "p10": 15,
+            "p50": 20,
+            "p90": 25
+          },
+          "names": {
+            "at_least_42": 91,
+            "distinct_casefolded": 954,
+            "for": 28,
+            "legal_tail": 954,
+            "mean": 30.32,
+            "mixed_or_lower": 158,
+            "n": 1124,
+            "p10": 22,
+            "p50": 30,
+            "p90": 40,
+            "parenthesis": 35,
+            "shipping_term": 75,
+            "under_17": 6
+          },
+          "parties": 1131,
+          "phones": {
+            "mean": 13.69,
+            "n": 598,
+            "p10": 9,
+            "p50": 14,
+            "p90": 17
+          },
+          "typed_ids_per_party": {
+            "0": 488,
+            "1": 467,
+            "2": 124,
+            "3": 52
+          },
+          "with_contacts": 532
+        },
+        "consignee": {
+          "addresses": {
+            "comma": 197,
+            "digit_first": 45,
+            "hyphen": 44,
+            "mean": 66.41,
+            "mixed_or_lower": 60,
+            "n": 307,
+            "p10": 42,
+            "p50": 63,
+            "p90": 94,
+            "slash": 10,
+            "unit_first": 242,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 6,
+            "mean": 20.28,
+            "n": 58,
+            "p10": 15,
+            "p50": 20,
+            "p90": 25
+          },
+          "names": {
+            "at_least_42": 30,
+            "distinct_casefolded": 314,
+            "for": 12,
+            "legal_tail": 273,
+            "mean": 29.99,
+            "mixed_or_lower": 34,
+            "n": 324,
+            "p10": 21,
+            "p50": 29,
+            "p90": 41,
+            "parenthesis": 8,
+            "shipping_term": 13,
+            "under_17": 3
+          },
+          "parties": 324,
+          "phones": {
+            "mean": 14,
+            "n": 151,
+            "p10": 9,
+            "p50": 14,
+            "p90": 17
+          },
+          "typed_ids_per_party": {
+            "0": 75,
+            "1": 174,
+            "2": 52,
+            "3": 23
+          },
+          "with_contacts": 139
+        },
+        "notifyParties": {
+          "addresses": {
+            "comma": 161,
+            "digit_first": 33,
+            "hyphen": 46,
+            "mean": 65.26,
+            "mixed_or_lower": 58,
+            "n": 267,
+            "p10": 43,
+            "p50": 62,
+            "p90": 92,
+            "slash": 6,
+            "unit_first": 209,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 2,
+            "mean": 19.96,
+            "n": 47,
+            "p10": 15,
+            "p50": 20,
+            "p90": 24
+          },
+          "names": {
+            "at_least_42": 24,
+            "distinct_casefolded": 267,
+            "for": 11,
+            "legal_tail": 244,
+            "mean": 30.61,
+            "mixed_or_lower": 26,
+            "n": 272,
+            "p10": 22,
+            "p50": 29,
+            "p90": 41,
+            "parenthesis": 1,
+            "shipping_term": 11,
+            "under_17": 2
+          },
+          "parties": 272,
+          "phones": {
+            "mean": 13.63,
+            "n": 156,
+            "p10": 9,
+            "p50": 14,
+            "p90": 17
+          },
+          "typed_ids_per_party": {
+            "0": 165,
+            "1": 91,
+            "2": 12,
+            "3": 4
+          },
+          "with_contacts": 132
+        },
+        "shipper": {
+          "addresses": {
+            "comma": 189,
+            "digit_first": 54,
+            "hyphen": 71,
+            "mean": 58.52,
+            "mixed_or_lower": 60,
+            "n": 322,
+            "p10": 37,
+            "p50": 54,
+            "p90": 92,
+            "slash": 13,
+            "unit_first": 238,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 2,
+            "mean": 21.79,
+            "n": 48,
+            "p10": 15,
+            "p50": 23,
+            "p90": 27
+          },
+          "names": {
+            "at_least_42": 22,
+            "distinct_casefolded": 336,
+            "for": 0,
+            "legal_tail": 269,
+            "mean": 29.58,
+            "mixed_or_lower": 31,
+            "n": 336,
+            "p10": 21,
+            "p50": 29,
+            "p90": 38,
+            "parenthesis": 3,
+            "shipping_term": 15,
+            "under_17": 1
+          },
+          "parties": 336,
+          "phones": {
+            "mean": 13.62,
+            "n": 121,
+            "p10": 10,
+            "p50": 13,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 71,
+            "1": 183,
+            "2": 57,
+            "3": 25
+          },
+          "with_contacts": 112
+        }
+      }
+    },
+    "matched_documents": {
+      "caption_transitions": {
+        "exporter_first_only -> both": 10,
+        "exporter_first_only -> exporter_first_only": 26,
+        "exporter_first_only -> importer_first_only": 51,
+        "exporter_first_only -> neither": 2,
+        "neither -> exporter_first_only": 2,
+        "neither -> importer_first_only": 1,
+        "neither -> neither": 244
+      },
+      "nearby_id_transitions": {
+        "consignee_then_consignee -> consignee_then_consignee": 23,
+        "consignee_then_consignee -> shipper_then_consignee": 1,
+        "consignee_then_notify -> consignee_then_notify": 8,
+        "consignee_then_notify -> shipper_then_consignee": 1,
+        "consignee_then_notify -> shipper_then_notify": 1,
+        "no_pair -> no_pair": 140,
+        "shipper_then_consignee -> consignee_then_consignee": 11,
+        "shipper_then_consignee -> consignee_then_shipper": 63,
+        "shipper_then_consignee -> no_pair": 1,
+        "shipper_then_consignee -> notify_then_shipper": 1,
+        "shipper_then_consignee -> shipper_then_consignee": 23,
+        "shipper_then_consignee -> shipper_then_notify": 1,
+        "shipper_then_consignee -> shipper_then_shipper": 1,
+        "shipper_then_notify -> notify_then_shipper": 10,
+        "shipper_then_notify -> shipper_then_notify": 4,
+        "shipper_then_shipper -> consignee_then_consignee": 3,
+        "shipper_then_shipper -> consignee_then_shipper": 12,
+        "shipper_then_shipper -> notify_then_notify": 1,
+        "shipper_then_shipper -> notify_then_shipper": 3,
+        "shipper_then_shipper -> shipper_then_shipper": 28
+      },
+      "same_parties": 0,
+      "same_target": 0,
+      "same_typed_ids": 336,
+      "total": 336
+    }
+  },
+  "historical_train": {
+    "documents": 600,
+    "nearby_caption_order": {
+      "both": 31,
+      "exporter_first_only": 31,
+      "importer_first_only": 302,
+      "neither": 236
+    },
+    "nearby_id_pair": null,
+    "ocr_owner_captions": {
+      "exporter_first": 62,
+      "importer_first": 341,
+      "neither": 118,
+      "only_exporter": 58,
+      "only_importer": 21
+    },
+    "ocr_recovery": {
+      "addressLine": {
+        "adjacent": 376,
+        "interrupted": 635,
+        "interrupted_geometry": {
+          "count": 635,
+          "first_le25": 411,
+          "first_length_median": 22,
+          "first_width_fraction_median": 0.21295033950463726,
+          "pitch_over_height_median": 1.2173913043478215
+        },
+        "multiline_geometry": {
+          "count": 1011,
+          "first_le25": 642,
+          "first_length_median": 23,
+          "first_width_fraction_median": 0.21947814724322856,
+          "pitch_over_height_median": 1.190476190476191
+        },
+        "one_region": 189,
+        "total": 1611,
+        "unmatched": 411
+      },
+      "addressLine_30_60": {
+        "adjacent": 259,
+        "interrupted": 431,
+        "interrupted_geometry": {
+          "count": 431,
+          "first_le25": 302,
+          "first_length_median": 22,
+          "first_width_fraction_median": 0.2097944377267231,
+          "pitch_over_height_median": 1.23076923076923
+        },
+        "multiline_geometry": {
+          "count": 690,
+          "first_le25": 485,
+          "first_length_median": 22.0,
+          "first_width_fraction_median": 0.21052631578947367,
+          "pitch_over_height_median": 1.2083333333333337
+        },
+        "one_region": 107,
+        "total": 1060,
+        "unmatched": 263
+      },
+      "name": {
+        "adjacent": 109,
+        "interrupted": 109,
+        "interrupted_geometry": {
+          "count": 109,
+          "first_le25": 55,
+          "first_length_median": 25,
+          "first_width_fraction_median": 0.2442322739422718,
+          "pitch_over_height_median": 1.2040816326530606
+        },
+        "multiline_geometry": {
+          "count": 218,
+          "first_le25": 115,
+          "first_length_median": 25.0,
+          "first_width_fraction_median": 0.2465876089445897,
+          "pitch_over_height_median": 1.2162162162162156
+        },
+        "one_region": 1361,
+        "total": 1657,
+        "unmatched": 78
+      },
+      "name_30_60": {
+        "adjacent": 95,
+        "interrupted": 99,
+        "interrupted_geometry": {
+          "count": 99,
+          "first_le25": 50,
+          "first_length_median": 25,
+          "first_width_fraction_median": 0.23928604239365053,
+          "pitch_over_height_median": 1.2162162162162138
+        },
+        "multiline_geometry": {
+          "count": 194,
+          "first_le25": 102,
+          "first_length_median": 25.0,
+          "first_width_fraction_median": 0.2475309462350797,
+          "pitch_over_height_median": 1.214491086831512
+        },
+        "one_region": 201,
+        "total": 454,
+        "unmatched": 59
+      }
+    },
+    "sha256": "ad917e7b5fbbe3e30be5dd7eae580a187d57d3df26620c2be115bc43cf23f07e",
+    "source": {
+      "agents": {
+        "addresses": {
+          "comma": 219,
+          "digit_first": 168,
+          "hyphen": 116,
+          "mean": 65.5,
+          "mixed_or_lower": 78,
+          "n": 319,
+          "p10": 43,
+          "p50": 66,
+          "p90": 88,
+          "slash": 21,
+          "unit_first": 22,
+          "unnumbered": 8
+        },
+        "emails": {
+          "dot_before_at": 48,
+          "mean": 23.93,
+          "n": 92,
+          "p10": 18,
+          "p50": 24,
+          "p90": 29
+        },
+        "names": {
+          "at_least_42": 81,
+          "distinct_casefolded": 255,
+          "for": 38,
+          "legal_tail": 99,
+          "mean": 31.6,
+          "mixed_or_lower": 61,
+          "n": 332,
+          "p10": 14,
+          "p50": 30,
+          "p90": 51,
+          "parenthesis": 69,
+          "shipping_term": 227,
+          "under_17": 43
+        },
+        "parties": 335,
+        "phones": {
+          "mean": 13.02,
+          "n": 400,
+          "p10": 8,
+          "p50": 14,
+          "p90": 16
+        },
+        "typed_ids_per_party": null,
+        "with_contacts": 258
+      },
+      "all": {
+        "addresses": {
+          "comma": 1300,
+          "digit_first": 697,
+          "hyphen": 692,
+          "mean": 60.19,
+          "mixed_or_lower": 263,
+          "n": 1924,
+          "p10": 35,
+          "p50": 57,
+          "p90": 92,
+          "slash": 183,
+          "unit_first": 218,
+          "unnumbered": 288
+        },
+        "emails": {
+          "dot_before_at": 170,
+          "mean": 23.49,
+          "n": 389,
+          "p10": 18,
+          "p50": 23,
+          "p90": 30
+        },
+        "names": {
+          "at_least_42": 353,
+          "distinct_casefolded": 1592,
+          "for": 394,
+          "legal_tail": 875,
+          "mean": 30.7,
+          "mixed_or_lower": 158,
+          "n": 1975,
+          "p10": 16,
+          "p50": 29,
+          "p90": 50,
+          "parenthesis": 141,
+          "shipping_term": 283,
+          "under_17": 234
+        },
+        "parties": 1984,
+        "phones": {
+          "mean": 13.53,
+          "n": 1191,
+          "p10": 11,
+          "p50": 14,
+          "p90": 16
+        },
+        "typed_ids_per_party": null,
+        "with_contacts": 984
+      },
+      "consignee": {
+        "addresses": {
+          "comma": 380,
+          "digit_first": 192,
+          "hyphen": 177,
+          "mean": 57.16,
+          "mixed_or_lower": 79,
+          "n": 566,
+          "p10": 33,
+          "p50": 54,
+          "p90": 86,
+          "slash": 39,
+          "unit_first": 51,
+          "unnumbered": 140
+        },
+        "emails": {
+          "dot_before_at": 62,
+          "mean": 23.05,
+          "n": 117,
+          "p10": 18,
+          "p50": 22,
+          "p90": 28
+        },
+        "names": {
+          "at_least_42": 126,
+          "distinct_casefolded": 581,
+          "for": 210,
+          "legal_tail": 168,
+          "mean": 33.51,
+          "mixed_or_lower": 40,
+          "n": 582,
+          "p10": 18,
+          "p50": 30,
+          "p90": 54,
+          "parenthesis": 30,
+          "shipping_term": 6,
+          "under_17": 42
+        },
+        "parties": 582,
+        "phones": {
+          "mean": 13.58,
+          "n": 299,
+          "p10": 11,
+          "p50": 13,
+          "p90": 16
+        },
+        "typed_ids_per_party": null,
+        "with_contacts": 274
+      },
+      "notifyParties": {
+        "addresses": {
+          "comma": 318,
+          "digit_first": 180,
+          "hyphen": 162,
+          "mean": 57.6,
+          "mixed_or_lower": 54,
+          "n": 461,
+          "p10": 36,
+          "p50": 54,
+          "p90": 87,
+          "slash": 24,
+          "unit_first": 40,
+          "unnumbered": 103
+        },
+        "emails": {
+          "dot_before_at": 47,
+          "mean": 23.7,
+          "n": 127,
+          "p10": 18,
+          "p50": 22,
+          "p90": 31
+        },
+        "names": {
+          "at_least_42": 82,
+          "distinct_casefolded": 462,
+          "for": 138,
+          "legal_tail": 158,
+          "mean": 31.91,
+          "mixed_or_lower": 33,
+          "n": 463,
+          "p10": 17,
+          "p50": 29,
+          "p90": 51,
+          "parenthesis": 27,
+          "shipping_term": 25,
+          "under_17": 42
+        },
+        "parties": 467,
+        "phones": {
+          "mean": 13.67,
+          "n": 277,
+          "p10": 11,
+          "p50": 14,
+          "p90": 16
+        },
+        "typed_ids_per_party": null,
+        "with_contacts": 242
+      },
+      "shipper": {
+        "addresses": {
+          "comma": 383,
+          "digit_first": 157,
+          "hyphen": 237,
+          "mean": 62.31,
+          "mixed_or_lower": 52,
+          "n": 578,
+          "p10": 35,
+          "p50": 58,
+          "p90": 98,
+          "slash": 99,
+          "unit_first": 105,
+          "unnumbered": 37
+        },
+        "emails": {
+          "dot_before_at": 13,
+          "mean": 23.17,
+          "n": 53,
+          "p10": 18,
+          "p50": 22,
+          "p90": 29
+        },
+        "names": {
+          "at_least_42": 64,
+          "distinct_casefolded": 594,
+          "for": 8,
+          "legal_tail": 450,
+          "mean": 26.54,
+          "mixed_or_lower": 24,
+          "n": 598,
+          "p10": 13,
+          "p50": 24,
+          "p90": 43,
+          "parenthesis": 15,
+          "shipping_term": 25,
+          "under_17": 107
+        },
+        "parties": 600,
+        "phones": {
+          "mean": 14.27,
+          "n": 215,
+          "p10": 11,
+          "p50": 14,
+          "p90": 17
+        },
+        "typed_ids_per_party": null,
+        "with_contacts": 210
+      }
+    }
+  },
+  "paired": {
+    "candidate": {
+      "documents": 96,
+      "nearby_caption_order": {
+        "both": 4,
+        "exporter_first_only": 5,
+        "importer_first_only": 16,
+        "neither": 71
+      },
+      "nearby_id_pair": {
+        "consignee_then_consignee": 12,
+        "consignee_then_notify": 4,
+        "consignee_then_shipper": 19,
+        "no_pair": 44,
+        "notify_then_shipper": 4,
+        "shipper_then_consignee": 6,
+        "shipper_then_notify": 1,
+        "shipper_then_shipper": 6
+      },
+      "ocr_owner_captions": {
+        "exporter_first": 3,
+        "importer_first": 19,
+        "neither": 34,
+        "only_exporter": 20,
+        "only_importer": 20
+      },
+      "ocr_recovery": {
+        "addressLine": {
+          "adjacent": 75,
+          "interrupted": 131,
+          "interrupted_geometry": {
+            "count": 131,
+            "first_le25": 80,
+            "first_length_median": 24,
+            "first_width_fraction_median": 0.20938271604938272,
+            "pitch_over_height_median": 1.1694915254237257
+          },
+          "multiline_geometry": {
+            "count": 206,
+            "first_le25": 119,
+            "first_length_median": 24.0,
+            "first_width_fraction_median": 0.21700599424604333,
+            "pitch_over_height_median": 1.173913043478258
+          },
+          "one_region": 22,
+          "total": 271,
+          "unmatched": 43
+        },
+        "addressLine_30_60": {
+          "adjacent": 58,
+          "interrupted": 83,
+          "interrupted_geometry": {
+            "count": 83,
+            "first_le25": 49,
+            "first_length_median": 24,
+            "first_width_fraction_median": 0.21672803787480274,
+            "pitch_over_height_median": 1.1960784313725479
+          },
+          "multiline_geometry": {
+            "count": 141,
+            "first_le25": 81,
+            "first_length_median": 24,
+            "first_width_fraction_median": 0.22045611610228058,
+            "pitch_over_height_median": 1.192307692307692
+          },
+          "one_region": 3,
+          "total": 170,
+          "unmatched": 26
+        },
+        "name": {
+          "adjacent": 20,
+          "interrupted": 24,
+          "interrupted_geometry": {
+            "count": 24,
+            "first_le25": 13,
+            "first_length_median": 25.0,
+            "first_width_fraction_median": 0.2313761987617853,
+            "pitch_over_height_median": 1.1434343434343441
+          },
+          "multiline_geometry": {
+            "count": 44,
+            "first_le25": 23,
+            "first_length_median": 25.0,
+            "first_width_fraction_median": 0.24085537422622397,
+            "pitch_over_height_median": 1.1873628784554642
+          },
+          "one_region": 231,
+          "total": 276,
+          "unmatched": 1
+        },
+        "name_30_60": {
+          "adjacent": 18,
+          "interrupted": 23,
+          "interrupted_geometry": {
+            "count": 23,
+            "first_le25": 12,
+            "first_length_median": 25,
+            "first_width_fraction_median": 0.23198316675433983,
+            "pitch_over_height_median": 1.1777777777777778
+          },
+          "multiline_geometry": {
+            "count": 41,
+            "first_le25": 20,
+            "first_length_median": 26,
+            "first_width_fraction_median": 0.2431572246976448,
+            "pitch_over_height_median": 1.186046511627908
+          },
+          "one_region": 40,
+          "total": 81,
+          "unmatched": 0
+        }
+      },
+      "sha256": "495af35597437a4e4e98022202340965b0d9221738c760f93720172b73c67e23",
+      "source": {
+        "agents": {
+          "addresses": {
+            "comma": 33,
+            "digit_first": 26,
+            "hyphen": 23,
+            "mean": 68.64,
+            "mixed_or_lower": 18,
+            "n": 53,
+            "p10": 45,
+            "p50": 66,
+            "p90": 99,
+            "slash": 7,
+            "unit_first": 9,
+            "unnumbered": 2
+          },
+          "emails": {
+            "dot_before_at": 3,
+            "mean": 21.91,
+            "n": 11,
+            "p10": 18,
+            "p50": 22,
+            "p90": 26
+          },
+          "names": {
+            "at_least_42": 7,
+            "distinct_casefolded": 49,
+            "for": 6,
+            "legal_tail": 13,
+            "mean": 30.9,
+            "mixed_or_lower": 14,
+            "n": 50,
+            "p10": 13,
+            "p50": 31,
+            "p90": 46,
+            "parenthesis": 15,
+            "shipping_term": 31,
+            "under_17": 9
+          },
+          "parties": 53,
+          "phones": {
+            "mean": 13.02,
+            "n": 41,
+            "p10": 9,
+            "p50": 14,
+            "p90": 15
+          },
+          "typed_ids_per_party": {
+            "0": 48,
+            "1": 5
+          },
+          "with_contacts": 38
+        },
+        "all": {
+          "addresses": {
+            "comma": 204,
+            "digit_first": 124,
+            "hyphen": 84,
+            "mean": 64.03,
+            "mixed_or_lower": 66,
+            "n": 303,
+            "p10": 37,
+            "p50": 60,
+            "p90": 94,
+            "slash": 24,
+            "unit_first": 42,
+            "unnumbered": 35
+          },
+          "emails": {
+            "dot_before_at": 22,
+            "mean": 23.84,
+            "n": 51,
+            "p10": 18,
+            "p50": 24,
+            "p90": 29
+          },
+          "names": {
+            "at_least_42": 55,
+            "distinct_casefolded": 271,
+            "for": 60,
+            "legal_tail": 161,
+            "mean": 30.4,
+            "mixed_or_lower": 42,
+            "n": 313,
+            "p10": 16,
+            "p50": 29,
+            "p90": 47,
+            "parenthesis": 34,
+            "shipping_term": 44,
+            "under_17": 32
+          },
+          "parties": 316,
+          "phones": {
+            "mean": 13.15,
+            "n": 168,
+            "p10": 9,
+            "p50": 14,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 134,
+            "1": 139,
+            "2": 30,
+            "3": 13
+          },
+          "with_contacts": 146
+        },
+        "consignee": {
+          "addresses": {
+            "comma": 60,
+            "digit_first": 33,
+            "hyphen": 18,
+            "mean": 66.9,
+            "mixed_or_lower": 15,
+            "n": 88,
+            "p10": 41,
+            "p50": 65,
+            "p90": 96,
+            "slash": 6,
+            "unit_first": 14,
+            "unnumbered": 15
+          },
+          "emails": {
+            "dot_before_at": 8,
+            "mean": 25.36,
+            "n": 14,
+            "p10": 20,
+            "p50": 25,
+            "p90": 32
+          },
+          "names": {
+            "at_least_42": 16,
+            "distinct_casefolded": 90,
+            "for": 24,
+            "legal_tail": 45,
+            "mean": 28.98,
+            "mixed_or_lower": 12,
+            "n": 92,
+            "p10": 15,
+            "p50": 27,
+            "p90": 47,
+            "parenthesis": 8,
+            "shipping_term": 4,
+            "under_17": 12
+          },
+          "parties": 92,
+          "phones": {
+            "mean": 13.32,
+            "n": 41,
+            "p10": 9,
+            "p50": 14,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 20,
+            "1": 53,
+            "2": 12,
+            "3": 7
+          },
+          "with_contacts": 36
+        },
+        "notifyParties": {
+          "addresses": {
+            "comma": 51,
+            "digit_first": 32,
+            "hyphen": 19,
+            "mean": 63.9,
+            "mixed_or_lower": 19,
+            "n": 73,
+            "p10": 37,
+            "p50": 64,
+            "p90": 92,
+            "slash": 3,
+            "unit_first": 11,
+            "unnumbered": 10
+          },
+          "emails": {
+            "dot_before_at": 5,
+            "mean": 24.43,
+            "n": 14,
+            "p10": 18,
+            "p50": 24,
+            "p90": 29
+          },
+          "names": {
+            "at_least_42": 21,
+            "distinct_casefolded": 75,
+            "for": 27,
+            "legal_tail": 33,
+            "mean": 33.32,
+            "mixed_or_lower": 9,
+            "n": 75,
+            "p10": 21,
+            "p50": 30,
+            "p90": 51,
+            "parenthesis": 5,
+            "shipping_term": 6,
+            "under_17": 3
+          },
+          "parties": 75,
+          "phones": {
+            "mean": 12.79,
+            "n": 48,
+            "p10": 9,
+            "p50": 13,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 45,
+            "1": 26,
+            "2": 3,
+            "3": 1
+          },
+          "with_contacts": 38
+        },
+        "shipper": {
+          "addresses": {
+            "comma": 60,
+            "digit_first": 33,
+            "hyphen": 24,
+            "mean": 58.54,
+            "mixed_or_lower": 14,
+            "n": 89,
+            "p10": 33,
+            "p50": 56,
+            "p90": 91,
+            "slash": 8,
+            "unit_first": 8,
+            "unnumbered": 8
+          },
+          "emails": {
+            "dot_before_at": 6,
+            "mean": 23.17,
+            "n": 12,
+            "p10": 17,
+            "p50": 24,
+            "p90": 26
+          },
+          "names": {
+            "at_least_42": 11,
+            "distinct_casefolded": 96,
+            "for": 3,
+            "legal_tail": 70,
+            "mean": 29.22,
+            "mixed_or_lower": 7,
+            "n": 96,
+            "p10": 17,
+            "p50": 30,
+            "p90": 43,
+            "parenthesis": 6,
+            "shipping_term": 3,
+            "under_17": 8
+          },
+          "parties": 96,
+          "phones": {
+            "mean": 13.55,
+            "n": 38,
+            "p10": 11,
+            "p50": 13,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 21,
+            "1": 55,
+            "2": 15,
+            "3": 5
+          },
+          "with_contacts": 34
+        }
+      }
+    },
+    "control": {
+      "documents": 96,
+      "nearby_caption_order": {
+        "exporter_first_only": 23,
+        "neither": 73
+      },
+      "nearby_id_pair": {
+        "consignee_then_consignee": 6,
+        "consignee_then_notify": 4,
+        "no_pair": 44,
+        "shipper_then_consignee": 29,
+        "shipper_then_notify": 3,
+        "shipper_then_shipper": 10
+      },
+      "ocr_owner_captions": {
+        "exporter_first": 21,
+        "importer_first": 2,
+        "neither": 34,
+        "only_exporter": 19,
+        "only_importer": 20
+      },
+      "ocr_recovery": {
+        "addressLine": {
+          "adjacent": 83,
+          "interrupted": 127,
+          "interrupted_geometry": {
+            "count": 127,
+            "first_le25": 77,
+            "first_length_median": 24,
+            "first_width_fraction_median": 0.20666213460231136,
+            "pitch_over_height_median": 1.2499999999999962
+          },
+          "multiline_geometry": {
+            "count": 210,
+            "first_le25": 115,
+            "first_length_median": 24.5,
+            "first_width_fraction_median": 0.21669266271905585,
+            "pitch_over_height_median": 1.2312834224598976
+          },
+          "one_region": 16,
+          "total": 271,
+          "unmatched": 45
+        },
+        "addressLine_30_60": {
+          "adjacent": 66,
+          "interrupted": 77,
+          "interrupted_geometry": {
+            "count": 77,
+            "first_le25": 43,
+            "first_length_median": 24,
+            "first_width_fraction_median": 0.21672803787480274,
+            "pitch_over_height_median": 1.2592592592592577
+          },
+          "multiline_geometry": {
+            "count": 143,
+            "first_le25": 76,
+            "first_length_median": 25,
+            "first_width_fraction_median": 0.21947101857062465,
+            "pitch_over_height_median": 1.2499999999999984
+          },
+          "one_region": 4,
+          "total": 177,
+          "unmatched": 30
+        },
+        "name": {
+          "adjacent": 2,
+          "interrupted": 6,
+          "interrupted_geometry": {
+            "count": 6,
+            "first_le25": 1,
+            "first_length_median": 29.0,
+            "first_width_fraction_median": 0.24706398486878886,
+            "pitch_over_height_median": 1.1950757575757571
+          },
+          "multiline_geometry": {
+            "count": 8,
+            "first_le25": 1,
+            "first_length_median": 31.5,
+            "first_width_fraction_median": 0.27162874368612017,
+            "pitch_over_height_median": 1.1950757575757571
+          },
+          "one_region": 262,
+          "total": 276,
+          "unmatched": 6
+        },
+        "name_30_60": {
+          "adjacent": 2,
+          "interrupted": 6,
+          "interrupted_geometry": {
+            "count": 6,
+            "first_le25": 1,
+            "first_length_median": 29.0,
+            "first_width_fraction_median": 0.24706398486878886,
+            "pitch_over_height_median": 1.1950757575757571
+          },
+          "multiline_geometry": {
+            "count": 8,
+            "first_le25": 1,
+            "first_length_median": 31.5,
+            "first_width_fraction_median": 0.27162874368612017,
+            "pitch_over_height_median": 1.1950757575757571
+          },
+          "one_region": 46,
+          "total": 59,
+          "unmatched": 5
+        }
+      },
+      "sha256": "97835d76f1dc6f61cd079e84e635a95b6c3815658b2afc1b78f76a8fbf6e528b",
+      "source": {
+        "agents": {
+          "addresses": {
+            "comma": 28,
+            "digit_first": 5,
+            "hyphen": 13,
+            "mean": 68.98,
+            "mixed_or_lower": 18,
+            "n": 53,
+            "p10": 44,
+            "p50": 63,
+            "p90": 101,
+            "slash": 3,
+            "unit_first": 44,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 0,
+            "mean": 19.45,
+            "n": 11,
+            "p10": 18,
+            "p50": 19,
+            "p90": 22
+          },
+          "names": {
+            "at_least_42": 6,
+            "distinct_casefolded": 49,
+            "for": 3,
+            "legal_tail": 44,
+            "mean": 31.52,
+            "mixed_or_lower": 14,
+            "n": 50,
+            "p10": 23,
+            "p50": 29,
+            "p90": 43,
+            "parenthesis": 3,
+            "shipping_term": 7,
+            "under_17": 0
+          },
+          "parties": 53,
+          "phones": {
+            "mean": 13.02,
+            "n": 41,
+            "p10": 9,
+            "p50": 14,
+            "p90": 15
+          },
+          "typed_ids_per_party": {
+            "0": 48,
+            "1": 5
+          },
+          "with_contacts": 38
+        },
+        "all": {
+          "addresses": {
+            "comma": 189,
+            "digit_first": 47,
+            "hyphen": 50,
+            "mean": 65.18,
+            "mixed_or_lower": 66,
+            "n": 303,
+            "p10": 41,
+            "p50": 61,
+            "p90": 97,
+            "slash": 13,
+            "unit_first": 238,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 3,
+            "mean": 20.63,
+            "n": 51,
+            "p10": 16,
+            "p50": 20,
+            "p90": 26
+          },
+          "names": {
+            "at_least_42": 25,
+            "distinct_casefolded": 271,
+            "for": 9,
+            "legal_tail": 268,
+            "mean": 30.7,
+            "mixed_or_lower": 42,
+            "n": 313,
+            "p10": 22,
+            "p50": 30,
+            "p90": 40,
+            "parenthesis": 6,
+            "shipping_term": 22,
+            "under_17": 3
+          },
+          "parties": 316,
+          "phones": {
+            "mean": 13.15,
+            "n": 168,
+            "p10": 9,
+            "p50": 14,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 134,
+            "1": 139,
+            "2": 30,
+            "3": 13
+          },
+          "with_contacts": 146
+        },
+        "consignee": {
+          "addresses": {
+            "comma": 57,
+            "digit_first": 18,
+            "hyphen": 10,
+            "mean": 68.48,
+            "mixed_or_lower": 15,
+            "n": 88,
+            "p10": 44,
+            "p50": 66,
+            "p90": 105,
+            "slash": 4,
+            "unit_first": 67,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 2,
+            "mean": 20.64,
+            "n": 14,
+            "p10": 16,
+            "p50": 20,
+            "p90": 26
+          },
+          "names": {
+            "at_least_42": 6,
+            "distinct_casefolded": 90,
+            "for": 3,
+            "legal_tail": 80,
+            "mean": 29.4,
+            "mixed_or_lower": 12,
+            "n": 92,
+            "p10": 20,
+            "p50": 29,
+            "p90": 40,
+            "parenthesis": 2,
+            "shipping_term": 4,
+            "under_17": 1
+          },
+          "parties": 92,
+          "phones": {
+            "mean": 13.32,
+            "n": 41,
+            "p10": 9,
+            "p50": 14,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 20,
+            "1": 53,
+            "2": 12,
+            "3": 7
+          },
+          "with_contacts": 36
+        },
+        "notifyParties": {
+          "addresses": {
+            "comma": 46,
+            "digit_first": 10,
+            "hyphen": 9,
+            "mean": 65.4,
+            "mixed_or_lower": 19,
+            "n": 73,
+            "p10": 43,
+            "p50": 64,
+            "p90": 91,
+            "slash": 1,
+            "unit_first": 58,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 0,
+            "mean": 19.86,
+            "n": 14,
+            "p10": 15,
+            "p50": 19,
+            "p90": 24
+          },
+          "names": {
+            "at_least_42": 6,
+            "distinct_casefolded": 75,
+            "for": 3,
+            "legal_tail": 68,
+            "mean": 31.43,
+            "mixed_or_lower": 9,
+            "n": 75,
+            "p10": 23,
+            "p50": 30,
+            "p90": 40,
+            "parenthesis": 1,
+            "shipping_term": 6,
+            "under_17": 1
+          },
+          "parties": 75,
+          "phones": {
+            "mean": 12.79,
+            "n": 48,
+            "p10": 9,
+            "p50": 13,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 45,
+            "1": 26,
+            "2": 3,
+            "3": 1
+          },
+          "with_contacts": 38
+        },
+        "shipper": {
+          "addresses": {
+            "comma": 58,
+            "digit_first": 14,
+            "hyphen": 18,
+            "mean": 59.49,
+            "mixed_or_lower": 14,
+            "n": 89,
+            "p10": 35,
+            "p50": 56,
+            "p90": 94,
+            "slash": 5,
+            "unit_first": 69,
+            "unnumbered": 0
+          },
+          "emails": {
+            "dot_before_at": 1,
+            "mean": 22.58,
+            "n": 12,
+            "p10": 14,
+            "p50": 25,
+            "p90": 26
+          },
+          "names": {
+            "at_least_42": 7,
+            "distinct_casefolded": 96,
+            "for": 0,
+            "legal_tail": 76,
+            "mean": 30.94,
+            "mixed_or_lower": 7,
+            "n": 96,
+            "p10": 22,
+            "p50": 31,
+            "p90": 40,
+            "parenthesis": 0,
+            "shipping_term": 5,
+            "under_17": 1
+          },
+          "parties": 96,
+          "phones": {
+            "mean": 13.55,
+            "n": 38,
+            "p10": 11,
+            "p50": 13,
+            "p90": 16
+          },
+          "typed_ids_per_party": {
+            "0": 21,
+            "1": 55,
+            "2": 15,
+            "3": 5
+          },
+          "with_contacts": 34
+        }
+      }
+    },
+    "matched_documents": {
+      "caption_transitions": {
+        "exporter_first_only -> both": 4,
+        "exporter_first_only -> exporter_first_only": 3,
+        "exporter_first_only -> importer_first_only": 16,
+        "neither -> exporter_first_only": 2,
+        "neither -> neither": 71
+      },
+      "nearby_id_transitions": {
+        "consignee_then_consignee -> consignee_then_consignee": 6,
+        "consignee_then_notify -> consignee_then_notify": 4,
+        "no_pair -> no_pair": 44,
+        "shipper_then_consignee -> consignee_then_consignee": 6,
+        "shipper_then_consignee -> consignee_then_shipper": 16,
+        "shipper_then_consignee -> shipper_then_consignee": 6,
+        "shipper_then_consignee -> shipper_then_notify": 1,
+        "shipper_then_notify -> notify_then_shipper": 3,
+        "shipper_then_shipper -> consignee_then_shipper": 3,
+        "shipper_then_shipper -> notify_then_shipper": 1,
+        "shipper_then_shipper -> shipper_then_shipper": 6
+      },
+      "same_parties": 0,
+      "same_target": 0,
+      "same_typed_ids": 96,
+      "total": 96
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "16": {
+    "all": {
+      "pages": 3594,
+      "paths": 1567,
+      "changed": 1485,
+      "both_axes": 1375,
+      "none_no_font": 1919,
+      "rules_font": 891,
+      "none_font": 753,
+      "rules_no_font": 31
+    },
+    "cover": {
+      "pages": 1870,
+      "paths": 810,
+      "changed": 784,
+      "both_axes": 757,
+      "none_no_font": 1016,
+      "rules_font": 656,
+      "none_font": 175,
+      "rules_no_font": 23
+    },
+    "later": {
+      "pages": 1724,
+      "paths": 757,
+      "changed": 701,
+      "both_axes": 618,
+      "none_font": 578,
+      "none_no_font": 903,
+      "rules_font": 235,
+      "rules_no_font": 8
+    }
+  },
+  "32": {
+    "all": {
+      "pages": 3594,
+      "paths": 1567,
+      "changed": 1485,
+      "both_axes": 1374,
+      "none_no_font": 1908,
+      "rules_font": 977,
+      "none_font": 667,
+      "rules_no_font": 42
+    },
+    "cover": {
+      "pages": 1870,
+      "paths": 810,
+      "changed": 784,
+      "both_axes": 758,
+      "none_no_font": 1013,
+      "rules_font": 656,
+      "none_font": 175,
+      "rules_no_font": 26
+    },
+    "later": {
+      "pages": 1724,
+      "paths": 757,
+      "changed": 701,
+      "both_axes": 616,
+      "none_font": 492,
+      "rules_font": 321,
+      "none_no_font": 895,
+      "rules_no_font": 16
+    }
+  },
+  "64": {
+    "all": {
+      "pages": 3594,
+      "paths": 1567,
+      "changed": 1483,
+      "both_axes": 1313,
+      "none_no_font": 1908,
+      "rules_font": 977,
+      "none_font": 667,
+      "rules_no_font": 42
+    },
+    "cover": {
+      "pages": 1870,
+      "paths": 810,
+      "changed": 783,
+      "both_axes": 756,
+      "none_no_font": 1013,
+      "rules_font": 656,
+      "none_font": 175,
+      "rules_no_font": 26
+    },
+    "later": {
+      "pages": 1724,
+      "paths": 757,
+      "changed": 700,
+      "both_axes": 557,
+      "none_font": 492,
+      "rules_font": 321,
+      "none_no_font": 895,
+      "rules_no_font": 16
+    }
+  }
+}

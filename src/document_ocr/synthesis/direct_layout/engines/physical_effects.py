@@ -1,9 +1,7 @@
 """Layer-3 physical document rendering effects shared across all structural engines.
 
 Provides:
-  - Coherent asymmetric A4 print margins & subtle page scaling (`PhysicalSheetFrame`)
-    so rendered pages reproduce REAL-749's `min_x1 / max_x2 / min_y1 / max_y2` spread
-    without EVER causing Chromium PDF page-overflow breaks.
+  - Asymmetric print margins in millimeters on the requested page (`PhysicalSheetFrame`).
   - Authentic subtle diagonal watermarks (`COPY NON-NEGOTIABLE`, `ORIGINAL`, `WAYBILL`, etc.)
     strictly coherent with `documentType`, `negotiability`, and `numberOfOriginals`.
   - Occasional authentic scanner edge strips (`Scanned with CamScanner`, fax header) on scans.
@@ -13,7 +11,9 @@ Provides:
 from __future__ import annotations
 
 import html as html_lib
+import math
 import random
+import re
 from dataclasses import dataclass
 
 # Authentic international caption variants observed on real global B/Ls (strictly non-target labels!)
@@ -75,25 +75,34 @@ INTL_CAPTIONS: dict[str, tuple[str, ...]] = {
 
 @dataclass(frozen=True)
 class PhysicalSheetFrame:
-    """Asymmetric physical print/scan margin frame inside a single A4 page (`mm`)."""
+    """Writable extent inside the CSS print page, with physical units throughout."""
 
+    page_w_mm: float
+    page_h_mm: float
     margin_left_mm: float
     margin_right_mm: float
     margin_top_mm: float
     margin_bottom_mm: float
     tilt_deg: float
 
+    def __post_init__(self) -> None:
+        for size in (self.content_w_mm, self.content_h_mm):
+            if not math.isfinite(size) or size <= 0:
+                raise ValueError("Print margins require a finite, positive writable extent")
+
     @property
     def content_w_mm(self) -> float:
-        return max(150.0, 210.0 - self.margin_left_mm - self.margin_right_mm)
+        return self.page_w_mm - self.margin_left_mm - self.margin_right_mm
 
     @property
     def content_h_mm(self) -> float:
-        return max(230.0, 297.0 - self.margin_top_mm - self.margin_bottom_mm)
+        return self.page_h_mm - self.margin_top_mm - self.margin_bottom_mm
 
 
 def sample_physical_sheet_frame(
     *,
+    page_w_mm: float,
+    page_h_mm: float,
     hull_x1: float,
     hull_x2: float,
     hull_y1: float,
@@ -101,16 +110,11 @@ def sample_physical_sheet_frame(
     scan_profile: str,
     rng: random.Random,
 ) -> PhysicalSheetFrame:
-    """Sample coherent asymmetric print/scanner margins anchored to Flow's learned hull.
-
-    Produces REAL-749's exact outer-margin distribution:
-      `min_x1 ~ 0.042 ± 0.029`, `max_x2 ~ 0.955 ± 0.029`,
-      `min_y1 ~ 0.029 ± 0.019`, `max_y2 ~ 0.957 ± 0.042`.
-    """
-    base_l = max(2.2, min(14.0, hull_x1 * 210.0))
-    base_r = max(2.2, min(14.0, (1.0 - hull_x2) * 210.0))
-    base_t = max(2.5, min(13.0, hull_y1 * 297.0))
-    base_b = max(3.0, min(20.0, (1.0 - hull_y2) * 297.0))
+    """Convert Flow's normalized ink hull to a proposal, then sample physical margins."""
+    base_l = max(2.2, min(14.0, hull_x1 * page_w_mm))
+    base_r = max(2.2, min(14.0, (1.0 - hull_x2) * page_w_mm))
+    base_t = max(2.5, min(13.0, hull_y1 * page_h_mm))
+    base_b = max(3.0, min(20.0, (1.0 - hull_y2) * page_h_mm))
 
     # Realistic printer/scanner margin variance (wider tail on scans/photocopies!)
     is_scan = scan_profile in ("scan", "photocopy", "noisy_scan_fax")
@@ -126,6 +130,8 @@ def sample_physical_sheet_frame(
     # Subtle physical scanner skew (small enough that PP-OCRv6 stays >99% clean)
     tilt = round(rng.uniform(-0.45, 0.45), 2) if (is_scan and rng.random() < 0.35) else 0.0
     return PhysicalSheetFrame(
+        page_w_mm=page_w_mm,
+        page_h_mm=page_h_mm,
         margin_left_mm=ml,
         margin_right_mm=mr,
         margin_top_mm=mt,
@@ -279,7 +285,8 @@ def build_cargo_corner_stamp_html(
     sub_pt = 6.6 if tall_stamp else 5.8
     stamp_w = 30 if tall_stamp else 22
     return (
-        f'<div style="position:absolute;right:{right_pct:.1f}%;bottom:{bot_pct:.1f}%;'
+        f'<div class="cargo-corner-stamp" style="position:absolute;right:{right_pct:.1f}%;'
+        f'bottom:{bot_pct:.1f}%;'
         f'width:{stamp_w}%;pointer-events:none;z-index:3;">'
         f'<div style="transform:rotate({angle:.1f}deg);opacity:0.38;'
         f'border:1.6px solid {stamp_col};border-radius:3px;padding:2.5px 5px;text-align:center;'
@@ -350,15 +357,11 @@ def clip_concise_legal_paragraphs(
             used += len(txt)
         else:
             rem = max_chars - used
-            if rem >= 110:
-                cut = txt[:rem]
-                # End cleanly on a sentence boundary when possible
-                dot = cut.rfind(".")
-                if dot >= 80:
-                    cut = cut[: dot + 1]
-                else:
-                    cut = cut.rsplit(" ", 1)[0].rstrip(",;:") + "."
-                out.append(cut)
+            # An optional receipt may be omitted. Never manufacture a sentence
+            # ending by cutting an obligation, qualifier or release condition.
+            ends = [m.end() for m in re.finditer(r"[.!?](?=\s|$)", txt) if m.end() <= rem]
+            if ends:
+                out.append(txt[: ends[-1]])
             break
     return out
 
@@ -599,7 +602,7 @@ def build_varied_freight_block_html(
         no_frt_clause = rng.choice(
             [
                 "FREIGHT PAYABLE AS PER CHARTER PARTY / CONTRACT.<br/>ALL LOCAL PORT, DEMURRAGE AND DETENTION CHARGES FOR RECEIVER'S ACCOUNT.",
-                "FREIGHT AS ARRANGED.<br/>IN ACCEPTING THIS BILL OF LADING, MERCHANT AGREES TO ALL TERMS AND CONDITIONS HEREOF.",
+                "FREIGHT AS ARRANGED.<br/>IN ACCEPTING THIS TRANSPORT DOCUMENT, MERCHANT AGREES TO ALL TERMS AND CONDITIONS HEREOF.",
                 "PAYABLE AS PER AGREEMENT.<br/>ALL DESTINATION CHARGES AND FREE TIME RULES AS PER APPLICABLE TARIFF.",
             ]
         )

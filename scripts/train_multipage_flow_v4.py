@@ -170,6 +170,16 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Train mask-conditioned inpainting DiT (widened slot/global input channels).",
     )
     p.add_argument(
+        "--drop-corridor",
+        action="store_true",
+        help="Exclude destination corridor from Flow conditioning (17-D Page-0 / 54-D Cont).",
+    )
+    p.add_argument(
+        "--unified-doc-split",
+        action="store_true",
+        help="Use one shared document-level 10%% validation set across Stage 1 and Stage 2b.",
+    )
+    p.add_argument(
         "--warm-start-p0",
         default=None,
         help="Base Stage-1 Page-0 checkpoint path for zero-init warm-start inpainting.",
@@ -286,9 +296,20 @@ def main(argv: list[str] | None = None) -> int:
     warm_p0 = _resolve_optional_path(args.warm_start_p0)
     warm_cont = _resolve_optional_path(args.warm_start_cont)
     inpaint_mode = bool(args.inpaint_mode or warm_p0 or warm_cont)
+    include_corridor = not bool(args.drop_corridor)
 
     p0_bps = _load_p0_blueprints(ds_dir / "page0-blueprints-v4.jsonl")
     cont_bps = _load_cont_blueprints(ds_dir / "continuation-blueprints-v4.jsonl")
+    val_doc_ids: frozenset[str] | None = None
+    if args.unified_doc_split:
+        all_doc_ids = sorted(
+            {bp.source_document_id for bp in p0_bps}
+            | {bp.source_document_id for bp in cont_bps}
+        )
+        split_rng = np.random.default_rng(args.p0_seed)
+        perm_docs = list(split_rng.permutation(all_doc_ids))
+        n_val_docs = max(2, min(180, round(0.10 * len(all_doc_ids))))
+        val_doc_ids = frozenset(perm_docs[:n_val_docs])
     prior_path = ds_dir / "page-sequence-prior-v4.json"
     seq_prior = (
         PageSequencePrior.load_json(prior_path)
@@ -297,9 +318,11 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     mode_tag = "Inpaint" if inpaint_mode else "Base"
+    corr_tag = "corridor=ON" if include_corridor else "corridor=OFF"
     print(
-        f"[v4 Two-Stage {mode_tag} Flow] Loaded Page-0={len(p0_bps)} | "
-        f"Continuation p2..p5={len(cont_bps)} | Device={args.device} | Stage={args.stage}",
+        f"[v4 Two-Stage {mode_tag} Flow ({corr_tag})] Loaded Page-0={len(p0_bps)} | "
+        f"Continuation p2..p5={len(cont_bps)} | Device={args.device} | Stage={args.stage}"
+        + (f" | UnifiedValDocs={len(val_doc_ids)}" if val_doc_ids is not None else ""),
         flush=True,
     )
 
@@ -308,6 +331,9 @@ def main(argv: list[str] | None = None) -> int:
         "out_dir": str(out_dir),
         "device": args.device,
         "inpaint_mode": inpaint_mode,
+        "include_corridor": include_corridor,
+        "unified_doc_split": bool(args.unified_doc_split),
+        "n_unified_val_docs": len(val_doc_ids) if val_doc_ids is not None else None,
         "warm_start_p0": warm_p0,
         "warm_start_cont": warm_cont,
         "n_page0_blueprints": len(p0_bps),
@@ -347,11 +373,14 @@ def main(argv: list[str] | None = None) -> int:
             val_t_grid_size=args.val_t_grid_size,
             inpaint_conditioning=inpaint_mode,
             inpaint_mask=p0_mask_cfg,
+            include_corridor=include_corridor,
             warm_start_checkpoint=warm_p0,
             optimizer=p0_opt_cfg,
             seed=args.p0_seed,
         )
-        p0_model, p0_report = train_macro_dit_flow(p0_bps, config=p0_cfg, device=args.device)
+        p0_model, p0_report = train_macro_dit_flow(
+            p0_bps, config=p0_cfg, device=args.device, val_doc_ids=val_doc_ids
+        )
         p0_ckpt = save_macro_dit_flow_checkpoint(p0_model, p0_report, p0_ckpt_dir)
         summary["stage1_page0"] = {
             "checkpoint": str(p0_ckpt),
@@ -408,12 +437,13 @@ def main(argv: list[str] | None = None) -> int:
             val_t_grid_size=args.val_t_grid_size,
             inpaint_conditioning=inpaint_mode,
             inpaint_mask=cont_mask_cfg,
+            include_corridor=include_corridor,
             warm_start_checkpoint=warm_cont,
             optimizer=cont_opt_cfg,
             seed=args.cont_seed,
         )
         cont_model, cont_report = train_continuation_dit_flow(
-            cont_bps, config=cont_cfg, device=args.device
+            cont_bps, config=cont_cfg, device=args.device, val_doc_ids=val_doc_ids
         )
         cont_ckpt = save_continuation_dit_checkpoint(cont_model, cont_report, cont_ckpt_dir)
         summary["stage2_continuation"] = {

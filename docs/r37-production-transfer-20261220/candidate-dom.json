@@ -1,0 +1,36 @@
+{
+  "code_sha256": "ee9e03714b27e164683b79d8673751b75fa71aeb4a60a8a06917f4525c0709f8",
+  "flags": {
+    "clipped_y": 20,
+    "no_area": 8,
+    "transformed_or_masked": 7043
+  },
+  "image_format": "BMP",
+  "receipt_sha256": "7d9803e7e52e3d2f99032dfe399b93a663c93c735288822e8ae47cacb944ffef",
+  "roles": {
+    "caption": 7561,
+    "table_data": 17677,
+    "table_header": 3828,
+    "unmarked": 26812,
+    "value": 8631
+  },
+  "schema_version": 1,
+  "totals": {
+    "bills": 336,
+    "containers": 93758,
+    "fit_mismatch": 0,
+    "flagged_lines": 7063,
+    "frame_mismatch": 0,
+    "identical_pdf_pages": 0,
+    "in_row_and_cell": 20573,
+    "lines": 64509,
+    "ocr_lines": 56577,
+    "pages": 657,
+    "raster_mismatch": 14,
+    "text_nodes": 49916,
+    "unboxed": 0,
+    "verified_bills": 324,
+    "verified_pages": 643,
+    "verified_unflagged_lines": 56483
+  }
+}

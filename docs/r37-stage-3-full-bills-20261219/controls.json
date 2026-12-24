@@ -1,0 +1,3456 @@
+{
+  "baseline": {
+    "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+    "input_sha256": "fd7647318f84bba04438fec4aeda2d7ccda58573800049d4b018f49a2fef699c",
+    "measurement": [
+      "One challenge per eligible bill per name. Unavailable edits are absent. Null seed means no seed supplied.",
+      "All eligible originals are canonical, linked and untruncated. Compare target hashes before pairing equal seeds across runs.",
+      "Paths count edited leaves per mutation. Credit requires direct unanimous span-backed support then contradiction. Missing checks are unchecked. Uncited or mixed findings count as unresolved.",
+      "Supported->supported means dual support, not a measured error against real truth. Whole bill conflicts can be unrelated.",
+      "Multiline suffix has a unique exact OCR-region split above/below or across pages and no single region containing the full value. This does not establish ownership.",
+      "Invariants compare bill disposition and multiset of verifier, path, verdict and physical citations after reversing index changes."
+    ],
+    "original_report_sha256": "d95ef60c04ea3f62414126d9762766d4fecf5e2e7ae92bf13fa25d8ee0a55431",
+    "policy": "r37-bounded-evidence-v3",
+    "summary": {
+      "controls": {
+        "drop_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 53
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 10
+          },
+          "eligible": 55,
+          "outcomes": {
+            "no_supported_original": 10,
+            "none_distinguished": 45
+          },
+          "paths": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 10
+          }
+        },
+        "drop_tail_description": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 1,
+            "review->review": 24
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 1,
+            "unresolved->unresolved": 25
+          },
+          "eligible": 26,
+          "outcomes": {
+            "all_distinguished": 1,
+            "no_supported_original": 25
+          },
+          "paths": {
+            "supported->contradicted": 1,
+            "unresolved->unresolved": 25
+          }
+        },
+        "drop_tail_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 63
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 32,
+            "unresolved->unresolved": 32
+          },
+          "eligible": 64,
+          "outcomes": {
+            "no_supported_original": 32,
+            "none_distinguished": 32
+          },
+          "paths": {
+            "supported->unresolved": 32,
+            "unresolved->unresolved": 32
+          }
+        },
+        "drop_tail_shipper_name": {
+          "bills": {
+            "review->review": 4
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 2,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 1
+          },
+          "eligible": 4,
+          "outcomes": {
+            "no_supported_original": 2,
+            "none_distinguished": 2
+          },
+          "paths": {
+            "supported->unresolved": 2,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 1
+          }
+        },
+        "duplicate_link": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "duplicate_link": 40
+          }
+        },
+        "flip_freight": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 70,
+            "review->review": 2
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 74,
+            "unresolved->unresolved": 2
+          },
+          "eligible": 76,
+          "outcomes": {
+            "all_distinguished": 74,
+            "no_supported_original": 2
+          },
+          "paths": {
+            "supported->contradicted": 74,
+            "unresolved->unresolved": 2
+          }
+        },
+        "invalid_negotiability": {
+          "eligible": 96,
+          "outcomes": {
+            "rejected_as_expected": 96
+          },
+          "validation": {
+            "invalid_negotiability": 96
+          }
+        },
+        "missing_link": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "missing_link": 40
+          }
+        },
+        "missing_negotiability": {
+          "eligible": 96,
+          "outcomes": {
+            "rejected_as_expected": 96
+          },
+          "validation": {
+            "missing_negotiability": 96
+          }
+        },
+        "missing_parent": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "missing_parent": 40
+          }
+        },
+        "move_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 53
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 10
+          },
+          "eligible": 55,
+          "outcomes": {
+            "no_supported_original": 10,
+            "none_distinguished": 45
+          },
+          "paths": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 10
+          }
+        },
+        "move_tail_description": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 1,
+            "review->review": 24
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 1,
+            "unresolved->unresolved": 25
+          },
+          "eligible": 26,
+          "outcomes": {
+            "all_distinguished": 1,
+            "no_supported_original": 25
+          },
+          "paths": {
+            "supported->contradicted": 1,
+            "unresolved->unresolved": 25
+          }
+        },
+        "move_tail_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 63
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 32,
+            "unresolved->unresolved": 32
+          },
+          "eligible": 64,
+          "outcomes": {
+            "no_supported_original": 32,
+            "none_distinguished": 32
+          },
+          "paths": {
+            "supported->unresolved": 32,
+            "unresolved->unresolved": 32
+          }
+        },
+        "move_tail_shipper_name": {
+          "bills": {
+            "review->review": 4
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 2,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 1
+          },
+          "eligible": 4,
+          "outcomes": {
+            "no_supported_original": 2,
+            "none_distinguished": 2
+          },
+          "paths": {
+            "supported->unresolved": 2,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 1
+          }
+        },
+        "omit_bill_number": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 47,
+            "review->review": 44
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 51,
+            "unresolved->unchecked": 44
+          },
+          "eligible": 95,
+          "outcomes": {
+            "all_distinguished": 51,
+            "no_supported_original": 44
+          },
+          "paths": {
+            "supported->contradicted": 51,
+            "unresolved->unchecked": 44
+          }
+        },
+        "omit_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 82
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 62,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 23
+          },
+          "eligible": 86,
+          "outcomes": {
+            "no_supported_original": 24,
+            "none_distinguished": 62
+          },
+          "paths": {
+            "supported->unresolved": 62,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 23
+          }
+        },
+        "omit_consignee_name": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 2,
+            "review->review": 86
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 75,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 16
+          },
+          "eligible": 92,
+          "outcomes": {
+            "no_supported_original": 17,
+            "none_distinguished": 75
+          },
+          "paths": {
+            "supported->unresolved": 75,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 16
+          }
+        },
+        "omit_delivery_agent": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 42
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 29,
+            "supported->unresolved": 36,
+            "unresolved->contradicted": 2,
+            "unresolved->supported": 15,
+            "unresolved->unchecked": 13,
+            "unresolved->unresolved": 32
+          },
+          "eligible": 45,
+          "outcomes": {
+            "no_supported_original": 2,
+            "none_distinguished": 14,
+            "some_distinguished": 29
+          },
+          "paths": {
+            "supported->contradicted": 48,
+            "supported->unresolved": 83,
+            "unresolved->contradicted": 2,
+            "unresolved->supported": 20,
+            "unresolved->unchecked": 16,
+            "unresolved->unresolved": 60
+          }
+        },
+        "omit_description": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 8,
+            "review->review": 83
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 9,
+            "unresolved->unchecked": 86
+          },
+          "eligible": 95,
+          "outcomes": {
+            "all_distinguished": 9,
+            "no_supported_original": 86
+          },
+          "paths": {
+            "supported->contradicted": 9,
+            "unresolved->unchecked": 86
+          }
+        },
+        "omit_equipment_size": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 28,
+            "review->review": 47
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 29,
+            "unresolved->unresolved": 50
+          },
+          "eligible": 79,
+          "outcomes": {
+            "all_distinguished": 29,
+            "no_supported_original": 50
+          },
+          "paths": {
+            "supported->contradicted": 29,
+            "unresolved->unresolved": 50
+          }
+        },
+        "omit_freight": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 70,
+            "review->review": 8
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 74,
+            "unresolved->unchecked": 8
+          },
+          "eligible": 82,
+          "outcomes": {
+            "all_distinguished": 74,
+            "no_supported_original": 8
+          },
+          "paths": {
+            "supported->contradicted": 74,
+            "unresolved->unchecked": 8
+          }
+        },
+        "omit_marks": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 3,
+            "review->review": 56
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 3,
+            "unresolved->unchecked": 58
+          },
+          "eligible": 61,
+          "outcomes": {
+            "all_distinguished": 3,
+            "no_supported_original": 58
+          },
+          "paths": {
+            "supported->contradicted": 3,
+            "unresolved->unchecked": 58
+          }
+        },
+        "omit_row_count": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 31,
+            "review->review": 45
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 33,
+            "unresolved->unresolved": 47
+          },
+          "eligible": 80,
+          "outcomes": {
+            "all_distinguished": 33,
+            "no_supported_original": 47
+          },
+          "paths": {
+            "supported->contradicted": 33,
+            "unresolved->unresolved": 47
+          }
+        },
+        "omit_seal": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 23,
+            "review->review": 54
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 24,
+            "unresolved->unchecked": 58
+          },
+          "eligible": 81,
+          "outcomes": {
+            "all_distinguished": 23,
+            "no_supported_original": 57,
+            "some_distinguished": 1
+          },
+          "paths": {
+            "supported->contradicted": 29,
+            "unresolved->unchecked": 64
+          }
+        },
+        "omit_shipment_count": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 29,
+            "review->review": 57
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 30,
+            "unchecked->unchecked": 44,
+            "unresolved->unchecked": 1,
+            "unresolved->unresolved": 15
+          },
+          "eligible": 90,
+          "outcomes": {
+            "all_distinguished": 30,
+            "no_supported_original": 60
+          },
+          "paths": {
+            "supported->contradicted": 30,
+            "unchecked->unchecked": 44,
+            "unresolved->unchecked": 1,
+            "unresolved->unresolved": 15
+          }
+        },
+        "omit_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 88
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 43,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 47
+          },
+          "eligible": 92,
+          "outcomes": {
+            "no_supported_original": 49,
+            "none_distinguished": 43
+          },
+          "paths": {
+            "supported->unresolved": 43,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 47
+          }
+        },
+        "omit_shipper_name": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 2,
+            "review->review": 90
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 59,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 35
+          },
+          "eligible": 96,
+          "outcomes": {
+            "no_supported_original": 37,
+            "none_distinguished": 59
+          },
+          "paths": {
+            "supported->unresolved": 59,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 35
+          }
+        },
+        "reverse_keys": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 92
+          },
+          "eligible": 96,
+          "outcomes": {
+            "stable": 96
+          }
+        },
+        "reverse_rows": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->review": 37
+          },
+          "eligible": 40,
+          "outcomes": {
+            "stable": 40
+          }
+        },
+        "swap_parties_addressLine": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 78
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 67,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 49
+          },
+          "eligible": 82,
+          "outcomes": {
+            "no_supported_original": 15,
+            "none_distinguished": 67
+          },
+          "paths": {
+            "supported->unresolved": 98,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 63
+          }
+        },
+        "swap_parties_country": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->review": 50
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 42,
+            "unresolved->unresolved": 35
+          },
+          "eligible": 53,
+          "outcomes": {
+            "no_supported_original": 11,
+            "none_distinguished": 42
+          },
+          "paths": {
+            "supported->unresolved": 60,
+            "unresolved->unresolved": 46
+          }
+        },
+        "swap_parties_name": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 88
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 81,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 39
+          },
+          "eligible": 92,
+          "outcomes": {
+            "no_supported_original": 11,
+            "none_distinguished": 81
+          },
+          "paths": {
+            "supported->unresolved": 132,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 49
+          }
+        },
+        "swap_parties_partyIdentifiers": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 38,
+            "review->review": 15
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 41,
+            "unchecked->unchecked": 1,
+            "unresolved->contradicted": 2,
+            "unresolved->unresolved": 33
+          },
+          "eligible": 57,
+          "outcomes": {
+            "all_distinguished": 23,
+            "no_supported_original": 16,
+            "some_distinguished": 18
+          },
+          "paths": {
+            "supported->contradicted": 64,
+            "unchecked->unchecked": 1,
+            "unresolved->contradicted": 2,
+            "unresolved->unresolved": 47
+          }
+        },
+        "swap_ports": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 16,
+            "review->review": 72
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 17,
+            "unresolved->unresolved": 79
+          },
+          "eligible": 92,
+          "outcomes": {
+            "all_distinguished": 13,
+            "no_supported_original": 75,
+            "some_distinguished": 4
+          },
+          "paths": {
+            "supported->contradicted": 30,
+            "unresolved->unresolved": 154
+          }
+        },
+        "swap_row_and_shipment_counts": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 29,
+            "review->review": 4
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 32,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 25
+          },
+          "eligible": 36,
+          "outcomes": {
+            "all_distinguished": 11,
+            "no_supported_original": 4,
+            "some_distinguished": 21
+          },
+          "paths": {
+            "supported->contradicted": 43,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 27
+          }
+        },
+        "swap_row_counts": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 19,
+            "review->review": 6
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 21,
+            "unresolved->unresolved": 16
+          },
+          "eligible": 28,
+          "outcomes": {
+            "all_distinguished": 12,
+            "no_supported_original": 7,
+            "some_distinguished": 9
+          },
+          "paths": {
+            "supported->contradicted": 33,
+            "unresolved->unresolved": 23
+          }
+        }
+      },
+      "dispositions": {
+        "conflict": 4,
+        "review": 92
+      },
+      "documents": 96,
+      "edited_paths": {
+        "supported->contradicted": 552,
+        "supported->unresolved": 770,
+        "unchecked->unchecked": 61,
+        "unresolved->contradicted": 4,
+        "unresolved->supported": 20,
+        "unresolved->unchecked": 277,
+        "unresolved->unresolved": 840
+      },
+      "statuses": {
+        "evaluated": 96
+      }
+    }
+  },
+  "conditioned": {
+    "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+    "input_sha256": "1e52895e81f07a4f4a9bc5dd78bc2577598240ea68cea4629553b64c9c9d5218",
+    "measurement": [
+      "One challenge per eligible bill per name. Unavailable edits are absent. Null seed means no seed supplied.",
+      "All eligible originals are canonical, linked and untruncated. Compare target hashes before pairing equal seeds across runs.",
+      "Paths count edited leaves per mutation. Credit requires direct unanimous span-backed support then contradiction. Missing checks are unchecked. Uncited or mixed findings count as unresolved.",
+      "Supported->supported means dual support, not a measured error against real truth. Whole bill conflicts can be unrelated.",
+      "Multiline suffix has a unique exact OCR-region split above/below or across pages and no single region containing the full value. This does not establish ownership.",
+      "Invariants compare bill disposition and multiset of verifier, path, verdict and physical citations after reversing index changes."
+    ],
+    "original_report_sha256": "a42259c6a98c1549d2398f0d5d6b52dd682b6600f68025158fab87f6218bc2c1",
+    "policy": "r37-bounded-evidence-v3",
+    "summary": {
+      "controls": {
+        "drop_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 2,
+            "review->review": 28
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 2,
+            "supported->unresolved": 24,
+            "unresolved->unresolved": 5
+          },
+          "eligible": 31,
+          "outcomes": {
+            "all_distinguished": 2,
+            "no_supported_original": 5,
+            "none_distinguished": 24
+          },
+          "paths": {
+            "supported->contradicted": 2,
+            "supported->unresolved": 24,
+            "unresolved->unresolved": 5
+          }
+        },
+        "drop_tail_description": {
+          "bills": {
+            "review->conflict": 4
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 4
+          },
+          "eligible": 4,
+          "outcomes": {
+            "all_distinguished": 4
+          },
+          "paths": {
+            "supported->contradicted": 4
+          }
+        },
+        "drop_tail_shipper_addressLine": {
+          "bills": {
+            "review->conflict": 5,
+            "review->review": 21
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 5,
+            "supported->unresolved": 18,
+            "unresolved->unresolved": 3
+          },
+          "eligible": 26,
+          "outcomes": {
+            "all_distinguished": 5,
+            "no_supported_original": 3,
+            "none_distinguished": 18
+          },
+          "paths": {
+            "supported->contradicted": 5,
+            "supported->unresolved": 18,
+            "unresolved->unresolved": 3
+          }
+        },
+        "duplicate_link": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "duplicate_link": 40
+          }
+        },
+        "flip_freight": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 73
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 76
+          },
+          "eligible": 76,
+          "outcomes": {
+            "all_distinguished": 76
+          },
+          "paths": {
+            "supported->contradicted": 76
+          }
+        },
+        "invalid_negotiability": {
+          "eligible": 96,
+          "outcomes": {
+            "rejected_as_expected": 96
+          },
+          "validation": {
+            "invalid_negotiability": 96
+          }
+        },
+        "missing_link": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "missing_link": 40
+          }
+        },
+        "missing_negotiability": {
+          "eligible": 96,
+          "outcomes": {
+            "rejected_as_expected": 96
+          },
+          "validation": {
+            "missing_negotiability": 96
+          }
+        },
+        "missing_parent": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "missing_parent": 40
+          }
+        },
+        "move_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 2,
+            "review->review": 28
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 2,
+            "supported->unresolved": 24,
+            "unresolved->unresolved": 5
+          },
+          "eligible": 31,
+          "outcomes": {
+            "all_distinguished": 2,
+            "no_supported_original": 5,
+            "none_distinguished": 24
+          },
+          "paths": {
+            "supported->contradicted": 2,
+            "supported->unresolved": 24,
+            "unresolved->unresolved": 5
+          }
+        },
+        "move_tail_description": {
+          "bills": {
+            "review->conflict": 4
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 4
+          },
+          "eligible": 4,
+          "outcomes": {
+            "all_distinguished": 4
+          },
+          "paths": {
+            "supported->contradicted": 4
+          }
+        },
+        "move_tail_shipper_addressLine": {
+          "bills": {
+            "review->conflict": 5,
+            "review->review": 21
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 5,
+            "supported->unresolved": 18,
+            "unresolved->unresolved": 3
+          },
+          "eligible": 26,
+          "outcomes": {
+            "all_distinguished": 5,
+            "no_supported_original": 3,
+            "none_distinguished": 18
+          },
+          "paths": {
+            "supported->contradicted": 5,
+            "supported->unresolved": 18,
+            "unresolved->unresolved": 3
+          }
+        },
+        "omit_bill_number": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 92
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 95
+          },
+          "eligible": 95,
+          "outcomes": {
+            "all_distinguished": 95
+          },
+          "paths": {
+            "supported->contradicted": 95
+          }
+        },
+        "omit_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 32,
+            "review->review": 51
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 34,
+            "supported->unresolved": 44,
+            "unresolved->unresolved": 8
+          },
+          "eligible": 86,
+          "outcomes": {
+            "all_distinguished": 34,
+            "no_supported_original": 8,
+            "none_distinguished": 44
+          },
+          "paths": {
+            "supported->contradicted": 34,
+            "supported->unresolved": 44,
+            "unresolved->unresolved": 8
+          }
+        },
+        "omit_consignee_name": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 35,
+            "review->review": 54
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 36,
+            "supported->unresolved": 47,
+            "unresolved->unresolved": 9
+          },
+          "eligible": 92,
+          "outcomes": {
+            "all_distinguished": 36,
+            "no_supported_original": 9,
+            "none_distinguished": 47
+          },
+          "paths": {
+            "supported->contradicted": 36,
+            "supported->unresolved": 47,
+            "unresolved->unresolved": 9
+          }
+        },
+        "omit_delivery_agent": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 41,
+            "review->review": 3
+          },
+          "bills_with_transition": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 39,
+            "supported->unresolved": 21,
+            "unresolved->unchecked": 7,
+            "unresolved->unresolved": 14
+          },
+          "eligible": 45,
+          "outcomes": {
+            "all_distinguished": 17,
+            "no_supported_original": 3,
+            "none_distinguished": 3,
+            "some_distinguished": 22
+          },
+          "paths": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 136,
+            "supported->unresolved": 57,
+            "unresolved->unchecked": 8,
+            "unresolved->unresolved": 27
+          }
+        },
+        "omit_description": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 92
+          },
+          "bills_with_transition": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 94
+          },
+          "eligible": 95,
+          "outcomes": {
+            "all_distinguished": 94,
+            "no_supported_original": 1
+          },
+          "paths": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 94
+          }
+        },
+        "omit_equipment_size": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 71,
+            "review->review": 6
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 73,
+            "unresolved->unresolved": 6
+          },
+          "eligible": 79,
+          "outcomes": {
+            "all_distinguished": 73,
+            "no_supported_original": 6
+          },
+          "paths": {
+            "supported->contradicted": 73,
+            "unresolved->unresolved": 6
+          }
+        },
+        "omit_freight": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 73,
+            "review->review": 6
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 76,
+            "unresolved->unchecked": 6
+          },
+          "eligible": 82,
+          "outcomes": {
+            "all_distinguished": 76,
+            "no_supported_original": 6
+          },
+          "paths": {
+            "supported->contradicted": 76,
+            "unresolved->unchecked": 6
+          }
+        },
+        "omit_marks": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 59
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 61
+          },
+          "eligible": 61,
+          "outcomes": {
+            "all_distinguished": 61
+          },
+          "paths": {
+            "supported->contradicted": 61
+          }
+        },
+        "omit_row_count": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 72,
+            "review->review": 5
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 75,
+            "unresolved->unresolved": 5
+          },
+          "eligible": 80,
+          "outcomes": {
+            "all_distinguished": 75,
+            "no_supported_original": 5
+          },
+          "paths": {
+            "supported->contradicted": 75,
+            "unresolved->unresolved": 5
+          }
+        },
+        "omit_seal": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 76,
+            "review->review": 2
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 78,
+            "unresolved->unchecked": 3
+          },
+          "eligible": 81,
+          "outcomes": {
+            "all_distinguished": 78,
+            "no_supported_original": 3
+          },
+          "paths": {
+            "supported->contradicted": 90,
+            "unresolved->unchecked": 3
+          }
+        },
+        "omit_shipment_count": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 87
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 90
+          },
+          "eligible": 90,
+          "outcomes": {
+            "all_distinguished": 90
+          },
+          "paths": {
+            "supported->contradicted": 90
+          }
+        },
+        "omit_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 35,
+            "review->review": 55
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 37,
+            "supported->unresolved": 42,
+            "unresolved->unresolved": 13
+          },
+          "eligible": 92,
+          "outcomes": {
+            "all_distinguished": 37,
+            "no_supported_original": 13,
+            "none_distinguished": 42
+          },
+          "paths": {
+            "supported->contradicted": 37,
+            "supported->unresolved": 42,
+            "unresolved->unresolved": 13
+          }
+        },
+        "omit_shipper_name": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 37,
+            "review->review": 56
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 38,
+            "supported->unresolved": 50,
+            "unresolved->unresolved": 8
+          },
+          "eligible": 96,
+          "outcomes": {
+            "all_distinguished": 38,
+            "no_supported_original": 8,
+            "none_distinguished": 50
+          },
+          "paths": {
+            "supported->contradicted": 38,
+            "supported->unresolved": 50,
+            "unresolved->unresolved": 8
+          }
+        },
+        "reverse_keys": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->review": 93
+          },
+          "eligible": 96,
+          "outcomes": {
+            "stable": 96
+          }
+        },
+        "reverse_rows": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 38
+          },
+          "eligible": 40,
+          "outcomes": {
+            "stable": 40
+          }
+        },
+        "swap_parties_addressLine": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 32,
+            "review->review": 48
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 34,
+            "supported->unresolved": 43,
+            "unresolved->unresolved": 11
+          },
+          "eligible": 82,
+          "outcomes": {
+            "all_distinguished": 33,
+            "no_supported_original": 6,
+            "none_distinguished": 42,
+            "some_distinguished": 1
+          },
+          "paths": {
+            "supported->contradicted": 67,
+            "supported->unresolved": 80,
+            "unresolved->unresolved": 17
+          }
+        },
+        "swap_parties_country": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 19,
+            "review->review": 32
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 21,
+            "supported->unresolved": 29,
+            "unresolved->unresolved": 5
+          },
+          "eligible": 53,
+          "outcomes": {
+            "all_distinguished": 21,
+            "no_supported_original": 3,
+            "none_distinguished": 29
+          },
+          "paths": {
+            "supported->contradicted": 42,
+            "supported->unresolved": 56,
+            "unresolved->unresolved": 8
+          }
+        },
+        "swap_parties_name": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 35,
+            "review->review": 54
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 37,
+            "supported->unresolved": 50,
+            "unresolved->unresolved": 10
+          },
+          "eligible": 92,
+          "outcomes": {
+            "all_distinguished": 36,
+            "no_supported_original": 6,
+            "none_distinguished": 49,
+            "some_distinguished": 1
+          },
+          "paths": {
+            "supported->contradicted": 73,
+            "supported->unresolved": 95,
+            "unresolved->unresolved": 16
+          }
+        },
+        "swap_parties_partyIdentifiers": {
+          "bills": {
+            "review->conflict": 51,
+            "review->review": 6
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 51,
+            "unresolved->unresolved": 8
+          },
+          "eligible": 57,
+          "outcomes": {
+            "all_distinguished": 49,
+            "no_supported_original": 6,
+            "some_distinguished": 2
+          },
+          "paths": {
+            "supported->contradicted": 100,
+            "unresolved->unresolved": 14
+          }
+        },
+        "swap_ports": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 84,
+            "review->review": 5
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 86,
+            "unresolved->contradicted": 5,
+            "unresolved->unresolved": 26
+          },
+          "eligible": 92,
+          "outcomes": {
+            "all_distinguished": 61,
+            "no_supported_original": 6,
+            "some_distinguished": 25
+          },
+          "paths": {
+            "supported->contradicted": 147,
+            "unresolved->contradicted": 6,
+            "unresolved->unresolved": 31
+          }
+        },
+        "swap_row_and_shipment_counts": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 34
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 36,
+            "unresolved->unresolved": 3
+          },
+          "eligible": 36,
+          "outcomes": {
+            "all_distinguished": 33,
+            "some_distinguished": 3
+          },
+          "paths": {
+            "supported->contradicted": 69,
+            "unresolved->unresolved": 3
+          }
+        },
+        "swap_row_counts": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 26,
+            "review->review": 1
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 27,
+            "unresolved->unresolved": 2
+          },
+          "eligible": 28,
+          "outcomes": {
+            "all_distinguished": 26,
+            "no_supported_original": 1,
+            "some_distinguished": 1
+          },
+          "paths": {
+            "supported->contradicted": 53,
+            "unresolved->unresolved": 3
+          }
+        }
+      },
+      "dispositions": {
+        "conflict": 3,
+        "review": 93
+      },
+      "documents": 96,
+      "edited_paths": {
+        "contradicted->contradicted": 2,
+        "supported->contradicted": 1584,
+        "supported->unresolved": 555,
+        "unresolved->contradicted": 6,
+        "unresolved->unchecked": 17,
+        "unresolved->unresolved": 184
+      },
+      "statuses": {
+        "evaluated": 96
+      }
+    }
+  },
+  "landed": {
+    "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+    "input_sha256": "da7948188d6affb1b21bd062722a94561f00c03f1b182d33320908127dd1b800",
+    "measurement": [
+      "One challenge per eligible bill per name. Unavailable edits are absent. Null seed means no seed supplied.",
+      "All eligible originals are canonical, linked and untruncated. Compare target hashes before pairing equal seeds across runs.",
+      "Paths count edited leaves per mutation. Credit requires direct unanimous span-backed support then contradiction. Missing checks are unchecked. Uncited or mixed findings count as unresolved.",
+      "Supported->supported means dual support, not a measured error against real truth. Whole bill conflicts can be unrelated.",
+      "Multiline suffix has a unique exact OCR-region split above/below or across pages and no single region containing the full value. This does not establish ownership.",
+      "Invariants compare bill disposition and multiset of verifier, path, verdict and physical citations after reversing index changes."
+    ],
+    "original_report_sha256": "81429e301098e547f80216686632b67b2b919f45ca6cfece1bd6ccdee896611f",
+    "policy": "r37-bounded-evidence-v3",
+    "summary": {
+      "controls": {
+        "drop_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 53
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 10
+          },
+          "eligible": 55,
+          "outcomes": {
+            "no_supported_original": 10,
+            "none_distinguished": 45
+          },
+          "paths": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 10
+          }
+        },
+        "drop_tail_description": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 1,
+            "review->review": 26
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 1,
+            "unresolved->unresolved": 27
+          },
+          "eligible": 28,
+          "outcomes": {
+            "all_distinguished": 1,
+            "no_supported_original": 27
+          },
+          "paths": {
+            "supported->contradicted": 1,
+            "unresolved->unresolved": 27
+          }
+        },
+        "drop_tail_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 64
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 32,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 32
+          },
+          "eligible": 65,
+          "outcomes": {
+            "no_supported_original": 33,
+            "none_distinguished": 32
+          },
+          "paths": {
+            "supported->unresolved": 32,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 32
+          }
+        },
+        "drop_tail_shipper_name": {
+          "bills": {
+            "review->review": 4
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 2,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 1
+          },
+          "eligible": 4,
+          "outcomes": {
+            "no_supported_original": 2,
+            "none_distinguished": 2
+          },
+          "paths": {
+            "supported->unresolved": 2,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 1
+          }
+        },
+        "duplicate_link": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "duplicate_link": 40
+          }
+        },
+        "flip_freight": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 70,
+            "review->review": 2
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 74,
+            "unresolved->unresolved": 2
+          },
+          "eligible": 76,
+          "outcomes": {
+            "all_distinguished": 74,
+            "no_supported_original": 2
+          },
+          "paths": {
+            "supported->contradicted": 74,
+            "unresolved->unresolved": 2
+          }
+        },
+        "invalid_negotiability": {
+          "eligible": 96,
+          "outcomes": {
+            "rejected_as_expected": 96
+          },
+          "validation": {
+            "invalid_negotiability": 96
+          }
+        },
+        "missing_link": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "missing_link": 40
+          }
+        },
+        "missing_negotiability": {
+          "eligible": 96,
+          "outcomes": {
+            "rejected_as_expected": 96
+          },
+          "validation": {
+            "missing_negotiability": 96
+          }
+        },
+        "missing_parent": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "missing_parent": 40
+          }
+        },
+        "move_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 53
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 10
+          },
+          "eligible": 55,
+          "outcomes": {
+            "no_supported_original": 10,
+            "none_distinguished": 45
+          },
+          "paths": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 10
+          }
+        },
+        "move_tail_description": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 1,
+            "review->review": 26
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 1,
+            "unresolved->unresolved": 27
+          },
+          "eligible": 28,
+          "outcomes": {
+            "all_distinguished": 1,
+            "no_supported_original": 27
+          },
+          "paths": {
+            "supported->contradicted": 1,
+            "unresolved->unresolved": 27
+          }
+        },
+        "move_tail_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 64
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 32,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 32
+          },
+          "eligible": 65,
+          "outcomes": {
+            "no_supported_original": 33,
+            "none_distinguished": 32
+          },
+          "paths": {
+            "supported->unresolved": 32,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 32
+          }
+        },
+        "move_tail_shipper_name": {
+          "bills": {
+            "review->review": 4
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 2,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 1
+          },
+          "eligible": 4,
+          "outcomes": {
+            "no_supported_original": 2,
+            "none_distinguished": 2
+          },
+          "paths": {
+            "supported->unresolved": 2,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 1
+          }
+        },
+        "omit_bill_number": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 47,
+            "review->review": 44
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 51,
+            "unresolved->unchecked": 44
+          },
+          "eligible": 95,
+          "outcomes": {
+            "all_distinguished": 51,
+            "no_supported_original": 44
+          },
+          "paths": {
+            "supported->contradicted": 51,
+            "unresolved->unchecked": 44
+          }
+        },
+        "omit_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 82
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 62,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 23
+          },
+          "eligible": 86,
+          "outcomes": {
+            "no_supported_original": 24,
+            "none_distinguished": 62
+          },
+          "paths": {
+            "supported->unresolved": 62,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 23
+          }
+        },
+        "omit_consignee_name": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 2,
+            "review->review": 86
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 75,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 16
+          },
+          "eligible": 92,
+          "outcomes": {
+            "no_supported_original": 17,
+            "none_distinguished": 75
+          },
+          "paths": {
+            "supported->unresolved": 75,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 16
+          }
+        },
+        "omit_delivery_agent": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 42
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 29,
+            "supported->unresolved": 36,
+            "unresolved->contradicted": 2,
+            "unresolved->supported": 15,
+            "unresolved->unchecked": 12,
+            "unresolved->unresolved": 31
+          },
+          "eligible": 45,
+          "outcomes": {
+            "no_supported_original": 2,
+            "none_distinguished": 14,
+            "some_distinguished": 29
+          },
+          "paths": {
+            "supported->contradicted": 50,
+            "supported->unresolved": 83,
+            "unresolved->contradicted": 2,
+            "unresolved->supported": 20,
+            "unresolved->unchecked": 15,
+            "unresolved->unresolved": 59
+          }
+        },
+        "omit_description": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 6,
+            "review->review": 85
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 7,
+            "unresolved->unchecked": 88
+          },
+          "eligible": 95,
+          "outcomes": {
+            "all_distinguished": 7,
+            "no_supported_original": 88
+          },
+          "paths": {
+            "supported->contradicted": 7,
+            "unresolved->unchecked": 88
+          }
+        },
+        "omit_equipment_size": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 27,
+            "review->review": 48
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 28,
+            "unresolved->unresolved": 51
+          },
+          "eligible": 79,
+          "outcomes": {
+            "all_distinguished": 28,
+            "no_supported_original": 51
+          },
+          "paths": {
+            "supported->contradicted": 28,
+            "unresolved->unresolved": 51
+          }
+        },
+        "omit_freight": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 70,
+            "review->review": 8
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 74,
+            "unresolved->unchecked": 8
+          },
+          "eligible": 82,
+          "outcomes": {
+            "all_distinguished": 74,
+            "no_supported_original": 8
+          },
+          "paths": {
+            "supported->contradicted": 74,
+            "unresolved->unchecked": 8
+          }
+        },
+        "omit_marks": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 3,
+            "review->review": 56
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 3,
+            "unresolved->unchecked": 58
+          },
+          "eligible": 61,
+          "outcomes": {
+            "all_distinguished": 3,
+            "no_supported_original": 58
+          },
+          "paths": {
+            "supported->contradicted": 3,
+            "unresolved->unchecked": 58
+          }
+        },
+        "omit_row_count": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 30,
+            "review->review": 46
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 32,
+            "unresolved->unresolved": 48
+          },
+          "eligible": 80,
+          "outcomes": {
+            "all_distinguished": 32,
+            "no_supported_original": 48
+          },
+          "paths": {
+            "supported->contradicted": 32,
+            "unresolved->unresolved": 48
+          }
+        },
+        "omit_seal": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 20,
+            "review->review": 57
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 21,
+            "unresolved->unchecked": 61
+          },
+          "eligible": 81,
+          "outcomes": {
+            "all_distinguished": 20,
+            "no_supported_original": 60,
+            "some_distinguished": 1
+          },
+          "paths": {
+            "supported->contradicted": 26,
+            "unresolved->unchecked": 67
+          }
+        },
+        "omit_shipment_count": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 27,
+            "review->review": 59
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 28,
+            "unchecked->unchecked": 46,
+            "unresolved->unchecked": 1,
+            "unresolved->unresolved": 15
+          },
+          "eligible": 90,
+          "outcomes": {
+            "all_distinguished": 28,
+            "no_supported_original": 62
+          },
+          "paths": {
+            "supported->contradicted": 28,
+            "unchecked->unchecked": 46,
+            "unresolved->unchecked": 1,
+            "unresolved->unresolved": 15
+          }
+        },
+        "omit_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 88
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 43,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 46
+          },
+          "eligible": 92,
+          "outcomes": {
+            "no_supported_original": 49,
+            "none_distinguished": 43
+          },
+          "paths": {
+            "supported->unresolved": 43,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 46
+          }
+        },
+        "omit_shipper_name": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 2,
+            "review->review": 90
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 57,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 36
+          },
+          "eligible": 96,
+          "outcomes": {
+            "no_supported_original": 39,
+            "none_distinguished": 57
+          },
+          "paths": {
+            "supported->unresolved": 57,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 36
+          }
+        },
+        "reverse_keys": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 92
+          },
+          "eligible": 96,
+          "outcomes": {
+            "stable": 96
+          }
+        },
+        "reverse_rows": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->review": 37
+          },
+          "eligible": 40,
+          "outcomes": {
+            "stable": 40
+          }
+        },
+        "swap_parties_addressLine": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 78
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 67,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 48
+          },
+          "eligible": 82,
+          "outcomes": {
+            "no_supported_original": 15,
+            "none_distinguished": 67
+          },
+          "paths": {
+            "supported->unresolved": 99,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 62
+          }
+        },
+        "swap_parties_country": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->review": 50
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 42,
+            "unresolved->unresolved": 34
+          },
+          "eligible": 53,
+          "outcomes": {
+            "no_supported_original": 11,
+            "none_distinguished": 42
+          },
+          "paths": {
+            "supported->unresolved": 61,
+            "unresolved->unresolved": 45
+          }
+        },
+        "swap_parties_name": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->review": 88
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 81,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 40
+          },
+          "eligible": 92,
+          "outcomes": {
+            "no_supported_original": 11,
+            "none_distinguished": 81
+          },
+          "paths": {
+            "supported->unresolved": 131,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 50
+          }
+        },
+        "swap_parties_partyIdentifiers": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 37,
+            "review->review": 16
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 40,
+            "unchecked->unchecked": 1,
+            "unresolved->contradicted": 1,
+            "unresolved->unresolved": 32
+          },
+          "eligible": 57,
+          "outcomes": {
+            "all_distinguished": 25,
+            "no_supported_original": 17,
+            "some_distinguished": 15
+          },
+          "paths": {
+            "supported->contradicted": 65,
+            "unchecked->unchecked": 1,
+            "unresolved->contradicted": 1,
+            "unresolved->unresolved": 47
+          }
+        },
+        "swap_ports": {
+          "bills": {
+            "conflict->conflict": 4,
+            "review->conflict": 16,
+            "review->review": 72
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 17,
+            "unresolved->unresolved": 79
+          },
+          "eligible": 92,
+          "outcomes": {
+            "all_distinguished": 13,
+            "no_supported_original": 75,
+            "some_distinguished": 4
+          },
+          "paths": {
+            "supported->contradicted": 30,
+            "unresolved->unresolved": 154
+          }
+        },
+        "swap_row_and_shipment_counts": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 28,
+            "review->review": 5
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 31,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 26
+          },
+          "eligible": 36,
+          "outcomes": {
+            "all_distinguished": 10,
+            "no_supported_original": 5,
+            "some_distinguished": 21
+          },
+          "paths": {
+            "supported->contradicted": 41,
+            "unchecked->unchecked": 3,
+            "unresolved->unresolved": 28
+          }
+        },
+        "swap_row_counts": {
+          "bills": {
+            "conflict->conflict": 3,
+            "review->conflict": 19,
+            "review->review": 6
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 21,
+            "unresolved->unresolved": 17
+          },
+          "eligible": 28,
+          "outcomes": {
+            "all_distinguished": 11,
+            "no_supported_original": 7,
+            "some_distinguished": 10
+          },
+          "paths": {
+            "supported->contradicted": 32,
+            "unresolved->unresolved": 24
+          }
+        }
+      },
+      "dispositions": {
+        "conflict": 4,
+        "review": 92
+      },
+      "documents": 96,
+      "edited_paths": {
+        "supported->contradicted": 543,
+        "supported->unresolved": 769,
+        "unchecked->unchecked": 68,
+        "unresolved->contradicted": 3,
+        "unresolved->supported": 20,
+        "unresolved->unchecked": 281,
+        "unresolved->unresolved": 846
+      },
+      "statuses": {
+        "evaluated": 96
+      }
+    }
+  },
+  "reference": {
+    "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+    "input_sha256": "fd5fba122fadac5a2e4ee5e6f2420a5977fb47dd4d6938b52570c5dd044953d1",
+    "measurement": [
+      "One challenge per eligible bill per name. Unavailable edits are absent. Null seed means no seed supplied.",
+      "All eligible originals are canonical, linked and untruncated. Compare target hashes before pairing equal seeds across runs.",
+      "Paths count edited leaves per mutation. Credit requires direct unanimous span-backed support then contradiction. Missing checks are unchecked. Uncited or mixed findings count as unresolved.",
+      "Supported->supported means dual support, not a measured error against real truth. Whole bill conflicts can be unrelated.",
+      "Multiline suffix has a unique exact OCR-region split above/below or across pages and no single region containing the full value. This does not establish ownership.",
+      "Invariants compare bill disposition and multiset of verifier, path, verdict and physical citations after reversing index changes."
+    ],
+    "original_report_sha256": "f433b1bc6423d0a7c631159b0738543116f066ba6579e5a668a0a5cd7c12be6c",
+    "policy": "r37-bounded-evidence-v3",
+    "summary": {
+      "controls": {
+        "drop_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 50
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 7
+          },
+          "eligible": 52,
+          "outcomes": {
+            "no_supported_original": 7,
+            "none_distinguished": 45
+          },
+          "paths": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 7
+          }
+        },
+        "drop_tail_description": {
+          "bills": {
+            "review->conflict": 4
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 4
+          },
+          "eligible": 4,
+          "outcomes": {
+            "all_distinguished": 4
+          },
+          "paths": {
+            "supported->contradicted": 4
+          }
+        },
+        "drop_tail_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 42
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 33,
+            "unresolved->unresolved": 10
+          },
+          "eligible": 43,
+          "outcomes": {
+            "no_supported_original": 10,
+            "none_distinguished": 33
+          },
+          "paths": {
+            "supported->unresolved": 33,
+            "unresolved->unresolved": 10
+          }
+        },
+        "duplicate_link": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "duplicate_link": 40
+          }
+        },
+        "flip_freight": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 74
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 76
+          },
+          "eligible": 76,
+          "outcomes": {
+            "all_distinguished": 76
+          },
+          "paths": {
+            "supported->contradicted": 76
+          }
+        },
+        "invalid_negotiability": {
+          "eligible": 96,
+          "outcomes": {
+            "rejected_as_expected": 96
+          },
+          "validation": {
+            "invalid_negotiability": 96
+          }
+        },
+        "missing_link": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "missing_link": 40
+          }
+        },
+        "missing_negotiability": {
+          "eligible": 96,
+          "outcomes": {
+            "rejected_as_expected": 96
+          },
+          "validation": {
+            "missing_negotiability": 96
+          }
+        },
+        "missing_parent": {
+          "eligible": 40,
+          "outcomes": {
+            "rejected_as_expected": 40
+          },
+          "validation": {
+            "missing_parent": 40
+          }
+        },
+        "move_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 50
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 7
+          },
+          "eligible": 52,
+          "outcomes": {
+            "no_supported_original": 7,
+            "none_distinguished": 45
+          },
+          "paths": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 7
+          }
+        },
+        "move_tail_description": {
+          "bills": {
+            "review->conflict": 4
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 4
+          },
+          "eligible": 4,
+          "outcomes": {
+            "all_distinguished": 4
+          },
+          "paths": {
+            "supported->contradicted": 4
+          }
+        },
+        "move_tail_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 42
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 33,
+            "unresolved->unresolved": 10
+          },
+          "eligible": 43,
+          "outcomes": {
+            "no_supported_original": 10,
+            "none_distinguished": 33
+          },
+          "paths": {
+            "supported->unresolved": 33,
+            "unresolved->unresolved": 10
+          }
+        },
+        "omit_bill_number": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 93
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 95
+          },
+          "eligible": 95,
+          "outcomes": {
+            "all_distinguished": 95
+          },
+          "paths": {
+            "supported->contradicted": 95
+          }
+        },
+        "omit_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 84
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 73,
+            "unresolved->unresolved": 13
+          },
+          "eligible": 86,
+          "outcomes": {
+            "no_supported_original": 13,
+            "none_distinguished": 73
+          },
+          "paths": {
+            "supported->unresolved": 73,
+            "unresolved->unresolved": 13
+          }
+        },
+        "omit_consignee_name": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 1,
+            "review->review": 89
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 77,
+            "unresolved->unresolved": 15
+          },
+          "eligible": 92,
+          "outcomes": {
+            "no_supported_original": 15,
+            "none_distinguished": 77
+          },
+          "paths": {
+            "supported->unresolved": 77,
+            "unresolved->unresolved": 15
+          }
+        },
+        "omit_delivery_agent": {
+          "bills": {
+            "review->conflict": 39,
+            "review->review": 6
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 33,
+            "supported->unresolved": 38,
+            "unresolved->unchecked": 8,
+            "unresolved->unresolved": 16
+          },
+          "eligible": 45,
+          "outcomes": {
+            "all_distinguished": 1,
+            "no_supported_original": 6,
+            "none_distinguished": 6,
+            "some_distinguished": 32
+          },
+          "paths": {
+            "supported->contradicted": 76,
+            "supported->unresolved": 105,
+            "unresolved->unchecked": 12,
+            "unresolved->unresolved": 36
+          }
+        },
+        "omit_description": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 93
+          },
+          "bills_with_transition": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 94
+          },
+          "eligible": 95,
+          "outcomes": {
+            "all_distinguished": 94,
+            "no_supported_original": 1
+          },
+          "paths": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 94
+          }
+        },
+        "omit_equipment_size": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 70,
+            "review->review": 7
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 72,
+            "unresolved->unresolved": 7
+          },
+          "eligible": 79,
+          "outcomes": {
+            "all_distinguished": 72,
+            "no_supported_original": 7
+          },
+          "paths": {
+            "supported->contradicted": 72,
+            "unresolved->unresolved": 7
+          }
+        },
+        "omit_freight": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 74,
+            "review->review": 6
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 76,
+            "unresolved->unchecked": 6
+          },
+          "eligible": 82,
+          "outcomes": {
+            "all_distinguished": 76,
+            "no_supported_original": 6
+          },
+          "paths": {
+            "supported->contradicted": 76,
+            "unresolved->unchecked": 6
+          }
+        },
+        "omit_marks": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 60
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 61
+          },
+          "eligible": 61,
+          "outcomes": {
+            "all_distinguished": 61
+          },
+          "paths": {
+            "supported->contradicted": 61
+          }
+        },
+        "omit_row_count": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 73,
+            "review->review": 5
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 75,
+            "unresolved->unresolved": 5
+          },
+          "eligible": 80,
+          "outcomes": {
+            "all_distinguished": 75,
+            "no_supported_original": 5
+          },
+          "paths": {
+            "supported->contradicted": 75,
+            "unresolved->unresolved": 5
+          }
+        },
+        "omit_seal": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 68,
+            "review->review": 11
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 69,
+            "unresolved->unchecked": 12
+          },
+          "eligible": 81,
+          "outcomes": {
+            "all_distinguished": 69,
+            "no_supported_original": 12
+          },
+          "paths": {
+            "supported->contradicted": 79,
+            "unresolved->unchecked": 14
+          }
+        },
+        "omit_shipment_count": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 88
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 90
+          },
+          "eligible": 90,
+          "outcomes": {
+            "all_distinguished": 90
+          },
+          "paths": {
+            "supported->contradicted": 90
+          }
+        },
+        "omit_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 91
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 68,
+            "unresolved->unresolved": 24
+          },
+          "eligible": 92,
+          "outcomes": {
+            "no_supported_original": 24,
+            "none_distinguished": 68
+          },
+          "paths": {
+            "supported->unresolved": 68,
+            "unresolved->unresolved": 24
+          }
+        },
+        "omit_shipper_name": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 1,
+            "review->review": 93
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 77,
+            "unresolved->unresolved": 19
+          },
+          "eligible": 96,
+          "outcomes": {
+            "no_supported_original": 19,
+            "none_distinguished": 77
+          },
+          "paths": {
+            "supported->unresolved": 77,
+            "unresolved->unresolved": 19
+          }
+        },
+        "reverse_keys": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 94
+          },
+          "eligible": 96,
+          "outcomes": {
+            "stable": 96
+          }
+        },
+        "reverse_rows": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 39
+          },
+          "eligible": 40,
+          "outcomes": {
+            "stable": 40
+          }
+        },
+        "swap_parties_addressLine": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 81
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 72,
+            "unresolved->unresolved": 18
+          },
+          "eligible": 82,
+          "outcomes": {
+            "no_supported_original": 10,
+            "none_distinguished": 72
+          },
+          "paths": {
+            "supported->unresolved": 136,
+            "unresolved->unresolved": 28
+          }
+        },
+        "swap_parties_country": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->review": 52
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 45,
+            "unresolved->unresolved": 11
+          },
+          "eligible": 53,
+          "outcomes": {
+            "no_supported_original": 8,
+            "none_distinguished": 45
+          },
+          "paths": {
+            "supported->unresolved": 87,
+            "unresolved->unresolved": 19
+          }
+        },
+        "swap_parties_name": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 90
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 78,
+            "unresolved->unresolved": 18
+          },
+          "eligible": 92,
+          "outcomes": {
+            "no_supported_original": 14,
+            "none_distinguished": 78
+          },
+          "paths": {
+            "supported->unresolved": 152,
+            "unresolved->unresolved": 32
+          }
+        },
+        "swap_parties_partyIdentifiers": {
+          "bills": {
+            "review->conflict": 47,
+            "review->review": 10
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 47,
+            "unresolved->unresolved": 13
+          },
+          "eligible": 57,
+          "outcomes": {
+            "all_distinguished": 44,
+            "no_supported_original": 10,
+            "some_distinguished": 3
+          },
+          "paths": {
+            "supported->contradicted": 91,
+            "unresolved->unresolved": 23
+          }
+        },
+        "swap_ports": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->conflict": 83,
+            "review->review": 7
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 84,
+            "unresolved->contradicted": 7,
+            "unresolved->unresolved": 37
+          },
+          "eligible": 92,
+          "outcomes": {
+            "all_distinguished": 48,
+            "no_supported_original": 8,
+            "some_distinguished": 36
+          },
+          "paths": {
+            "supported->contradicted": 132,
+            "unresolved->contradicted": 8,
+            "unresolved->unresolved": 44
+          }
+        },
+        "swap_row_and_shipment_counts": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 35
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 36,
+            "unresolved->unresolved": 3
+          },
+          "eligible": 36,
+          "outcomes": {
+            "all_distinguished": 33,
+            "some_distinguished": 3
+          },
+          "paths": {
+            "supported->contradicted": 69,
+            "unresolved->unresolved": 3
+          }
+        },
+        "swap_row_counts": {
+          "bills": {
+            "conflict->conflict": 1,
+            "review->conflict": 25,
+            "review->review": 2
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 26,
+            "unresolved->unresolved": 2
+          },
+          "eligible": 28,
+          "outcomes": {
+            "all_distinguished": 26,
+            "no_supported_original": 2
+          },
+          "paths": {
+            "supported->contradicted": 52,
+            "unresolved->unresolved": 4
+          }
+        }
+      },
+      "dispositions": {
+        "conflict": 2,
+        "review": 94
+      },
+      "documents": 96,
+      "edited_paths": {
+        "contradicted->contradicted": 1,
+        "supported->contradicted": 1146,
+        "supported->unresolved": 931,
+        "unresolved->contradicted": 8,
+        "unresolved->unchecked": 32,
+        "unresolved->unresolved": 306
+      },
+      "statuses": {
+        "evaluated": 96
+      }
+    }
+  },
+  "train": {
+    "config_sha256": "43eb2715da95417042e90562caa0509ab34c2e73250d0c300f9c71d114df5d75",
+    "input_sha256": "d60619055c813a24309822f0e935a60490cfaae9f2c15e65f042a48585f853d6",
+    "measurement": [
+      "One challenge per eligible bill per name. Unavailable edits are absent. Null seed means no seed supplied.",
+      "All eligible originals are canonical, linked and untruncated. Compare target hashes before pairing equal seeds across runs.",
+      "Paths count edited leaves per mutation. Credit requires direct unanimous span-backed support then contradiction. Missing checks are unchecked. Uncited or mixed findings count as unresolved.",
+      "Supported->supported means dual support, not a measured error against real truth. Whole bill conflicts can be unrelated.",
+      "Multiline suffix has a unique exact OCR-region split above/below or across pages and no single region containing the full value. This does not establish ownership.",
+      "Invariants compare bill disposition and multiset of verifier, path, verdict and physical citations after reversing index changes."
+    ],
+    "original_report_sha256": "cee9a63b336a027b6e326e69a895fd7687b8f1d599f29f30181520fa769b6e2c",
+    "policy": "r37-bounded-evidence-v3",
+    "summary": {
+      "controls": {
+        "drop_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 18,
+            "review->review": 357
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 241,
+            "unchecked->unchecked": 5,
+            "unresolved->unresolved": 129
+          },
+          "eligible": 375,
+          "outcomes": {
+            "no_supported_original": 134,
+            "none_distinguished": 241
+          },
+          "paths": {
+            "supported->unresolved": 241,
+            "unchecked->unchecked": 5,
+            "unresolved->unresolved": 129
+          }
+        },
+        "drop_tail_consignee_name": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 50
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 26,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 25
+          },
+          "eligible": 52,
+          "outcomes": {
+            "no_supported_original": 26,
+            "none_distinguished": 26
+          },
+          "paths": {
+            "supported->unresolved": 26,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 25
+          }
+        },
+        "drop_tail_description": {
+          "bills": {
+            "conflict->conflict": 9,
+            "review->conflict": 8,
+            "review->review": 252
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 8,
+            "unresolved->unresolved": 261
+          },
+          "eligible": 269,
+          "outcomes": {
+            "all_distinguished": 8,
+            "no_supported_original": 261
+          },
+          "paths": {
+            "supported->contradicted": 8,
+            "unresolved->unresolved": 261
+          }
+        },
+        "drop_tail_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 19,
+            "review->review": 428
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 266,
+            "unchecked->unchecked": 11,
+            "unresolved->unresolved": 170
+          },
+          "eligible": 447,
+          "outcomes": {
+            "no_supported_original": 181,
+            "none_distinguished": 266
+          },
+          "paths": {
+            "supported->unresolved": 266,
+            "unchecked->unchecked": 11,
+            "unresolved->unresolved": 170
+          }
+        },
+        "drop_tail_shipper_name": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 60
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 34,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 26
+          },
+          "eligible": 62,
+          "outcomes": {
+            "no_supported_original": 28,
+            "none_distinguished": 34
+          },
+          "paths": {
+            "supported->unresolved": 34,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 26
+          }
+        },
+        "duplicate_link": {
+          "eligible": 276,
+          "outcomes": {
+            "rejected_as_expected": 276
+          },
+          "validation": {
+            "duplicate_link": 276
+          }
+        },
+        "flip_freight": {
+          "bills": {
+            "conflict->conflict": 23,
+            "review->conflict": 486,
+            "review->review": 11
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 509,
+            "unresolved->unresolved": 11
+          },
+          "eligible": 520,
+          "outcomes": {
+            "all_distinguished": 509,
+            "no_supported_original": 11
+          },
+          "paths": {
+            "supported->contradicted": 509,
+            "unresolved->unresolved": 11
+          }
+        },
+        "invalid_negotiability": {
+          "eligible": 624,
+          "outcomes": {
+            "rejected_as_expected": 624
+          },
+          "validation": {
+            "invalid_negotiability": 624
+          }
+        },
+        "missing_link": {
+          "eligible": 276,
+          "outcomes": {
+            "rejected_as_expected": 276
+          },
+          "validation": {
+            "missing_link": 276
+          }
+        },
+        "missing_negotiability": {
+          "eligible": 624,
+          "outcomes": {
+            "rejected_as_expected": 624
+          },
+          "validation": {
+            "missing_negotiability": 624
+          }
+        },
+        "missing_parent": {
+          "eligible": 276,
+          "outcomes": {
+            "rejected_as_expected": 276
+          },
+          "validation": {
+            "missing_parent": 276
+          }
+        },
+        "move_tail_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 18,
+            "review->review": 357
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 241,
+            "unchecked->unchecked": 5,
+            "unresolved->unresolved": 129
+          },
+          "eligible": 375,
+          "outcomes": {
+            "no_supported_original": 134,
+            "none_distinguished": 241
+          },
+          "paths": {
+            "supported->unresolved": 241,
+            "unchecked->unchecked": 5,
+            "unresolved->unresolved": 129
+          }
+        },
+        "move_tail_consignee_name": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 50
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 26,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 25
+          },
+          "eligible": 52,
+          "outcomes": {
+            "no_supported_original": 26,
+            "none_distinguished": 26
+          },
+          "paths": {
+            "supported->unresolved": 26,
+            "unchecked->unchecked": 1,
+            "unresolved->unresolved": 25
+          }
+        },
+        "move_tail_description": {
+          "bills": {
+            "conflict->conflict": 9,
+            "review->conflict": 8,
+            "review->review": 252
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 8,
+            "unresolved->unresolved": 261
+          },
+          "eligible": 269,
+          "outcomes": {
+            "all_distinguished": 8,
+            "no_supported_original": 261
+          },
+          "paths": {
+            "supported->contradicted": 8,
+            "unresolved->unresolved": 261
+          }
+        },
+        "move_tail_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 19,
+            "review->review": 428
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 266,
+            "unchecked->unchecked": 11,
+            "unresolved->unresolved": 170
+          },
+          "eligible": 447,
+          "outcomes": {
+            "no_supported_original": 181,
+            "none_distinguished": 266
+          },
+          "paths": {
+            "supported->unresolved": 266,
+            "unchecked->unchecked": 11,
+            "unresolved->unresolved": 170
+          }
+        },
+        "move_tail_shipper_name": {
+          "bills": {
+            "conflict->conflict": 2,
+            "review->review": 60
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 34,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 26
+          },
+          "eligible": 62,
+          "outcomes": {
+            "no_supported_original": 28,
+            "none_distinguished": 34
+          },
+          "paths": {
+            "supported->unresolved": 34,
+            "unchecked->unchecked": 2,
+            "unresolved->unresolved": 26
+          }
+        },
+        "omit_bill_number": {
+          "bills": {
+            "conflict->conflict": 28,
+            "review->conflict": 340,
+            "review->review": 251
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 359,
+            "unresolved->unchecked": 260
+          },
+          "eligible": 619,
+          "outcomes": {
+            "all_distinguished": 359,
+            "no_supported_original": 260
+          },
+          "paths": {
+            "supported->contradicted": 359,
+            "unresolved->unchecked": 260
+          }
+        },
+        "omit_consignee_addressLine": {
+          "bills": {
+            "conflict->conflict": 27,
+            "review->review": 554
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 376,
+            "unchecked->unchecked": 6,
+            "unresolved->unresolved": 199
+          },
+          "eligible": 581,
+          "outcomes": {
+            "no_supported_original": 205,
+            "none_distinguished": 376
+          },
+          "paths": {
+            "supported->unresolved": 376,
+            "unchecked->unchecked": 6,
+            "unresolved->unresolved": 199
+          }
+        },
+        "omit_consignee_name": {
+          "bills": {
+            "conflict->conflict": 28,
+            "review->conflict": 8,
+            "review->review": 573
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 439,
+            "unchecked->unchecked": 6,
+            "unresolved->unresolved": 164
+          },
+          "eligible": 609,
+          "outcomes": {
+            "no_supported_original": 170,
+            "none_distinguished": 439
+          },
+          "paths": {
+            "supported->unresolved": 439,
+            "unchecked->unchecked": 6,
+            "unresolved->unresolved": 164
+          }
+        },
+        "omit_delivery_agent": {
+          "bills": {
+            "conflict->conflict": 11,
+            "review->conflict": 277,
+            "review->review": 9
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 145,
+            "supported->unresolved": 229,
+            "unchecked->unchecked": 7,
+            "unresolved->contradicted": 13,
+            "unresolved->supported": 66,
+            "unresolved->unchecked": 77,
+            "unresolved->unresolved": 208
+          },
+          "eligible": 297,
+          "outcomes": {
+            "no_supported_original": 36,
+            "none_distinguished": 116,
+            "some_distinguished": 145
+          },
+          "paths": {
+            "supported->contradicted": 228,
+            "supported->unresolved": 526,
+            "unchecked->unchecked": 36,
+            "unresolved->contradicted": 13,
+            "unresolved->supported": 80,
+            "unresolved->unchecked": 101,
+            "unresolved->unresolved": 387
+          }
+        },
+        "omit_description": {
+          "bills": {
+            "conflict->conflict": 28,
+            "review->conflict": 39,
+            "review->review": 554
+          },
+          "bills_with_transition": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 43,
+            "unresolved->unchecked": 577
+          },
+          "eligible": 621,
+          "outcomes": {
+            "all_distinguished": 43,
+            "no_supported_original": 578
+          },
+          "paths": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 43,
+            "unresolved->unchecked": 577
+          }
+        },
+        "omit_equipment_size": {
+          "bills": {
+            "conflict->conflict": 26,
+            "review->conflict": 216,
+            "review->review": 288
+          },
+          "bills_with_transition": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 226,
+            "unresolved->unresolved": 303
+          },
+          "eligible": 530,
+          "outcomes": {
+            "all_distinguished": 226,
+            "no_supported_original": 304
+          },
+          "paths": {
+            "contradicted->contradicted": 1,
+            "supported->contradicted": 226,
+            "unresolved->unresolved": 303
+          }
+        },
+        "omit_freight": {
+          "bills": {
+            "conflict->conflict": 24,
+            "review->conflict": 486,
+            "review->review": 42
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 509,
+            "unresolved->unchecked": 42,
+            "unresolved->unresolved": 1
+          },
+          "eligible": 552,
+          "outcomes": {
+            "all_distinguished": 509,
+            "no_supported_original": 43
+          },
+          "paths": {
+            "supported->contradicted": 509,
+            "unresolved->unchecked": 42,
+            "unresolved->unresolved": 1
+          }
+        },
+        "omit_marks": {
+          "bills": {
+            "conflict->conflict": 16,
+            "review->conflict": 26,
+            "review->review": 345
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 26,
+            "unresolved->unchecked": 361
+          },
+          "eligible": 387,
+          "outcomes": {
+            "all_distinguished": 26,
+            "no_supported_original": 361
+          },
+          "paths": {
+            "supported->contradicted": 26,
+            "unresolved->unchecked": 361
+          }
+        },
+        "omit_row_count": {
+          "bills": {
+            "conflict->conflict": 20,
+            "review->conflict": 227,
+            "review->review": 280
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 241,
+            "unresolved->unresolved": 286
+          },
+          "eligible": 527,
+          "outcomes": {
+            "all_distinguished": 241,
+            "no_supported_original": 286
+          },
+          "paths": {
+            "supported->contradicted": 241,
+            "unresolved->unresolved": 286
+          }
+        },
+        "omit_seal": {
+          "bills": {
+            "conflict->conflict": 27,
+            "review->conflict": 160,
+            "review->review": 326
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 174,
+            "unresolved->unchecked": 347
+          },
+          "eligible": 513,
+          "outcomes": {
+            "all_distinguished": 166,
+            "no_supported_original": 339,
+            "some_distinguished": 8
+          },
+          "paths": {
+            "supported->contradicted": 200,
+            "unresolved->unchecked": 378
+          }
+        },
+        "omit_shipment_count": {
+          "bills": {
+            "conflict->conflict": 26,
+            "review->conflict": 163,
+            "review->review": 381
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 178,
+            "unchecked->unchecked": 264,
+            "unresolved->unchecked": 3,
+            "unresolved->unresolved": 125
+          },
+          "eligible": 570,
+          "outcomes": {
+            "all_distinguished": 178,
+            "no_supported_original": 392
+          },
+          "paths": {
+            "supported->contradicted": 178,
+            "unchecked->unchecked": 264,
+            "unresolved->unchecked": 3,
+            "unresolved->unresolved": 125
+          }
+        },
+        "omit_shipper_addressLine": {
+          "bills": {
+            "conflict->conflict": 27,
+            "review->review": 580
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 364,
+            "unchecked->unchecked": 14,
+            "unresolved->unresolved": 229
+          },
+          "eligible": 607,
+          "outcomes": {
+            "no_supported_original": 243,
+            "none_distinguished": 364
+          },
+          "paths": {
+            "supported->unresolved": 364,
+            "unchecked->unchecked": 14,
+            "unresolved->unresolved": 229
+          }
+        },
+        "omit_shipper_name": {
+          "bills": {
+            "conflict->conflict": 28,
+            "review->conflict": 4,
+            "review->review": 592
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 444,
+            "unchecked->unchecked": 16,
+            "unresolved->unresolved": 164
+          },
+          "eligible": 624,
+          "outcomes": {
+            "no_supported_original": 180,
+            "none_distinguished": 444
+          },
+          "paths": {
+            "supported->unresolved": 444,
+            "unchecked->unchecked": 16,
+            "unresolved->unresolved": 164
+          }
+        },
+        "reverse_keys": {
+          "bills": {
+            "conflict->conflict": 28,
+            "review->review": 596
+          },
+          "eligible": 624,
+          "outcomes": {
+            "stable": 624
+          }
+        },
+        "reverse_rows": {
+          "bills": {
+            "conflict->conflict": 18,
+            "review->review": 258
+          },
+          "eligible": 276,
+          "outcomes": {
+            "stable": 276
+          }
+        },
+        "swap_parties_addressLine": {
+          "bills": {
+            "conflict->conflict": 26,
+            "review->review": 541
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 471,
+            "unchecked->unchecked": 16,
+            "unresolved->unresolved": 318
+          },
+          "eligible": 567,
+          "outcomes": {
+            "no_supported_original": 96,
+            "none_distinguished": 471
+          },
+          "paths": {
+            "supported->unresolved": 709,
+            "unchecked->unchecked": 17,
+            "unresolved->unresolved": 408
+          }
+        },
+        "swap_parties_country": {
+          "bills": {
+            "conflict->conflict": 17,
+            "review->review": 357
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 296,
+            "unchecked->unchecked": 10,
+            "unresolved->unresolved": 223
+          },
+          "eligible": 374,
+          "outcomes": {
+            "no_supported_original": 78,
+            "none_distinguished": 296
+          },
+          "paths": {
+            "supported->unresolved": 441,
+            "unchecked->unchecked": 10,
+            "unresolved->unresolved": 297
+          }
+        },
+        "swap_parties_name": {
+          "bills": {
+            "conflict->conflict": 28,
+            "review->review": 581
+          },
+          "bills_with_transition": {
+            "supported->unresolved": 548,
+            "unchecked->unchecked": 18,
+            "unresolved->unresolved": 270
+          },
+          "eligible": 609,
+          "outcomes": {
+            "no_supported_original": 61,
+            "none_distinguished": 548
+          },
+          "paths": {
+            "supported->unresolved": 874,
+            "unchecked->unchecked": 19,
+            "unresolved->unresolved": 325
+          }
+        },
+        "swap_parties_partyIdentifiers": {
+          "bills": {
+            "conflict->conflict": 17,
+            "review->conflict": 265,
+            "review->review": 82
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 278,
+            "unchecked->unchecked": 6,
+            "unresolved->contradicted": 5,
+            "unresolved->unresolved": 218
+          },
+          "eligible": 364,
+          "outcomes": {
+            "all_distinguished": 141,
+            "no_supported_original": 86,
+            "some_distinguished": 137
+          },
+          "paths": {
+            "supported->contradicted": 419,
+            "unchecked->unchecked": 6,
+            "unresolved->contradicted": 5,
+            "unresolved->unresolved": 298
+          }
+        },
+        "swap_ports": {
+          "bills": {
+            "conflict->conflict": 28,
+            "review->conflict": 127,
+            "review->review": 465
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 134,
+            "unresolved->contradicted": 2,
+            "unresolved->unresolved": 509
+          },
+          "eligible": 620,
+          "outcomes": {
+            "all_distinguished": 109,
+            "no_supported_original": 486,
+            "some_distinguished": 25
+          },
+          "paths": {
+            "supported->contradicted": 243,
+            "unresolved->contradicted": 2,
+            "unresolved->unresolved": 995
+          }
+        },
+        "swap_row_and_shipment_counts": {
+          "bills": {
+            "conflict->conflict": 10,
+            "review->conflict": 185,
+            "review->review": 47
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 194,
+            "unchecked->unchecked": 20,
+            "unresolved->unresolved": 146
+          },
+          "eligible": 242,
+          "outcomes": {
+            "all_distinguished": 96,
+            "no_supported_original": 48,
+            "some_distinguished": 98
+          },
+          "paths": {
+            "supported->contradicted": 290,
+            "unchecked->unchecked": 20,
+            "unresolved->unresolved": 174
+          }
+        },
+        "swap_row_counts": {
+          "bills": {
+            "conflict->conflict": 7,
+            "review->conflict": 155,
+            "review->review": 21
+          },
+          "bills_with_transition": {
+            "supported->contradicted": 162,
+            "unresolved->unresolved": 67
+          },
+          "eligible": 183,
+          "outcomes": {
+            "all_distinguished": 116,
+            "no_supported_original": 21,
+            "some_distinguished": 46
+          },
+          "paths": {
+            "supported->contradicted": 278,
+            "unresolved->unresolved": 88
+          }
+        }
+      },
+      "dispositions": {
+        "conflict": 28,
+        "review": 596
+      },
+      "documents": 624,
+      "edited_paths": {
+        "contradicted->contradicted": 2,
+        "supported->contradicted": 3765,
+        "supported->unresolved": 5307,
+        "unchecked->unchecked": 452,
+        "unresolved->contradicted": 20,
+        "unresolved->supported": 80,
+        "unresolved->unchecked": 1722,
+        "unresolved->unresolved": 5676
+      },
+      "statuses": {
+        "evaluated": 624
+      }
+    }
+  }
+}

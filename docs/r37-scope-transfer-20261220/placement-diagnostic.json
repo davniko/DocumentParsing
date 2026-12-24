@@ -1,0 +1,689 @@
+{
+  "block_sizes": {
+    "observed": {
+      "1": 18,
+      "2": 11,
+      "3": 4,
+      "4": 2,
+      "5": 2,
+      "6": 2
+    },
+    "single_record_crps": 1.1025641025641026,
+    "train_histogram_crps": 0.7493250354642383
+  },
+  "code_sha256": "fd8017ca72672bae906d770559b3a86e1a0523a796fbfe525e53057f6a48a42e",
+  "conditioning": "ordered count and requested weight flags supplied on complete pages",
+  "dataset_sha256": "543596fe7f69741ea47e940b9ff27421a2ab9c8c1bbbfa8e64e397d662bff1cd",
+  "diagnostic": {
+    "complete_pages": 39,
+    "documents": 49,
+    "fused": 5,
+    "memberships": 82,
+    "no_positive_link": 11,
+    "positive_pages": 42,
+    "records": 89,
+    "reviewed_pages": 55,
+    "separate": 73
+  },
+  "draws_per_demand": 256,
+  "excluded": [
+    "missing facts",
+    "page stops",
+    "cross-page identity",
+    "physical text fit"
+  ],
+  "parameters": {
+    "fusion": {
+      "common": 1.0,
+      "cumulative": [
+        175,
+        193
+      ],
+      "outcomes": [
+        [
+          "separate"
+        ],
+        [
+          "fused"
+        ]
+      ]
+    },
+    "shapes": {
+      "absent": {
+        "common": 0.9009815242494227,
+        "cumulative": [
+          11,
+          30,
+          33,
+          46,
+          49
+        ],
+        "outcomes": [
+          [
+            "id"
+          ],
+          [
+            "id",
+            "context"
+          ],
+          [
+            "id",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "context",
+            "context",
+            "context",
+            "context"
+          ]
+        ]
+      },
+      "fused": {
+        "common": 1.0,
+        "cumulative": [
+          14,
+          15,
+          16,
+          17
+        ],
+        "outcomes": [
+          [
+            "both"
+          ],
+          [
+            "both",
+            "weight"
+          ],
+          [
+            "both",
+            "context"
+          ],
+          [
+            "both",
+            "context",
+            "context",
+            "context"
+          ]
+        ]
+      },
+      "separate": {
+        "common": 0.8417784038067376,
+        "cumulative": [
+          8,
+          25,
+          58,
+          67,
+          71,
+          82,
+          107,
+          109,
+          116,
+          117,
+          118,
+          119,
+          121,
+          122,
+          125,
+          129,
+          132,
+          137,
+          139,
+          147,
+          148
+        ],
+        "outcomes": [
+          [
+            "id",
+            "weight",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ],
+          [
+            "id",
+            "id",
+            "weight",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context",
+            "context"
+          ]
+        ]
+      }
+    },
+    "sizes": {
+      "1": 42,
+      "10": 3,
+      "12": 2,
+      "2": 17,
+      "3": 6,
+      "4": 4,
+      "5": 3,
+      "6": 2,
+      "7": 2,
+      "9": 1
+    },
+    "support": {
+      "complete_pages": 82,
+      "documents": 547,
+      "fused": 18,
+      "memberships": 214,
+      "no_positive_link": 50,
+      "positive_pages": 89,
+      "records": 243,
+      "reviewed_pages": 153,
+      "separate": 175
+    },
+    "tracks": {
+      "absent": {
+        "between": 0.9012378075883374,
+        "location": -0.7685075010301331,
+        "total": 0.9012400796279821,
+        "within": 0.002023685059123027
+      },
+      "fused": {
+        "between": 0.3486488088859519,
+        "location": -0.4411170243188992,
+        "total": 0.34865883768703,
+        "within": 0.0026444582956993896
+      },
+      "gap": {
+        "between": 1.1245711553911149,
+        "location": -2.9028066358554128,
+        "total": 1.1246349792978554,
+        "within": 0.011981365639216793
+      },
+      "offset_y": {
+        "between": 0.020145087095731803,
+        "location": 0.004139686046740199,
+        "total": 0.02023519859776702,
+        "within": 0.0019075450706214653
+      },
+      "separate": {
+        "between": 0.3279543201606768,
+        "location": -2.0652281044297807,
+        "total": 0.3280158090550067,
+        "within": 0.006350974567647553
+      },
+      "single": {
+        "between": 0.5627790422961435,
+        "location": -0.0868618778107616,
+        "total": 0.5627790422961435,
+        "within": 0.0
+      },
+      "top": {
+        "between": 1.1331541828682987,
+        "location": -0.7022705396626399,
+        "total": 1.1331541828682987,
+        "within": 0.0
+      },
+      "weight_x": {
+        "between": 0.8481972976792629,
+        "location": 1.1048966769862614,
+        "total": 0.8482022917412201,
+        "within": 0.0029106570828102713
+      }
+    }
+  },
+  "parameters_sha256": "68664bcaa43222b77eadf55301f45d05e749871b5cf1b354267a4af4bd55c35c",
+  "sampled_roles": {
+    "metrics": {
+      "first_y": {
+        "independent_crps": 0.09487104709305569,
+        "independent_mean": 0.4023296209631767,
+        "observed_mean": 0.5171813554127089,
+        "pages": 39,
+        "shared_crps": 0.09479232325627503,
+        "shared_higher": 7,
+        "shared_lower": 3,
+        "shared_mean": 0.4029014942682619
+      },
+      "fraction_fused": {
+        "independent_crps": 0.04256377557311395,
+        "independent_mean": 0.09404987373737374,
+        "observed_mean": 0.030303030303030304,
+        "pages": 33,
+        "shared_crps": 0.03411217891808712,
+        "shared_higher": 0,
+        "shared_lower": 19,
+        "shared_mean": 0.09090909090909091
+      },
+      "gap_range": {
+        "independent_crps": 0.04168995299838568,
+        "independent_mean": 0.08198285099695132,
+        "observed_mean": 0.013764574500766718,
+        "pages": 10,
+        "shared_crps": 0.013292726802072205,
+        "shared_higher": 1,
+        "shared_lower": 9,
+        "shared_mean": 0.0008520107103982299
+      },
+      "mean_member_count": {
+        "independent_crps": 1.4972069373497596,
+        "independent_mean": 6.626692708333333,
+        "observed_mean": 6.081196581196581,
+        "pages": 39,
+        "shared_crps": 1.4891410762428217,
+        "shared_higher": 11,
+        "shared_lower": 9,
+        "shared_mean": 6.630208333333333
+      },
+      "mean_x": {
+        "independent_crps": 0.044508273183970506,
+        "independent_mean": 0.17880354912536747,
+        "observed_mean": 0.15776521842341085,
+        "pages": 39,
+        "shared_crps": 0.04424746529658095,
+        "shared_higher": 11,
+        "shared_lower": 9,
+        "shared_mean": 0.1782795730999287
+      },
+      "member_count_range": {
+        "independent_crps": 3.736594790504092,
+        "independent_mean": 6.129278273809524,
+        "observed_mean": 1.4761904761904763,
+        "pages": 21,
+        "shared_crps": 0.9297390892392113,
+        "shared_higher": 2,
+        "shared_lower": 18,
+        "shared_mean": 1.2438616071428572
+      },
+      "min_gap": {
+        "independent_crps": 0.012794009531947991,
+        "independent_mean": 0.03692614879187529,
+        "observed_mean": 0.025984526095084393,
+        "pages": 21,
+        "shared_crps": 0.0132299333887791,
+        "shared_higher": 6,
+        "shared_lower": 4,
+        "shared_mean": 0.05008018357193406
+      },
+      "mixed_weight_styles": {
+        "independent_crps": 0.0771636962890625,
+        "independent_mean": 0.25760690789473684,
+        "observed_mean": 0.0,
+        "pages": 19,
+        "shared_crps": 0.0,
+        "shared_higher": 0,
+        "shared_lower": 19,
+        "shared_mean": 0.0
+      },
+      "x_range": {
+        "independent_crps": 0.0734599438068836,
+        "independent_mean": 0.13638101766208796,
+        "observed_mean": 0.0014244808950939557,
+        "pages": 21,
+        "shared_crps": 0.01208254554617174,
+        "shared_higher": 0,
+        "shared_lower": 20,
+        "shared_mean": 0.0219218931700244
+      },
+      "y_range": {
+        "independent_crps": 0.0294199434558455,
+        "independent_mean": 0.10309390589476147,
+        "observed_mean": 0.057337011049062,
+        "pages": 21,
+        "shared_crps": 0.024798443954068484,
+        "shared_higher": 3,
+        "shared_lower": 7,
+        "shared_mean": 0.09443909422276354
+      }
+    },
+    "support": {
+      "masked_pages": 3,
+      "occurrences": 82,
+      "pages": 39,
+      "repeated_pages": 21
+    }
+  },
+  "schema": "r37-equipment-page-planner-v1",
+  "scope": "observed positive equipment occurrences only",
+  "seed": 20261220,
+  "supplied_separate_pairs": {
+    "metrics": {
+      "dx_range": {
+        "independent_crps": 0.17066550799052774,
+        "independent_mean": 0.2478377293301337,
+        "observed_mean": 0.0015032883783425894,
+        "pages": 18,
+        "rigid_crps": 0.0015032883783425894,
+        "shared_crps": 0.0009335074223061564,
+        "shared_higher": 0,
+        "shared_lower": 18,
+        "shared_mean": 0.0013263570869671943
+      },
+      "dy_range": {
+        "independent_crps": 0.003828346539796396,
+        "independent_mean": 0.006471453354497649,
+        "observed_mean": 0.0005493064770427534,
+        "pages": 18,
+        "rigid_crps": 0.0005493064770427534,
+        "shared_crps": 0.0003833910233499576,
+        "shared_higher": 0,
+        "shared_lower": 18,
+        "shared_mean": 0.0009313003304316223
+      },
+      "mean_absolute_dy": {
+        "independent_crps": 0.002195670062661393,
+        "independent_mean": 0.003478167229222646,
+        "observed_mean": 0.0032185943857866886,
+        "pages": 30,
+        "shared_crps": 0.002050367634067773,
+        "shared_higher": 5,
+        "shared_lower": 13,
+        "shared_mean": 0.0034245027142261668
+      },
+      "mean_dx": {
+        "independent_crps": 0.05712018373333166,
+        "independent_mean": 0.6053622948134395,
+        "observed_mean": 0.6037944142356445,
+        "pages": 30,
+        "shared_crps": 0.06163441979219974,
+        "shared_higher": 17,
+        "shared_lower": 1,
+        "shared_mean": 0.604648896297659
+      },
+      "mean_dy": {
+        "independent_crps": 0.0027762136448084935,
+        "independent_mean": 0.0008903514748460424,
+        "observed_mean": 0.00023373880678271194,
+        "pages": 30,
+        "shared_crps": 0.002729971639387709,
+        "shared_higher": 12,
+        "shared_lower": 6,
+        "shared_mean": 0.0008564838798359156
+      }
+    },
+    "support": {
+      "masked_pages": 3,
+      "occurrences": 68,
+      "pages": 30,
+      "repeated_pages": 18,
+      "topology_excluded_pages": 9
+    }
+  }
+}

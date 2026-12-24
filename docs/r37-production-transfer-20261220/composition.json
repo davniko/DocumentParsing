@@ -1,0 +1,230 @@
+{
+  "candidate": {
+    "capture_sha256": "9dafb3eb244211b8cba3503fd501f59121ad246be21b6339e583e57bded1d971",
+    "changed_bills": 81,
+    "edit_categories": {
+      "all": {
+        "changed_alphanumerics": 22,
+        "punctuation_whitespace_and_case": 29,
+        "whitespace_and_case": 50
+      },
+      "goodsItemDetails[].description": {
+        "punctuation_whitespace_and_case": 2,
+        "whitespace_and_case": 2
+      },
+      "goodsItemDetails[].handlingInstructions[]": {
+        "whitespace_and_case": 1
+      },
+      "goodsItemDetails[].marksAndNumbers[]": {
+        "changed_alphanumerics": 2,
+        "whitespace_and_case": 10
+      },
+      "parties.consignee.addressLine": {
+        "changed_alphanumerics": 7,
+        "punctuation_whitespace_and_case": 11,
+        "whitespace_and_case": 5
+      },
+      "parties.consignee.name": {
+        "punctuation_whitespace_and_case": 1,
+        "whitespace_and_case": 1
+      },
+      "parties.deliveryAgent.addressLine": {
+        "changed_alphanumerics": 4,
+        "punctuation_whitespace_and_case": 5,
+        "whitespace_and_case": 4
+      },
+      "parties.forwardingAgent.addressLine": {
+        "whitespace_and_case": 1
+      },
+      "parties.forwardingAgent.name": {
+        "whitespace_and_case": 1
+      },
+      "parties.notifyParties[].addressLine": {
+        "changed_alphanumerics": 2,
+        "punctuation_whitespace_and_case": 3,
+        "whitespace_and_case": 7
+      },
+      "parties.notifyParties[].name": {
+        "changed_alphanumerics": 1,
+        "whitespace_and_case": 2
+      },
+      "parties.shipper.addressLine": {
+        "changed_alphanumerics": 4,
+        "punctuation_whitespace_and_case": 6,
+        "whitespace_and_case": 12
+      },
+      "parties.shipper.name": {
+        "changed_alphanumerics": 2,
+        "punctuation_whitespace_and_case": 1,
+        "whitespace_and_case": 4
+      }
+    }
+  },
+  "control": {
+    "capture_sha256": "49ab8acb2ded01612f092e3a09349dd83cf2ff42810b57df67779181401393bb",
+    "changed_bills": 77,
+    "edit_categories": {
+      "all": {
+        "changed_alphanumerics": 16,
+        "punctuation_whitespace_and_case": 24,
+        "whitespace_and_case": 46
+      },
+      "goodsItemDetails[].description": {
+        "changed_alphanumerics": 2,
+        "punctuation_whitespace_and_case": 4,
+        "whitespace_and_case": 4
+      },
+      "goodsItemDetails[].marksAndNumbers[]": {
+        "changed_alphanumerics": 1,
+        "whitespace_and_case": 8
+      },
+      "parties.consignee.addressLine": {
+        "changed_alphanumerics": 4,
+        "punctuation_whitespace_and_case": 1,
+        "whitespace_and_case": 8
+      },
+      "parties.consignee.name": {
+        "punctuation_whitespace_and_case": 3,
+        "whitespace_and_case": 1
+      },
+      "parties.deliveryAgent.addressLine": {
+        "changed_alphanumerics": 1,
+        "punctuation_whitespace_and_case": 4,
+        "whitespace_and_case": 6
+      },
+      "parties.deliveryAgent.name": {
+        "changed_alphanumerics": 1,
+        "whitespace_and_case": 1
+      },
+      "parties.notifyParties[].addressLine": {
+        "punctuation_whitespace_and_case": 4,
+        "whitespace_and_case": 6
+      },
+      "parties.notifyParties[].name": {
+        "changed_alphanumerics": 1,
+        "whitespace_and_case": 2
+      },
+      "parties.shipper.addressLine": {
+        "changed_alphanumerics": 2,
+        "punctuation_whitespace_and_case": 8,
+        "whitespace_and_case": 8
+      },
+      "parties.shipper.name": {
+        "changed_alphanumerics": 4,
+        "whitespace_and_case": 2
+      }
+    }
+  },
+  "html_meta_changed_documents": {
+    "all_ctrs_on_rider": 4,
+    "authored_conflicts": 336,
+    "bare_waybill": 0,
+    "blank_route_mask_slots": 0,
+    "blueprint_id": 0,
+    "bold_party_names": 5,
+    "booking_before_bl": 13,
+    "bottom_alloc_strip": 0,
+    "cargo_table_mode": 6,
+    "carrier_code_style": 0,
+    "carrier_placement_style": 0,
+    "carrier_tier": 0,
+    "continuation_archetypes": 0,
+    "continuation_assignments": 7,
+    "continuation_proposals": 0,
+    "continuation_retired": 0,
+    "cover_equipment_proposed": 5,
+    "cover_equipment_rows": 5,
+    "cross_line_generic_pkg_header": 1,
+    "cross_page_ctr_repeat": 0,
+    "ctr_count_in_pkgs_col": 0,
+    "ctr_id_surface_style": 0,
+    "da_footer_mode": 0,
+    "desc_on_rider_only": 0,
+    "desc_split_p0_rider": 0,
+    "disjoint_verbatim_segments": 20,
+    "disp_carrier": 0,
+    "dual_imperial_units": 0,
+    "duplex_tc_pre_ctr": 0,
+    "emit_p0_page_num": 0,
+    "emit_rotated_margin": 0,
+    "emitted_desc_deferral_notice": 0,
+    "empty_delivery_box": 0,
+    "empty_forwarding_box": 0,
+    "empty_payable_at": 0,
+    "fit_protocol": 0,
+    "flat_cargo_typography": 0,
+    "footer_carrier_contact": 0,
+    "footer_corporate_lines": 0,
+    "form_style": 0,
+    "freight_band_mode": 22,
+    "freight_cargo_only": 0,
+    "has_exporter_country_distractor": 0,
+    "has_mid_freight_tbl": 17,
+    "has_non_imo_vessel_ref_distractor": 0,
+    "has_per_ctr_measures": 0,
+    "has_tiled_watermark": 0,
+    "include_negative_legal_clauses": 0,
+    "interleave_ctr_in_marks_col": 0,
+    "jinja_template_id": 0,
+    "measure_surface_style": 0,
+    "net_weight_in_desc": 0,
+    "origin_printed_upper": 0,
+    "page0_topology": 0,
+    "page_h_mm": 0,
+    "page_w_mm": 0,
+    "party_id_placement": 0,
+    "per_ctr_p0_rider_total_mode": 2,
+    "preprinted_overlay": 0,
+    "repeat_ctr_summary": 0,
+    "repeat_desc_in_rider_rows": 0,
+    "repeat_hs_in_rider_rows": 0,
+    "reversed_sob_above_issue": 14,
+    "same_page_ctr_repeat": 0,
+    "separate_vessel_voyage": 0,
+    "shipment_level_ctr_sz": 2,
+    "show_totals_bar": 0,
+    "slash_ctr_rows": 2,
+    "sob_only_in_cargo": 0,
+    "soc_container_tag": 0,
+    "split_ctr_id_2box": 0,
+    "stack_per_ctr_wt_above_total": 0,
+    "structural_engine": 0,
+    "theme": 0,
+    "total_pages": 0,
+    "used_phrase_bank": 0,
+    "zero_cbm_placeholder": 0
+  },
+  "render_meta_changed_documents": {
+    "carrier_scac": 0,
+    "dest_cc": 0,
+    "document_type": 0,
+    "dpi": 0,
+    "large_carrier_brand_swapped": 0,
+    "large_carrier_id": 0,
+    "large_carrier_template_id": 0,
+    "linguistic_context": 45,
+    "orig_cc": 0,
+    "pool_kind": 0,
+    "preferred_total_pages": 0,
+    "scan_profile": 0
+  },
+  "target_changed_documents": {
+    "billOfLadingNumber": 0,
+    "bookingNumber": 0,
+    "containerInformation": 5,
+    "documentType": 0,
+    "freight": 0,
+    "goodsItemDetails": 101,
+    "issueDate": 0,
+    "masterBillOfLadingNumber": 0,
+    "negotiability": 0,
+    "numberOfOriginals": 0,
+    "originalBillOfLadingNumber": 0,
+    "parties": 336,
+    "placeOfIssue": 0,
+    "route": 0,
+    "serviceMode": 0,
+    "shippedOnBoardDate": 22,
+    "transport": 0
+  }
+}

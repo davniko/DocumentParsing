@@ -12,9 +12,8 @@ Guarantees enforced centrally by this engine (never delegated to ad-hoc template
   2. Strict HTML auto-escaping (`autoescape=True`) with `markupsafe.Markup` exclusively
      for pre-sanitized `*_html` fragments + `jinja2.StrictUndefined` so any broken
      template variable fails loudly instead of silently dropping fields.
-  3. Centralized `<div class="page">` + `PhysicalSheetFrame` margins/skew + watermark +
-     rotated margin strip + scanner edge strip wrapping so every template fits strictly
-     within a single A4 Page-0 frame.
+  3. Physical print margins and a versioned request to measure and fit the live
+     Chromium page. The capture receipt records remaining infeasibility.
   4. Dynamic typography/density budget (`typo`) calibrated to actual wrapped party,
      cargo, freight, and delivery-agent line counts.
 """
@@ -52,6 +51,7 @@ from document_ocr.synthesis.direct_layout.engines.physical_effects import (
     sample_physical_sheet_frame,
 )
 
+from document_ocr.synthesis.direct_layout.jinja_bounds import JINJA_MARKER, MIN_BASE_PT
 from document_ocr.synthesis.direct_layout.macro_layout.schema import MacroLayoutBlueprint
 
 _REPO_ROOT = Path(__file__).resolve().parents[5]
@@ -206,6 +206,8 @@ def build_jinja_page0_context(
     Returns `(template_context, sheet_wrapper_info)`.
     """
     sheet = sample_physical_sheet_frame(
+        page_w_mm=b.page_w_mm,
+        page_h_mm=b.page_h_mm,
         hull_x1=b.hull_x1,
         hull_x2=b.hull_x2,
         hull_y1=b.hull_y1,
@@ -251,7 +253,7 @@ def build_jinja_page0_context(
         else 0
     )
     n_frt_rows = min(4 if n_cargo_lines <= 22 else 3, len(b.freight_charge_rows))
-    if n_cargo_lines > 30 or n_da_lines >= 8:
+    if n_cargo_lines > 30:
         n_frt_rows = min(n_frt_rows, 2)
 
     total_est = (
@@ -261,6 +263,9 @@ def build_jinja_page0_context(
         + int(round(0.55 * max(n_da_lines, n_fwd_lines + n_n2_lines)))
         + 10
     )
+    # Decouple legal/disclaimer clause selection strictly from deliveryAgent line count
+    # (eliminates the 0.787-0.884 AUC DA-presence boilerplate shortcut!).
+    clause_est = n_party_lines + n_cargo_lines + n_frt_rows + 10
 
     if total_est <= 40:
         base_pt = round(rng.uniform(8.1, 9.1), 2)
@@ -277,7 +282,7 @@ def build_jinja_page0_context(
         cargo_lh = round(rng.uniform(1.17, 1.26), 2)
         cell_pad_v = round(rng.uniform(1.8, 3.4), 1)
     else:
-        base_pt = round(rng.uniform(6.0, 6.8), 2)
+        base_pt = round(rng.uniform(MIN_BASE_PT, 6.8), 2)
         cargo_pt = round(rng.uniform(5.7, 6.5), 2)
         cap_pt = round(rng.uniform(4.9, 5.4), 2)
         body_lh = round(rng.uniform(1.12, 1.18), 2)
@@ -396,9 +401,9 @@ def build_jinja_page0_context(
         bare_waybill=b.bare_waybill,
     )
 
-    # Freight blocks (varied table / prose / checkbox / full-width — strictly coherent!)
+    # Freight blocks (varied table / prose / checkbox / full-width — strictly independent of DA!)
     use_full_width_frt = bool(
-        (not b.freight_checkbox_mode) and total_est <= 46 and n_da_lines == 0 and rng.random() < 0.30
+        (not b.freight_checkbox_mode) and clause_est <= 46 and rng.random() < 0.30
     )
     if use_full_width_frt:
         freight_block_html = build_full_width_freight_table_html(
@@ -424,28 +429,26 @@ def build_jinja_page0_context(
             freight_cargo_only=b.freight_cargo_only,
         )
 
+    # The realizer omits cargo-only payment terms from freight_lines.
+    # The same summary can still carry the movement selected for the footer.
     freight_summary_html = (
-        "&nbsp;"
-        if (b.freight_cargo_only and not b.freight_place)
-        else (
-            "<br/>".join(
-                f"<b>{_esc(x)}</b>" if (i == 0 and b.use_bare_frt_place) else _esc(x)
-                for i, x in enumerate(b.freight_lines[:3])
-            )
-            if b.freight_lines
-            else "&nbsp;"
+        "<br/>".join(
+            f"<b>{_esc(x)}</b>" if (i == 0 and b.use_bare_frt_place) else _esc(x)
+            for i, x in enumerate(b.freight_lines[:3])
         )
+        if b.freight_lines
+        else "&nbsp;"
     )
 
-    # Lower clauses: crisp 1-clause band on sparse docs only (NEVER push footer dates/signature off-page!)
-    if use_full_width_frt or total_est > 44 or n_da_lines >= 4:
+    # Lower clauses: decoupled from deliveryAgent presence (gated only on DA-independent clause_est + coin flip)
+    if use_full_width_frt or clause_est > 44 or rng.random() < 0.35:
         lower_clauses_html = ""
     else:
         concise_lc_pool = [
             "RECEIVED by the Carrier from the Shipper in apparent good order and condition unless otherwise noted herein, to be transported subject to the terms and conditions on the reverse side hereof.",
             "ABOVE PARTICULARS AS DECLARED BY SHIPPER. Carrier has not checked the weight, measure, quantity, quality, contents, or value of goods packed inside sealed containers.",
             "FREIGHT AND CHARGES are earned upon receipt of Goods by the Carrier and shall be paid in full without offset. Carrier has a lien on the Goods for all freight, demurrage, and port charges.",
-            "APPLICABLE LAW & JURISDICTION: Except as otherwise compulsorily provided by Hague-Visby Rules or local statute, disputes under this Bill of Lading shall be governed by maritime law.",
+            "APPLICABLE LAW & JURISDICTION: Except as otherwise compulsorily provided by Hague-Visby Rules or local statute, disputes under this contract of carriage shall be governed by maritime law.",
         ]
         lc_txt = rng.choice(concise_lc_pool)
         lower_clauses_html = (
@@ -530,28 +533,32 @@ def build_jinja_page0_context(
         else ("WAYBILL - NON-NEGOTIABLE" if b.doc_type == "SEA_WAYBILL" else "&nbsp;")
     )
 
-    # Upper legal paragraphs (4-6 wide lines in y=[0.15..0.35] matching REAL-749 without clipping footer!)
-    ul_max_chars = 440 if total_est <= 42 else (280 if total_est <= 50 else 170)
+    # Upper legal paragraphs (4-6 wide lines in y=[0.15..0.35], decoupled from DA line count)
+    ul_max_chars = 440 if clause_est <= 42 else (280 if clause_est <= 50 else 170)
     concise_legals = clip_concise_legal_paragraphs(b.upper_legal_paragraphs, max_chars=ul_max_chars)
     upper_legal_html = "<br/>".join(_esc(p) for p in concise_legals) if concise_legals else ""
 
-    # Enriched mid-cargo particulars & carriage disclaimer (populates sparse y=[0.50..0.72] without overflowing dense pages!)
+    # Enriched mid-cargo particulars & carriage disclaimer — strictly independent of DA presence!
     mid_disclaimer_text = b.mid_disclaimer
     k_ex = (
-        2
-        if (total_est <= 38 and n_da_lines <= 3)
-        else (1 if (total_est <= 46 and n_da_lines <= 5) else 0)
+        rng.choice([1, 2])
+        if clause_est <= 38
+        else (rng.choice([0, 1]) if clause_est <= 46 else 0)
     )
     if k_ex > 0:
+        # Cargo notices must also work on express releases and waybills.
+        # Only the document-specific witness can impose surrender of an original.
         extra_clauses = [
-            "ABOVE PARTICULARS AS DECLARED BY SHIPPER, BUT WITHOUT RESPONSIBILITY OF OR REPRESENTATION BY CARRIER.",
-            "SHIPPER'S LOAD, STOW, WEIGHT AND COUNT. SAID TO CONTAIN.",
-            "ALL TERMINAL HANDLING, STORAGE, DEMURRAGE, AND DETENTION CHARGES AT DISCHARGE PORT ARE FOR CONSIGNEE'S ACCOUNT.",
-            "THE TERMS AND CONDITIONS OF THIS BILL OF LADING ARE AVAILABLE ON REQUEST AT CARRIER'S OFFICES OR WEBSITE.",
-            "EMPTY CONTAINER(S) TO BE RETURNED CLEAN, DRY, AND UNDAMAGED WITHIN ALLOWED FREE TIME AT DESTINATION.",
-            "ONE OF THE BILLS OF LADING MUST BE SURRENDERED DULY ENDORSED IN EXCHANGE FOR THE GOODS OR DELIVERY ORDER.",
+            "Above particulars as declared by Shipper, but without responsibility of or representation by Carrier.",
+            "Shipper's load, stow, weight and count. Said to contain.",
+            "All terminal handling, storage, demurrage, and detention charges at discharge port are for Consignee's account.",
+            "The terms of carriage are incorporated herein and available from any Carrier office.",
+            "Empty containers are to be returned clean, dry and undamaged within allowed free time at destination.",
+            "The Carrier may open any container or package to inspect, weigh and measure the Goods.",
         ]
         picked = rng.sample(extra_clauses, k=k_ex)
+        if mid_disclaimer_text.isupper():
+            picked = [clause.upper() for clause in picked]
         mid_disclaimer_text = " ".join(x for x in (mid_disclaimer_text, *picked) if x)
 
     # Corporate footer & Carrier Office negative contrast block (mutually exclusive with DA!)
@@ -596,7 +603,7 @@ def build_jinja_page0_context(
                 else "CARRIER STANDARD FORM - SUBJECT TO REVERSE CONDITIONS",
             ]
         )
-        if total_est <= 64 and rng.random() < 0.85
+        if clause_est <= 64 and rng.random() < 0.85
         else ""
     )
 
@@ -631,8 +638,8 @@ def build_jinja_page0_context(
             "banner_inverted": b.banner_inverted,
             "scan_kern_css": Markup(scan_kern_css),
             "total_est": total_est,
-            "is_dense": total_est > 50,
-            "is_very_dense": total_est > 60,
+            "is_dense": clause_est > 50,
+            "is_very_dense": clause_est > 60,
         },
         "doc": {
             "title_text": b.title_text,
@@ -842,7 +849,7 @@ def render_jinja_template_source(
     """Render an already-compiled Jinja2 template into `(page0_div_html, engine_scoped_css)`.
 
     Separates any `<style>...</style>` blocks from the template body so CSS lands cleanly
-    inside `<head><style>` while inner HTML is wrapped inside a single A4 `.page` / `.jt-sheet`.
+    inside `<head><style>` while inner HTML is wrapped inside the first `.page` / `.jt-sheet`.
     """
     ctx, wrap = build_jinja_page0_context(b, rng, template_meta=template_meta)
     raw_rendered = template.render(**ctx)
@@ -883,8 +890,7 @@ def render_jinja_template_source(
 .jt-sheet .cargo-hi {{ font-weight: 700; color: #000000; }}
 .jt-sheet .cargo-lo {{ font-size: {max(5.3, typo['cargo_pt'] - 0.5):.2f}pt; color: #222222; }}
 """
-    # Real-749 calibrated vertical rhythm CSS: prevents sparse/medium docs from dumping 40% empty white air
-    # solely below cargo while keeping dense docs 100% clip-free.
+    # Proposed spacing. The print pass measures line boxes and can reclaim gaps.
     t_est = int(wrap.get("total_est", 50))
     n_da_l = int(wrap.get("n_da_lines", 0))
     rhythm_css = ""
@@ -919,7 +925,7 @@ def render_jinja_template_source(
     page_html = (
         f'<div class="page">'
         f"{wrap['wm_diag_html']}{wrap['rotated_margin_html']}"
-        f'<div class="jt-sheet">{inner_html}</div>'
+        f'<div class="jt-sheet" {JINJA_MARKER}>{inner_html}</div>'
         f"{wrap['scan_strip_html']}"
         f"</div>"
     )

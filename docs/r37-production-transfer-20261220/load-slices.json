@@ -1,0 +1,542 @@
+{
+  "1": {
+    "all": {
+      "n": 75,
+      "ids": 75,
+      "fields": 3949,
+      "links": 150
+    },
+    "common_valid": {
+      "n": 65,
+      "ids": 65,
+      "fields": 3416,
+      "links": 130
+    },
+    "failures": {
+      "baseline": {
+        "n": 5,
+        "ids": 5,
+        "fields": 261,
+        "links": 10
+      },
+      "control": {
+        "n": 3,
+        "ids": 3,
+        "fields": 179,
+        "links": 6
+      },
+      "candidate": {
+        "n": 6,
+        "ids": 6,
+        "fields": 329,
+        "links": 12
+      }
+    },
+    "scores": {
+      "baseline": 0.7343905413430375,
+      "control": 0.7076014731512602,
+      "candidate": 0.7401581631036583
+    },
+    "valid_scores": {
+      "baseline": 0.766539059434593,
+      "control": 0.7410590359703533,
+      "candidate": 0.778740051062924
+    },
+    "switch": {
+      "invalid": {
+        "control": -0.0004860109226104692,
+        "baseline": -0.0021916383155904384
+      },
+      "valid": {
+        "control": 0.011651636142956112,
+        "baseline": 0.004292370550908142
+      }
+    }
+  },
+  "single": {
+    "all": {
+      "n": 60,
+      "ids": 70,
+      "fields": 2995,
+      "links": 132
+    },
+    "common_valid": {
+      "n": 49,
+      "ids": 51,
+      "fields": 2398,
+      "links": 96
+    },
+    "failures": {
+      "baseline": {
+        "n": 7,
+        "ids": 11,
+        "fields": 363,
+        "links": 20
+      },
+      "control": {
+        "n": 2,
+        "ids": 2,
+        "fields": 112,
+        "links": 4
+      },
+      "candidate": {
+        "n": 4,
+        "ids": 8,
+        "fields": 252,
+        "links": 16
+      }
+    },
+    "scores": {
+      "baseline": 0.682633371556431,
+      "control": 0.7091403375828986,
+      "candidate": 0.7174267730444077
+    },
+    "valid_scores": {
+      "baseline": 0.7224763614030042,
+      "control": 0.7081519009780645,
+      "candidate": 0.7398237607494386
+    },
+    "switch": {
+      "invalid": {
+        "control": -0.004123764505165495,
+        "baseline": 0.0046922368534044745
+      },
+      "valid": {
+        "control": 0.007215712268434371,
+        "baseline": 0.003802706455140248
+      }
+    }
+  },
+  "all": {
+    "all": {
+      "n": 149,
+      "ids": 405,
+      "fields": 9205,
+      "links": 799
+    },
+    "common_valid": {
+      "n": 123,
+      "ids": 311,
+      "fields": 7420,
+      "links": 613
+    },
+    "failures": {
+      "baseline": {
+        "n": 15,
+        "ids": 30,
+        "fields": 850,
+        "links": 58
+      },
+      "control": {
+        "n": 8,
+        "ids": 36,
+        "fields": 590,
+        "links": 72
+      },
+      "candidate": {
+        "n": 13,
+        "ids": 66,
+        "fields": 1040,
+        "links": 132
+      }
+    },
+    "scores": {
+      "baseline": 0.7679182557835732,
+      "control": 0.7416837939136466,
+      "candidate": 0.7411450191453084
+    },
+    "valid_scores": {
+      "baseline": 0.7984643933566478,
+      "control": 0.7785038097346658,
+      "candidate": 0.8025631571285713
+    },
+    "switch": {
+      "invalid": {
+        "control": -0.020202489835037696,
+        "baseline": -0.030340874058511214
+      },
+      "valid": {
+        "control": 0.019663715066699505,
+        "baseline": 0.0035676374202464056
+      }
+    }
+  },
+  "val60": {
+    "all": {
+      "n": 60,
+      "ids": 122,
+      "fields": 3460,
+      "links": 236
+    },
+    "common_valid": {
+      "n": 54,
+      "ids": 109,
+      "fields": 3129,
+      "links": 212
+    },
+    "failures": {
+      "baseline": {
+        "n": 3,
+        "ids": 8,
+        "fields": 175,
+        "links": 14
+      },
+      "control": {
+        "n": 1,
+        "ids": 1,
+        "fields": 47,
+        "links": 2
+      },
+      "candidate": {
+        "n": 2,
+        "ids": 4,
+        "fields": 109,
+        "links": 8
+      }
+    },
+    "scores": {
+      "baseline": 0.7782667363348722,
+      "control": 0.7689910071257705,
+      "candidate": 0.797348759441786
+    },
+    "valid_scores": {
+      "baseline": 0.8064038510828085,
+      "control": 0.7827221268963727,
+      "candidate": 0.8085833279249076
+    },
+    "switch": {
+      "invalid": {
+        "control": 0.0015263431016234175,
+        "baseline": 0.005876647681680114
+      },
+      "valid": {
+        "control": 0.008169747025622398,
+        "baseline": 0.0010396462199525613
+      }
+    }
+  },
+  "0": {
+    "all": {
+      "n": 20,
+      "ids": 0,
+      "fields": 768,
+      "links": 0
+    },
+    "common_valid": {
+      "n": 17,
+      "ids": 0,
+      "fields": 654,
+      "links": 0
+    },
+    "failures": {
+      "baseline": {
+        "n": 3,
+        "ids": 0,
+        "fields": 114,
+        "links": 0
+      },
+      "control": {
+        "n": 1,
+        "ids": 0,
+        "fields": 38,
+        "links": 0
+      },
+      "candidate": {
+        "n": 1,
+        "ids": 0,
+        "fields": 38,
+        "links": 0
+      }
+    },
+    "scores": {
+      "baseline": 0.39249395944952203,
+      "control": 0.393220330755826,
+      "candidate": 0.39593606419465477
+    },
+    "valid_scores": {
+      "baseline": 0.41842239458922675,
+      "control": 0.4003406942035101,
+      "candidate": 0.39641634027738365
+    },
+    "switch": {
+      "invalid": {
+        "control": 0.0009154987397065883,
+        "baseline": 0.0012761939121003762
+      },
+      "valid": {
+        "control": -0.0002667729398179164,
+        "baseline": 0.00013676045543198345
+      }
+    }
+  },
+  "multi": {
+    "all": {
+      "n": 89,
+      "ids": 335,
+      "fields": 6210,
+      "links": 667
+    },
+    "common_valid": {
+      "n": 74,
+      "ids": 260,
+      "fields": 5022,
+      "links": 517
+    },
+    "failures": {
+      "baseline": {
+        "n": 8,
+        "ids": 19,
+        "fields": 487,
+        "links": 38
+      },
+      "control": {
+        "n": 6,
+        "ids": 34,
+        "fields": 478,
+        "links": 68
+      },
+      "candidate": {
+        "n": 9,
+        "ids": 58,
+        "fields": 788,
+        "links": 116
+      }
+    },
+    "scores": {
+      "baseline": 0.7922106524192284,
+      "control": 0.7507007666845156,
+      "candidate": 0.7466853796818311
+    },
+    "valid_scores": {
+      "baseline": 0.8198278137145513,
+      "control": 0.7981041258102602,
+      "candidate": 0.819546832194391
+    },
+    "switch": {
+      "invalid": {
+        "control": -0.016076937714503192,
+        "baseline": -0.035034326819089356
+      },
+      "valid": {
+        "control": 0.012452326076289655,
+        "baseline": -0.00023516269701795434
+      }
+    }
+  },
+  "5plus": {
+    "all": {
+      "n": 25,
+      "ids": 259,
+      "fields": 2702,
+      "links": 512
+    },
+    "common_valid": {
+      "n": 18,
+      "ids": 191,
+      "fields": 1939,
+      "links": 376
+    },
+    "failures": {
+      "baseline": {
+        "n": 2,
+        "ids": 12,
+        "fields": 165,
+        "links": 24
+      },
+      "control": {
+        "n": 3,
+        "ids": 31,
+        "fields": 299,
+        "links": 62
+      },
+      "candidate": {
+        "n": 5,
+        "ids": 57,
+        "fields": 608,
+        "links": 114
+      }
+    },
+    "scores": {
+      "baseline": 0.8379468894883363,
+      "control": 0.7861938172567177,
+      "candidate": 0.7409829828560578
+    },
+    "valid_scores": {
+      "baseline": 0.8601557505210198,
+      "control": 0.8466568125965669,
+      "candidate": 0.8520511220651219
+    },
+    "switch": {
+      "invalid": {
+        "control": -0.02101063740099679,
+        "baseline": -0.04176956344311222
+      },
+      "valid": {
+        "control": 0.0009622930020185549,
+        "baseline": -0.0025092553342606627
+      }
+    }
+  },
+  "2_4": {
+    "all": {
+      "n": 29,
+      "ids": 71,
+      "fields": 1786,
+      "links": 137
+    },
+    "common_valid": {
+      "n": 23,
+      "ids": 55,
+      "fields": 1411,
+      "links": 107
+    },
+    "failures": {
+      "baseline": {
+        "n": 5,
+        "ids": 13,
+        "fields": 310,
+        "links": 24
+      },
+      "control": {
+        "n": 1,
+        "ids": 2,
+        "fields": 74,
+        "links": 4
+      },
+      "candidate": {
+        "n": 1,
+        "ids": 3,
+        "fields": 65,
+        "links": 6
+      }
+    },
+    "scores": {
+      "baseline": 0.7427864187858694,
+      "control": 0.7758500643296186,
+      "candidate": 0.8177413633246933
+    },
+    "valid_scores": {
+      "baseline": 0.8315408079157326,
+      "control": 0.7924099602588809,
+      "candidate": 0.8421166015774734
+    },
+    "switch": {
+      "invalid": {
+        "control": 0.00038078583821116174,
+        "baseline": 0.012343674083075518
+      },
+      "valid": {
+        "control": 0.007321993662166459,
+        "baseline": 0.0016476751759595953
+      }
+    }
+  },
+  "slice_a_novel_layout_60": {
+    "all": {
+      "n": 59,
+      "ids": 160,
+      "fields": 3644,
+      "links": 320
+    },
+    "common_valid": {
+      "n": 46,
+      "ids": 95,
+      "fields": 2605,
+      "links": 190
+    },
+    "failures": {
+      "baseline": {
+        "n": 7,
+        "ids": 12,
+        "fields": 382,
+        "links": 24
+      },
+      "control": {
+        "n": 6,
+        "ids": 30,
+        "fields": 480,
+        "links": 60
+      },
+      "candidate": {
+        "n": 8,
+        "ids": 59,
+        "fields": 766,
+        "links": 118
+      }
+    },
+    "scores": {
+      "baseline": 0.7515279563973415,
+      "control": 0.701637793621646,
+      "candidate": 0.653624420471323
+    },
+    "valid_scores": {
+      "baseline": 0.7681157194060418,
+      "control": 0.762758573878724,
+      "candidate": 0.7955312678751664
+    },
+    "switch": {
+      "invalid": {
+        "control": -0.024919531111830928,
+        "baseline": -0.04271774619177798
+      },
+      "valid": {
+        "control": 0.009075795280967192,
+        "baseline": 0.007539943223072998
+      }
+    }
+  },
+  "slice_b_major_carrier_stress_30": {
+    "all": {
+      "n": 30,
+      "ids": 123,
+      "fields": 2101,
+      "links": 243
+    },
+    "common_valid": {
+      "n": 23,
+      "ids": 107,
+      "fields": 1686,
+      "links": 211
+    },
+    "failures": {
+      "baseline": {
+        "n": 5,
+        "ids": 10,
+        "fields": 293,
+        "links": 20
+      },
+      "control": {
+        "n": 1,
+        "ids": 5,
+        "fields": 63,
+        "links": 10
+      },
+      "candidate": {
+        "n": 3,
+        "ids": 3,
+        "fields": 165,
+        "links": 6
+      }
+    },
+    "scores": {
+      "baseline": 0.7779868577373693,
+      "control": 0.7624801432981915,
+      "candidate": 0.7840159778500183
+    },
+    "valid_scores": {
+      "baseline": 0.8243063327851924,
+      "control": 0.7904940277997992,
+      "candidate": 0.8030532184495106
+    },
+    "switch": {
+      "invalid": {
+        "control": 0.0031924676805836216,
+        "baseline": 0.006491819141039357
+      },
+      "valid": {
+        "control": 0.0024252206423799882,
+        "baseline": -0.005012741900728479
+      }
+    }
+  }
+}

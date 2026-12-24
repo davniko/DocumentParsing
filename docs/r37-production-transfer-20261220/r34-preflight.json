@@ -1,0 +1,49 @@
+{
+  "pins": {
+    "t5gemma2_270m_mpci_bl_r34_spatial2d_flow_e12_eva_a32_r64_local/adapter_config.json": "72ce059b1f652a1d0d1f239c56f13387f406ff935a7d5a5d8b9b3afe65c6a8ce",
+    "t5gemma2_270m_mpci_bl_r34_spatial2d_flow_e12_eva_a32_r64_local/adapter_model.safetensors": "cf7ad73e34bff05e82e1c4970d2429d2706f7fe4203173e83ac0922509e3a6f9",
+    "spatial-encoder/spatial_encoder.safetensors": "128db8f8a077f721dfc0120dd19f585abd3d21b5efa8bc179e10c56cdbfbc392",
+    "spatial-encoder/spatial_encoder_config.json": "5f7b9cc74e6917d7f5e2c9bf677773d77ab0ae6dbc626005e72d851f9d7a9fcd"
+  },
+  "config": "cb9eca7ebc41c2308820610bf3d0f367c8925f4c764cd35d23b04b7b3e050b1e",
+  "source": "1d14778c67c3cbac6c26241e932eefd7c704d4cf41c79c7ae0e1fbe24a511467",
+  "decoder": {
+    "decoder": "llguidance greedy, repetition guard",
+    "max_batch_size": 24,
+    "max_batch_tokens": 64000,
+    "max_new_tokens": 2400
+  },
+  "splits": {
+    "val60": {
+      "identical": 60,
+      "panel": "7ffb0a70cd31351b355f0668f21832b694bd2a214e3705aa1d11011b7b3647fb"
+    },
+    "ext89": {
+      "identical": 89,
+      "panel": "2b6a7f6d41d3b0c7e24bf425ce3ae2a4136a0917708d33c1a146c4686ebf7ebc"
+    }
+  },
+  "overlap": {
+    "83a784147345556b714305babe08d53febdcfbbf788a343fdcd94fdca527322b": {
+      "train": 11052,
+      "matches": {
+        "val60": {},
+        "ext89": {}
+      }
+    },
+    "ad917e7b5fbbe3e30be5dd7eae580a187d57d3df26620c2be115bc43cf23f07e": {
+      "train": 600,
+      "matches": {
+        "val60": {},
+        "ext89": {}
+      }
+    },
+    "d85c5116c59ee2cb7340bb54e5ce90a7abbfd2a443bc37a97765b0423f2d3ee6": {
+      "train": 6493,
+      "matches": {
+        "val60": {},
+        "ext89": {}
+      }
+    }
+  }
+}

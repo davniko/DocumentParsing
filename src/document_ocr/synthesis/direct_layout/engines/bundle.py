@@ -9,36 +9,23 @@ and semantic policy invariants hold identically across all 5 rendering paradigms
 from __future__ import annotations
 
 import random
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Literal, Mapping
+from typing import Any
 
+from document_ocr.synthesis.direct_layout.engine_names import (
+    BUILTIN_STRUCTURAL_ENGINE_NAMES as BUILTIN_STRUCTURAL_ENGINE_NAMES,
+)
+from document_ocr.synthesis.direct_layout.engine_names import (
+    STRUCTURAL_ENGINE_NAMES as STRUCTURAL_ENGINE_NAMES,
+)
+from document_ocr.synthesis.direct_layout.engine_names import (
+    StructuralEngineName as StructuralEngineName,
+)
 from document_ocr.synthesis.direct_layout.flow_typography import PageTypographyProfile
 from document_ocr.synthesis.direct_layout.macro_layout.schema import (
     MacroLayoutBlueprint,
     MacroZoneBox,
-)
-
-StructuralEngineName = Literal[
-    "flow_boxed_liner",
-    "flowing_html_table",
-    "preprinted_form_overlay",
-    "open_boutique_bulk",
-    "jinja_pool",
-]
-
-STRUCTURAL_ENGINE_NAMES: tuple[StructuralEngineName, ...] = (
-    "flow_boxed_liner",
-    "flowing_html_table",
-    "preprinted_form_overlay",
-    "open_boutique_bulk",
-    "jinja_pool",
-)
-
-BUILTIN_STRUCTURAL_ENGINE_NAMES: tuple[StructuralEngineName, ...] = (
-    "flow_boxed_liner",
-    "flowing_html_table",
-    "preprinted_form_overlay",
-    "open_boutique_bulk",
 )
 
 

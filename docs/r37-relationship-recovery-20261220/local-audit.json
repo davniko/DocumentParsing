@@ -1,0 +1,1572 @@
+{
+  "challenge": {
+    "delivery": {
+      "actions": {
+        "agree_empty": 1,
+        "agree_positive": 3,
+        "disagree": 12
+      },
+      "both": {
+        "accepted": 3,
+        "coverage": 1.0,
+        "cutoff": 0.0,
+        "exact": 3,
+        "extras": 0,
+        "groups": {
+          "accepted": 3,
+          "emission_risk_including_uncertain": 0.0,
+          "max_accepted": 1,
+          "positive": 8,
+          "positive_exact": 3,
+          "risk_including_uncertain": 0.0,
+          "with_extras": 0,
+          "with_misses": 5,
+          "with_uncertain": 0,
+          "with_wrong": 0
+        },
+        "missed": 5,
+        "pages": {
+          "abstained": 13,
+          "accepted": 3,
+          "emission_risk_including_uncertain": 0.0,
+          "negative_abstained": 8,
+          "negative_accepted": 0,
+          "never_proposed": 13,
+          "positive_abstained": 5,
+          "positive_accepted": 3,
+          "positive_complete": 3,
+          "positive_coverage": 0.375,
+          "positive_exact": 3,
+          "positive_never_proposed": 5,
+          "positive_resolved_exact": 3,
+          "rejected_all": 0,
+          "risk_including_uncertain": 0.0,
+          "uncertain_only_accepted": 0,
+          "with_extras": 0,
+          "with_misses": 5,
+          "with_uncertain": 0,
+          "with_wrong": 0
+        },
+        "precision": 1.0,
+        "raw_exact": 3,
+        "raw_wrong": 0,
+        "recall": 0.375,
+        "regions": {
+          "body": {
+            "accepted": 13,
+            "exact": 13,
+            "extras": 0,
+            "fn": 28,
+            "fp": 0,
+            "missed": 28,
+            "precision": 1.0,
+            "raw_exact": 13,
+            "raw_wrong": 0,
+            "recall": 0.3170731707317073,
+            "tp": 13,
+            "truth": 41,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "head": {
+            "accepted": 3,
+            "exact": 3,
+            "extras": 0,
+            "fn": 6,
+            "fp": 0,
+            "missed": 6,
+            "precision": 1.0,
+            "raw_exact": 3,
+            "raw_wrong": 0,
+            "recall": 0.3333333333333333,
+            "tp": 3,
+            "truth": 9,
+            "uncertain": 0,
+            "wrong": 0
+          }
+        },
+        "rejected": 0,
+        "risk": 0.0,
+        "risk_including_uncertain": 0.0,
+        "truth": 8,
+        "typed": {
+          "body": {
+            "accepted": 2,
+            "exact": 2,
+            "extras": 0,
+            "missed": 5,
+            "precision": 1.0,
+            "raw_exact": 2,
+            "raw_wrong": 0,
+            "recall": 0.2857142857142857,
+            "truth": 7,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "full": {
+            "accepted": 3,
+            "exact": 3,
+            "extras": 0,
+            "missed": 5,
+            "precision": 1.0,
+            "raw_exact": 3,
+            "raw_wrong": 0,
+            "recall": 0.375,
+            "truth": 8,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "head": {
+            "accepted": 3,
+            "exact": 3,
+            "extras": 0,
+            "missed": 5,
+            "precision": 1.0,
+            "raw_exact": 3,
+            "raw_wrong": 0,
+            "recall": 0.375,
+            "truth": 8,
+            "uncertain": 0,
+            "wrong": 0
+          }
+        },
+        "uncertain": 0,
+        "wrong": 0
+      },
+      "local": {
+        "accepted": 15,
+        "coverage": 1.0,
+        "cutoff": 0.0,
+        "exact": 6,
+        "extras": 9,
+        "groups": {
+          "accepted": 15,
+          "emission_risk_including_uncertain": 0.6,
+          "max_accepted": 1,
+          "positive": 8,
+          "positive_exact": 6,
+          "risk_including_uncertain": 0.6,
+          "with_extras": 9,
+          "with_misses": 2,
+          "with_uncertain": 0,
+          "with_wrong": 9
+        },
+        "missed": 2,
+        "pages": {
+          "abstained": 1,
+          "accepted": 15,
+          "emission_risk_including_uncertain": 0.6,
+          "negative_abstained": 1,
+          "negative_accepted": 7,
+          "never_proposed": 1,
+          "positive_abstained": 0,
+          "positive_accepted": 8,
+          "positive_complete": 6,
+          "positive_coverage": 1.0,
+          "positive_exact": 6,
+          "positive_never_proposed": 0,
+          "positive_resolved_exact": 6,
+          "rejected_all": 0,
+          "risk_including_uncertain": 0.6,
+          "uncertain_only_accepted": 0,
+          "with_extras": 9,
+          "with_misses": 2,
+          "with_uncertain": 0,
+          "with_wrong": 9
+        },
+        "precision": 0.4,
+        "raw_exact": 6,
+        "raw_wrong": 9,
+        "recall": 0.75,
+        "regions": {
+          "body": {
+            "accepted": 50,
+            "exact": 41,
+            "extras": 9,
+            "fn": 0,
+            "fp": 9,
+            "missed": 0,
+            "precision": 0.82,
+            "raw_exact": 41,
+            "raw_wrong": 9,
+            "recall": 1.0,
+            "tp": 41,
+            "truth": 41,
+            "uncertain": 0,
+            "wrong": 9
+          },
+          "head": {
+            "accepted": 16,
+            "exact": 9,
+            "extras": 7,
+            "fn": 0,
+            "fp": 7,
+            "missed": 0,
+            "precision": 0.5625,
+            "raw_exact": 9,
+            "raw_wrong": 7,
+            "recall": 1.0,
+            "tp": 9,
+            "truth": 9,
+            "uncertain": 0,
+            "wrong": 7
+          }
+        },
+        "rejected": 0,
+        "risk": 0.6,
+        "risk_including_uncertain": 0.6,
+        "truth": 8,
+        "typed": {
+          "body": {
+            "accepted": 13,
+            "exact": 5,
+            "extras": 8,
+            "missed": 2,
+            "precision": 0.38461538461538464,
+            "raw_exact": 5,
+            "raw_wrong": 8,
+            "recall": 0.7142857142857143,
+            "truth": 7,
+            "uncertain": 0,
+            "wrong": 8
+          },
+          "full": {
+            "accepted": 15,
+            "exact": 6,
+            "extras": 9,
+            "missed": 2,
+            "precision": 0.4,
+            "raw_exact": 6,
+            "raw_wrong": 9,
+            "recall": 0.75,
+            "truth": 8,
+            "uncertain": 0,
+            "wrong": 9
+          },
+          "head": {
+            "accepted": 15,
+            "exact": 8,
+            "extras": 7,
+            "missed": 0,
+            "precision": 0.5333333333333333,
+            "raw_exact": 8,
+            "raw_wrong": 7,
+            "recall": 1.0,
+            "truth": 8,
+            "uncertain": 0,
+            "wrong": 7
+          }
+        },
+        "uncertain": 0,
+        "wrong": 9
+      },
+      "page_outcomes": {
+        "agree_empty_correct": 1,
+        "agree_positive_correct": 3,
+        "review": 12
+      },
+      "positive_roles": {
+        "emitted": 8,
+        "exact": 8,
+        "missed": 0,
+        "targets": 8,
+        "uncertain": 0,
+        "wrong": 0
+      }
+    },
+    "equipment": {
+      "actions": {
+        "agree_positive": 6,
+        "disagree": 8,
+        "invalid_assignment": 2
+      },
+      "both": {
+        "accepted": 23,
+        "coverage": 1.0,
+        "cutoff": 0.0,
+        "exact": 22,
+        "extras": 1,
+        "groups": {
+          "accepted": 9,
+          "emission_risk_including_uncertain": 0.1111111111111111,
+          "max_accepted": 6,
+          "positive": 16,
+          "positive_exact": 6,
+          "risk_including_uncertain": 0.3333333333333333,
+          "with_extras": 1,
+          "with_misses": 10,
+          "with_uncertain": 0,
+          "with_wrong": 1
+        },
+        "missed": 28,
+        "pages": {
+          "abstained": 7,
+          "accepted": 9,
+          "emission_risk_including_uncertain": 0.1111111111111111,
+          "negative_abstained": 0,
+          "negative_accepted": 0,
+          "never_proposed": 7,
+          "positive_abstained": 7,
+          "positive_accepted": 9,
+          "positive_complete": 6,
+          "positive_coverage": 0.5625,
+          "positive_exact": 6,
+          "positive_never_proposed": 7,
+          "positive_resolved_exact": 5,
+          "rejected_all": 0,
+          "risk_including_uncertain": 0.3333333333333333,
+          "uncertain_only_accepted": 0,
+          "with_extras": 1,
+          "with_misses": 10,
+          "with_uncertain": 0,
+          "with_wrong": 1
+        },
+        "precision": 0.9565217391304348,
+        "raw_exact": 22,
+        "raw_wrong": 1,
+        "recall": 0.44,
+        "regions": {
+          "id": {
+            "accepted": 23,
+            "exact": 23,
+            "extras": 0,
+            "fn": 27,
+            "fp": 0,
+            "missed": 27,
+            "precision": 1.0,
+            "raw_exact": 23,
+            "raw_wrong": 0,
+            "recall": 0.46,
+            "tp": 23,
+            "truth": 50,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "members": {
+            "accepted": 134,
+            "exact": 134,
+            "extras": 0,
+            "fn": 179,
+            "fp": 0,
+            "missed": 179,
+            "precision": 1.0,
+            "raw_exact": 134,
+            "raw_wrong": 0,
+            "recall": 0.4281150159744409,
+            "tp": 134,
+            "truth": 313,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "weight": {
+            "accepted": 22,
+            "exact": 22,
+            "extras": 0,
+            "fn": 26,
+            "fp": 0,
+            "missed": 26,
+            "precision": 1.0,
+            "raw_exact": 22,
+            "raw_wrong": 0,
+            "recall": 0.4583333333333333,
+            "tp": 22,
+            "truth": 48,
+            "uncertain": 0,
+            "wrong": 0
+          }
+        },
+        "rejected": 0,
+        "risk": 0.043478260869565216,
+        "risk_including_uncertain": 0.043478260869565216,
+        "truth": 50,
+        "typed": {
+          "distinct_weight": {
+            "accepted": 22,
+            "exact": 22,
+            "extras": 0,
+            "missed": 26,
+            "precision": 1.0,
+            "raw_exact": 22,
+            "raw_wrong": 0,
+            "recall": 0.4583333333333333,
+            "truth": 48,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "full": {
+            "accepted": 23,
+            "exact": 22,
+            "extras": 1,
+            "missed": 28,
+            "precision": 0.9565217391304348,
+            "raw_exact": 22,
+            "raw_wrong": 1,
+            "recall": 0.44,
+            "truth": 50,
+            "uncertain": 0,
+            "wrong": 1
+          },
+          "id": {
+            "accepted": 23,
+            "exact": 23,
+            "extras": 0,
+            "missed": 27,
+            "precision": 1.0,
+            "raw_exact": 23,
+            "raw_wrong": 0,
+            "recall": 0.46,
+            "truth": 50,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "id_weight": {
+            "accepted": 23,
+            "exact": 22,
+            "extras": 1,
+            "missed": 28,
+            "precision": 0.9565217391304348,
+            "raw_exact": 22,
+            "raw_wrong": 1,
+            "recall": 0.44,
+            "truth": 50,
+            "uncertain": 0,
+            "wrong": 1
+          },
+          "weighted": {
+            "accepted": 22,
+            "exact": 22,
+            "extras": 0,
+            "missed": 26,
+            "precision": 1.0,
+            "raw_exact": 22,
+            "raw_wrong": 0,
+            "recall": 0.4583333333333333,
+            "truth": 48,
+            "uncertain": 0,
+            "wrong": 0
+          }
+        },
+        "uncertain": 0,
+        "wrong": 1
+      },
+      "local": {
+        "accepted": 45,
+        "coverage": 1.0,
+        "cutoff": 0.0,
+        "exact": 31,
+        "extras": 14,
+        "groups": {
+          "accepted": 14,
+          "emission_risk_including_uncertain": 0.2857142857142857,
+          "max_accepted": 6,
+          "positive": 16,
+          "positive_exact": 10,
+          "risk_including_uncertain": 0.2857142857142857,
+          "with_extras": 4,
+          "with_misses": 6,
+          "with_uncertain": 0,
+          "with_wrong": 4
+        },
+        "missed": 19,
+        "pages": {
+          "abstained": 2,
+          "accepted": 14,
+          "emission_risk_including_uncertain": 0.2857142857142857,
+          "negative_abstained": 0,
+          "negative_accepted": 0,
+          "never_proposed": 2,
+          "positive_abstained": 2,
+          "positive_accepted": 14,
+          "positive_complete": 10,
+          "positive_coverage": 0.875,
+          "positive_exact": 10,
+          "positive_never_proposed": 2,
+          "positive_resolved_exact": 9,
+          "rejected_all": 0,
+          "risk_including_uncertain": 0.2857142857142857,
+          "uncertain_only_accepted": 0,
+          "with_extras": 4,
+          "with_misses": 6,
+          "with_uncertain": 0,
+          "with_wrong": 4
+        },
+        "precision": 0.6888888888888889,
+        "raw_exact": 31,
+        "raw_wrong": 14,
+        "recall": 0.62,
+        "regions": {
+          "id": {
+            "accepted": 45,
+            "exact": 45,
+            "extras": 0,
+            "fn": 5,
+            "fp": 0,
+            "missed": 5,
+            "precision": 1.0,
+            "raw_exact": 45,
+            "raw_wrong": 0,
+            "recall": 0.9,
+            "tp": 45,
+            "truth": 50,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "members": {
+            "accepted": 277,
+            "exact": 264,
+            "extras": 13,
+            "fn": 49,
+            "fp": 13,
+            "missed": 49,
+            "precision": 0.9530685920577617,
+            "raw_exact": 264,
+            "raw_wrong": 13,
+            "recall": 0.8434504792332268,
+            "tp": 264,
+            "truth": 313,
+            "uncertain": 0,
+            "wrong": 13
+          },
+          "weight": {
+            "accepted": 44,
+            "exact": 44,
+            "extras": 0,
+            "fn": 4,
+            "fp": 0,
+            "missed": 4,
+            "precision": 1.0,
+            "raw_exact": 44,
+            "raw_wrong": 0,
+            "recall": 0.9166666666666666,
+            "tp": 44,
+            "truth": 48,
+            "uncertain": 0,
+            "wrong": 0
+          }
+        },
+        "rejected": 0,
+        "risk": 0.3111111111111111,
+        "risk_including_uncertain": 0.3111111111111111,
+        "truth": 50,
+        "typed": {
+          "distinct_weight": {
+            "accepted": 44,
+            "exact": 43,
+            "extras": 1,
+            "missed": 5,
+            "precision": 0.9772727272727273,
+            "raw_exact": 43,
+            "raw_wrong": 1,
+            "recall": 0.8958333333333334,
+            "truth": 48,
+            "uncertain": 0,
+            "wrong": 1
+          },
+          "full": {
+            "accepted": 45,
+            "exact": 31,
+            "extras": 14,
+            "missed": 19,
+            "precision": 0.6888888888888889,
+            "raw_exact": 31,
+            "raw_wrong": 14,
+            "recall": 0.62,
+            "truth": 50,
+            "uncertain": 0,
+            "wrong": 14
+          },
+          "id": {
+            "accepted": 45,
+            "exact": 45,
+            "extras": 0,
+            "missed": 5,
+            "precision": 1.0,
+            "raw_exact": 45,
+            "raw_wrong": 0,
+            "recall": 0.9,
+            "truth": 50,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "id_weight": {
+            "accepted": 45,
+            "exact": 43,
+            "extras": 2,
+            "missed": 7,
+            "precision": 0.9555555555555556,
+            "raw_exact": 43,
+            "raw_wrong": 2,
+            "recall": 0.86,
+            "truth": 50,
+            "uncertain": 0,
+            "wrong": 2
+          },
+          "weighted": {
+            "accepted": 44,
+            "exact": 43,
+            "extras": 1,
+            "missed": 5,
+            "precision": 0.9772727272727273,
+            "raw_exact": 43,
+            "raw_wrong": 1,
+            "recall": 0.8958333333333334,
+            "truth": 48,
+            "uncertain": 0,
+            "wrong": 1
+          }
+        },
+        "uncertain": 0,
+        "wrong": 14
+      },
+      "page_outcomes": {
+        "agree_positive_correct": 5,
+        "agree_positive_unknown": 1,
+        "review": 10
+      },
+      "positive_roles": {
+        "emitted": 35,
+        "exact": 35,
+        "missed": 13,
+        "targets": 48,
+        "uncertain": 0,
+        "wrong": 0
+      }
+    }
+  },
+  "code": {
+    "audit_r37_local_reader.py": "fc10f1fd8078b98370cfa90353b4fe02c8628b7683456cb1f10cae48a6f8496e",
+    "probe_r37_consensus.py": "66282a4fcc000caf805c563749ec29a9d84fa4828f4872f3555a90adc6211efa",
+    "r37_links_data.py": "69cfd7ae4d87fb35dbc23c9c80166302e2e5465b3977a25c71a6360b91c36b74",
+    "r37_links_metrics.py": "a357a9ee1930dd2e604ed995ae5ecc8b3c742ba574a8d9f17a22da584b50f6de"
+  },
+  "reader_output_sha256": "c2579ecf5f0eaa18dda06f55f854574c2f34eb74b6448529002f1784c855bf9a",
+  "reviews_sha256": "01e75767e9fa46a9890b89bb1d4b5f1a332ce738828ee1278b8b4dfb01bbf269",
+  "routes": [
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 0
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 1
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_positive",
+      "i": 2
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 3
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 4
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 5
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 6
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 7
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 8
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 9
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 10
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_empty",
+      "i": 11
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_positive",
+      "i": 12
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 13
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 14
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_positive",
+      "i": 15
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 16
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 17
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 18
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "disagree",
+      "i": 19
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 20
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 21
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 22
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 23
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 24
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 25
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_positive",
+      "i": 26
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 27
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 28
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "disagree",
+      "i": 29
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 30
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 31
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 32
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 33
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_empty",
+      "i": 34
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_empty",
+      "i": 35
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 36
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 37
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 38
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 39
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 40
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 41
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_positive",
+      "i": 42
+    },
+    {
+      "delivery": "agree_positive",
+      "equipment": "disagree",
+      "i": 43
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 44
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_positive",
+      "i": 45
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 46
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 47
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_positive",
+      "i": 48
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "invalid_assignment",
+      "i": 49
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_positive",
+      "i": 50
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "agree_positive",
+      "i": 51
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "invalid_assignment",
+      "i": 52
+    },
+    {
+      "delivery": "disagree",
+      "equipment": "disagree",
+      "i": 53
+    },
+    {
+      "delivery": "agree_empty",
+      "equipment": "agree_positive",
+      "i": 54
+    }
+  ],
+  "routine": {
+    "delivery": {
+      "actions": {
+        "agree_empty": 12,
+        "agree_positive": 7,
+        "disagree": 20
+      },
+      "both": {
+        "accepted": 7,
+        "coverage": 1.0,
+        "cutoff": 0.0,
+        "exact": 7,
+        "extras": 0,
+        "groups": {
+          "accepted": 7,
+          "emission_risk_including_uncertain": 0.0,
+          "max_accepted": 1,
+          "positive": 15,
+          "positive_exact": 7,
+          "risk_including_uncertain": 0.0,
+          "with_extras": 0,
+          "with_misses": 8,
+          "with_uncertain": 0,
+          "with_wrong": 0
+        },
+        "missed": 8,
+        "pages": {
+          "abstained": 32,
+          "accepted": 7,
+          "emission_risk_including_uncertain": 0.0,
+          "negative_abstained": 22,
+          "negative_accepted": 0,
+          "never_proposed": 32,
+          "positive_abstained": 8,
+          "positive_accepted": 7,
+          "positive_complete": 7,
+          "positive_coverage": 0.4666666666666667,
+          "positive_exact": 7,
+          "positive_never_proposed": 8,
+          "positive_resolved_exact": 7,
+          "rejected_all": 0,
+          "risk_including_uncertain": 0.0,
+          "uncertain_only_accepted": 0,
+          "with_extras": 0,
+          "with_misses": 8,
+          "with_uncertain": 0,
+          "with_wrong": 0
+        },
+        "precision": 1.0,
+        "raw_exact": 7,
+        "raw_wrong": 0,
+        "recall": 0.4666666666666667,
+        "regions": {
+          "body": {
+            "accepted": 41,
+            "exact": 41,
+            "extras": 0,
+            "fn": 34,
+            "fp": 0,
+            "missed": 34,
+            "precision": 1.0,
+            "raw_exact": 41,
+            "raw_wrong": 0,
+            "recall": 0.5466666666666666,
+            "tp": 41,
+            "truth": 75,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "head": {
+            "accepted": 7,
+            "exact": 7,
+            "extras": 0,
+            "fn": 9,
+            "fp": 0,
+            "missed": 9,
+            "precision": 1.0,
+            "raw_exact": 7,
+            "raw_wrong": 0,
+            "recall": 0.4375,
+            "tp": 7,
+            "truth": 16,
+            "uncertain": 0,
+            "wrong": 0
+          }
+        },
+        "rejected": 0,
+        "risk": 0.0,
+        "risk_including_uncertain": 0.0,
+        "truth": 15,
+        "typed": {
+          "body": {
+            "accepted": 7,
+            "exact": 7,
+            "extras": 0,
+            "missed": 8,
+            "precision": 1.0,
+            "raw_exact": 7,
+            "raw_wrong": 0,
+            "recall": 0.4666666666666667,
+            "truth": 15,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "full": {
+            "accepted": 7,
+            "exact": 7,
+            "extras": 0,
+            "missed": 8,
+            "precision": 1.0,
+            "raw_exact": 7,
+            "raw_wrong": 0,
+            "recall": 0.4666666666666667,
+            "truth": 15,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "head": {
+            "accepted": 7,
+            "exact": 7,
+            "extras": 0,
+            "missed": 8,
+            "precision": 1.0,
+            "raw_exact": 7,
+            "raw_wrong": 0,
+            "recall": 0.4666666666666667,
+            "truth": 15,
+            "uncertain": 0,
+            "wrong": 0
+          }
+        },
+        "uncertain": 0,
+        "wrong": 0
+      },
+      "local": {
+        "accepted": 25,
+        "coverage": 1.0,
+        "cutoff": 0.0,
+        "exact": 11,
+        "extras": 14,
+        "groups": {
+          "accepted": 25,
+          "emission_risk_including_uncertain": 0.56,
+          "max_accepted": 1,
+          "positive": 15,
+          "positive_exact": 11,
+          "risk_including_uncertain": 0.56,
+          "with_extras": 14,
+          "with_misses": 4,
+          "with_uncertain": 1,
+          "with_wrong": 13
+        },
+        "missed": 4,
+        "pages": {
+          "abstained": 14,
+          "accepted": 25,
+          "emission_risk_including_uncertain": 0.56,
+          "negative_abstained": 13,
+          "negative_accepted": 9,
+          "never_proposed": 14,
+          "positive_abstained": 0,
+          "positive_accepted": 15,
+          "positive_complete": 11,
+          "positive_coverage": 1.0,
+          "positive_exact": 11,
+          "positive_never_proposed": 0,
+          "positive_resolved_exact": 11,
+          "rejected_all": 0,
+          "risk_including_uncertain": 0.56,
+          "uncertain_only_accepted": 1,
+          "with_extras": 14,
+          "with_misses": 4,
+          "with_uncertain": 1,
+          "with_wrong": 13
+        },
+        "precision": 0.44,
+        "raw_exact": 11,
+        "raw_wrong": 14,
+        "recall": 0.7333333333333333,
+        "regions": {
+          "body": {
+            "accepted": 80,
+            "exact": 69,
+            "extras": 11,
+            "fn": 6,
+            "fp": 8,
+            "missed": 6,
+            "precision": 0.8625,
+            "raw_exact": 69,
+            "raw_wrong": 11,
+            "recall": 0.92,
+            "tp": 69,
+            "truth": 75,
+            "uncertain": 3,
+            "wrong": 8
+          },
+          "head": {
+            "accepted": 26,
+            "exact": 16,
+            "extras": 10,
+            "fn": 0,
+            "fp": 9,
+            "missed": 0,
+            "precision": 0.6153846153846154,
+            "raw_exact": 16,
+            "raw_wrong": 10,
+            "recall": 1.0,
+            "tp": 16,
+            "truth": 16,
+            "uncertain": 1,
+            "wrong": 9
+          }
+        },
+        "rejected": 0,
+        "risk": 0.52,
+        "risk_including_uncertain": 0.56,
+        "truth": 15,
+        "typed": {
+          "body": {
+            "accepted": 20,
+            "exact": 11,
+            "extras": 9,
+            "missed": 4,
+            "precision": 0.55,
+            "raw_exact": 11,
+            "raw_wrong": 9,
+            "recall": 0.7333333333333333,
+            "truth": 15,
+            "uncertain": 1,
+            "wrong": 8
+          },
+          "full": {
+            "accepted": 25,
+            "exact": 11,
+            "extras": 14,
+            "missed": 4,
+            "precision": 0.44,
+            "raw_exact": 11,
+            "raw_wrong": 14,
+            "recall": 0.7333333333333333,
+            "truth": 15,
+            "uncertain": 1,
+            "wrong": 13
+          },
+          "head": {
+            "accepted": 25,
+            "exact": 15,
+            "extras": 10,
+            "missed": 0,
+            "precision": 0.6,
+            "raw_exact": 15,
+            "raw_wrong": 10,
+            "recall": 1.0,
+            "truth": 15,
+            "uncertain": 1,
+            "wrong": 9
+          }
+        },
+        "uncertain": 1,
+        "wrong": 13
+      },
+      "page_outcomes": {
+        "agree_empty_correct": 11,
+        "agree_empty_unknown": 1,
+        "agree_positive_correct": 7,
+        "review": 20
+      },
+      "positive_roles": {
+        "emitted": 14,
+        "exact": 14,
+        "missed": 1,
+        "targets": 15,
+        "uncertain": 0,
+        "wrong": 0
+      }
+    },
+    "equipment": {
+      "actions": {
+        "agree_empty": 12,
+        "agree_positive": 4,
+        "disagree": 23
+      },
+      "both": {
+        "accepted": 11,
+        "coverage": 1.0,
+        "cutoff": 0.0,
+        "exact": 10,
+        "extras": 1,
+        "groups": {
+          "accepted": 6,
+          "emission_risk_including_uncertain": 0.16666666666666666,
+          "max_accepted": 3,
+          "positive": 26,
+          "positive_exact": 3,
+          "risk_including_uncertain": 0.5,
+          "with_extras": 1,
+          "with_misses": 23,
+          "with_uncertain": 0,
+          "with_wrong": 1
+        },
+        "missed": 29,
+        "pages": {
+          "abstained": 33,
+          "accepted": 6,
+          "emission_risk_including_uncertain": 0.16666666666666666,
+          "negative_abstained": 13,
+          "negative_accepted": 0,
+          "never_proposed": 33,
+          "positive_abstained": 20,
+          "positive_accepted": 6,
+          "positive_complete": 3,
+          "positive_coverage": 0.23076923076923078,
+          "positive_exact": 3,
+          "positive_never_proposed": 20,
+          "positive_resolved_exact": 3,
+          "rejected_all": 0,
+          "risk_including_uncertain": 0.5,
+          "uncertain_only_accepted": 0,
+          "with_extras": 1,
+          "with_misses": 23,
+          "with_uncertain": 0,
+          "with_wrong": 1
+        },
+        "precision": 0.9090909090909091,
+        "raw_exact": 10,
+        "raw_wrong": 1,
+        "recall": 0.2564102564102564,
+        "regions": {
+          "id": {
+            "accepted": 11,
+            "exact": 11,
+            "extras": 0,
+            "fn": 28,
+            "fp": 0,
+            "missed": 28,
+            "precision": 1.0,
+            "raw_exact": 11,
+            "raw_wrong": 0,
+            "recall": 0.28205128205128205,
+            "tp": 11,
+            "truth": 39,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "members": {
+            "accepted": 62,
+            "exact": 58,
+            "extras": 4,
+            "fn": 150,
+            "fp": 4,
+            "missed": 150,
+            "precision": 0.9354838709677419,
+            "raw_exact": 58,
+            "raw_wrong": 4,
+            "recall": 0.27884615384615385,
+            "tp": 58,
+            "truth": 208,
+            "uncertain": 0,
+            "wrong": 4
+          },
+          "weight": {
+            "accepted": 11,
+            "exact": 11,
+            "extras": 0,
+            "fn": 19,
+            "fp": 0,
+            "missed": 19,
+            "precision": 1.0,
+            "raw_exact": 11,
+            "raw_wrong": 0,
+            "recall": 0.36666666666666664,
+            "tp": 11,
+            "truth": 30,
+            "uncertain": 0,
+            "wrong": 0
+          }
+        },
+        "rejected": 0,
+        "risk": 0.09090909090909091,
+        "risk_including_uncertain": 0.09090909090909091,
+        "truth": 39,
+        "typed": {
+          "distinct_weight": {
+            "accepted": 11,
+            "exact": 11,
+            "extras": 0,
+            "missed": 14,
+            "precision": 1.0,
+            "raw_exact": 11,
+            "raw_wrong": 0,
+            "recall": 0.44,
+            "truth": 25,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "full": {
+            "accepted": 11,
+            "exact": 10,
+            "extras": 1,
+            "missed": 29,
+            "precision": 0.9090909090909091,
+            "raw_exact": 10,
+            "raw_wrong": 1,
+            "recall": 0.2564102564102564,
+            "truth": 39,
+            "uncertain": 0,
+            "wrong": 1
+          },
+          "id": {
+            "accepted": 11,
+            "exact": 11,
+            "extras": 0,
+            "missed": 28,
+            "precision": 1.0,
+            "raw_exact": 11,
+            "raw_wrong": 0,
+            "recall": 0.28205128205128205,
+            "truth": 39,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "id_weight": {
+            "accepted": 11,
+            "exact": 11,
+            "extras": 0,
+            "missed": 28,
+            "precision": 1.0,
+            "raw_exact": 11,
+            "raw_wrong": 0,
+            "recall": 0.28205128205128205,
+            "truth": 39,
+            "uncertain": 0,
+            "wrong": 0
+          },
+          "weighted": {
+            "accepted": 11,
+            "exact": 11,
+            "extras": 0,
+            "missed": 19,
+            "precision": 1.0,
+            "raw_exact": 11,
+            "raw_wrong": 0,
+            "recall": 0.36666666666666664,
+            "truth": 30,
+            "uncertain": 0,
+            "wrong": 0
+          }
+        },
+        "uncertain": 0,
+        "wrong": 1
+      },
+      "local": {
+        "accepted": 42,
+        "coverage": 1.0,
+        "cutoff": 0.0,
+        "exact": 13,
+        "extras": 29,
+        "groups": {
+          "accepted": 27,
+          "emission_risk_including_uncertain": 0.7777777777777778,
+          "max_accepted": 5,
+          "positive": 26,
+          "positive_exact": 6,
+          "risk_including_uncertain": 0.7777777777777778,
+          "with_extras": 21,
+          "with_misses": 20,
+          "with_uncertain": 2,
+          "with_wrong": 20
+        },
+        "missed": 26,
+        "pages": {
+          "abstained": 12,
+          "accepted": 27,
+          "emission_risk_including_uncertain": 0.7777777777777778,
+          "negative_abstained": 12,
+          "negative_accepted": 1,
+          "never_proposed": 12,
+          "positive_abstained": 0,
+          "positive_accepted": 26,
+          "positive_complete": 6,
+          "positive_coverage": 1.0,
+          "positive_exact": 6,
+          "positive_never_proposed": 0,
+          "positive_resolved_exact": 6,
+          "rejected_all": 0,
+          "risk_including_uncertain": 0.7777777777777778,
+          "uncertain_only_accepted": 0,
+          "with_extras": 21,
+          "with_misses": 20,
+          "with_uncertain": 2,
+          "with_wrong": 20
+        },
+        "precision": 0.30952380952380953,
+        "raw_exact": 13,
+        "raw_wrong": 29,
+        "recall": 0.3333333333333333,
+        "regions": {
+          "id": {
+            "accepted": 42,
+            "exact": 39,
+            "extras": 3,
+            "fn": 0,
+            "fp": 2,
+            "missed": 0,
+            "precision": 0.9285714285714286,
+            "raw_exact": 39,
+            "raw_wrong": 3,
+            "recall": 1.0,
+            "tp": 39,
+            "truth": 39,
+            "uncertain": 1,
+            "wrong": 2
+          },
+          "members": {
+            "accepted": 346,
+            "exact": 204,
+            "extras": 142,
+            "fn": 4,
+            "fp": 133,
+            "missed": 4,
+            "precision": 0.5895953757225434,
+            "raw_exact": 204,
+            "raw_wrong": 142,
+            "recall": 0.9807692307692307,
+            "tp": 204,
+            "truth": 208,
+            "uncertain": 9,
+            "wrong": 133
+          },
+          "weight": {
+            "accepted": 39,
+            "exact": 25,
+            "extras": 14,
+            "fn": 5,
+            "fp": 13,
+            "missed": 5,
+            "precision": 0.6410256410256411,
+            "raw_exact": 25,
+            "raw_wrong": 14,
+            "recall": 0.8333333333333334,
+            "tp": 25,
+            "truth": 30,
+            "uncertain": 1,
+            "wrong": 13
+          }
+        },
+        "rejected": 0,
+        "risk": 0.6428571428571429,
+        "risk_including_uncertain": 0.6904761904761905,
+        "truth": 39,
+        "typed": {
+          "distinct_weight": {
+            "accepted": 36,
+            "exact": 24,
+            "extras": 12,
+            "missed": 1,
+            "precision": 0.6666666666666666,
+            "raw_exact": 24,
+            "raw_wrong": 12,
+            "recall": 0.96,
+            "truth": 25,
+            "uncertain": 1,
+            "wrong": 11
+          },
+          "full": {
+            "accepted": 42,
+            "exact": 13,
+            "extras": 29,
+            "missed": 26,
+            "precision": 0.30952380952380953,
+            "raw_exact": 13,
+            "raw_wrong": 29,
+            "recall": 0.3333333333333333,
+            "truth": 39,
+            "uncertain": 2,
+            "wrong": 27
+          },
+          "id": {
+            "accepted": 42,
+            "exact": 38,
+            "extras": 4,
+            "missed": 1,
+            "precision": 0.9047619047619048,
+            "raw_exact": 39,
+            "raw_wrong": 3,
+            "recall": 0.9743589743589743,
+            "truth": 39,
+            "uncertain": 2,
+            "wrong": 2
+          },
+          "id_weight": {
+            "accepted": 42,
+            "exact": 25,
+            "extras": 17,
+            "missed": 14,
+            "precision": 0.5952380952380952,
+            "raw_exact": 25,
+            "raw_wrong": 17,
+            "recall": 0.6410256410256411,
+            "truth": 39,
+            "uncertain": 2,
+            "wrong": 15
+          },
+          "weighted": {
+            "accepted": 36,
+            "exact": 24,
+            "extras": 12,
+            "missed": 6,
+            "precision": 0.6666666666666666,
+            "raw_exact": 24,
+            "raw_wrong": 12,
+            "recall": 0.8,
+            "truth": 30,
+            "uncertain": 1,
+            "wrong": 11
+          }
+        },
+        "uncertain": 2,
+        "wrong": 27
+      },
+      "page_outcomes": {
+        "agree_empty_correct": 12,
+        "agree_positive_correct": 3,
+        "agree_positive_wrong": 1,
+        "review": 23
+      },
+      "positive_roles": {
+        "emitted": 25,
+        "exact": 24,
+        "missed": 6,
+        "targets": 30,
+        "uncertain": 0,
+        "wrong": 1
+      }
+    }
+  },
+  "schema": "r37-local-reader-audit-v1",
+  "selection": {
+    "challenge_eligible_groups": 29,
+    "challenge_groups": 16,
+    "challenge_pages": 16,
+    "development_sha256": "3d5878eab87ef490114168ee6771b81330da206910451312bb9de4d5d4bce982",
+    "eligible_groups": 512,
+    "previous_groups": 54,
+    "routine_documents": 32,
+    "routine_groups": 32,
+    "routine_pages": 39,
+    "test_sha256": "f32921c5fedd101032291c72b41db525f303f181a7329b2909e36a213df80662"
+  },
+  "training_authorized": false,
+  "tree_output_sha256": "20472cfccc1664c3599ec27f900c6ea2ba4133e3cee19a2b8d0a14209f77f9b5"
+}

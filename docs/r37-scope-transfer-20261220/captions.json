@@ -1,0 +1,254 @@
+{
+  "arms": {
+    "context": {
+      "emissions": {
+        "exact": 2360,
+        "first_only": 90,
+        "other_registered_ink": 837,
+        "unregistered": 18,
+        "unregistered_head": 118,
+        "wrong": 0
+      },
+      "leaves_contradicted": {
+        "exact": 2,
+        "no_field_caption": 5,
+        "unregistered": 3
+      },
+      "leaves_supported": {
+        "abstain": 18,
+        "exact": 1182,
+        "first_only": 74,
+        "no_field_caption": 2314,
+        "unregistered": 24
+      },
+      "leaves_unresolved": {
+        "abstain": 26,
+        "exact": 1903,
+        "first_only": 76,
+        "no_field_caption": 497,
+        "unregistered": 44
+      },
+      "lost_any_occurrence": {
+        "registered": 1556,
+        "unregistered": 35
+      },
+      "lost_bill": {
+        "abstain": 5,
+        "exact": 952,
+        "unregistered": 26
+      },
+      "lost_cargo": {
+        "abstain": 9,
+        "exact": 483,
+        "first_only": 1,
+        "unregistered": 4
+      },
+      "lost_marked_occurrences": {
+        "abstain": 13,
+        "exact": 1214,
+        "first_only": 14,
+        "unregistered": 25,
+        "wrong": 0
+      },
+      "lost_ocr_links_tracks_to_arm": {
+        "exact to abstain": 16,
+        "exact to exact": 1467,
+        "exact to unregistered": 31,
+        "first_only to exact": 2,
+        "first_only to first_only": 24,
+        "first_only to unregistered": 2,
+        "no_field_caption to no_field_caption": 40,
+        "unregistered to exact": 9
+      },
+      "lost_party": {
+        "abstain": 2,
+        "exact": 43,
+        "first_only": 23,
+        "unregistered": 3
+      },
+      "lost_uncaptioned": {
+        "no_field_caption": 40
+      },
+      "lost_vs_tracks": {
+        "abstain": 16,
+        "exact": 1478,
+        "first_only": 24,
+        "no_field_caption": 40,
+        "unregistered": 33,
+        "wrong": 0
+      },
+      "membership": {
+        "cross_field": 0,
+        "inline_same_run": 837,
+        "stacked_pair": 2454,
+        "unconfirmed": 132
+      },
+      "occurrences": {
+        "abstain": 36,
+        "exact": 2360,
+        "first_only": 90,
+        "unregistered": 46,
+        "wrong": 0
+      },
+      "sample": {
+        "bills": 96,
+        "emitted": 3423,
+        "pages": 177
+      }
+    },
+    "panels": {
+      "emissions": {
+        "exact": 2370,
+        "first_only": 92,
+        "other_registered_ink": 706,
+        "unregistered": 12,
+        "unregistered_head": 47,
+        "wrong": 0
+      },
+      "leaves_contradicted": {
+        "exact": 4,
+        "no_field_caption": 4,
+        "unregistered": 2
+      },
+      "leaves_supported": {
+        "abstain": 20,
+        "exact": 1134,
+        "first_only": 83,
+        "no_field_caption": 2334,
+        "unregistered": 29
+      },
+      "leaves_unresolved": {
+        "abstain": 23,
+        "exact": 1960,
+        "first_only": 70,
+        "no_field_caption": 478,
+        "unregistered": 27
+      },
+      "lost_any_occurrence": {
+        "registered": 1615,
+        "unregistered": 27
+      },
+      "lost_bill": {
+        "abstain": 3,
+        "exact": 1027,
+        "unregistered": 14
+      },
+      "lost_cargo": {
+        "abstain": 9,
+        "exact": 482,
+        "first_only": 1,
+        "unregistered": 4
+      },
+      "lost_marked_occurrences": {
+        "abstain": 12,
+        "exact": 1282,
+        "first_only": 12,
+        "unregistered": 17,
+        "wrong": 0
+      },
+      "lost_ocr_links_tracks_to_arm": {
+        "exact to abstain": 14,
+        "exact to exact": 1540,
+        "exact to unregistered": 22,
+        "first_only to exact": 5,
+        "first_only to first_only": 21,
+        "first_only to unregistered": 2,
+        "no_field_caption to no_field_caption": 29,
+        "unregistered to exact": 7,
+        "unregistered to unregistered": 2
+      },
+      "lost_party": {
+        "abstain": 2,
+        "exact": 43,
+        "first_only": 20,
+        "unregistered": 8
+      },
+      "lost_uncaptioned": {
+        "no_field_caption": 29
+      },
+      "lost_vs_tracks": {
+        "abstain": 14,
+        "exact": 1552,
+        "first_only": 21,
+        "no_field_caption": 29,
+        "unregistered": 26,
+        "wrong": 0
+      },
+      "membership": {
+        "cross_field": 0,
+        "inline_same_run": 706,
+        "stacked_pair": 2464,
+        "unconfirmed": 57
+      },
+      "occurrences": {
+        "abstain": 36,
+        "exact": 2370,
+        "first_only": 92,
+        "unregistered": 34,
+        "wrong": 0
+      },
+      "sample": {
+        "bills": 96,
+        "emitted": 3227,
+        "pages": 136
+      }
+    },
+    "tracks": {
+      "emissions": {
+        "exact": 2294,
+        "first_only": 167,
+        "other_registered_ink": 647,
+        "unregistered": 1,
+        "unregistered_head": 101,
+        "wrong": 0
+      },
+      "leaves_contradicted": {
+        "exact": 2,
+        "no_field_caption": 4,
+        "unregistered": 6
+      },
+      "leaves_supported": {
+        "exact": 2634,
+        "first_only": 135,
+        "no_field_caption": 2327,
+        "unregistered": 55
+      },
+      "leaves_unresolved": {
+        "exact": 327,
+        "first_only": 151,
+        "no_field_caption": 485,
+        "unregistered": 42
+      },
+      "lost_marked_occurrences": {
+        "abstain": 0,
+        "wrong": 0
+      },
+      "lost_vs_tracks": {
+        "abstain": 0,
+        "wrong": 0
+      },
+      "membership": {
+        "cross_field": 0,
+        "inline_same_run": 3109,
+        "unconfirmed": 101
+      },
+      "occurrences": {
+        "abstain": 0,
+        "exact": 2294,
+        "first_only": 167,
+        "unregistered": 71,
+        "wrong": 0
+      },
+      "sample": {
+        "bills": 96,
+        "emitted": 3210,
+        "pages": 105
+      }
+    }
+  },
+  "pilot_sha256": "204bc686f5ec66eca5239526ca23cd7c75cfe464acf2e4233d2b496a9a09f80d",
+  "reader": "Lexical colon heading to inline suffix or first aligned adjacent native line. No continuation inference.",
+  "scope": "Exact native heading and body spans. First_only matches the first printed body line of a longer value. Other registered ink is outside the marked caption task. Membership checks endpoints without requiring a complete value.",
+  "script_sha256": "8209f14cb5e914cec04ead194912d0104e624a716b8600adcd66e5dabf001727",
+  "units": "Occurrences count marked fields once. Leaves include shared source paths. Lost means supported on tracks and unresolved here. The link proves neither owner identity nor verifier support."
+}

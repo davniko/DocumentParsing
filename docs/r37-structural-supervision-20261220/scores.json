@@ -1,0 +1,182 @@
+{
+  "lines": {
+    "proposed": 241,
+    "exact": 39,
+    "pair": 74,
+    "pages_complete": 3
+  },
+  "tf": {
+    "proposed": 113,
+    "exact": 53,
+    "pair": 66,
+    "pages_complete": 3
+  },
+  "tf_pad": {
+    "proposed": 89,
+    "exact": 65,
+    "pair": 76,
+    "pages_complete": 3
+  },
+  "manual_800_original_crop_0.3": {
+    "proposed": 88,
+    "exact": 62,
+    "pair": 71,
+    "pages_complete": 2
+  },
+  "manual_800_original_crop_0.5": {
+    "proposed": 100,
+    "exact": 62,
+    "pair": 77,
+    "pages_complete": 2
+  },
+  "manual_800_original_crop_0.75": {
+    "proposed": 94,
+    "exact": 62,
+    "pair": 75,
+    "pages_complete": 2
+  },
+  "manual_800_expanded_crop_0.3": {
+    "proposed": 93,
+    "exact": 67,
+    "pair": 71,
+    "pages_complete": 3
+  },
+  "manual_800_expanded_crop_0.5": {
+    "proposed": 106,
+    "exact": 68,
+    "pair": 80,
+    "pages_complete": 3
+  },
+  "manual_800_expanded_crop_0.75": {
+    "proposed": 92,
+    "exact": 68,
+    "pair": 74,
+    "pages_complete": 3
+  },
+  "manual_1000_original_crop_0.3": {
+    "proposed": 98,
+    "exact": 68,
+    "pair": 76,
+    "pages_complete": 3
+  },
+  "manual_1000_original_crop_0.5": {
+    "proposed": 100,
+    "exact": 70,
+    "pair": 77,
+    "pages_complete": 5
+  },
+  "manual_1000_original_crop_0.75": {
+    "proposed": 88,
+    "exact": 69,
+    "pair": 75,
+    "pages_complete": 4
+  },
+  "manual_1000_expanded_crop_0.3": {
+    "proposed": 102,
+    "exact": 73,
+    "pair": 79,
+    "pages_complete": 4
+  },
+  "manual_1000_expanded_crop_0.5": {
+    "proposed": 100,
+    "exact": 73,
+    "pair": 79,
+    "pages_complete": 4
+  },
+  "manual_1000_expanded_crop_0.75": {
+    "proposed": 95,
+    "exact": 73,
+    "pair": 79,
+    "pages_complete": 4
+  },
+  "pp": {
+    "proposed": 94,
+    "exact": 61,
+    "pair": 67,
+    "pages_complete": 3
+  },
+  "pp_pad": {
+    "proposed": 96,
+    "exact": 60,
+    "pair": 67,
+    "pages_complete": 2
+  },
+  "heron": {
+    "proposed": 85,
+    "exact": 57,
+    "pair": 65,
+    "pages_complete": 3
+  },
+  "heron_pad": {
+    "proposed": 81,
+    "exact": 57,
+    "pair": 62,
+    "pages_complete": 3
+  },
+  "pitch_0.5": {
+    "proposed": 60,
+    "exact": 33,
+    "pair": 41,
+    "pages_complete": 2
+  },
+  "pitch_1": {
+    "proposed": 65,
+    "exact": 33,
+    "pair": 41,
+    "pages_complete": 2
+  },
+  "pitch_1.5": {
+    "proposed": 61,
+    "exact": 36,
+    "pair": 44,
+    "pages_complete": 1
+  },
+  "joint_known": {
+    "proposed": 66,
+    "exact": 65,
+    "pair": 65,
+    "pages_complete": 3
+  },
+  "both": {
+    "proposed": 62,
+    "exact": 56,
+    "pair": 57,
+    "pages_complete": 3
+  },
+  "union": {
+    "proposed": 117,
+    "exact": 62,
+    "pair": 68,
+    "pages_complete": 3
+  },
+  "both_pad": {
+    "proposed": 59,
+    "exact": 56,
+    "pair": 56,
+    "pages_complete": 2
+  },
+  "union_pad": {
+    "proposed": 118,
+    "exact": 61,
+    "pair": 69,
+    "pages_complete": 3
+  },
+  "union_pitch_0.5": {
+    "proposed": 152,
+    "exact": 73,
+    "pair": 82,
+    "pages_complete": 4
+  },
+  "union_pitch_1": {
+    "proposed": 156,
+    "exact": 73,
+    "pair": 82,
+    "pages_complete": 4
+  },
+  "union_pitch_1.5": {
+    "proposed": 153,
+    "exact": 74,
+    "pair": 81,
+    "pages_complete": 3
+  }
+}

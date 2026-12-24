@@ -27,6 +27,7 @@ import json
 import math
 import multiprocessing
 import os
+import queue
 import random
 import re
 import shutil
@@ -39,6 +40,7 @@ import time
 import urllib.request
 from collections.abc import Mapping
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -48,10 +50,33 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
+from document_ocr.hashing import (  # noqa: E402
+    canonical_json_bytes,
+    canonical_json_sha256,
+    sha256_bytes,
+    sha256_file,
+)
 from document_ocr.spatial_inputs.paddle import pages_from_record  # noqa: E402
+from document_ocr.synthesis.direct_layout.boxed_bounds import (  # noqa: E402
+    BOXED_FIT_JS,
+    BOXED_MARKER,
+)
+from document_ocr.synthesis.direct_layout.continuation_bounds import (  # noqa: E402
+    CONTINUATION_FIT_JS,
+    CONTINUATION_MARKER,
+)
+from document_ocr.synthesis.direct_layout.jinja_bounds import (  # noqa: E402
+    JINJA_FIT_JS,
+    JINJA_MARKER,
+)
 from document_ocr.synthesis.direct_layout.post_ocr_align import (  # noqa: E402
     align_r35_target_to_ocr,
     audit_r35_verbatim_and_contradictions,
+)
+from document_ocr.synthesis.evidence import lineage  # noqa: E402
+from document_ocr.synthesis.evidence.plausibility import (  # noqa: E402
+    authored_constraint_findings,
+    plausibility_findings,
 )
 
 FLOW_V5 = REPO_ROOT / "artifacts" / "macro-layout-flow-v5"
@@ -87,6 +112,10 @@ def run_phase_generate(
     large_carrier_ratio: float = 0.0,
     large_carrier_pool_dir: Path | None = None,
     large_carrier_brand_swap_prob: float = 0.15,
+    complementary_tare: bool = False,
+    section_seal_style: bool = False,
+    s1_ckpt: Path | None = None,
+    s2_ckpt: Path | None = None,
 ) -> None:
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
     from document_ocr.synthesis.direct_layout.flow_typography import (
@@ -137,9 +166,14 @@ def run_phase_generate(
     html_dir.mkdir(parents=True, exist_ok=True)
     pb = load_carrier_phrase_bank()
 
-    print("[Phase 1: Generate] Loading Stage 1 & Stage 2b Flow checkpoints on CPU...", flush=True)
-    s1_model = load_macro_dit_flow_checkpoint(S1_CKPT, device="cpu")
-    s2_model = load_continuation_dit_checkpoint(S2_CKPT, device="cpu")
+    eff_s1 = s1_ckpt or S1_CKPT
+    eff_s2 = s2_ckpt or S2_CKPT
+    print(
+        f"[Phase 1: Generate] Loading Stage 1 ({eff_s1.parent.parent.name}) & Stage 2b Flow checkpoints on CPU...",
+        flush=True,
+    )
+    s1_model = load_macro_dit_flow_checkpoint(eff_s1, device="cpu")
+    s2_model = load_continuation_dit_checkpoint(eff_s2, device="cpu")
     prior = PageSequencePrior.load_json(PRIOR_PATH)
 
     from document_ocr.training.tasks import get_training_task
@@ -151,9 +185,12 @@ def run_phase_generate(
     boutique_idx = 0
     specs_buf: list[tuple[int, Any, Any, dict[str, Any], dict[str, Any]]] = []
     explicit_archs: list[tuple[str, ...] | None] = []
+    shipments: list[str] = []
+    sampled_targets: list[dict[str, Any]] = []
     arch_rng = random.Random(base_seed + 777)
     for idx in range(n_docs):
         doc_seed = base_seed + idx * 17
+        shipments.append(lineage.shipment_id(doc_seed))
         use_lc = bool(
             large_carrier_ratio > 0.0
             and int(math.floor((idx + 1) * large_carrier_ratio)) > int(math.floor(idx * large_carrier_ratio))
@@ -177,6 +214,7 @@ def run_phase_generate(
             render_meta.setdefault("pool_kind", "boutique")
         # Strict R35 schema gate: fail loudly if any scenario violates BillOfLadingR35DirectTarget!
         scenario["target"] = r35_task.canonicalize(scenario["target"])
+        sampled_targets.append(scenario["target"])
         pref_pg = render_meta.get("preferred_total_pages")
         if pref_pg == 5:
             explicit_archs.append(
@@ -257,16 +295,14 @@ def run_phase_generate(
         )
 
     print(f"[Phase 1: Generate] Batched Flow ODE sampling {n_docs} multi-page blueprints...", flush=True)
+    flow_options = dict(n_steps=24, p0_cfg_scale=1.2, cont_cfg_scale=1.2, seed=base_seed + 1000)
     mp_bps = sample_multipage_document_blueprints(
         s1_model,
         s2_model,
         prior,
         [row[2] for row in specs_buf],
         explicit_archetypes_per_doc=explicit_archs,
-        n_steps=24,
-        p0_cfg_scale=1.2,
-        cont_cfg_scale=1.2,
-        seed=base_seed + 1000,
+        **flow_options,
         device="cpu",
         id_prefix="pillar1_batch",
     )
@@ -281,59 +317,131 @@ def run_phase_generate(
     scan_counts: collections.Counter[str] = collections.Counter()
     total_pages = 0
 
-    for idx, ((doc_seed, forced_theme, _cond, scenario, render_meta), mp_bp) in enumerate(
-        zip(specs_buf, mp_bps, strict=True)
-    ):
-        overlaps = verify_page0_slots_non_overlapping(prepare_page0_flow_slots(mp_bp.page0))
-        if overlaps:
-            raise RuntimeError(f"Flow slot preparation invariant violated on doc {idx}: {overlaps}")
+    with lineage.write_rows(out_dir / lineage.GENERATION_FILE) as write_generation:
+        for idx, ((doc_seed, forced_theme, _cond, scenario, render_meta), mp_bp) in enumerate(
+            zip(specs_buf, mp_bps, strict=True)
+        ):
+            overlaps = verify_page0_slots_non_overlapping(prepare_page0_flow_slots(mp_bp.page0))
+            if overlaps:
+                raise RuntimeError(
+                    f"Flow slot preparation invariant violated on doc {idx}: {overlaps}"
+                )
 
-        scenario_opts = dict(scenario.get("render_options") or {})
-        scenario_opts["scan_profile"] = str(render_meta["scan_profile"])
-        if jinja_pool_dir is not None and not scenario_opts.get("jinja_pool_dir"):
-            scenario_opts["jinja_pool_dir"] = str(jinja_pool_dir)
-        scenario_with_scan = {**scenario, "render_options": scenario_opts}
-        html_str, html_meta = compile_flow_document_to_html(
-            mp_bp.page0,
-            mp_bp.continuation_pages,
-            scenario_with_scan,
-            seed=doc_seed + 2000,
-            theme_override=forced_theme,
-            phrase_bank=pb,
-        )
-        doc_id = (
-            f"P1_{idx + 1:04d}_{html_meta['theme']}_{html_meta['total_pages']}p_"
-            f"{render_meta['scan_profile']}"
-        )
-        html_path = html_dir / f"{doc_id}.html"
-        html_path.write_text(html_str, encoding="utf-8")
-
-        pool_kind_counts[str(render_meta.get("pool_kind") or "boutique")] += 1
-        if render_meta.get("large_carrier_id"):
-            lc_carrier_counts[str(render_meta["large_carrier_id"])] += 1
-        engine_counts[str(html_meta.get("structural_engine") or "flow_boxed_liner")] += 1
-        theme_counts[html_meta["theme"]] += 1
-        frt_counts[html_meta["freight_band_mode"]] += 1
-        cargo_counts[html_meta["cargo_table_mode"]] += 1
-        scan_counts[render_meta["scan_profile"]] += 1
-        total_pages += int(html_meta["total_pages"])
-
-        manifest_rows.append(
-            {
-                "documentId": doc_id,
-                "seed": doc_seed,
-                "html_rel": f"html/{doc_id}.html",
-                "render_meta": render_meta,
-                "html_meta": html_meta,
-                "target": scenario["target"],
+            scenario_opts = dict(scenario.get("render_options") or {})
+            scenario_opts["scan_profile"] = str(render_meta["scan_profile"])
+            if complementary_tare:
+                # This contrast is part of the reproducible layout, never a new shipment.
+                scenario_opts["complementary_tare"] = True
+            if section_seal_style:
+                scenario_opts["section_seal_style"] = True
+            if jinja_pool_dir is not None and not scenario_opts.get("jinja_pool_dir"):
+                scenario_opts["jinja_pool_dir"] = str(jinja_pool_dir)
+            scenario_with_scan = {**scenario, "render_options": scenario_opts}
+            # Snapshot the effective plan before rendering. These identifiers never
+            # enter the scenario, render RNG, HTML, labels, or training records.
+            draw = {
+                "schema_version": 1,
+                "shipment_id": shipments[idx],
+                "batch": {
+                    "base_seed": base_seed,
+                    "index": idx,
+                    "count": n_docs,
+                    "archetype_seed": base_seed + 777,
+                    "pool_kind": render_meta["pool_kind"],
+                    "large_carrier_ratio": large_carrier_ratio,
+                    "large_carrier_brand_swap_prob": large_carrier_brand_swap_prob,
+                },
+                "linguistics": {
+                    "model": llm_model, "reasoning_effort": llm_reasoning,
+                    "temperature": llm_temperature,
+                } if llm_linguistics else None,
+                "sampled_target": sampled_targets[idx],
+                "sampled_target_sha256": canonical_json_sha256(sampled_targets[idx]),
+                "target_sha256": canonical_json_sha256(scenario["target"]),
+                "changes": lineage.changes(sampled_targets[idx], scenario["target"]),
+                "plan": {
+                    "scenario_seed": doc_seed,
+                    "renderer_seed": doc_seed + 2000,
+                    "condition": _cond.model_dump(mode="json"),
+                    "explicit_archetypes": explicit_archs[idx],
+                    "flow": flow_options,
+                    "prior_seed": flow_options["seed"] + 101,
+                    "continuation_seeds": [
+                        flow_options["seed"] + 1000 * p for p in range(1, mp_bp.n_pages)
+                    ],
+                    "page0": mp_bp.page0.model_dump(mode="json"),
+                    "continuation_pages": [
+                        bp.model_dump(mode="json") for bp in mp_bp.continuation_pages
+                    ],
+                    "theme_override": asdict(forced_theme) if forced_theme else None,
+                    "render_options": json.loads(canonical_json_bytes(scenario_opts)),
+                },
+                "scan": {
+                    "dpi": render_meta["dpi"],
+                    "profile": render_meta["scan_profile"],
+                },
             }
-        )
-        if (idx + 1) % max(1, min(16, n_docs // 4 or 1)) == 0 or idx + 1 == n_docs:
-            print(
-                f"  [{idx + 1:3d}/{n_docs}] total_pages={total_pages} "
-                f"elapsed={time.perf_counter() - t0:.1f}s",
-                flush=True,
+            html_str, html_meta = compile_flow_document_to_html(
+                mp_bp.page0,
+                mp_bp.continuation_pages,
+                scenario_with_scan,
+                seed=doc_seed + 2000,
+                theme_override=forced_theme,
+                phrase_bank=pb,
             )
+            # The proposal can include an unfillable manifest. Retain the
+            # original Flow plan above, but bind scan seeds to actual sheets.
+            draw["scan"]["page_seeds"] = [
+                doc_seed + 31 * p for p in range(html_meta["total_pages"])
+            ]
+            draw.update(lineage.draw_ids(draw))
+            doc_id = (
+                f"P1_{idx + 1:04d}_{html_meta['theme']}_{html_meta['total_pages']}p_"
+                f"{render_meta['scan_profile']}"
+            )
+            html_path = html_dir / f"{doc_id}.html"
+            html_bytes = html_str.encode("utf-8")
+            html_path.write_bytes(html_bytes)
+
+            pool_kind_counts[str(render_meta.get("pool_kind") or "boutique")] += 1
+            if render_meta.get("large_carrier_id"):
+                lc_carrier_counts[str(render_meta["large_carrier_id"])] += 1
+            engine_counts[str(html_meta.get("structural_engine") or "flow_boxed_liner")] += 1
+            theme_counts[html_meta["theme"]] += 1
+            frt_counts[html_meta["freight_band_mode"]] += 1
+            cargo_counts[html_meta["cargo_table_mode"]] += 1
+            scan_counts[render_meta["scan_profile"]] += 1
+            total_pages += int(html_meta["total_pages"])
+
+            # Row partitions and tare exist only in the effective render plan.
+            # Bind this independent check before OCR can edit any target value.
+            html_meta["authored_conflicts"] = list(authored_constraint_findings(
+                scenario["target"], draw["plan"]["render_options"]
+            ))
+            manifest_rows.append(
+                {
+                    "documentId": doc_id,
+                    "seed": doc_seed,
+                    "html_rel": f"html/{doc_id}.html",
+                    "render_meta": render_meta,
+                    "html_meta": html_meta,
+                    "target": scenario["target"],
+                }
+            )
+            if draw["target_sha256"] != canonical_json_sha256(scenario["target"]):
+                raise ValueError(f"Renderer mutated the supplied target for {doc_id}")
+            write_generation({
+                **draw,
+                "documentId": doc_id,
+                "manifest_row_sha256": canonical_json_sha256(manifest_rows[-1]),
+                "html_sha256": sha256_bytes(html_bytes),
+            })
+            if (idx + 1) % max(1, min(16, n_docs // 4 or 1)) == 0 or idx + 1 == n_docs:
+                print(
+                    f"  [{idx + 1:3d}/{n_docs}] total_pages={total_pages} "
+                    f"elapsed={time.perf_counter() - t0:.1f}s",
+                    flush=True,
+                )
 
     manifest_path = out_dir / "batch_manifest.json"
     manifest_path.write_text(
@@ -372,9 +480,13 @@ def run_phase_generate(
 # ---------------------------------------------------------------------------
 
 
-def _apply_scan_profile(img: Any, *, profile: str, seed: int) -> Any:
+def _apply_scan_profile(
+    img: Any, *, profile: str, seed: int, receipt: dict[str, Any] | None = None
+) -> Any:
     from PIL import Image, ImageEnhance, ImageFilter
 
+    if receipt is not None:
+        receipt.update(profile=profile, seed=seed, rotation_ccw_degrees=0.0, jpeg_quality=None)
     if profile == "digital":
         return img
     rng = random.Random(seed)
@@ -438,6 +550,8 @@ def _apply_scan_profile(img: Any, *, profile: str, seed: int) -> Any:
         out = Image.fromarray(np.clip(arr2 + noise, 0, 255).astype(np.uint8))
         q = rng.randint(84, 92)
 
+    if receipt is not None:
+        receipt.update(rotation_ccw_degrees=angle, jpeg_quality=q)
     buf = io.BytesIO()
     out.save(buf, format="JPEG", quality=q)
     buf.seek(0)
@@ -505,8 +619,15 @@ class _SimpleCDPWebSocket:
             hdr.append(0x80 | 127)
             hdr.extend(struct.pack("!Q", n))
         hdr.extend(mask)
-        masked = bytes(b ^ mask[i & 3] for i, b in enumerate(payload))
-        self.sock.sendall(bytes(hdr) + masked)
+        # Mask CDP's HTML and measurement scripts in place, four bytes at a
+        # time. Reading both words in native order preserves the wire bytes.
+        offset = len(hdr)
+        hdr.extend(payload)
+        words = np.frombuffer(hdr, dtype=np.uint32, count=n // 4, offset=offset)
+        words ^= np.frombuffer(mask, dtype=np.uint32)[0]
+        for i in range(n - n % 4, n):
+            hdr[offset + i] ^= mask[i % 4]
+        self.sock.sendall(hdr)
 
     def recv_text(self) -> str:
         chunks: list[bytes] = []
@@ -551,6 +672,9 @@ class _PersistentChromiumCDP:
         self.ws: _SimpleCDPWebSocket | None = None
         self._msg_id = 0
         self._frame_id = ""
+        self.last_jinja_fit: dict[str, Any] | None = None
+        self.last_boxed_fit: dict[str, Any] | None = None
+        self.last_continuation_fits: list[dict[str, Any]] = []
         self._start()
 
     def _start(self) -> None:
@@ -602,6 +726,8 @@ class _PersistentChromiumCDP:
         self.ws = _SimpleCDPWebSocket(ws_url, timeout=60.0)
         self._msg_id = 0
         self._cdp_call("Page.enable")
+        # Measurements and printing must use the same CSS media queries.
+        self._cdp_call("Emulation.setEmulatedMedia", {"media": "print"})
         tree = self._cdp_call("Page.getFrameTree")
         self._frame_id = str(tree["frameTree"]["frame"]["id"])
 
@@ -617,27 +743,70 @@ class _PersistentChromiumCDP:
                     raise RuntimeError(f"CDP {method} failed: {msg['error']}")
                 return msg.get("result") or {}
 
+    def load_print_document(self, html_text: str) -> None:
+        self.last_jinja_fit = None
+        self.last_boxed_fit = None
+        self.last_continuation_fits = []
+        self._cdp_call(
+            "Page.setDocumentContent",
+            {"frameId": self._frame_id, "html": html_text},
+        )
+
+    def evaluate_print_layout(self, expression: str) -> Any:
+        """Evaluate trusted measurement code on the loaded page and await its JSON value."""
+        reply = self._cdp_call(
+            "Runtime.evaluate",
+            {"expression": expression, "awaitPromise": True, "returnByValue": True},
+        )
+        if "exceptionDetails" in reply:
+            error = reply["exceptionDetails"]
+            detail = error.get("exception", {}).get("description") or error["text"]
+            raise RuntimeError(f"Print layout evaluation failed: {detail}")
+        if "value" not in reply["result"]:
+            raise ValueError("Print layout evaluation requires a JSON result")
+        return reply["result"]["value"]
+
+    def fit_jinja_page(self) -> dict[str, Any]:
+        """Fit the loaded first page once, before printing or further observation."""
+        if self.last_jinja_fit is not None:
+            raise RuntimeError("Jinja fit already applied to this document")
+        report = self.evaluate_print_layout(JINJA_FIT_JS)
+        if not isinstance(report, dict) or report["index"] != 0:
+            raise ValueError("Invalid Jinja print receipt")
+        self.last_jinja_fit = report
+        return report
+
+    def print_loaded_pdf(self, pdf_dst: Path) -> None:
+        """Print the measured DOM without navigating or discarding layout changes."""
+        pdf_res = self._cdp_call(
+            "Page.printToPDF",
+            {
+                "printBackground": True,
+                "preferCSSPageSize": True,
+                "displayHeaderFooter": False,
+                "marginTop": 0,
+                "marginBottom": 0,
+                "marginLeft": 0,
+                "marginRight": 0,
+            },
+        )
+        pdf_dst.write_bytes(base64.b64decode(pdf_res["data"]))
+
     def render_html_to_pdf(self, html_text: str, pdf_dst: Path) -> Path:
         last_err: Exception | None = None
         for attempt in range(3):
             try:
-                self._cdp_call(
-                    "Page.setDocumentContent",
-                    {"frameId": self._frame_id, "html": html_text},
-                )
-                pdf_res = self._cdp_call(
-                    "Page.printToPDF",
-                    {
-                        "printBackground": True,
-                        "preferCSSPageSize": True,
-                        "displayHeaderFooter": False,
-                        "marginTop": 0,
-                        "marginBottom": 0,
-                        "marginLeft": 0,
-                        "marginRight": 0,
-                    },
-                )
-                pdf_dst.write_bytes(base64.b64decode(pdf_res["data"]))
+                self.load_print_document(html_text)
+                if BOXED_MARKER in html_text:
+                    report = self.evaluate_print_layout(BOXED_FIT_JS)
+                    if not isinstance(report, dict) or report["index"] != 0:
+                        raise ValueError("Invalid boxed cover print measurement")
+                    self.last_boxed_fit = report
+                if JINJA_MARKER in html_text:
+                    self.fit_jinja_page()
+                if CONTINUATION_MARKER in html_text:
+                    self.last_continuation_fits = self.evaluate_print_layout(CONTINUATION_FIT_JS)
+                self.print_loaded_pdf(pdf_dst)
                 return pdf_dst
             except Exception as exc:
                 last_err = exc
@@ -676,6 +845,7 @@ def _rasterize_doc_pdf(
     *,
     image_format: str = "PNG",
     unlink_pdf: bool = False,
+    receipts: list[dict[str, Any]] | None = None,
 ) -> list[tuple[str, int, int]]:
     import pypdfium2 as pdfium
 
@@ -686,13 +856,32 @@ def _rasterize_doc_pdf(
     seed = int(doc_row["seed"])
     ext = "bmp" if image_format.upper() == "BMP" else "png"
 
+    pdf_sha = sha256_file(pdf_path) if receipts is not None else None
     pdf = pdfium.PdfDocument(str(pdf_path))
     scale = dpi / 72.0
     pages_out: list[tuple[str, int, int]] = []
     try:
         for p_idx in range(len(pdf)):
-            pil_img = pdf[p_idx].render(scale=scale).to_pil().convert("RGB")
-            pil_img = _apply_scan_profile(pil_img, profile=profile, seed=seed + p_idx * 31)
+            page = pdf[p_idx]
+            pil_img = page.render(scale=scale).to_pil().convert("RGB")
+            transform: dict[str, Any] = {}
+            pil_img = _apply_scan_profile(
+                pil_img, profile=profile, seed=seed + p_idx * 31, receipt=transform
+            )
+            if receipts is not None:
+                # PDFium rounds each rendered dimension up to a pixel. Preserve
+                # both measured frames, then the actual centered PIL rotation.
+                receipts.append({
+                    **transform,
+                    "source": "chromium_pdf",
+                    "pdf_sha256": pdf_sha,
+                    "pdf_points": list(page.get_size()),
+                    "pdf_rotation_cw_degrees": page.get_rotation(),
+                    "dpi": dpi,
+                    "raster_size": list(pil_img.size),
+                    "rotation_center_px": [pil_img.width / 2, pil_img.height / 2],
+                    "expand": False,
+                })
             img_path = img_dir / f"{doc_id}_p{p_idx}.{ext}"
             if ext == "bmp":
                 pil_img.save(img_path, format="BMP")
@@ -708,15 +897,18 @@ def _rasterize_doc_pdf(
 
 def _rasterize_doc_pdf_worker(
     args_tuple: tuple[dict[str, Any], str, str, str, bool],
-) -> tuple[str, list[tuple[str, int, int]]]:
+) -> tuple[str, list[tuple[str, int, int]], list[dict[str, Any]]]:
     doc_row, pdf_s, img_dir_s, image_format, unlink_pdf = args_tuple
-    return doc_row["documentId"], _rasterize_doc_pdf(
+    receipts: list[dict[str, Any]] = []
+    images = _rasterize_doc_pdf(
         doc_row,
         Path(pdf_s),
         Path(img_dir_s),
         image_format=image_format,
         unlink_pdf=unlink_pdf,
+        receipts=receipts,
     )
+    return doc_row["documentId"], images, receipts
 
 
 def _draw_overlay(png_path: Path, regions: list[dict[str, Any]], dst_path: Path) -> None:
@@ -784,7 +976,7 @@ def _ocr_queue_worker(
 
     Uses production `PaddleBackend` (verifying runtime/model identity) and calls
     `engine.predict_iter` + `normalize_result` directly in memory without redundant
-    transient `native.json` disk writes or SHA-256 hashing (verified 3,383/3,383 exact).
+    transient `native.json` writes. Hash each raster before unlink and preserve native order.
     """
     if device == "cpu":
         os.environ["CUDA_VISIBLE_DEVICES"] = ""
@@ -800,8 +992,6 @@ def _ocr_queue_worker(
     os.environ["PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK"] = "True"
 
     from document_ocr.paddle_ocr.backend import PaddleBackend, normalize_result
-    from document_ocr.spatial_inputs.paddle import PaddleRegion
-    from document_ocr.synthesis.paddle_reflow import rectangle_order
 
     preview_dir = Path(preview_dir_s)
     backend: PaddleBackend | None = None
@@ -814,6 +1004,7 @@ def _ocr_queue_worker(
             doc_id, p_idx, img_str, pw, ph, save_preview = item
             t_p = time.perf_counter()
             img_p = Path(img_str)
+            raster_sha = sha256_file(img_p)
             it = iter(backend.engine.predict_iter(str(img_p)))
             res_obj = next(it, None)
             extra_obj = next(it, None)
@@ -826,33 +1017,10 @@ def _ocr_queue_worker(
             h_img, w_img = coord_arr.shape[:2]
             res = normalize_result(native, w_img, h_img)
             dt_s = time.perf_counter() - t_p
-            raw_lines = res["lines"]
-            score_by_idx = {
-                i: round(float(ln["recognition_score"]), 4) for i, ln in enumerate(raw_lines)
-            }
-            raw_regs = [
-                PaddleRegion(
-                    index=i,
-                    text=str(ln["text"]),
-                    box=(
-                        float(ln["bbox"][0]),
-                        float(ln["bbox"][1]),
-                        float(ln["bbox"][2]),
-                        float(ln["bbox"][3]),
-                    ),
-                )
-                for i, ln in enumerate(raw_lines)
-            ]
-            ordered = rectangle_order(raw_regs) if raw_regs else []
-            regions = [
-                {
-                    "index": new_i,
-                    "text": r.text,
-                    "box": [float(v) for v in r.box],
-                    "score": score_by_idx[r.index],
-                }
-                for new_i, r in enumerate(ordered)
-            ]
+            if (pw, ph) != (w_img, h_img):
+                raise ValueError(f"OCR coordinate frame changed for {doc_id} page {p_idx}")
+            page, observation = lineage.observe_page(res, p_idx, raster_sha)
+            regions = page["regions"]
             if save_preview:
                 _draw_overlay(img_p, regions, preview_dir / f"{doc_id}_p{p_idx}_ocr.png")
             if unlink_raster:
@@ -862,12 +1030,8 @@ def _ocr_queue_worker(
                     "ok",
                     {
                         "doc_id": doc_id,
-                        "page": {
-                            "index": p_idx,
-                            "width": int(pw),
-                            "height": int(ph),
-                            "regions": regions,
-                        },
+                        "page": page,
+                        "observation": observation,
                         "seconds": dt_s,
                     },
                 )
@@ -880,6 +1044,57 @@ def _ocr_queue_worker(
         result_q.put(("done", worker_id))
 
 
+# Keep the previous 60s collector + 30s process grace as a *no-progress*
+# allowance. Poll for dead children within a second while waiting for capacity.
+_OCR_STALL_SECONDS = 90.0
+_OCR_POLL_SECONDS = 1.0
+
+
+def _check_ocr_workers(workers: list[Any], errors: list[str], *, pending: bool) -> None:
+    if errors:
+        raise RuntimeError("; ".join(errors))
+    codes = [p.exitcode for p in workers]
+    if any(code not in (0, None) for code in codes) or (pending and None not in codes):
+        raise RuntimeError(f"OCR workers exited before completion: {codes}")
+
+
+def _enqueue_ocr(task_q: Any, item: Any, workers: list[Any], errors: list[str]) -> None:
+    # A slow page can keep the queue full even for the final shutdown signal.
+    # A successful put itself proves queue progress, so time each wait separately.
+    if errors:
+        raise RuntimeError("; ".join(errors))
+    deadline = time.monotonic() + _OCR_STALL_SECONDS
+    while True:
+        try:
+            task_q.put(item, timeout=_OCR_POLL_SECONDS)
+            return
+        except queue.Full:
+            _check_ocr_workers(workers, errors, pending=True)
+            if time.monotonic() >= deadline:
+                raise TimeoutError("OCR task queue stopped making progress") from None
+
+
+def _drain_workers(
+    collector: threading.Thread, workers: list[Any], results: list[Any], errors: list[str]
+) -> None:
+    completed = len(results)
+    deadline = time.monotonic() + _OCR_STALL_SECONDS
+    while collector.is_alive():
+        collector.join(timeout=_OCR_POLL_SECONDS)
+        _check_ocr_workers(workers, errors, pending=False)
+        if completed != len(results):
+            completed = len(results)
+            deadline = time.monotonic() + _OCR_STALL_SECONDS
+        elif collector.is_alive() and time.monotonic() >= deadline:
+            raise TimeoutError("OCR result collection stopped making progress")
+    if errors:
+        raise RuntimeError("; ".join(errors))
+    for proc in workers:
+        proc.join(timeout=30)
+        if proc.exitcode != 0:
+            raise RuntimeError(f"OCR worker failed to exit cleanly: {proc.exitcode}")
+
+
 def run_phase_ocr(
     out_dir: Path,
     preview_dir: Path,
@@ -889,6 +1104,7 @@ def run_phase_ocr(
     cpu_threads: int,
     preview_limit: int,
     reuse_pngs: bool = False,
+    stress_template_pool: bool = False,
 ) -> None:
     if device == "gpu":
         device = "gpu:0"
@@ -897,6 +1113,36 @@ def run_phase_ocr(
     t0 = time.perf_counter()
     manifest = json.loads((out_dir / "batch_manifest.json").read_text(encoding="utf-8"))
     docs = manifest["documents"]
+    if len(docs) != manifest["n_docs"] or len({d["documentId"] for d in docs}) != len(docs):
+        raise ValueError("Missing or repeated documents before OCR")
+    if stress_template_pool:
+        if not reuse_pngs:
+            for doc in docs:
+                html_path = out_dir / doc["html_rel"]
+                if not html_path.is_file():
+                    raise FileNotFoundError(f"Missing candidate stress HTML before OCR: {html_path}")
+        print(
+            f"[Phase 2 STRESS MODE] Offline template-pool stress OCR on {len(docs)} docs "
+            "(no capture_lineage written; PDF page overflows recorded for selector rejection).",
+            flush=True,
+        )
+    else:
+        generations = lineage.read_lineage(out_dir, lineage.GENERATION_FILE)
+        for i, (doc, generation) in enumerate(zip(docs, generations, strict=True)):
+            lineage.verify_generation(doc, generation)
+            batch = generation["batch"]
+            if (
+                batch["index"] != i
+                or batch["count"] != len(docs)
+                or batch["base_seed"] != manifest["base_seed"]
+            ):
+                raise ValueError(f"Unexpected draw position at {i}")
+            if not reuse_pngs and sha256_file(out_dir / doc["html_rel"]) != generation["html_sha256"]:
+                raise ValueError(f"Generated HTML changed before capture at {i}")
+    settings_sha = canonical_json_sha256(
+        _build_paddle_settings(device, cpu_threads).model_dump(mode="json")
+    )
+    transforms: dict[tuple[str, int], dict[str, Any]] = {}
 
     # Stage transient PDF/BMP/OCR scratch on fast native Linux ext4 under $HOME (not /tmp, since
     # Ubuntu snap Chromium runs in a private /tmp namespace!) to avoid WSL2 9P NTFS overhead.
@@ -942,18 +1188,21 @@ def run_phase_ocr(
         )
         for wid in range(n_ocr_workers)
     ]
-    for proc in workers:
-        proc.start()
-
     all_ocr_res: list[dict[str, Any]] = []
     worker_errors: list[str] = []
     expected_pages = sum(int(d["html_meta"]["total_pages"]) for d in docs)
+    stop_collecting = threading.Event()
 
-    def _collector_loop() -> None:
+    def _collect_results() -> None:
         done_workers = 0
-        while done_workers < n_ocr_workers:
-            kind, payload = result_q.get()
+        while done_workers < n_ocr_workers and not stop_collecting.is_set():
+            try:
+                kind, payload = result_q.get(timeout=_OCR_POLL_SECONDS)
+            except queue.Empty:
+                continue
             if kind == "ok":
+                # Keep the native polygons compact until publication in manifest order.
+                payload["observation"] = canonical_json_bytes(payload["observation"])
                 all_ocr_res.append(payload)
                 done_n = len(all_ocr_res)
                 if done_n <= 8 or done_n % 50 == 0 or done_n == expected_pages:
@@ -969,15 +1218,26 @@ def run_phase_ocr(
                     )
             elif kind == "err":
                 worker_errors.append(str(payload))
+                return
             elif kind == "done":
                 done_workers += 1
+            else:
+                raise ValueError(f"Unknown OCR worker message: {kind!r}")
+
+    def _collector_loop() -> None:
+        try:
+            _collect_results()
+        except Exception as exc:
+            worker_errors.append(f"OCR collector failed: {type(exc).__name__}: {exc}")
 
     collector = threading.Thread(target=_collector_loop, daemon=True)
-    collector.start()
 
-    producer_err: BaseException | None = None
     enqueued_pages = 0
+    actual_page_counts: dict[str, int] = {}
     try:
+        for proc in workers:
+            proc.start()
+        collector.start()
         if reuse_pngs:
             from PIL import Image
 
@@ -985,14 +1245,17 @@ def run_phase_ocr(
             for d_idx, doc in enumerate(docs):
                 did = doc["documentId"]
                 n_pgs = int(doc["html_meta"]["total_pages"])
+                actual_page_counts[did] = n_pgs
                 for p_idx in range(n_pgs):
                     png_p = img_dir / f"{did}_p{p_idx}.png"
                     if not png_p.is_file():
                         raise FileNotFoundError(f"--reuse-pngs missing expected PNG: {png_p}")
                     with Image.open(png_p) as im:
                         pw, ph = im.size
+                    transforms[did, p_idx] = {"source": "reused_png", "raster_size": [pw, ph]}
                     save_prev = (p_idx == 0) and (d_idx < preview_limit)
-                    task_q.put((did, p_idx, str(png_p), pw, ph, save_prev))
+                    item = (did, p_idx, str(png_p), pw, ph, save_prev)
+                    _enqueue_ocr(task_q, item, workers, worker_errors)
                     enqueued_pages += 1
         else:
             # Overlap 4 persistent Chromium CDP workers + 12-proc lossless BMP rasterizer
@@ -1016,38 +1279,55 @@ def run_phase_ocr(
 
                         def _render_bucket(
                             bucket_idx: int, sub_docs: list[dict[str, Any]]
-                        ) -> list[tuple[dict[str, Any], Path]]:
+                        ) -> list[tuple[dict[str, Any], Path, dict[int, dict[str, Any]]]]:
                             renderer = cdp_renderers[bucket_idx]
-                            rendered: list[tuple[dict[str, Any], Path]] = []
+                            rendered = []
                             for d_row in sub_docs:
                                 did_cur = d_row["documentId"]
                                 html_txt = (out_dir / d_row["html_rel"]).read_text(encoding="utf-8")
-                                pdf_p = renderer.render_html_to_pdf(html_txt, pdf_dir / f"{did_cur}.pdf")
-                                rendered.append((d_row, pdf_p))
+                                pdf_p = renderer.render_html_to_pdf(
+                                    html_txt, pdf_dir / f"{did_cur}.pdf"
+                                )
+                                fits = {}
+                                if renderer.last_jinja_fit is not None:
+                                    fits[0] = {"jinja_fit": renderer.last_jinja_fit}
+                                if renderer.last_boxed_fit is not None:
+                                    fits[0] = {"boxed_fit": renderer.last_boxed_fit}
+                                for index, fit in enumerate(renderer.last_continuation_fits, 1):
+                                    if fit["index"] != index:
+                                        raise ValueError(f"Unexpected continuation on {did_cur}")
+                                    fits[index] = {"continuation_fit": fit}
+                                rendered.append((d_row, pdf_p, fits))
                             return rendered
 
-                        pdf_pairs: list[tuple[dict[str, Any], Path]] = []
                         futs = [
                             cdp_pool.submit(_render_bucket, bi, sb)
                             for bi, sb in enumerate(sub_buckets)
                             if sb
                         ]
-                        for fut in futs:
-                            pdf_pairs.extend(fut.result())
-
+                        rendered = [item for fut in futs for item in fut.result()]
+                        page_fits = {row["documentId"]: fits for row, _, fits in rendered}
                         rast_args = [
                             (d_row, str(pdf_p), str(img_dir), img_fmt, use_tmp_scratch)
-                            for d_row, pdf_p in pdf_pairs
+                            for d_row, pdf_p, _ in rendered
                         ]
-                        for did_cur, pg_list in rast_pool.map(_rasterize_doc_pdf_worker, rast_args):
+                        for did_cur, pg_list, receipts in rast_pool.map(
+                            _rasterize_doc_pdf_worker, rast_args
+                        ):
                             d_idx = doc_idx_map[did_cur]
+                            actual_page_counts[did_cur] = len(pg_list)
+                            if (
+                                not stress_template_pool
+                                and len(pg_list) != docs[d_idx]["html_meta"]["total_pages"]
+                            ):
+                                raise ValueError(f"Unexpected PDF page count on {did_cur}")
                             for p_idx, (img_s, pw, ph) in enumerate(pg_list):
-                                if worker_errors:
-                                    raise RuntimeError(
-                                        f"Aborting producer due to OCR worker error: {worker_errors[0]}"
-                                    )
                                 save_prev = (p_idx == 0) and (d_idx < preview_limit)
-                                task_q.put((did_cur, p_idx, img_s, pw, ph, save_prev))
+                                if p_idx in page_fits[did_cur]:
+                                    receipts[p_idx].update(page_fits[did_cur][p_idx])
+                                transforms[did_cur, p_idx] = receipts[p_idx]
+                                item = (did_cur, p_idx, img_s, pw, ph, save_prev)
+                                _enqueue_ocr(task_q, item, workers, worker_errors)
                                 enqueued_pages += 1
             finally:
                 for renderer in cdp_renderers:
@@ -1058,52 +1338,76 @@ def run_phase_ocr(
                 f"rendered & rasterized ({img_fmt}) while GPU OCR ran concurrently.",
                 flush=True,
             )
-    except BaseException as exc:
-        producer_err = exc
-    finally:
-        if producer_err is not None or worker_errors:
-            while True:
-                try:
-                    task_q.get_nowait()
-                except Exception:
-                    break
-        for _ in range(n_ocr_workers):
-            if any(p.is_alive() for p in workers):
-                try:
-                    task_q.put(None, timeout=5.0)
-                except Exception:
-                    break
-        collector.join(timeout=60.0)
+        for _ in workers:
+            _enqueue_ocr(task_q, None, workers, worker_errors)
+        _drain_workers(collector, workers, all_ocr_res, worker_errors)
+    except BaseException:
+        # If readers have died, waiting for the task feeder's pending writes
+        # at interpreter exit can deadlock even after the producer times out.
+        stop_collecting.set()
+        task_q.cancel_join_thread()
         for proc in workers:
-            proc.join(timeout=30)
             if proc.is_alive():
                 proc.kill()
+        for proc in workers:
+            if proc.pid is not None:
                 proc.join(timeout=5)
-
-    if producer_err is not None:
-        raise producer_err
-    if worker_errors:
-        raise RuntimeError("; ".join(worker_errors))
-    if len(all_ocr_res) != enqueued_pages:
+        if collector.is_alive():
+            collector.join(timeout=2 * _OCR_POLL_SECONDS)
+        raise
+    finally:
+        task_q.close()
+        result_q.close()
+    if len(all_ocr_res) != enqueued_pages or (
+        not stress_template_pool and enqueued_pages != expected_pages
+    ):
         raise RuntimeError(
             f"OCR page count mismatch: enqueued {enqueued_pages}, received {len(all_ocr_res)}"
         )
 
-    pages_done: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
-    for item in all_ocr_res:
-        pages_done[item["doc_id"]].append(item["page"])
+    by_page = {(item["doc_id"], item["page"]["index"]): item for item in all_ocr_res}
+    if len(by_page) != enqueued_pages or by_page.keys() != transforms.keys():
+        raise ValueError("Missing, duplicated or unexpected OCR page")
 
     records_path = out_dir / "batch_records.jsonl"
     n_aligned_docs = 0
     n_aligned_fields = 0
-    with records_path.open("w", encoding="utf-8") as fh:
-        for doc in docs:
+    capture_ctx = (
+        contextlib.nullcontext(None)
+        if stress_template_pool
+        else lineage.write_rows(out_dir / lineage.CAPTURE_FILE)
+    )
+    with (
+        capture_ctx as write_capture,
+        records_path.open("w", encoding="utf-8") as fh,
+    ):
+        doc_gen_pairs: Any = (
+            ((doc, None) for doc in docs)
+            if stress_template_pool
+            else zip(docs, lineage.read_lineage(out_dir, lineage.GENERATION_FILE), strict=True)
+        )
+        for doc, generation in doc_gen_pairs:
             did = doc["documentId"]
-            pgs = sorted(pages_done[did], key=lambda p: p["index"])
+            expected_doc_pages = int(doc["html_meta"]["total_pages"])
+            n_doc_pages = actual_page_counts.get(did, expected_doc_pages)
+            keys = [(did, index) for index in range(n_doc_pages)]
+            pgs = [by_page[key]["page"] for key in keys]
             joined = "\n\n".join(
                 "\n".join(r["text"] for r in pg["regions"]) for pg in pgs
             )
             html_meta_out = dict(doc["html_meta"])
+            # Evaluate the complete authored shipment before OCR alignment can
+            # change a date, a mark or a number. Preserve every raw observation.
+            html_meta_out["scenario_conflicts"] = list(plausibility_findings(doc["target"]))
+            if "fit_protocol" in html_meta_out:
+                if n_doc_pages == expected_doc_pages:
+                    from document_ocr.synthesis.evidence.fit import fit_summary
+
+                    html_meta_out["layout_fit"] = fit_summary(
+                        html_meta_out, [transforms[key] for key in keys]
+                    )
+                else:
+                    html_meta_out["pdf_page_overflow"] = n_doc_pages
             disjoint_segs = html_meta_out.get("disjoint_verbatim_segments") or None
             aligned_target, align_rep = align_r35_target_to_ocr(
                 doc["target"],
@@ -1125,6 +1429,23 @@ def run_phase_ocr(
                 "joinedRawText": joined,
                 "target": aligned_target,
             }
+            if write_capture is not None:
+                assert generation is not None
+                write_capture({
+                    "schema_version": 1,
+                    "documentId": did,
+                    **lineage.draw_ids(generation),
+                    "generation_sha256": canonical_json_sha256(generation),
+                    "record_sha256": canonical_json_sha256(rec),
+                    "target_sha256": canonical_json_sha256(aligned_target),
+                    "changes": lineage.changes(doc["target"], aligned_target),
+                    "alignment": asdict(align_rep),
+                    "ocr_settings_sha256": settings_sha,
+                    "pages": [
+                        {**json.loads(by_page[key]["observation"]), "transform": transforms[key]}
+                        for key in keys
+                    ],
+                })
             fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
     tot_s = time.perf_counter() - t0
@@ -1145,7 +1466,7 @@ def run_phase_ocr(
 # ---------------------------------------------------------------------------
 
 
-def _audit_gate0_r35(rec: dict[str, Any]) -> dict[str, Any]:
+def _audit_r35_leaf_matches(rec: dict[str, Any]) -> dict[str, Any]:
     raw = rec["joinedRawText"]
     raw_n = _norm(raw)
     t = rec["target"]
@@ -1297,15 +1618,19 @@ def _audit_gate0_r35(rec: dict[str, Any]) -> dict[str, Any]:
         for di, dg in enumerate(g.get("dangerousGoods") or []):
             chk(f"goods[{gi}].dg[{di}].un", dg.get("unNumber"), atomic=True)
 
-    # Strict v25 post-OCR verbatim token integrity & carrierName=None contradiction guard
-    if rec.get("pages"):
-        verbatim_failures = audit_r35_verbatim_and_contradictions(t, pages_from_record(rec))
-        for vf in verbatim_failures:
-            checks.append((vf, "", False))
-
     passed = sum(1 for _, _, ok in checks if ok)
     missed = [(p, v) for p, v, ok in checks if not ok]
     return {"total": len(checks), "passed": passed, "missed": missed}
+
+
+def _audit_gate0_r35(rec: dict[str, Any]) -> dict[str, Any]:
+    """Full legacy leaf audit, including the verbatim pass for this exact target."""
+    result = _audit_r35_leaf_matches(rec)
+    if rec.get("pages"):
+        failures = audit_r35_verbatim_and_contradictions(rec["target"], pages_from_record(rec))
+        result["missed"].extend((failure, "") for failure in failures)
+        result["total"] += len(failures)
+    return result
 
 
 def _load_jsonl(path: Path, limit: int | None = None) -> list[dict[str, Any]]:
@@ -1331,6 +1656,8 @@ def _adapt_r35(rec: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_phase_audit(out_dir: Path) -> None:
+    from r37_acceptance import Policy, assess_record, eligibility_receipt
+
     from document_ocr.synthesis.direct_layout.pretrain_validation import (
         compute_unseen_layout_coverage,
         run_forensic_purity_audit,
@@ -1341,6 +1668,7 @@ def run_phase_audit(out_dir: Path) -> None:
         extract_spatial_audit_features,
         run_gate1_discriminator_and_novelty,
     )
+    from document_ocr.training.tasks import get_training_task
 
     cand_raw = _load_jsonl(out_dir / "batch_records.jsonl")
     cand = [_adapt_r35(r) for r in cand_raw]
@@ -1353,22 +1681,23 @@ def run_phase_audit(out_dir: Path) -> None:
     print("=" * 104)
     print(f"[GATE-0] POST-OCR R35 GROUNDING SURVIVAL ({len(cand_raw)} DOCS)")
     print("=" * 104)
-    tot_c = tot_p = perfect_docs = 0
+    task = get_training_task("bill_of_lading_extraction_r35_reduced_direct")
+    tot_c = tot_p = perfect_docs = before_leaves = 0
     miss_reasons: collections.Counter[str] = collections.Counter()
     doc_summaries = []
     for rec in cand_raw:
-        g0 = _audit_gate0_r35(rec)
-        tot_c += g0["total"]
-        tot_p += g0["passed"]
-        if not g0["missed"]:
+        decision = assess_record(rec, task)
+        g0 = decision.leaf_checks
+        if g0 is None:
+            before_leaves += 1
+        else:
+            tot_c += g0["total"]
+            tot_p += g0["passed"]
+        if decision.record is not None:
             perfect_docs += 1
         else:
-            for p_k, _val_s in g0["missed"]:
-                miss_reasons[p_k.split("[")[0]] += 1
-            print(
-                f"  [MISS] {rec['documentId']} ({rec['render_meta']['scan_profile']} "
-                f"{rec['render_meta']['dpi']}dpi) | {g0['passed']}/{g0['total']} | {g0['missed'][:4]}"
-            )
+            miss_reasons[decision.reason] += 1
+            print(f"  [MISS] {rec['documentId']} {decision.reason}")
         confs = [r["score"] for pg in rec["pages"] for r in pg["regions"]]
         doc_summaries.append(
             {
@@ -1378,8 +1707,9 @@ def run_phase_audit(out_dir: Path) -> None:
                 "pages": len(rec["pages"]),
                 "p0_regs": len(rec["pages"][0]["regions"]),
                 "mean_conf": round(float(np.mean(confs)) if confs else 0.0, 4),
-                "gate0_passed": g0["passed"],
-                "gate0_total": g0["total"],
+                "eligibility": eligibility_receipt(decision.record, decision.reason),
+                "gate0_passed": g0["passed"] if g0 is not None else None,
+                "gate0_total": g0["total"] if g0 is not None else None,
             }
         )
     g0_pct = 100.0 * tot_p / max(1, tot_c)
@@ -1498,6 +1828,8 @@ def run_phase_audit(out_dir: Path) -> None:
     report = {
         "n_docs": len(cand),
         "gate0": {
+            "assembly_policy": Policy.CURRENT.value,
+            "rejected_before_leaf_checks": before_leaves,
             "passed": tot_p,
             "total": tot_c,
             "survival_pct": round(g0_pct, 2),
@@ -1551,7 +1883,27 @@ def main() -> None:
     parser.add_argument("--large-carrier-ratio", type=float, default=0.0)
     parser.add_argument("--large-carrier-pool-dir", type=Path, default=None)
     parser.add_argument("--large-carrier-brand-swap-prob", type=float, default=0.15)
+    parser.add_argument("--s1-ckpt", type=Path, default=None)
+    parser.add_argument("--s2-ckpt", type=Path, default=None)
+    parser.add_argument(
+        "--complementary-tare", action="store_true",
+        help="Experimentally add a separate tare list to multi-equipment bills without another repeat or inline tare.",
+    )
+    parser.add_argument(
+        "--section-seal-style", action="store_true",
+        help="Experimentally share the neutral seal caption within each inline continuation list.",
+    )
+    parser.add_argument(
+        "--stress-template-pool", action="store_true",
+        help="Offline candidate-template stress OCR mode (no generation/capture lineage; records PDF page overflows for selector rejection).",
+    )
     args = parser.parse_args()
+    if args.complementary_tare and args.phase != "generate":
+        parser.error("--complementary-tare applies only to the generate phase")
+    if args.section_seal_style and args.phase != "generate":
+        parser.error("--section-seal-style applies only to the generate phase")
+    if args.stress_template_pool and args.phase != "ocr":
+        parser.error("--stress-template-pool applies only to the ocr phase")
 
     if args.phase == "generate":
         run_phase_generate(
@@ -1568,6 +1920,10 @@ def main() -> None:
             large_carrier_ratio=args.large_carrier_ratio,
             large_carrier_pool_dir=args.large_carrier_pool_dir,
             large_carrier_brand_swap_prob=args.large_carrier_brand_swap_prob,
+            complementary_tare=args.complementary_tare,
+            section_seal_style=args.section_seal_style,
+            s1_ckpt=args.s1_ckpt,
+            s2_ckpt=args.s2_ckpt,
         )
     elif args.phase == "ocr":
         prev_d = args.preview_dir or (args.out_dir / "previews")
@@ -1579,6 +1935,7 @@ def main() -> None:
             cpu_threads=args.cpu_threads,
             preview_limit=args.preview_limit,
             reuse_pngs=args.reuse_pngs,
+            stress_template_pool=args.stress_template_pool,
         )
     else:
         run_phase_audit(args.out_dir)

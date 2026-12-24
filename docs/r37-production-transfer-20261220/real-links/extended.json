@@ -1,0 +1,49 @@
+{
+  "sources": {
+    "index.json": "05a7f747b910d5136958b5ff5a95a4145fce6e89c3cc65150202850afa9b5605",
+    "reader-a.json": "c6362f9eed7b6c4bc7c55e496c0196ca12ffab7e20a179f341782f4a3ad3884d",
+    "reader-b.json": "b2fe793dd44a63b37438b333ae62f0ed5fc14bb79e7294e9587529d6f43dd8af",
+    "blind_equipment.py": "240662165d8e675b44e04f2c2a3e9056f0eb5664d20969c5439524d40ebf752e",
+    "verified-index.json": "c3e687389d137767e98da5737c86b526c19d44b12fdf1546d4e438fb3541754b"
+  },
+  "groups": 18,
+  "auto": {
+    "bills": 19,
+    "owners": 36,
+    "mentioned_regions": 73,
+    "flagged_bills": 10,
+    "visible_tare": 24,
+    "zeroes": 1,
+    "explicit_kg": 9,
+    "invalid_ids": 1,
+    "id_hit": 35,
+    "id_ref": 36,
+    "id_pred": 35,
+    "id_exact_docs": 18,
+    "seal_hit": 23,
+    "seal_ref": 44,
+    "seal_pred": 24,
+    "seal_exact_docs": 8,
+    "tare_number_hit": 21,
+    "tare_number_ref": 23,
+    "tare_number_pred": 22,
+    "tare_number_exact_docs": 16,
+    "tare_known_kg_number_hits": 7,
+    "joint_ref": 23,
+    "joint_hit": 13,
+    "unit_joint_ref": 9,
+    "unit_joint_hit": 0,
+    "all_joint_docs": 4
+  },
+  "addresses": {
+    "seal_edges": 43,
+    "same_region_seals": 14,
+    "owners": 35,
+    "mentions": 68,
+    "tare_edges": 8,
+    "clear_joint": 3,
+    "retained_owners": 13,
+    "retained_seals": 16,
+    "retained_kg": 4
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "cue_corrections": 58,
+  "tare": {
+    "authored": 104,
+    "active_flow_boxed_liner": 13,
+    "more_than_four": 53,
+    "same_page": 39,
+    "changed_order": 97,
+    "rows": 697,
+    "active_jinja_pool": 91,
+    "not_multi": 187,
+    "inline_tare_selected": 35,
+    "repeat_selected": 10
+  }
+}

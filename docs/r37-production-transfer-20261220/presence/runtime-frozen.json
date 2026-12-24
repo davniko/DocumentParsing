@@ -1,0 +1,12 @@
+{
+  "load_and_import_ms": 577.809627,
+  "mean_ms_per_bill": 2.1437927046979866,
+  "mode": "frozen",
+  "n_per_repeat": 149,
+  "p50_ms": 1.205809,
+  "p95_ms": 7.34764,
+  "peak_process_rss_kib": 96588,
+  "positive_each": 129,
+  "repeats": 3,
+  "throughput_bills_sec": 466.46301100314554
+}

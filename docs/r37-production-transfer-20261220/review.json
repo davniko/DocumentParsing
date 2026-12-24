@@ -1,0 +1,462 @@
+{
+  "all": {
+    "pilot": {
+      "size": 16,
+      "parties": {
+        "supported/supported": 9,
+        "uncertain/supported": 5,
+        "uncertain/uncertain": 2
+      },
+      "cargo": {
+        "error/error": 1,
+        "supported/supported": 12,
+        "uncertain/supported": 1,
+        "uncertain/uncertain": 2
+      },
+      "either": {
+        "error/error": 1,
+        "supported/supported": 6,
+        "uncertain/supported": 5,
+        "uncertain/uncertain": 4
+      }
+    },
+    "excluded": {
+      "size": 8,
+      "parties": {
+        "error/error": 2,
+        "error/uncertain": 1,
+        "supported/supported": 3,
+        "uncertain/supported": 1,
+        "uncertain/uncertain": 1
+      },
+      "cargo": {
+        "error/error": 2,
+        "supported/supported": 6
+      },
+      "either": {
+        "error/error": 3,
+        "error/uncertain": 1,
+        "supported/supported": 2,
+        "uncertain/supported": 1,
+        "uncertain/uncertain": 1
+      }
+    }
+  },
+  "control": {
+    "pilot": {
+      "size": 8,
+      "parties": {
+        "supported/supported": 3,
+        "uncertain/supported": 3,
+        "uncertain/uncertain": 2
+      },
+      "cargo": {
+        "error/error": 1,
+        "supported/supported": 6,
+        "uncertain/uncertain": 1
+      },
+      "either": {
+        "error/error": 1,
+        "supported/supported": 2,
+        "uncertain/supported": 2,
+        "uncertain/uncertain": 3
+      }
+    },
+    "excluded": {
+      "size": 4,
+      "parties": {
+        "error/error": 1,
+        "supported/supported": 2,
+        "uncertain/supported": 1
+      },
+      "cargo": {
+        "supported/supported": 4
+      },
+      "either": {
+        "error/error": 1,
+        "supported/supported": 2,
+        "uncertain/supported": 1
+      }
+    }
+  },
+  "candidate": {
+    "pilot": {
+      "size": 8,
+      "parties": {
+        "supported/supported": 6,
+        "uncertain/supported": 2
+      },
+      "cargo": {
+        "supported/supported": 6,
+        "uncertain/supported": 1,
+        "uncertain/uncertain": 1
+      },
+      "either": {
+        "supported/supported": 4,
+        "uncertain/supported": 3,
+        "uncertain/uncertain": 1
+      }
+    },
+    "excluded": {
+      "size": 4,
+      "parties": {
+        "error/error": 1,
+        "error/uncertain": 1,
+        "supported/supported": 1,
+        "uncertain/uncertain": 1
+      },
+      "cargo": {
+        "error/error": 2,
+        "supported/supported": 2
+      },
+      "either": {
+        "error/error": 2,
+        "error/uncertain": 1,
+        "uncertain/uncertain": 1
+      }
+    }
+  },
+  "ordinal_reviews": [
+    {
+      "index": 0,
+      "batch_index": 235,
+      "arm": "control",
+      "source": "excluded",
+      "A": {
+        "parties": "supported",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 1,
+      "batch_index": 5,
+      "arm": "control",
+      "source": "pilot",
+      "A": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 2,
+      "batch_index": 6,
+      "arm": "control",
+      "source": "excluded",
+      "A": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 3,
+      "batch_index": 78,
+      "arm": "control",
+      "source": "pilot",
+      "A": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 4,
+      "batch_index": 315,
+      "arm": "candidate",
+      "source": "pilot",
+      "A": {
+        "parties": "supported",
+        "cargo": "uncertain"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "uncertain"
+      }
+    },
+    {
+      "index": 5,
+      "batch_index": 313,
+      "arm": "candidate",
+      "source": "pilot",
+      "A": {
+        "parties": "supported",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 6,
+      "batch_index": 274,
+      "arm": "control",
+      "source": "pilot",
+      "A": {
+        "parties": "supported",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 7,
+      "batch_index": 16,
+      "arm": "candidate",
+      "source": "pilot",
+      "A": {
+        "parties": "supported",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 8,
+      "batch_index": 71,
+      "arm": "candidate",
+      "source": "excluded",
+      "A": {
+        "parties": "supported",
+        "cargo": "error"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "error"
+      }
+    },
+    {
+      "index": 9,
+      "batch_index": 198,
+      "arm": "candidate",
+      "source": "excluded",
+      "A": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 10,
+      "batch_index": 114,
+      "arm": "control",
+      "source": "pilot",
+      "A": {
+        "parties": "uncertain",
+        "cargo": "error"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "error"
+      }
+    },
+    {
+      "index": 11,
+      "batch_index": 33,
+      "arm": "control",
+      "source": "pilot",
+      "A": {
+        "parties": "supported",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 12,
+      "batch_index": 57,
+      "arm": "candidate",
+      "source": "pilot",
+      "A": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 13,
+      "batch_index": 332,
+      "arm": "control",
+      "source": "pilot",
+      "A": {
+        "parties": "supported",
+        "cargo": "uncertain"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "uncertain"
+      }
+    },
+    {
+      "index": 14,
+      "batch_index": 307,
+      "arm": "candidate",
+      "source": "excluded",
+      "A": {
+        "parties": "error",
+        "cargo": "error"
+      },
+      "B": {
+        "parties": "error",
+        "cargo": "error"
+      }
+    },
+    {
+      "index": 15,
+      "batch_index": 87,
+      "arm": "control",
+      "source": "pilot",
+      "A": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 16,
+      "batch_index": 40,
+      "arm": "candidate",
+      "source": "excluded",
+      "A": {
+        "parties": "error",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 17,
+      "batch_index": 248,
+      "arm": "candidate",
+      "source": "pilot",
+      "A": {
+        "parties": "supported",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 18,
+      "batch_index": 28,
+      "arm": "candidate",
+      "source": "pilot",
+      "A": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 19,
+      "batch_index": 109,
+      "arm": "control",
+      "source": "excluded",
+      "A": {
+        "parties": "error",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "error",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 20,
+      "batch_index": 230,
+      "arm": "candidate",
+      "source": "pilot",
+      "A": {
+        "parties": "supported",
+        "cargo": "uncertain"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 21,
+      "batch_index": 185,
+      "arm": "control",
+      "source": "pilot",
+      "A": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "uncertain",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 22,
+      "batch_index": 29,
+      "arm": "candidate",
+      "source": "pilot",
+      "A": {
+        "parties": "supported",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    },
+    {
+      "index": 23,
+      "batch_index": 180,
+      "arm": "control",
+      "source": "excluded",
+      "A": {
+        "parties": "supported",
+        "cargo": "supported"
+      },
+      "B": {
+        "parties": "supported",
+        "cargo": "supported"
+      }
+    }
+  ],
+  "sha256": {
+    "blind.json": "4d6b4a8fd2efbe3872d995970fef07208b977fdce889817ebcb67100f649eb27",
+    "review-A.json": "0d82a944bc866862f1e1fca6d514e3b07bf8bba21f15bf49b096eef0ad0571f0",
+    "review-B.json": "df1b54f3835044041ae9a44e6e588151b39614c44bf3ff468c691f4fc468d322"
+  }
+}

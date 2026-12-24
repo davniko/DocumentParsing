@@ -1,0 +1,18 @@
+{
+  "dataset_sha256": "543596fe7f69741ea47e940b9ff27421a2ab9c8c1bbbfa8e64e397d662bff1cd",
+  "expansion_sha256": "0131abdeff8e93f2552a644cfad1adcbaa1e16309dfb696b34ef54b62b800537",
+  "files": {
+    "contextA.json": "b0a4725e711b111a6323d7d5aed7aab6830055647399937922bfef335c05fbf3",
+    "contextB.json": "bacffe35a3e19c2eae1b71773c36e58f1c523bdf041fa7c257fbf43a7951590a",
+    "officesA.json": "862d8b8da4028c544144dc9dc547a862aa2d54b93b320c794bc2fe74f58f6989",
+    "officesB.json": "6a5cda9c6e3bde6e7f8b9c085d381bcfc6feac2d67b644290933f91b4f84e02b",
+    "trainownersA.json": "48ec9b8e135a1ad169d9994f6f497b1c0d12235f886040ed464ceb07705cf20f",
+    "trainownersB.json": "e7a34a54c817bdba449a1a51b935f4c2691651935ff7fc4a5f38c105660d3110",
+    "trainspansA.json": "df8d91edfcbb8dda6d174b776cf1202b9eedc4a7d5c5aad0dcd2ed05be3c1486",
+    "trainspansB.json": "9ae3779068f0355115dd85fffd55a40a9ec0338f1e16dbb7abd7b1b7a0605e7b"
+  },
+  "ledger": "6c0595a521972992c827a0657a562df8344e9d93216e0b9c0fca140184e5c0e3",
+  "schema": "r37-scope-training-reviews-v1",
+  "selection_sha256": "81317e6070f3edbafe2024b5d26d2480efda9f7f11d12557a50f1db6f710dd66",
+  "split": "train"
+}

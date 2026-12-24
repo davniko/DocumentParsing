@@ -1,0 +1,285 @@
+{
+  "source": "step-65 parent, original prefix, first diverging next token, correct minus alternative logit",
+  "panels": {
+    "real": {
+      "ordinary": {
+        "omit": {
+          "support": 20,
+          "positive": 12,
+          "tied": 0,
+          "median": 0.841796875,
+          "mean": -0.06513671875
+        },
+        "add": {
+          "support": 121,
+          "positive": 114,
+          "tied": 0,
+          "median": 5.5078125,
+          "mean": 4.632020556237086
+        },
+        "more": {
+          "support": 49,
+          "positive": 48,
+          "tied": 0,
+          "median": 5.9375,
+          "mean": 5.508562360491071
+        },
+        "end": {
+          "support": 121,
+          "positive": 108,
+          "tied": 1,
+          "median": 4.765625,
+          "mean": 4.028575550426137
+        }
+      },
+      "repeated": {
+        "add": {
+          "support": 8,
+          "positive": 8,
+          "tied": 0,
+          "median": 4.53515625,
+          "mean": 3.96942138671875
+        },
+        "more": {
+          "support": 5,
+          "positive": 5,
+          "tied": 0,
+          "median": 5.35546875,
+          "mean": 4.9765625
+        },
+        "end": {
+          "support": 8,
+          "positive": 5,
+          "tied": 0,
+          "median": 0.974609375,
+          "mean": 1.12591552734375
+        }
+      },
+      "masked": {
+        "add": {
+          "support": 8,
+          "positive": 8,
+          "tied": 0,
+          "median": 4.45703125,
+          "mean": 3.8346710205078125,
+          "increased": 2,
+          "mean_delta": -0.1347503662109375,
+          "median_delta": -0.13885498046875,
+          "first_minus_second": [
+            0.0078125,
+            -0.11328125,
+            0.29638671875,
+            0.046875,
+            0.28125,
+            0.453125,
+            -0.125,
+            0.2308349609375
+          ]
+        },
+        "more": {
+          "support": 5,
+          "positive": 5,
+          "tied": 0,
+          "median": 5.484375,
+          "mean": 5.38984375,
+          "increased": 4,
+          "mean_delta": 0.41328125,
+          "median_delta": 0.046875,
+          "first_minus_second": [
+            -0.96875,
+            -0.00390625,
+            -0.046875,
+            -1.09375,
+            0.046875
+          ]
+        },
+        "end": {
+          "support": 8,
+          "positive": 6,
+          "tied": 0,
+          "median": 2.078125,
+          "mean": 1.76324462890625,
+          "increased": 4,
+          "mean_delta": 0.6373291015625,
+          "median_delta": 0.04736328125,
+          "first_minus_second": [
+            0.2265625,
+            0.84375,
+            -1.0,
+            0.015625,
+            -3.07421875,
+            -0.1103515625,
+            2.96875,
+            -4.96875
+          ]
+        }
+      },
+      "all": {
+        "omit": {
+          "support": 20,
+          "positive": 12,
+          "tied": 0,
+          "median": 0.841796875,
+          "mean": -0.06513671875
+        },
+        "add": {
+          "support": 129,
+          "positive": 122,
+          "tied": 0,
+          "median": 5.484375,
+          "mean": 4.590929134871608
+        },
+        "more": {
+          "support": 54,
+          "positive": 53,
+          "tied": 0,
+          "median": 5.666015625,
+          "mean": 5.459303114149305
+        },
+        "end": {
+          "support": 129,
+          "positive": 113,
+          "tied": 1,
+          "median": 4.5,
+          "mean": 3.84856562651405
+        }
+      }
+    },
+    "synthetic": {
+      "ordinary": {
+        "omit": {
+          "support": 15,
+          "positive": 12,
+          "tied": 0,
+          "median": 1.09375,
+          "mean": 0.6227864583333333
+        },
+        "add": {
+          "support": 68,
+          "positive": 67,
+          "tied": 0,
+          "median": 5.3046875,
+          "mean": 4.721435546875
+        },
+        "more": {
+          "support": 32,
+          "positive": 31,
+          "tied": 0,
+          "median": 5.61328125,
+          "mean": 4.99554443359375
+        },
+        "end": {
+          "support": 68,
+          "positive": 65,
+          "tied": 0,
+          "median": 5.375,
+          "mean": 4.672350715188419
+        }
+      },
+      "repeated": {
+        "add": {
+          "support": 6,
+          "positive": 6,
+          "tied": 0,
+          "median": 5.359375,
+          "mean": 4.864095052083333
+        },
+        "more": {
+          "support": 1,
+          "positive": 0,
+          "tied": 0,
+          "median": -0.171875,
+          "mean": -0.171875
+        },
+        "end": {
+          "support": 6,
+          "positive": 5,
+          "tied": 0,
+          "median": 5.17578125,
+          "mean": 3.8950398763020835
+        }
+      },
+      "masked": {
+        "add": {
+          "support": 6,
+          "positive": 6,
+          "tied": 0,
+          "median": 5.390625,
+          "mean": 4.9327392578125,
+          "increased": 6,
+          "mean_delta": 0.06864420572916667,
+          "median_delta": 0.03125,
+          "first_minus_second": [
+            -0.03125,
+            -0.0234375,
+            -0.0166015625,
+            -0.278076171875,
+            -0.03125,
+            -0.03125
+          ]
+        },
+        "more": {
+          "support": 1,
+          "positive": 0,
+          "tied": 0,
+          "median": -0.1875,
+          "mean": -0.1875,
+          "increased": 0,
+          "mean_delta": -0.015625,
+          "median_delta": -0.015625,
+          "first_minus_second": [
+            0.015625
+          ]
+        },
+        "end": {
+          "support": 6,
+          "positive": 6,
+          "tied": 0,
+          "median": 5.03125,
+          "mean": 4.915364583333333,
+          "increased": 3,
+          "mean_delta": 1.02032470703125,
+          "median_delta": 0.26953125,
+          "first_minus_second": [
+            0.0078125,
+            0.53125,
+            -5.0828857421875,
+            -1.328125,
+            -0.546875,
+            0.296875
+          ]
+        }
+      },
+      "all": {
+        "omit": {
+          "support": 15,
+          "positive": 12,
+          "tied": 0,
+          "median": 1.09375,
+          "mean": 0.6227864583333333
+        },
+        "add": {
+          "support": 74,
+          "positive": 73,
+          "tied": 0,
+          "median": 5.3046875,
+          "mean": 4.733002533783784
+        },
+        "more": {
+          "support": 33,
+          "positive": 31,
+          "tied": 0,
+          "median": 5.5703125,
+          "mean": 4.838955965909091
+        },
+        "end": {
+          "support": 74,
+          "positive": 70,
+          "tied": 0,
+          "median": 5.3621826171875,
+          "mean": 4.609325512035473
+        }
+      }
+    }
+  }
+}

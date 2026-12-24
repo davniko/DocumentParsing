@@ -1,0 +1,157 @@
+{
+  "frozen_sha256": "e2a79cc77cc7314954265bf2a3799d5c0edc70bfcc744468536bca2e4edbd11d",
+  "isolated_next_refit_exact": true,
+  "model_load_ns": 2339096,
+  "module_sha256": "0fde3d45980501a5acc09c18c3beaacd0338df0453c23b9154012c278ea64bda",
+  "next_sha256": "b7be92049421d779b870522fd6b1ac2d3e07b9d17608fb4ca5840bba57d2b94d",
+  "panels": {
+    "candidate": {
+      "decision_diff_bills": 0,
+      "feature_diff_bills": 0,
+      "max_abs_delta": 0.0,
+      "metadata_diff_bills": 0,
+      "milliseconds_per_bill": {
+        "frozen": {
+          "mean": 1.7993557648809524,
+          "median": 1.3687435,
+          "p95": 4.74544475
+        },
+        "portable": {
+          "mean": 1.729257330357143,
+          "median": 1.3250735,
+          "p95": 4.370678
+        }
+      },
+      "n": 336,
+      "score_diff_bills": 0,
+      "sha256": "d2b5e7738266bb4aa92c1c10f137cdfd753e91f4126f5681218819f973b8cf4c"
+    },
+    "control": {
+      "decision_diff_bills": 0,
+      "feature_diff_bills": 0,
+      "max_abs_delta": 0.0,
+      "metadata_diff_bills": 0,
+      "milliseconds_per_bill": {
+        "frozen": {
+          "mean": 1.8498499017857144,
+          "median": 1.351107,
+          "p95": 4.7751315
+        },
+        "portable": {
+          "mean": 1.7033609970238095,
+          "median": 1.3040775,
+          "p95": 4.2534795
+        }
+      },
+      "n": 336,
+      "score_diff_bills": 0,
+      "sha256": "eeb4a54cbdd8eb8b12d454255177cf91fa517e88f080c52d13e67b455d3c2809"
+    },
+    "ext89": {
+      "decision_diff_bills": 0,
+      "feature_diff_bills": 0,
+      "max_abs_delta": 0.0,
+      "metadata_diff_bills": 0,
+      "milliseconds_per_bill": {
+        "frozen": {
+          "mean": 2.975166382022472,
+          "median": 1.301076,
+          "p95": 9.115009199999992
+        },
+        "portable": {
+          "mean": 2.781144595505618,
+          "median": 1.200003,
+          "p95": 9.546802399999997
+        }
+      },
+      "n": 89,
+      "score_diff_bills": 0,
+      "sha256": "2b6a7f6d41d3b0c7e24bf425ce3ae2a4136a0917708d33c1a146c4686ebf7ebc"
+    },
+    "next": {
+      "decision_diff_bills": 0,
+      "feature_diff_bills": 0,
+      "max_abs_delta": 0.0,
+      "metadata_diff_bills": 0,
+      "milliseconds_per_bill": {
+        "frozen": {
+          "mean": 1.7766910208333333,
+          "median": 1.373287,
+          "p95": 4.74561125
+        },
+        "portable": {
+          "mean": 1.7156500714285714,
+          "median": 1.2894345,
+          "p95": 4.50512625
+        }
+      },
+      "n": 336,
+      "score_diff_bills": 0,
+      "sha256": "d23fc85f2d6d8b483228f69fa2f4f07f3bc4d0b4ad49ac215a4b33f2eab0bf9e"
+    },
+    "synth89": {
+      "decision_diff_bills": 0,
+      "feature_diff_bills": 0,
+      "max_abs_delta": 0.0,
+      "metadata_diff_bills": 0,
+      "milliseconds_per_bill": {
+        "frozen": {
+          "mean": 1.692612213483146,
+          "median": 1.458542,
+          "p95": 3.8684597999999997
+        },
+        "portable": {
+          "mean": 1.6111722808988764,
+          "median": 1.309929,
+          "p95": 3.7538084
+        }
+      },
+      "n": 89,
+      "score_diff_bills": 0,
+      "sha256": "4aa7f5f8ed3ddcbbdfe2102a8f3c8e66b17b3c097b5f8331ce9956f26edc9ed9"
+    },
+    "v3plus": {
+      "decision_diff_bills": 0,
+      "feature_diff_bills": 0,
+      "max_abs_delta": 0.0,
+      "metadata_diff_bills": 0,
+      "milliseconds_per_bill": {
+        "frozen": {
+          "mean": 1.9604179198717948,
+          "median": 1.5801855,
+          "p95": 4.77972995
+        },
+        "portable": {
+          "mean": 1.881487373397436,
+          "median": 1.497407,
+          "p95": 4.798407700000001
+        }
+      },
+      "n": 624,
+      "score_diff_bills": 0,
+      "sha256": "d60619055c813a24309822f0e935a60490cfaae9f2c15e65f042a48585f853d6"
+    },
+    "val60": {
+      "decision_diff_bills": 0,
+      "feature_diff_bills": 0,
+      "max_abs_delta": 0.0,
+      "metadata_diff_bills": 0,
+      "milliseconds_per_bill": {
+        "frozen": {
+          "mean": 1.5582379833333333,
+          "median": 1.350285,
+          "p95": 2.919089049999997
+        },
+        "portable": {
+          "mean": 1.4936747333333333,
+          "median": 1.286244,
+          "p95": 2.9831634499999993
+        }
+      },
+      "n": 60,
+      "score_diff_bills": 0,
+      "sha256": "7ffb0a70cd31351b355f0668f21832b694bd2a214e3705aa1d11011b7b3647fb"
+    }
+  },
+  "verification_process_peak_rss_kib": 156168
+}

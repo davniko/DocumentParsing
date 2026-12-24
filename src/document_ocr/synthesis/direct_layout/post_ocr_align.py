@@ -554,12 +554,16 @@ def align_r35_target_to_ocr(
             for m_idx, item in enumerate(items):
                 if not isinstance(item, str) or not item.strip():
                     continue
-                if list_key == "marksAndNumbers" and item.strip().upper() == "N/M":
-                    new_items.append("N/M")
-                    report.exact_count += 1
-                    continue
                 path = f"goodsItemDetails[{g_idx}].{list_key}[{m_idx}]"
-                status, new_val, ar, cr = _find_best_ocr_span(item, streams, tokenized_streams)
+                if list_key == "marksAndNumbers" and item.strip().upper() == "N/M":
+                    # This short mark cannot safely use fuzzy token alignment. A
+                    # special value still needs a real observation and a receipt.
+                    found = any(re.search(r"(?<!\w)N/M(?!\w)", s) for s in streams)
+                    status = "exact" if found else "unaligned"
+                    new_val = item
+                    ar = cr = float(found)
+                else:
+                    status, new_val, ar, cr = _find_best_ocr_span(item, streams, tokenized_streams)
                 if status == "exact":
                     report.exact_count += 1
                     new_items.append(item)

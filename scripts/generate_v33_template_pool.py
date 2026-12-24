@@ -83,6 +83,7 @@ from document_ocr.synthesis.direct_layout.r35_scenario_sampler import (  # noqa:
 from document_ocr.synthesis.direct_layout.realism_audit import (  # noqa: E402
     extract_spatial_audit_features,
 )
+from document_ocr.synthesis.evidence.fit import fit_rejection  # noqa: E402
 from run_pillar1_validation_batch import S1_CKPT, _audit_gate0_r35  # noqa: E402
 
 DEFAULT_POOL_ROOT = DEFAULT_TEMPLATE_POOL_DIR.parent
@@ -1777,6 +1778,7 @@ def build_flow_compiled_briefs(
     force_resample: bool = False,
     start_index: int = 1,
     seed_validated_dir: Path | None = None,
+    s1_ckpt: Path | None = None,
 ) -> list[TemplateBrief]:
     """Sample diverse Flow-v5 Page-0 blueprints and compile them into `TemplateBrief` specs."""
     if cache_path.exists() and not force_resample:
@@ -1800,11 +1802,12 @@ def build_flow_compiled_briefs(
         sample_dit_flow_blueprints,
     )
 
+    eff_s1_ckpt = s1_ckpt or S1_CKPT
     print(
-        f"[Flow Template Compiler] Loading Stage-1 Flow-v5 ({S1_CKPT}) & sampling {pool_samples} candidate blueprints...",
+        f"[Flow Template Compiler] Loading Stage-1 Flow ({eff_s1_ckpt}) & sampling {pool_samples} candidate blueprints...",
         flush=True,
     )
-    s1_model = load_macro_dit_flow_checkpoint(S1_CKPT, device="cpu")
+    s1_model = load_macro_dit_flow_checkpoint(eff_s1_ckpt, device="cpu")
     # Stratified form_style override on 35% of draws ensures rich open_text + semi_ruled + ruled_grid supply
     style_cycle = ("ruled_grid", "semi_ruled", "open_text")
     conds = [
@@ -1908,6 +1911,7 @@ async def run_phase_generate(args: argparse.Namespace) -> None:
             force_resample=bool(args.force_resample_flow),
             start_index=int(args.flow_start_index),
             seed_validated_dir=(pool_root / "validated") if args.seed_existing_flow else None,
+            s1_ckpt=Path(args.s1_ckpt) if args.s1_ckpt else None,
         )
         active_briefs.extend(flow_briefs)
 
@@ -2105,6 +2109,10 @@ def run_phase_select(args: argparse.Namespace) -> None:
                 fails.append(f"{s_tag}: multi-page overflow ({len(pgs_raw)} pages)")
                 continue
 
+            fit_err = fit_rejection(rec.get("html_meta") or {}, len(pgs_raw))
+            if fit_err is not None:
+                fails.append(f"{s_tag}: {fit_err}")
+
             g0 = _audit_gate0_r35(rec)
             tot_p += int(g0["passed"])
             tot_c += int(g0["total"])
@@ -2136,14 +2144,18 @@ def run_phase_select(args: argparse.Namespace) -> None:
                     hm = rec.get("html_meta") or {}
                     if hm.get("bare_waybill"):
                         fails.append(f"{s_tag}: bare WAYBILL leaked 'SEA WAYBILL' in OCR")
-            for cname, cpat in _BANNED_CRUTCH_PATTERNS:
-                if cpat.search(all_txt):
-                    fails.append(f"{s_tag}: banned crutch tell {cname!r}")
 
             f26, fp174 = extract_spatial_audit_features(rec)
             fp_vecs.append(fp174)
             reg_counts.append(int(f26[2]))  # regions_p0
             max_y2s.append(float(f26[22]))  # max_y2
+
+        tpl_src_path = cand_dir / f"{tid}.html.j2"
+        if tpl_src_path.is_file():
+            tpl_src = tpl_src_path.read_text(encoding="utf-8")
+            for cname, cpat in _BANNED_CRUTCH_PATTERNS:
+                if cpat.search(tpl_src):
+                    fails.append(f"template source hardcodes banned crutch tell {cname!r}")
 
         mean_regs = float(np.mean(reg_counts)) if reg_counts else 0.0
         peak_y2 = float(np.max(max_y2s)) if max_y2s else 1.0
@@ -2286,6 +2298,7 @@ def main() -> None:
     ap.add_argument("--flow-pool-samples", type=int, default=1200)
     ap.add_argument("--flow-seed", type=int, default=340000)
     ap.add_argument("--flow-cfg", type=float, default=1.05)
+    ap.add_argument("--s1-ckpt", type=str, default="")
     ap.add_argument("--force-resample-flow", action="store_true")
     ap.add_argument("--model", type=str, default="anthropic/claude-haiku-5.5")
     ap.add_argument("--reasoning", type=str, default="medium")

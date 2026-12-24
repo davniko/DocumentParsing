@@ -1,0 +1,726 @@
+{
+  "cases": [
+    {
+      "i": 96,
+      "n": 18,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "original_crop_selected": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "expanded_crop_all": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "expanded_crop_selected": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "pp_all": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "pp_selected": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "pp_pad_all": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "pp_pad_selected": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "heron_all": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "heron_selected": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "heron_pad_all": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        },
+        "heron_pad_selected": {
+          "proposed": 17,
+          "exact": 17,
+          "pair": 17
+        }
+      }
+    },
+    {
+      "i": 98,
+      "n": 2,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        },
+        "original_crop_selected": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        },
+        "expanded_crop_all": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        },
+        "expanded_crop_selected": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_all": {
+          "proposed": 9,
+          "exact": 0,
+          "pair": 2
+        },
+        "pp_selected": {
+          "proposed": 5,
+          "exact": 0,
+          "pair": 2
+        },
+        "pp_pad_all": {
+          "proposed": 10,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_pad_selected": {
+          "proposed": 5,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_all": {
+          "proposed": 3,
+          "exact": 0,
+          "pair": 1
+        },
+        "heron_selected": {
+          "proposed": 3,
+          "exact": 0,
+          "pair": 1
+        },
+        "heron_pad_all": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad_selected": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        }
+      }
+    },
+    {
+      "i": 99,
+      "n": 9,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 9,
+          "exact": 9,
+          "pair": 9
+        },
+        "original_crop_selected": {
+          "proposed": 9,
+          "exact": 9,
+          "pair": 9
+        },
+        "expanded_crop_all": {
+          "proposed": 9,
+          "exact": 9,
+          "pair": 9
+        },
+        "expanded_crop_selected": {
+          "proposed": 9,
+          "exact": 9,
+          "pair": 9
+        },
+        "pp_all": {
+          "proposed": 10,
+          "exact": 9,
+          "pair": 9
+        },
+        "pp_selected": {
+          "proposed": 9,
+          "exact": 9,
+          "pair": 9
+        },
+        "pp_pad_all": {
+          "proposed": 11,
+          "exact": 8,
+          "pair": 9
+        },
+        "pp_pad_selected": {
+          "proposed": 9,
+          "exact": 8,
+          "pair": 9
+        },
+        "heron_all": {
+          "proposed": 10,
+          "exact": 9,
+          "pair": 9
+        },
+        "heron_selected": {
+          "proposed": 9,
+          "exact": 9,
+          "pair": 9
+        },
+        "heron_pad_all": {
+          "proposed": 10,
+          "exact": 9,
+          "pair": 9
+        },
+        "heron_pad_selected": {
+          "proposed": 9,
+          "exact": 9,
+          "pair": 9
+        }
+      }
+    },
+    {
+      "i": 173,
+      "n": 3,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 6,
+          "exact": 3,
+          "pair": 3
+        },
+        "original_crop_selected": {
+          "proposed": 6,
+          "exact": 3,
+          "pair": 3
+        },
+        "expanded_crop_all": {
+          "proposed": 11,
+          "exact": 0,
+          "pair": 2
+        },
+        "expanded_crop_selected": {
+          "proposed": 11,
+          "exact": 0,
+          "pair": 2
+        },
+        "pp_all": {
+          "proposed": 9,
+          "exact": 1,
+          "pair": 1
+        },
+        "pp_selected": {
+          "proposed": 9,
+          "exact": 1,
+          "pair": 1
+        },
+        "pp_pad_all": {
+          "proposed": 11,
+          "exact": 0,
+          "pair": 2
+        },
+        "pp_pad_selected": {
+          "proposed": 9,
+          "exact": 0,
+          "pair": 2
+        },
+        "heron_all": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_selected": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad_all": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad_selected": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        }
+      }
+    },
+    {
+      "i": 175,
+      "n": 3,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 14,
+          "exact": 0,
+          "pair": 3
+        },
+        "original_crop_selected": {
+          "proposed": 14,
+          "exact": 0,
+          "pair": 3
+        },
+        "expanded_crop_all": {
+          "proposed": 9,
+          "exact": 0,
+          "pair": 3
+        },
+        "expanded_crop_selected": {
+          "proposed": 9,
+          "exact": 0,
+          "pair": 3
+        },
+        "pp_all": {
+          "proposed": 3,
+          "exact": 1,
+          "pair": 2
+        },
+        "pp_selected": {
+          "proposed": 3,
+          "exact": 1,
+          "pair": 2
+        },
+        "pp_pad_all": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 2
+        },
+        "pp_pad_selected": {
+          "proposed": 4,
+          "exact": 0,
+          "pair": 2
+        },
+        "heron_all": {
+          "proposed": 8,
+          "exact": 0,
+          "pair": 2
+        },
+        "heron_selected": {
+          "proposed": 8,
+          "exact": 0,
+          "pair": 2
+        },
+        "heron_pad_all": {
+          "proposed": 7,
+          "exact": 0,
+          "pair": 1
+        },
+        "heron_pad_selected": {
+          "proposed": 7,
+          "exact": 0,
+          "pair": 1
+        }
+      }
+    },
+    {
+      "i": 178,
+      "n": 3,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "original_crop_selected": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "expanded_crop_all": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "expanded_crop_selected": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "pp_all": {
+          "proposed": 4,
+          "exact": 2,
+          "pair": 3
+        },
+        "pp_selected": {
+          "proposed": 3,
+          "exact": 2,
+          "pair": 3
+        },
+        "pp_pad_all": {
+          "proposed": 4,
+          "exact": 2,
+          "pair": 3
+        },
+        "pp_pad_selected": {
+          "proposed": 3,
+          "exact": 2,
+          "pair": 3
+        },
+        "heron_all": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "heron_selected": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "heron_pad_all": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        },
+        "heron_pad_selected": {
+          "proposed": 2,
+          "exact": 2,
+          "pair": 2
+        }
+      }
+    },
+    {
+      "i": 180,
+      "n": 8,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "original_crop_selected": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "expanded_crop_all": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "expanded_crop_selected": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "pp_all": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "pp_selected": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "pp_pad_all": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "pp_pad_selected": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "heron_all": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "heron_selected": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "heron_pad_all": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        },
+        "heron_pad_selected": {
+          "proposed": 8,
+          "exact": 8,
+          "pair": 8
+        }
+      }
+    },
+    {
+      "i": 182,
+      "n": 20,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "original_crop_selected": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "expanded_crop_all": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "expanded_crop_selected": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "pp_all": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "pp_selected": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "pp_pad_all": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "pp_pad_selected": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "heron_all": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "heron_selected": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "heron_pad_all": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        },
+        "heron_pad_selected": {
+          "proposed": 20,
+          "exact": 20,
+          "pair": 20
+        }
+      }
+    },
+    {
+      "i": 183,
+      "n": 8,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 9,
+          "exact": 0,
+          "pair": 4
+        },
+        "original_crop_selected": {
+          "proposed": 9,
+          "exact": 0,
+          "pair": 4
+        },
+        "expanded_crop_all": {
+          "proposed": 9,
+          "exact": 6,
+          "pair": 7
+        },
+        "expanded_crop_selected": {
+          "proposed": 9,
+          "exact": 6,
+          "pair": 7
+        },
+        "pp_all": {
+          "proposed": 11,
+          "exact": 3,
+          "pair": 5
+        },
+        "pp_selected": {
+          "proposed": 9,
+          "exact": 3,
+          "pair": 5
+        },
+        "pp_pad_all": {
+          "proposed": 9,
+          "exact": 5,
+          "pair": 6
+        },
+        "pp_pad_selected": {
+          "proposed": 7,
+          "exact": 5,
+          "pair": 6
+        },
+        "heron_all": {
+          "proposed": 10,
+          "exact": 1,
+          "pair": 6
+        },
+        "heron_selected": {
+          "proposed": 8,
+          "exact": 1,
+          "pair": 6
+        },
+        "heron_pad_all": {
+          "proposed": 10,
+          "exact": 1,
+          "pair": 5
+        },
+        "heron_pad_selected": {
+          "proposed": 8,
+          "exact": 1,
+          "pair": 5
+        }
+      }
+    },
+    {
+      "i": 184,
+      "n": 11,
+      "scores": {
+        "original_crop_all": {
+          "proposed": 11,
+          "exact": 11,
+          "pair": 11
+        },
+        "original_crop_selected": {
+          "proposed": 11,
+          "exact": 11,
+          "pair": 11
+        },
+        "expanded_crop_all": {
+          "proposed": 11,
+          "exact": 11,
+          "pair": 11
+        },
+        "expanded_crop_selected": {
+          "proposed": 11,
+          "exact": 11,
+          "pair": 11
+        },
+        "pp_all": {
+          "proposed": 3,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_selected": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_pad_all": {
+          "proposed": 2,
+          "exact": 0,
+          "pair": 0
+        },
+        "pp_pad_selected": {
+          "proposed": 0,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_all": {
+          "proposed": 3,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_selected": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad_all": {
+          "proposed": 2,
+          "exact": 0,
+          "pair": 0
+        },
+        "heron_pad_selected": {
+          "proposed": 1,
+          "exact": 0,
+          "pair": 0
+        }
+      }
+    }
+  ],
+  "total": {
+    "original_crop_all": {
+      "proposed": 100,
+      "exact": 70,
+      "pair": 77
+    },
+    "original_crop_selected": {
+      "proposed": 100,
+      "exact": 70,
+      "pair": 77
+    },
+    "expanded_crop_all": {
+      "proposed": 100,
+      "exact": 73,
+      "pair": 79
+    },
+    "expanded_crop_selected": {
+      "proposed": 100,
+      "exact": 73,
+      "pair": 79
+    },
+    "pp_all": {
+      "proposed": 94,
+      "exact": 61,
+      "pair": 67
+    },
+    "pp_selected": {
+      "proposed": 84,
+      "exact": 61,
+      "pair": 67
+    },
+    "pp_pad_all": {
+      "proposed": 96,
+      "exact": 60,
+      "pair": 67
+    },
+    "pp_pad_selected": {
+      "proposed": 82,
+      "exact": 60,
+      "pair": 67
+    },
+    "heron_all": {
+      "proposed": 85,
+      "exact": 57,
+      "pair": 65
+    },
+    "heron_selected": {
+      "proposed": 76,
+      "exact": 57,
+      "pair": 65
+    },
+    "heron_pad_all": {
+      "proposed": 81,
+      "exact": 57,
+      "pair": 62
+    },
+    "heron_pad_selected": {
+      "proposed": 76,
+      "exact": 57,
+      "pair": 62
+    }
+  }
+}

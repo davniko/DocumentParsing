@@ -18,9 +18,11 @@ placeholder contact strings, or semantically invalid maritime captions/headers (
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -29,6 +31,16 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from document_ocr.synthesis.direct_layout.package_policy import (  # noqa: E402
+    FAMILIES,
+    MATERIALS,
+    QUALIFIERS,
+    exact_closed_family,
+    validate_phrase_bank_packages,
+)
+
 ENV_PATH = ROOT / ".env"
 OUT_PATH = ROOT / "data" / "synthesis" / "pillar1_carrier_phrase_bank_v2.json"
 VAL_PATH = ROOT / "data" / "curated" / "mpci-bl-r34-paddle-spatial-v1" / "validation.jsonl"
@@ -99,56 +111,6 @@ _FORBIDDEN_MARK_COUNTRY_RE = re.compile(
     re.IGNORECASE,
 )
 
-# Canonical R35 package families & synonyms forbidden inside OTHER_PACKAGE_TYPE.type_of_packages
-_FORBIDDEN_OTHER_PKG_SYNONYMS = frozenset(
-    {
-        "PALLET",
-        "PALLETS",
-        "CARTON",
-        "CARTONS",
-        "BAG",
-        "BAGS",
-        "SACK",
-        "SACKS",
-        "DRUM",
-        "DRUMS",
-        "BOX",
-        "BOXES",
-        "CASE",
-        "CASES",
-        "CRATE",
-        "CRATES",
-        "BUNDLE",
-        "BUNDLES",
-        "BALE",
-        "BALES",
-        "ROLL",
-        "ROLLS",
-        "PIECE",
-        "PIECES",
-        "UNIT",
-        "UNITS",
-        "IBC",
-        "IBCS",
-        "CYLINDER",
-        "CYLINDERS",
-        "JERRICAN",
-        "JERRICANS",
-        "COIL",
-        "COILS",
-        "REEL",
-        "REELS",
-        "SKID",
-        "SKIDS",
-        "VEHICLE",
-        "VEHICLES",
-        "PACKAGE",
-        "PACKAGES",
-        "BULK",
-        "UNPACKAGED",
-    }
-)
-
 _LAZY_PHONE_RE = re.compile(r"1234|5678|8765|2345|9876|3456|7654|5555|0000|1111")
 
 
@@ -187,7 +149,12 @@ def _call_openrouter(
     cache_file = CACHE_DIR / f"{tag}.json"
     if cache_file.exists():
         print(f"  [CACHE] {tag}", flush=True)
-        return json.loads(cache_file.read_text(encoding="utf-8"))
+        cached = json.loads(cache_file.read_text(encoding="utf-8"))
+        if not isinstance(cached, dict):
+            raise ValueError(f"Expected a JSON object in {cache_file}")
+        if tag.startswith("commodities_"):
+            validate_phrase_bank_packages(cached)
+        return cached
     payload = {
         "model": MODEL,
         "temperature": 0.75,
@@ -219,13 +186,6 @@ def _call_openrouter(
             usage = body.get("usage") or {}
             content = body["choices"][0]["message"]["content"]
             out = _extract_json_object(content)
-            cache_file.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-            print(
-                f"  [OK] {tag} ({time.perf_counter() - t_req:.1f}s | "
-                f"in={usage.get('prompt_tokens', '?')} out={usage.get('completion_tokens', '?')})",
-                flush=True,
-            )
-            return out
         except urllib.error.HTTPError as exc:
             err_body = exc.read().decode("utf-8", errors="replace")[:500]
             last_err = RuntimeError(f"HTTP {exc.code}: {err_body}")
@@ -241,6 +201,18 @@ def _call_openrouter(
             last_err = exc
             print(f"  [RETRY {attempt + 1}] {tag}: {last_err}", flush=True)
             time.sleep(3.0 * (attempt + 1))
+        else:
+            # A policy conflict is not a network failure. Do not retry a paid
+            # call or cache a response that cannot be used for generation.
+            if tag.startswith("commodities_"):
+                validate_phrase_bank_packages(out)
+            cache_file.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+            print(
+                f"  [OK] {tag} ({time.perf_counter() - t_req:.1f}s | "
+                f"in={usage.get('prompt_tokens', '?')} out={usage.get('completion_tokens', '?')})",
+                flush=True,
+            )
+            return out
     raise RuntimeError(f"OpenRouter call {tag} failed after 3 attempts: {last_err}") from last_err
 
 
@@ -345,9 +317,9 @@ Each item MUST have:
 {{
   "description": "UPPERCASE 1-2 LINE REALISTIC MARITIME CARGO DESCRIPTION (42-95 chars, professional commercial B/L wording — no marketing fluff like 'FANCY')",
   "hs_codes": ["ACCURATE 6-DIGIT HS CODE MATCHING THE COMMODITY"],
-  "package_family": one of ["PALLET","CARTON","BAG","DRUM","BOX","CASE","CRATE","BUNDLE","BALE","ROLL","PIECE","UNIT","INTERMEDIATE_BULK_CONTAINER","CYLINDER","JERRICAN","COIL","REEL","SKID","VEHICLE","UNPACKAGED","BULK","PACKAGE","OTHER_PACKAGE_TYPE"],
-  "package_material": null OR one of ["WOOD","PLASTIC","STEEL","METAL","ALUMINIUM","PAPER","CARDBOARD","FIBREBOARD","FIBRE","TEXTILE","PLYWOOD","GLASS"],
-  "package_qualifiers": array (0-2 items) from ["MULTI_WALL","FLEXIBLE","RIGID","JUMBO","SUPER_BULK","OPEN_HEAD","CLOSED_HEAD","SOLID_BULK","LIQUID_BULK","COMPRESSED","NON_COMPRESSED"],
+  "package_family": one of {json.dumps(FAMILIES)},
+  "package_material": null OR one of {json.dumps(MATERIALS)},
+  "package_qualifiers": array (0-2 items) from {json.dumps(QUALIFIERS)},
   "type_of_packages": ONLY populated when package_family == "OTHER_PACKAGE_TYPE", otherwise null!,
   "typical_qty_range": [min_int, max_int],
   "unit_gross_kg_range": [min_float, max_float],
@@ -364,7 +336,12 @@ Each item MUST have:
 
 STRICT DOMAIN & R35 POLICY RULES (VIOLATIONS WILL BE REJECTED):
 1. NEVER put ventilation, humidity, or numeric temperature settings in "handling_options" (those belong strictly to dedicated reefer fields!).
-2. NEVER put "SACKS", "BAGS", "BOXES", "CARTONS", "DRUMS", "CRATES", "PALLETS", "BALES", "ROLLS", "CASES", "BUNDLES", "COILS", "REELS", "SKIDS", "CYLINDERS", or "JERRICANS" in "OTHER_PACKAGE_TYPE"! Valid OTHER_PACKAGE_TYPE values are genuinely non-canonical forms: "CARBOYS" (chemical/acid glass/HDPE carboys), "PAILS" (industrial paint/grease/food pails), "KEGS" (steel beer/beverage kegs), "TRAYS" (produce/bakery trays), "BINS" (bulk harvest/industrial bins), "TINS" (olive oil/paint metal tins), "CANISTERS" (industrial canisters), "SLABS" (ONLY marble/granite/steel slabs!), "INGOTS" (aluminium/copper ingots), "TUBES" (cardboard/steel industrial tubes), "LOGS" (timber logs).
+2. Use the closed family for every listed package and its plural or abbreviation.
+   TRAYS -> TRAY, BINS -> BIN, SLABS -> SLAB, INGOTS -> INGOT, TUBES -> TUBE, SACKS -> SACK.
+   COLLI/COLLIES -> PACKAGE, SPOOLS -> REEL, IBCs -> INTERMEDIATE_BULK_CONTAINER.
+   Reserve OTHER_PACKAGE_TYPE for an uppercase noun outside every closed family,
+   such as CARBOYS, KEGS, BASKETS, JARS, or DEMIJOHNS.
+   Put materials and qualifiers in their own fields.
 3. NEVER put country names or "MADE IN ..." / "ORIGIN ..." inside "sample_marks"!
 4. PHYSICAL REALISM:
    - Compressed gas cylinders ONLY hold gases (e.g. refrigerant gas, industrial argon/nitrogen/CO2) — NEVER diesel fuel!
@@ -411,6 +388,7 @@ def _sanitize_and_validate(
     p3: dict[str, Any],
     p4: dict[str, Any],
 ) -> dict[str, Any]:
+    validate_phrase_bank_packages(p4)
     val_names = _load_validation_party_names()
     audit_drops: dict[str, int] = {}
 
@@ -626,80 +604,12 @@ def _sanitize_and_validate(
         )
 
     # 7. Validate commodities strictly against locked Section 17 R35 policy!
-    valid_fams = {
-        "PALLET",
-        "CARTON",
-        "BAG",
-        "DRUM",
-        "BOX",
-        "CASE",
-        "CRATE",
-        "BUNDLE",
-        "BALE",
-        "ROLL",
-        "PIECE",
-        "UNIT",
-        "INTERMEDIATE_BULK_CONTAINER",
-        "CYLINDER",
-        "JERRICAN",
-        "COIL",
-        "REEL",
-        "SKID",
-        "VEHICLE",
-        "UNPACKAGED",
-        "BULK",
-        "PACKAGE",
-        "OTHER_PACKAGE_TYPE",
-    }
-    valid_mats = {
-        "WOOD",
-        "PLASTIC",
-        "STEEL",
-        "METAL",
-        "ALUMINIUM",
-        "PAPER",
-        "CARDBOARD",
-        "FIBREBOARD",
-        "FIBRE",
-        "TEXTILE",
-        "PLYWOOD",
-        "GLASS",
-    }
-    valid_quals = {
-        "MULTI_WALL",
-        "FLEXIBLE",
-        "RIGID",
-        "JUMBO",
-        "SUPER_BULK",
-        "OPEN_HEAD",
-        "CLOSED_HEAD",
-        "SOLID_BULK",
-        "LIQUID_BULK",
-        "COMPRESSED",
-        "NON_COMPRESSED",
-    }
     commodities = []
-    for item in p4.get("commodities") or []:
-        fam = _clean_ascii(str(item.get("package_family") or "")).upper()
-        if fam not in valid_fams:
-            _drop("comm_bad_fam")
-            continue
+    for item in p4["commodities"]:
+        fam = item["package_family"]
         mat = item.get("package_material")
-        mat = _clean_ascii(str(mat)).upper() if mat else None
-        if mat not in valid_mats:
-            mat = None
-        quals = [
-            _clean_ascii(str(q)).upper()
-            for q in (item.get("package_qualifiers") or [])
-            if _clean_ascii(str(q)).upper() in valid_quals
-        ]
-        top_txt = _clean_ascii(str(item.get("type_of_packages") or "")).upper() or None
-        if fam == "OTHER_PACKAGE_TYPE":
-            if not top_txt or top_txt in _FORBIDDEN_OTHER_PKG_SYNONYMS:
-                _drop("comm_bad_other_pkg_synonym")
-                continue
-        else:
-            top_txt = None
+        quals = item.get("package_qualifiers", [])
+        top_txt = item.get("type_of_packages")
         hs = [re.sub(r"[^0-9]", "", str(h))[:6] for h in (item.get("hs_codes") or [])]
         hs = [h for h in hs if len(h) == 6]
         desc = _clean_ascii(str(item.get("description") or "")).upper()
@@ -798,7 +708,43 @@ def _sanitize_and_validate(
     return bank
 
 
+def _correct_package_families(source: Path, destination: Path) -> None:
+    """Offline projection of exact standalone nouns. Leave the input and all other axes intact."""
+    raw = source.read_bytes().decode("utf-8")
+    bank = json.loads(raw)
+    rows = bank["commodities"]
+    changes = []
+    for index, row in enumerate(rows):
+        noun = row.get("type_of_packages")
+        if row.get("package_family") == "OTHER_PACKAGE_TYPE" and isinstance(noun, str):
+            family = exact_closed_family(noun)
+            if family is not None:
+                changes.append(f"commodities[{index}]: {noun} -> {family}")
+                row.update(package_family=family, type_of_packages=None)
+    validate_phrase_bank_packages(bank)
+    newline = "\r\n" if "\r\n" in raw else "\n"
+    with destination.open("x", encoding="utf-8", newline=newline) as out:
+        json.dump(bank, out, indent=2, ensure_ascii=False)
+        if raw.endswith("\n"):
+            out.write("\n")
+    for change in changes:
+        print(change)
+    print(f"Corrected {len(changes)} of {len(rows)} commodity packages in {destination}")
+
+
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--correct-package-families",
+        nargs=2,
+        type=Path,
+        metavar=("SOURCE", "DESTINATION"),
+        help="Project exact R35 package nouns into a new bank offline, with no model requests.",
+    )
+    args = parser.parse_args()
+    if args.correct_package_families:
+        _correct_package_families(*args.correct_package_families)
+        return
     api_key = _load_openrouter_key()
     t0 = time.perf_counter()
     print(
@@ -827,14 +773,21 @@ def main() -> None:
         (
             "commodities_a",
             *_prompt_commodities_batch(
-                "38 realistic dry/general ocean freight commodities covering PALLET, CARTON, BAG (including jute/woven/paper sacks/jumbo FIBC bags), BOX, CASE, CRATE, BUNDLE, BALE, ROLL, COIL, REEL, SKID, PIECE, UNIT",
+                "38 realistic dry/general ocean freight commodities covering PALLET, CARTON, "
+                "BAG, SACK (jute/woven/paper sacks), BOX, CASE, CRATE, BUNDLE, BALE, ROLL, "
+                "COIL, REEL, SKID, PIECE, UNIT",
                 38,
             ),
         ),
         (
             "commodities_b",
             *_prompt_commodities_batch(
-                "38 realistic specialized ocean freight commodities: 10 OTHER_PACKAGE_TYPE (strictly CARBOYS, PAILS, KEGS, TRAYS, BINS, TINS, CANISTERS, stone/steel SLABS, metal INGOTS, cardboard/steel TUBES — NEVER SACKS!), 10 reefer perishables/pharma (realistic setpoints), 8 breakbulk heavy machinery/steel/drained Ro-Ro vehicles/dry bulk grain or ore, 10 industrial liquid/gas drums/IBCs/jerricans/compressed gas cylinders",
+                "38 realistic specialized ocean freight commodities: 5 OTHER_PACKAGE_TYPE "
+                "(CARBOYS, KEGS, BASKETS, JARS, DEMIJOHNS), 5 closed families (one each of "
+                "TRAY, BIN, SLAB, INGOT, TUBE), 10 reefer perishables/pharma (realistic "
+                "setpoints), 8 breakbulk heavy machinery/steel/drained Ro-Ro vehicles/dry "
+                "bulk grain or ore, 10 industrial liquid/gas drums/IBCs/jerricans/compressed "
+                "gas cylinders",
                 38,
             ),
         ),

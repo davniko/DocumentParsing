@@ -71,6 +71,8 @@ def render_flowing_html_table_page0(
     Returns `(page0_div_html, engine_scoped_css)`.
     """
     sheet = sample_physical_sheet_frame(
+        page_w_mm=b.page_w_mm,
+        page_h_mm=b.page_h_mm,
         hull_x1=b.hull_x1,
         hull_x2=b.hull_x2,
         hull_y1=b.hull_y1,
