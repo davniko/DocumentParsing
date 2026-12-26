@@ -130,6 +130,7 @@ def _format_country_surface(country: str, port_name: str, rng: random.Random | N
         return rng.choice(abbrevs)
     return cty_u.title()
 
+
 DEFAULT_PHRASE_BANK_PATH: Path = (
     Path(__file__).resolve().parents[4]
     / "data"
@@ -745,7 +746,11 @@ _COUNTRY_TAX_CAPTIONS: dict[tuple[str, str], tuple[str, ...]] = {
     ("TURKEY", "TAX_IDENTIFICATION_NUMBER"): ("TAX ID", "VKN", "TAX NO."),
     ("TURKEY", "VALUE_ADDED_TAX_NUMBER"): ("VAT NO.", "VAT", "VAT ID", "VAT NUMBER"),
     ("TURKEY", "COMMERCIAL_REGISTRATION_NUMBER"): ("MERSIS NO.", "CR NO.", "TRADE REG. NO."),
-    ("TURKEY", "IMPORTER_EXPORTER_REGISTRATION_NUMBER"): ("EXPORTER ID", "FOREIGN EXPORTER ID", "EXPORTER REGISTRATION NUMBER"),
+    ("TURKEY", "IMPORTER_EXPORTER_REGISTRATION_NUMBER"): (
+        "EXPORTER ID",
+        "FOREIGN EXPORTER ID",
+        "EXPORTER REGISTRATION NUMBER",
+    ),
     ("SPAIN", "TAX_IDENTIFICATION_NUMBER"): ("CIF", "NIF", "TAX ID"),
     ("CHILE", "TAX_IDENTIFICATION_NUMBER"): ("RUT", "TAX ID"),
     ("EGYPT", "TAX_IDENTIFICATION_NUMBER"): (
@@ -770,7 +775,16 @@ _COUNTRY_TAX_CAPTIONS: dict[tuple[str, str], tuple[str, ...]] = {
     ("UNITED ARAB EMIRATES", "TAX_REGISTRATION_NUMBER"): ("TRN", "TRN NO.", "TAX REG. NO."),
     ("UNITED ARAB EMIRATES", "VALUE_ADDED_TAX_NUMBER"): ("VAT NO.", "VAT NUMBER", "VAT ID"),
     ("UNITED ARAB EMIRATES", "TAX_IDENTIFICATION_NUMBER"): ("TAX ID", "TAX NO.", "TIN"),
-    ("INDIA", "IMPORTER_EXPORTER_REGISTRATION_NUMBER"): ("EXPORTER REGISTRATION NUMBER", "FOREIGN EXPORTER ID", "IEC NO.", "IEC CODE.", "IEC -", "EXPORTER IEC", "EXPORTER ID", "EXP ID"),
+    ("INDIA", "IMPORTER_EXPORTER_REGISTRATION_NUMBER"): (
+        "EXPORTER REGISTRATION NUMBER",
+        "FOREIGN EXPORTER ID",
+        "IEC NO.",
+        "IEC CODE.",
+        "IEC -",
+        "EXPORTER IEC",
+        "EXPORTER ID",
+        "EXP ID",
+    ),
     ("CHINA", "UNIFIED_SOCIAL_CREDIT_CODE"): (
         "USCI",
         "USCI CODE",
@@ -1105,11 +1119,19 @@ _FORCE_LEFT_SLOTS: frozenset[str] = frozenset(
 _UNLK_STANDARD_CAPTIONS: dict[str, tuple[str, ...]] = {
     "shipper": ("SHIPPER", "SHIPPER (NAME AND ADDRESS)", "SHIPPER / CONSIGNOR"),
     "consignee": ("CONSIGNEE", 'CONSIGNEE (IF "TO ORDER" SO INDICATE)'),
-    "notify": ("NOTIFY PARTY", "NOTIFY PARTY (SEE CLAUSE 22)", "NOTIFY PARTY (NO CLAIM SHALL ATTACH FOR FAILURE TO NOTIFY)"),
+    "notify": (
+        "NOTIFY PARTY",
+        "NOTIFY PARTY (SEE CLAUSE 22)",
+        "NOTIFY PARTY (NO CLAIM SHALL ATTACH FOR FAILURE TO NOTIFY)",
+    ),
     "bl_number": ("B/L NO.", "BILL OF LADING NO.", "DOCUMENT NO."),
     "booking_export_ref": ("BOOKING NO.", "EXPORT REFERENCES", "BOOKING / REFERENCE NO."),
     "forwarding_agent": ("FORWARDING AGENT", "FORWARDING AGENT - REFERENCES"),
-    "delivery_agent": ("FOR DELIVERY OF GOODS PLEASE APPLY TO", "DELIVERY AGENT", "APPLY FOR DELIVERY TO"),
+    "delivery_agent": (
+        "FOR DELIVERY OF GOODS PLEASE APPLY TO",
+        "DELIVERY AGENT",
+        "APPLY FOR DELIVERY TO",
+    ),
     "pre_carriage": (
         "PRE-CARRIAGE BY",
         "INITIAL CARRIAGE",
@@ -1125,7 +1147,13 @@ _UNLK_STANDARD_CAPTIONS: dict[str, tuple[str, ...]] = {
     "place_of_delivery": ("PLACE OF DELIVERY", "PLACE OF DELIVERY (COMBINED TRANSPORT)"),
     "place_of_issue": ("PLACE AND DATE OF ISSUE",),
     "issue_sob_date": ("SHIPPED ON BOARD", "LADEN ON BOARD", "SHIPPED ON BOARD DATE"),
-    "signature_stamp": ("SIGNATURE", "AUTHORIZED SIGNATURE", "CARRIER SIGNATURE", "SIGNED FOR THE CARRIER", "ISSUING OFFICE SIGNATURE"),
+    "signature_stamp": (
+        "SIGNATURE",
+        "AUTHORIZED SIGNATURE",
+        "CARRIER SIGNATURE",
+        "SIGNED FOR THE CARRIER",
+        "ISSUING OFFICE SIGNATURE",
+    ),
 }
 
 # Slots that should NEVER collapse caption+value into one inline string (real B/Ls stack caption above).
@@ -1193,7 +1221,10 @@ _ORIG_SURRENDER_CLAUSE_RE = re.compile(
     re.IGNORECASE,
 )
 _MIDPAGE_CARGO_HDR_SUBS: tuple[tuple[re.Pattern[str], str], ...] = (
-    (re.compile(r"PARTICULARS\s+(?:FURNISHED|DECLARED)\s+BY", re.IGNORECASE), "DETAILS SUPPLIED BY"),
+    (
+        re.compile(r"PARTICULARS\s+(?:FURNISHED|DECLARED)\s+BY", re.IGNORECASE),
+        "DETAILS SUPPLIED BY",
+    ),
     (re.compile(r"MARKS\s*(?:&|AND)\s*NO(?:S|\.|MBERS?)?", re.IGNORECASE), "SHIPPING MARKS"),
     (re.compile(r"DESCRIPTION\s+OF\s+(?:GOODS|PACKAGES)", re.IGNORECASE), "CARGO SPECIFICATION"),
     (re.compile(r"KIND\s+OF\s+PACKAGES", re.IGNORECASE), "PACKING TYPE"),
@@ -1241,7 +1272,10 @@ _MIXED_HINT_CAPTIONS: dict[str, tuple[str, ...]] = {
     "port_of_discharge": ("Port of Discharge", "Port of Discharge (Combined Transport)"),
     "place_of_delivery": ("Place of Delivery", "Place of Delivery (Combined Transport)"),
     "freight_terms": ("Freight & Charges", "Freight Payable at", "Payable at"),
-    "declared_totals": ("Number of Original Bs/L", "Total Number of Containers or Packages (in words)"),
+    "declared_totals": (
+        "Number of Original Bs/L",
+        "Total Number of Containers or Packages (in words)",
+    ),
     "place_of_issue": ("Place and date of issue", "Place and Date of Issue"),
     "issue_sob_date": ("Shipped on Board", "Shipped on Board Date", "Laden on Board"),
     "signature_stamp": ("Signed for the Carrier", "Signed by or on behalf of Carrier"),
@@ -1367,16 +1401,21 @@ def _build_p0_dense_legal_paragraph(
                 continue
             if neg == "negotiable" and _NON_NEG_CLAUSE_RE.search(body):
                 continue
-            if (doc_type == "SEA_WAYBILL" or num_orig == 0) and _ORIG_SURRENDER_CLAUSE_RE.search(body):
+            if (doc_type == "SEA_WAYBILL" or num_orig == 0) and _ORIG_SURRENDER_CLAUSE_RE.search(
+                body
+            ):
                 continue
-            if (not has_containers) and ("container" in body.lower() or "bolt seal" in body.lower()):
+            if (not has_containers) and (
+                "container" in body.lower() or "bolt seal" in body.lower()
+            ):
                 continue
             clause_bodies.append(body)
     if len(clause_bodies) < n_extra_clauses:
         clause_bodies.extend(
             body
             for _, body in _SYNTHETIC_LEGAL_CLAUSES
-            if has_containers or ("container" not in body.lower() and "bolt seal" not in body.lower())
+            if has_containers
+            or ("container" not in body.lower() and "bolt seal" not in body.lower())
         )
 
     extras = rng.sample(clause_bodies, k=min(n_extra_clauses, len(clause_bodies)))
@@ -1391,12 +1430,34 @@ def _build_p0_dense_legal_paragraph(
         joined = re.sub(r"\bSea\s+Waybill\b", "Waybill", joined, flags=re.I)
     return joined
 
+
 _MONTH_ABBRS: tuple[str, ...] = (
-    "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"
+    "JAN",
+    "FEB",
+    "MAR",
+    "APR",
+    "MAY",
+    "JUN",
+    "JUL",
+    "AUG",
+    "SEP",
+    "OCT",
+    "NOV",
+    "DEC",
 )
 _MONTH_FULL: tuple[str, ...] = (
-    "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
-    "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER",
+    "JANUARY",
+    "FEBRUARY",
+    "MARCH",
+    "APRIL",
+    "MAY",
+    "JUNE",
+    "JULY",
+    "AUGUST",
+    "SEPTEMBER",
+    "OCTOBER",
+    "NOVEMBER",
+    "DECEMBER",
 )
 
 
@@ -1494,7 +1555,11 @@ def _pick_coherent_witness_clause(
             sw_no_zero = [
                 w
                 for w in sw_pool
-                if not re.search(r"\b(?:ZERO\s+ORIGINALS?|WITHOUT\s+ORIGINALS?|NO\s+NEGOTIABLE\s+ORIGINALS?)\b", w, re.I)
+                if not re.search(
+                    r"\b(?:ZERO\s+ORIGINALS?|WITHOUT\s+ORIGINALS?|NO\s+NEGOTIABLE\s+ORIGINALS?)\b",
+                    w,
+                    re.I,
+                )
             ]
             sw_pool = sw_no_zero or sw_pool
         picked_sw = rng.choice(sw_pool)
@@ -1537,7 +1602,9 @@ def _pick_coherent_witness_clause(
         )
     elif isinstance(num_orig, int) and num_orig in _NUM_ORIG_WORDS and num_orig != 3:
         word = _NUM_ORIG_WORDS[num_orig]
-        chosen = re.sub(r"\bTHREE\s+ORIGINALS?\b", f"{word} ORIGINAL(S)", chosen, flags=re.IGNORECASE)
+        chosen = re.sub(
+            r"\bTHREE\s+ORIGINALS?\b", f"{word} ORIGINAL(S)", chosen, flags=re.IGNORECASE
+        )
         chosen = re.sub(
             r"\bTHREE\s+(?:IDENTICAL\s+)?ORIGINAL\s+BILLS\b",
             f"{word} ORIGINAL BILL(S)",
@@ -1558,8 +1625,7 @@ def _filter_coherent_negative_clauses(
     raw = [
         str(c)
         for c in (
-            list(PROCEDURAL_NEGATIVE_CARGO_CLAUSES)
-            + list(pb.get("negative_cargo_clauses") or [])
+            list(PROCEDURAL_NEGATIVE_CARGO_CLAUSES) + list(pb.get("negative_cargo_clauses") or [])
         )
         if str(c).strip()
     ]
@@ -1567,7 +1633,9 @@ def _filter_coherent_negative_clauses(
     for clause in raw:
         if neg == "negotiable" and _NON_NEG_CLAUSE_RE.search(clause):
             continue
-        if (doc_type == "SEA_WAYBILL" or num_orig == 0) and _ORIG_SURRENDER_CLAUSE_RE.search(clause):
+        if (doc_type == "SEA_WAYBILL" or num_orig == 0) and _ORIG_SURRENDER_CLAUSE_RE.search(
+            clause
+        ):
             continue
         out.append(_sanitize_midpage_disclaimer(clause))
     return out or [
@@ -1793,7 +1861,9 @@ def _filter_role_captions(
         filtered = tuple(
             c
             for c in caps
-            if not any(w in c.upper() for w in ("IMPORTER", "EXPORTER", "SHIPPER", "CONSIGNEE", "IEC"))
+            if not any(
+                w in c.upper() for w in ("IMPORTER", "EXPORTER", "SHIPPER", "CONSIGNEE", "IEC")
+            )
         )
         return filtered or ("TAX ID", "VAT NO.", "REGISTRATION NO.", "CRN")
     if _is_consignee_like_role(role_key, role_prefix):
@@ -1837,9 +1907,17 @@ def _format_party_id_line(
     # India 15-char GSTIN (10%), Egypt CRN/TIN (6%) printed directly under party address!
     c_up = country.upper().strip()
     if not role_prefix:
-        if id_type == "VALUE_ADDED_TAX_NUMBER" and re.match(r"^[A-Z]{2}\d{8,}", val) and rng.random() < 0.28:
+        if (
+            id_type == "VALUE_ADDED_TAX_NUMBER"
+            and re.match(r"^[A-Z]{2}\d{8,}", val)
+            and rng.random() < 0.28
+        ):
             return val
-        if id_type == "UNIFIED_SOCIAL_CREDIT_CODE" and re.match(r"^9[1-9][0-9A-Z]{16}$", val) and rng.random() < 0.12:
+        if (
+            id_type == "UNIFIED_SOCIAL_CREDIT_CODE"
+            and re.match(r"^9[1-9][0-9A-Z]{16}$", val)
+            and rng.random() < 0.12
+        ):
             return val
         if (
             c_up == "INDIA"
@@ -1850,21 +1928,51 @@ def _format_party_id_line(
             return val
     if id_type == "IMPORTER_EXPORTER_REGISTRATION_NUMBER":
         if role_key.lower().strip() in ("deliveryagent", "forwardingagent", "consolidator"):
-            caps = ("EXPORTER/IMPORTER REG. NO.", "CUSTOMS REG. NO.", "IMP/EXP REG. NO.", "AGENT IMP/EXP ID")
+            caps = (
+                "EXPORTER/IMPORTER REG. NO.",
+                "CUSTOMS REG. NO.",
+                "IMP/EXP REG. NO.",
+                "AGENT IMP/EXP ID",
+            )
         elif _is_consignee_like_role(role_key, role_prefix):
-            caps = ("IMPORTER ID", "IMP ID", "IMPORTER REGISTRATION NUMBER", "IMPORTER NUMBER", "IMPORTER REG. NO.")
+            caps = (
+                "IMPORTER ID",
+                "IMP ID",
+                "IMPORTER REGISTRATION NUMBER",
+                "IMPORTER NUMBER",
+                "IMPORTER REG. NO.",
+            )
         else:
-            caps = ("EXPORTER REGISTRATION NUMBER", "FOREIGN EXPORTER ID", "EXPORTER ID", "EXP ID", "ERN NO", "EG EXP REG#", "SHIPPER ID", "IEC NO.", "IEC CODE.", "IEC -")
+            caps = (
+                "EXPORTER REGISTRATION NUMBER",
+                "FOREIGN EXPORTER ID",
+                "EXPORTER ID",
+                "EXP ID",
+                "ERN NO",
+                "EG EXP REG#",
+                "SHIPPER ID",
+                "IEC NO.",
+                "IEC CODE.",
+                "IEC -",
+            )
     if _is_consignee_like_role(role_key, role_prefix):
-        filtered_caps = tuple(c for c in caps if not any(w in c.upper() for w in ("EXPORTER", "SHIPPER")))
+        filtered_caps = tuple(
+            c for c in caps if not any(w in c.upper() for w in ("EXPORTER", "SHIPPER"))
+        )
         if filtered_caps:
             caps = filtered_caps
     elif role_key == "shipper" or "EXPORTER" in rp_up or "SHIPPER" in rp_up:
-        filtered_caps = tuple(c for c in caps if not any(w in c.upper() for w in ("IMPORTER", "CONSIGNEE")))
+        filtered_caps = tuple(
+            c for c in caps if not any(w in c.upper() for w in ("IMPORTER", "CONSIGNEE"))
+        )
         if filtered_caps:
             caps = filtered_caps
     cap = rng.choice(caps)
-    if cap in ("EXP ID", "IMP ID", "EORINUMBER", "SIRET") and not role_prefix and rng.random() < 0.55:
+    if (
+        cap in ("EXP ID", "IMP ID", "EORINUMBER", "SIRET")
+        and not role_prefix
+        and rng.random() < 0.55
+    ):
         return f"{cap} {val}"
     if cap == "IEC -" and not role_prefix:
         return f"IEC - {val}"
@@ -2077,6 +2185,7 @@ def _format_party_block(
     disjoint_out: dict[str, list[str]] | None = None,
     contact_name_bare_line: bool = False,
     id_indices_in_box: set[int] | None = None,
+    addr_wrap_max_chars: int | None = None,
 ) -> list[str]:
     if not party:
         return []
@@ -2111,7 +2220,11 @@ def _format_party_block(
     webs = [str(web).strip() for web in (contacts.get("websiteUrls") or []) if str(web).strip()]
     fax_clean = str(fax_number or "").strip()
     if rng.random() < 0.14:
-        tel_lbl = rng.choice(["T", "Direct Tel", "H/P"]) if caption_casing != "upper" else rng.choice(["T", "DIRECT TEL", "H/P"])
+        tel_lbl = (
+            rng.choice(["T", "Direct Tel", "H/P"])
+            if caption_casing != "upper"
+            else rng.choice(["T", "DIRECT TEL", "H/P"])
+        )
     else:
         tel_lbl = (
             rng.choice(["Tel", "Phone", "Ph"])
@@ -2128,14 +2241,20 @@ def _format_party_block(
     wrapped_addr: list[str] = []
     if party.get("addressLine"):
         addr_raw = str(party["addressLine"])
-        wrap_w = rng.randint(28, 42)
+        wrap_w = (
+            int(addr_wrap_max_chars) if addr_wrap_max_chars is not None else rng.randint(28, 42)
+        )
         raw_wrapped_addr = _wrap_address_lines(addr_raw, max_line_chars=wrap_w)
         wrapped_addr = list(raw_wrapped_addr)
 
     consumed_pid_0 = False
     consumed_phone_0 = False
     eff_glued_name_addr = bool(
-        glued_name_addr and name_lines and wrapped_addr and (not add_addr_prefix) and (not party.get("sameAs"))
+        glued_name_addr
+        and name_lines
+        and wrapped_addr
+        and (not add_addr_prefix)
+        and (not party.get("sameAs"))
     )
     eff_disjoint = bool(
         disjoint_interrupted
@@ -2237,7 +2356,9 @@ def _format_party_block(
             cp_lbl = (
                 rng.choice(["Contact Person:", "Contact Person -", "Kind attn:", "CONTACTPERSON:"])
                 if caption_casing != "upper"
-                else rng.choice(["CONTACT PERSON:", "CONTACT PERSON -", "CONTACTPERSON:", "KIND ATTN:"])
+                else rng.choice(
+                    ["CONTACT PERSON:", "CONTACT PERSON -", "CONTACTPERSON:", "KIND ATTN:"]
+                )
             )
             lines.append(f"{cp_lbl} {cname_val}")
         elif cn_roll < 0.40 and rem_phones:
@@ -2290,37 +2411,75 @@ def _format_party_block(
             lines.append(f"{cname_val}: {rem_phones[0]}")
             rem_phones = rem_phones[1:]
         if len(rem_phones) >= 2 and (compact_contacts or rng.random() < 0.62):
-            p_join = rng.choices([" / ", ", ", ",", " or "], weights=[0.42, 0.28, 0.16, 0.14], k=1)[0].join(rem_phones)
+            p_join = rng.choices([" / ", ", ", ",", " or "], weights=[0.42, 0.28, 0.16, 0.14], k=1)[
+                0
+            ].join(rem_phones)
             if fax_clean and (compact_contacts or rng.random() < 0.50):
-                lines.append(f"{tel_lbl}{sep}{p_join} {rng.choice(['-', '/'])} {fax_lbl}{sep}{fax_clean}")
+                lines.append(
+                    f"{tel_lbl}{sep}{p_join} {rng.choice(['-', '/'])} {fax_lbl}{sep}{fax_clean}"
+                )
                 fax_clean = ""
             else:
                 lines.append(f"{tel_lbl}{sep}{p_join}")
         else:
             for p_idx, ph in enumerate(rem_phones):
-                if (
-                    p_idx == len(rem_phones) - 1
-                    and fax_clean
-                    and rng.random() < 0.22
-                ):
-                    tf_lbl = "Tel/Fax" if (caption_casing != "upper" and rng.random() < 0.45) else "TEL/FAX"
+                if p_idx == len(rem_phones) - 1 and fax_clean and rng.random() < 0.22:
+                    tf_lbl = (
+                        "Tel/Fax"
+                        if (caption_casing != "upper" and rng.random() < 0.45)
+                        else "TEL/FAX"
+                    )
                     lines.append(f"{tf_lbl}{sep}{ph} / {fax_clean}")
                     fax_clean = ""
                     continue
-                if p_idx == 0 and (not inline_cname_mode) and (not cname_val) and (not fax_clean) and rng.random() < 0.08:
+                if (
+                    p_idx == 0
+                    and (not inline_cname_mode)
+                    and (not cname_val)
+                    and (not fax_clean)
+                    and rng.random() < 0.08
+                ):
                     lines.append(f"ATTN{sep}{ph}")
                     continue
-                if p_idx == 0 and (not inline_cname_mode) and (not fax_clean) and rng.random() < 0.10:
+                if (
+                    p_idx == 0
+                    and (not inline_cname_mode)
+                    and (not fax_clean)
+                    and rng.random() < 0.10
+                ):
                     # Bare uncaptioned phone line matching real B/L party boxes
                     lines.append(ph)
                     continue
-                if p_idx == 0 and (not inline_cname_mode) and (not fax_clean) and rng.random() < 0.06:
-                    hl_lbl = "Hotline" if (caption_casing != "upper" and rng.random() < 0.45) else "HOTLINE"
+                if (
+                    p_idx == 0
+                    and (not inline_cname_mode)
+                    and (not fax_clean)
+                    and rng.random() < 0.06
+                ):
+                    hl_lbl = (
+                        "Hotline"
+                        if (caption_casing != "upper" and rng.random() < 0.45)
+                        else "HOTLINE"
+                    )
                     lines.append(f"{hl_lbl}{sep}{ph}")
                     continue
-                lbl_i = tel_lbl if (p_idx == 0 and not inline_cname_mode) else rng.choice(["MOB", "TEL", "PHONE"] if caption_casing == "upper" else ["Mob", "Tel", "Direct"])
-                if p_idx == len(rem_phones) - 1 and fax_clean and (compact_contacts or rng.random() < 0.50):
-                    lines.append(f"{lbl_i}{sep}{ph} {rng.choice(['-', '/'])} {fax_lbl}{sep}{fax_clean}")
+                lbl_i = (
+                    tel_lbl
+                    if (p_idx == 0 and not inline_cname_mode)
+                    else rng.choice(
+                        ["MOB", "TEL", "PHONE"]
+                        if caption_casing == "upper"
+                        else ["Mob", "Tel", "Direct"]
+                    )
+                )
+                if (
+                    p_idx == len(rem_phones) - 1
+                    and fax_clean
+                    and (compact_contacts or rng.random() < 0.50)
+                ):
+                    lines.append(
+                        f"{lbl_i}{sep}{ph} {rng.choice(['-', '/'])} {fax_lbl}{sep}{fax_clean}"
+                    )
                     fax_clean = ""
                 else:
                     lines.append(f"{lbl_i}{sep}{ph}")
@@ -2334,7 +2493,11 @@ def _format_party_block(
             for em in emails:
                 lines.append(f"{em_lbl}{sep}{em}")
     for w_str in webs:
-        w_lbl = rng.choice(["Web", "Website", ""]) if caption_casing != "upper" else rng.choice(["WEB", "WEBSITE", ""])
+        w_lbl = (
+            rng.choice(["Web", "Website", ""])
+            if caption_casing != "upper"
+            else rng.choice(["WEB", "WEBSITE", ""])
+        )
         lines.append(f"{w_lbl}{sep}{w_str}" if w_lbl else w_str)
     if swift_bic:
         sw_lbl = rng.choice(["SWIFT", "SWIFT/BIC", "BIC"])
@@ -2384,7 +2547,13 @@ def _format_service_mode_parts(
                 hand_s = "PORT TO PORT"
             elif o_k == "FREE_IN" and d_k == "FREE_OUT":
                 hand_s = rng.choices(
-                    ["FREE IN / FREE OUT", "FREE IN FREE OUT", "FREE IN/FREE OUT", "FI/FO", "FI-FO"],
+                    [
+                        "FREE IN / FREE OUT",
+                        "FREE IN FREE OUT",
+                        "FREE IN/FREE OUT",
+                        "FI/FO",
+                        "FI-FO",
+                    ],
                     weights=[0.30, 0.28, 0.18, 0.16, 0.08],
                     k=1,
                 )[0]
@@ -2417,7 +2586,16 @@ def _format_originals(n: int | None, rng: random.Random) -> str:
             k=1,
         )[0]
     style = rng.choices(
-        ["seq_num_slash", "seq_slash", "seq_of", "word_paren", "num_paren", "bare", "word_only", "zero_pad"],
+        [
+            "seq_num_slash",
+            "seq_slash",
+            "seq_of",
+            "word_paren",
+            "num_paren",
+            "bare",
+            "word_only",
+            "zero_pad",
+        ],
         weights=[0.16, 0.14, 0.08, 0.24, 0.14, 0.10, 0.08, 0.06],
         k=1,
     )[0]
@@ -2660,7 +2838,11 @@ def _format_measure(
             else:
                 num_s = f"{val:,.2f}" if rng.random() < 0.55 else f"{val:,.1f}"
         else:
-            num_s = f"{val:.2f}" if style == "nospace" else (f"{val:,.2f}" if rng.random() < 0.65 else f"{round(val):,d}")
+            num_s = (
+                f"{val:.2f}"
+                if style == "nospace"
+                else (f"{val:,.2f}" if rng.random() < 0.65 else f"{round(val):,d}")
+            )
     if style == "bare_under_hdr":
         return num_s
     if style == "nospace":
@@ -2830,17 +3012,16 @@ def _cell_div_fit(
     inline_cap = (
         bool(caption)
         and len(non_empty_lines) <= 1
-        and (
-            (box_h_mm < 8.4)
-            or ((slot_name not in _NO_INLINE_CAP_SLOTS) and (box_h_mm < 9.2))
-        )
+        and ((box_h_mm < 8.4) or ((slot_name not in _NO_INLINE_CAP_SLOTS) and (box_h_mm < 9.2)))
     )
     effective_plain = (
         [f"{caption}: {plain_lines[0]}"] if (inline_cap and plain_lines) else list(plain_lines)
     )
     dense_cell = len(non_empty_lines) >= 5 or (box.width * page_w_mm < 46.0)
     collapsed_grid = bool(profile is not None and profile.use_collapsed_grid)
-    max_pad = min(1.2 if (dense_cell or collapsed_grid) else 3.6, max(0.6, box.height * page_h_mm * 0.12))
+    max_pad = min(
+        1.2 if (dense_cell or collapsed_grid) else 3.6, max(0.6, box.height * page_h_mm * 0.12)
+    )
     pad_top = round(rng.uniform(0.5, max_pad), 1) if (rng is not None and not inline_cap) else 0.8
     val_mt = (
         round(rng.uniform(0.2, min(0.8 if dense_cell else 1.8, max_pad * 0.5)), 1)
@@ -2852,11 +3033,18 @@ def _cell_div_fit(
         round(
             rng.uniform(
                 0.0,
-                min(4.0 if dense_cell else 12.0, max(1.0, box.width * page_w_mm * (0.04 if dense_cell else 0.09))),
+                min(
+                    4.0 if dense_cell else 12.0,
+                    max(1.0, box.width * page_w_mm * (0.04 if dense_cell else 0.09)),
+                ),
             ),
             1,
         )
-        if (rng is not None and not inline_cap and slot_name not in ("header_banner", "voyage_number", "bl_number"))
+        if (
+            rng is not None
+            and not inline_cap
+            and slot_name not in ("header_banner", "voyage_number", "bl_number")
+        )
         else 0.0
     )
     # Pre-printed form overlay mode (~22% of ruled forms): shift typed data gently relative to
@@ -2868,8 +3056,12 @@ def _cell_div_fit(
         and not dense_cell
         and slot_name not in ("header_banner",)
     ):
-        val_ml = round(min(val_ml + profile.overlay_dx_px, max(4.0, box.width * page_w_mm * 0.12)), 1)
-        val_mt = round(min(val_mt + profile.overlay_dy_px, max(1.2, box.height * page_h_mm * 0.14)), 1)
+        val_ml = round(
+            min(val_ml + profile.overlay_dx_px, max(4.0, box.width * page_w_mm * 0.12)), 1
+        )
+        val_mt = round(
+            min(val_mt + profile.overlay_dy_px, max(1.2, box.height * page_h_mm * 0.14)), 1
+        )
 
     target_pt, cap_pt = compute_flow_target_pt(
         box,
@@ -2945,7 +3137,16 @@ def _cell_div_fit(
     non_empty_plain = [p for p in plain_lines if p.strip()]
     side_by_side = (
         bool(caption)
-        and (slot_name in ("port_of_loading", "port_of_discharge", "place_of_receipt", "place_of_delivery", "vessel_voyage"))
+        and (
+            slot_name
+            in (
+                "port_of_loading",
+                "port_of_discharge",
+                "place_of_receipt",
+                "place_of_delivery",
+                "vessel_voyage",
+            )
+        )
         and (box.width >= 0.42)
         and (len(non_empty_plain) == 1)
         and (len(non_empty_plain[0]) <= 22)
@@ -3020,7 +3221,10 @@ def compile_flow_document_to_html(
     hs_surface_style = str(opts.get("hs_surface_style") or ("dotted" if hs_dotted else "plain"))
     contact_name_bare_line = bool(opts.get("contact_name_bare_line", False))
     bare_to_order_consignee = bool(opts.get("bare_to_order_consignee", False))
-    caption_casing = str(opts.get("caption_casing") or rng.choices(["title", "upper", "mixed_inst"], weights=[0.55, 0.30, 0.15], k=1)[0])
+    caption_casing = str(
+        opts.get("caption_casing")
+        or rng.choices(["title", "upper", "mixed_inst"], weights=[0.55, 0.30, 0.15], k=1)[0]
+    )
     contact_no_space = bool(opts.get("contact_no_space", rng.random() < 0.48))
     inline_bl_number = bool(opts.get("inline_bl_number", rng.random() < 0.30))
     show_carrier_hq = bool(opts.get("show_carrier_hq_distractor", rng.random() < 0.45))
@@ -3037,8 +3241,7 @@ def compile_flow_document_to_html(
     measure_surface_style = str(opts.get("measure_surface_style", "space"))
     delivery_agent_in_footer = bool(opts.get("delivery_agent_in_footer", False))
     delivery_agent_placement = str(
-        opts.get("delivery_agent_placement")
-        or ("footer" if delivery_agent_in_footer else "upper")
+        opts.get("delivery_agent_placement") or ("footer" if delivery_agent_in_footer else "upper")
     )
     origin_placement = str(opts.get("origin_placement", "cargo_or_marks"))
     sob_in_cargo = bool(opts.get("sob_in_cargo", False))
@@ -3066,7 +3269,9 @@ def compile_flow_document_to_html(
     party_add_prefix: Mapping[str, Any] = opts.get("party_add_prefix") or {}
     empty_delivery_agent_box = bool(opts.get("empty_delivery_agent_box", False))
     footer_carrier_contact = str(opts.get("footer_carrier_contact") or "")
-    footer_corporate_lines = [str(x) for x in (opts.get("footer_corporate_lines") or []) if str(x).strip()]
+    footer_corporate_lines = [
+        str(x) for x in (opts.get("footer_corporate_lines") or []) if str(x).strip()
+    ]
     blank_route_mask_slots = set(opts.get("blank_route_mask_slots") or ())
     stack_per_ctr_wt_above_total = bool(opts.get("stack_per_ctr_wt_above_total", False))
     repeat_ctr_summary = bool(opts.get("repeat_ctr_summary", False))
@@ -3197,16 +3402,8 @@ def compile_flow_document_to_html(
     _sg_chk = get_slot("signature_stamp")
     _pi_chk = get_slot("place_of_issue")
     is_split_footer_topo = bool(
-        (
-            _ft_chk.present
-            and _sg_chk.present
-            and abs(_ft_chk.x1 - _sg_chk.x1) >= 0.22
-        )
-        or (
-            _ft_chk.present
-            and _pi_chk.present
-            and abs(_ft_chk.x1 - _pi_chk.x1) >= 0.22
-        )
+        (_ft_chk.present and _sg_chk.present and abs(_ft_chk.x1 - _sg_chk.x1) >= 0.22)
+        or (_ft_chk.present and _pi_chk.present and abs(_ft_chk.x1 - _pi_chk.x1) >= 0.22)
     )
 
     if typo_profile.use_non_ascii_glyphs and show_carrier_hq and not carrier_hq_line:
@@ -3251,11 +3448,7 @@ def compile_flow_document_to_html(
         mentions_list = party_id_mentions_opt.get(role_k)
         if not isinstance(mentions_list, list):
             return None
-        return {
-            i_m
-            for i_m, loc in enumerate(mentions_list)
-            if str(loc) in ("PARTY_BOX", "BOTH")
-        }
+        return {i_m for i_m, loc in enumerate(mentions_list) if str(loc) in ("PARTY_BOX", "BOTH")}
 
     consolidator_lines = _format_party_block(
         parties.get("consolidator"),
@@ -3298,7 +3491,11 @@ def compile_flow_document_to_html(
         target_path_prefix="parties.consignee",
         disjoint_out=disjoint_verbatim_segments,
         contact_name_bare_line=contact_name_bare_line,
-        id_indices_in_box=(set() if acid_prefix_tin_only else _box_pid_indices("consignee", parties.get("consignee"))),
+        id_indices_in_box=(
+            set()
+            if acid_prefix_tin_only
+            else _box_pid_indices("consignee", parties.get("consignee"))
+        ),
     )
     if not consignee_lines and bare_to_order_consignee:
         consignee_lines = ["TO ORDER"]
@@ -3325,7 +3522,9 @@ def compile_flow_document_to_html(
         target_path_prefix="parties.notifyParties[0]",
         disjoint_out=disjoint_verbatim_segments,
         contact_name_bare_line=contact_name_bare_line,
-        id_indices_in_box=_box_pid_indices("notifyParties", notify_list[0] if notify_list else None),
+        id_indices_in_box=_box_pid_indices(
+            "notifyParties", notify_list[0] if notify_list else None
+        ),
     )
     notify2_lines = _format_party_block(
         notify_list[1] if len(notify_list) >= 2 else None,
@@ -3380,7 +3579,11 @@ def compile_flow_document_to_html(
     vsl_name_raw = str(tr.get("vesselName") or "").strip()
     vsl_display = (
         f"{vessel_prefix}{vsl_name_raw}"
-        if (vessel_prefix and vsl_name_raw and not vsl_name_raw.upper().startswith(("MV ", "M/V", "M.V")))
+        if (
+            vessel_prefix
+            and vsl_name_raw
+            and not vsl_name_raw.upper().startswith(("MV ", "M/V", "M.V"))
+        )
         else vsl_name_raw
     )
     voy_raw = str(tr.get("voyageNumber") or "").strip()
@@ -3399,7 +3602,9 @@ def compile_flow_document_to_html(
     omit_voy_from_vessel = bool(use_hdr_voyage or use_top_left_voyage)
     vessel_parts = [p for p in (vsl_display, "" if omit_voy_from_vessel else voy_display) if p]
     # Match REAL-149 Vessel+Voyage separators (~44% single space, ~12% wide space, ~24% slash, ~12% hyphen, ~8% double space)
-    vsl_sep = rng.choices([" ", "  ", " / ", " - ", "   "], weights=[0.44, 0.12, 0.24, 0.12, 0.08], k=1)[0]
+    vsl_sep = rng.choices(
+        [" ", "  ", " / ", " - ", "   "], weights=[0.44, 0.12, 0.24, 0.12, 0.08], k=1
+    )[0]
     vessel_plain = [vsl_sep.join(vessel_parts)]
     imo_or_ref_line = ""
     imo_right_zone_line = ""
@@ -3430,7 +3635,9 @@ def compile_flow_document_to_html(
     rider_ctrs = {i: all_ctrs[rows] for i, rows in rider_slices.items()}
     all_ctrs_on_rider = bool(all_ctrs and not p0_ctrs and rider_ctrs)
     eff_cross_page_ctr_repeat = bool(rider_plan.repeat_cover and p0_ctrs and rider_ctrs)
-    split_ctr_id_2box = bool(all_ctrs and ctr_id_surface_style != "size_prefix" and rng.random() < 0.035)
+    split_ctr_id_2box = bool(
+        all_ctrs and ctr_id_surface_style != "size_prefix" and rng.random() < 0.035
+    )
     if len(p0_ctrs) >= 6:
         # Compact 1-line container rows only when 6+ containers stay on Page 0 so 3-5 ctr docs keep stacked lines!
         slash_ctr_rows = True
@@ -3455,14 +3662,16 @@ def compile_flow_document_to_html(
             k=1,
         )[0]
     sg_slot_present = get_slot("signature_stamp").present
-    if not sg_slot_present and carrier_placement_style in ("signature_only", "brand_logo_plus_sig_legal"):
+    if not sg_slot_present and carrier_placement_style in (
+        "signature_only",
+        "brand_logo_plus_sig_legal",
+    ):
         carrier_placement_style = "header_only"
     elif not hdr_box.present and carrier_placement_style == "header_only" and sg_slot_present:
         carrier_placement_style = "signature_only"
 
     hide_carrier_in_hdr = bool(
-        (not carrier_name)
-        or (carrier_placement_style == "signature_only" and sg_slot_present)
+        (not carrier_name) or (carrier_placement_style == "signature_only" and sg_slot_present)
     )
     _legal_tail_re = re.compile(
         r"(?:,?\s+(?:LTD\.?|LIMITED|S\.A\.E\.?|S\.A\.|GMBH|B\.V\.|N\.V\.|PTE\.?\s*LTD\.?|INC\.?|LLC|L\.L\.C\.|"
@@ -3493,7 +3702,9 @@ def compile_flow_document_to_html(
     )
     disp_carrier = carrier_name if not hide_carrier_in_hdr else ""
     status_badge = ""
-    bkg_cap = _apply_caption_style("BOOKING NO." if booking_num else "EXPORT REFERENCES", caption_casing)
+    bkg_cap = _apply_caption_style(
+        "BOOKING NO." if booking_num else "EXPORT REFERENCES", caption_casing
+    )
     sig_h: list[str] = []
     sig_p: list[str] = []
     sg_cap_override: str | None = None
@@ -3525,7 +3736,11 @@ def compile_flow_document_to_html(
                     short_raw = brand_rng.choice(cands_short)
                 disp_carrier = (
                     to_realistic_mixed_case(short_raw, mode="title")
-                    if (caption_casing != "upper" and len(short_raw) > 4 and brand_rng.random() < 0.45)
+                    if (
+                        caption_casing != "upper"
+                        and len(short_raw) > 4
+                        and brand_rng.random() < 0.45
+                    )
                     else short_raw.upper()
                 )
         else:
@@ -3624,13 +3839,24 @@ def compile_flow_document_to_html(
         banner_cls = "banner-inv" if theme.banner_inverted else "banner-plain"
         hq_sub_html = (
             f'<div style="font-size:4.7pt;opacity:0.86;line-height:1.08;margin-top:1px;">{_esc(carrier_hq_line)}</div>'
-            if (show_carrier_hq and carrier_hq_line and not hide_carrier_in_hdr and hdr_box.height >= 0.056 and hdr_box.width >= 0.44)
+            if (
+                show_carrier_hq
+                and carrier_hq_line
+                and not hide_carrier_in_hdr
+                and hdr_box.height >= 0.056
+                and hdr_box.width >= 0.44
+            )
             else ""
         )
         # Tall bold brand wordmark (22-28pt) inside spacious header banners lifts maxH/medH to Real-600's 3.5-5x!
         # NEVER print bare unlabeled SCAC above/as the top-left wordmark (teaches grabbing 'CMAC'/'MSC' logos as carrierCode!).
         hdr_align_eff = rng.choice(["left", "center", hdr_box.align])
-        use_wordmark = (not hide_carrier_in_hdr) and show_giant_wordmark and hdr_box.height >= 0.050 and hdr_box.width >= 0.38
+        use_wordmark = (
+            (not hide_carrier_in_hdr)
+            and show_giant_wordmark
+            and hdr_box.height >= 0.050
+            and hdr_box.width >= 0.38
+        )
         if use_wordmark:
             wm_words = [w for w in carrier_name.split() if w]
             wm_txt = (
@@ -3667,7 +3893,10 @@ def compile_flow_document_to_html(
         # Match real Maersk/Sealand stacked SCAC\nXXXX layout (~50% of SCAC docs!)
         if rng.random() < 0.50:
             sc_cap = rng.choice(["SCAC", "SCAC CODE", "CARRIER SCAC"])
-            return f'<span class="cap-inl" style="font-size:5.2pt;">{sc_cap}</span><br/><b>{c_nw}</b>', f"{sc_cap}\n{code}"
+            return (
+                f'<span class="cap-inl" style="font-size:5.2pt;">{sc_cap}</span><br/><b>{c_nw}</b>',
+                f"{sc_cap}\n{code}",
+            )
         if carrier_code_style == "scac_colon":
             return f"SCAC: {c_nw}", f"SCAC: {code}"
         if carrier_code_style == "scac_space":
@@ -3682,7 +3911,10 @@ def compile_flow_document_to_html(
         lbl_d = rng.choice(["SCAC CODE:", "CARRIER SCAC:", "SCAC NO.:"])
         if caption_casing != "upper" and rng.random() < 0.4:
             lbl_d = to_realistic_mixed_case(lbl_d, mode="title").replace("Scac", "SCAC")
-        return f'<span class="cap-inl" style="font-size:5.6pt;">{_esc(lbl_d)}</span> <b>{c_nw}</b>', f"{lbl_d} {code}"
+        return (
+            f'<span class="cap-inl" style="font-size:5.6pt;">{_esc(lbl_d)}</span> <b>{c_nw}</b>',
+            f"{lbl_d} {code}",
+        )
 
     # B/L Number & Booking / Export Ref cells (supports 30% inline B/L No. matching Real-600!)
     bl_box = get_slot("bl_number")
@@ -3712,13 +3944,17 @@ def compile_flow_document_to_html(
         )
         if tl_cand is not None and not _rect_overlaps_any(tl_cand, upper_text_boxes):
             tl_box = _make_zone_box(*tl_cand, font_h=0.010)
-            tl_cap = _apply_caption_style(rng.choice(["VOYAGE NUMBER", "VOYAGE NO.", "VOYAGE"]), caption_casing)
+            tl_cap = _apply_caption_style(
+                rng.choice(["VOYAGE NUMBER", "VOYAGE NO.", "VOYAGE"]), caption_casing
+            )
             p0_parts.append(
                 fit_cell(
                     "voyage_number",
                     tl_box,
                     "",
-                    [f'<span class="cap-inl" style="font-size:5.8pt;">{_esc(tl_cap)}:</span> <b>{_nw(voy_display)}</b>'],
+                    [
+                        f'<span class="cap-inl" style="font-size:5.8pt;">{_esc(tl_cap)}:</span> <b>{_nw(voy_display)}</b>'
+                    ],
                     [f"{tl_cap}: {voy_display}"],
                     theme,
                     page_w_mm=page_w_mm,
@@ -3741,20 +3977,32 @@ def compile_flow_document_to_html(
         # Support BOTH top-left VOYAGE NUMBER (CMA CGM style) and top-right VOYAGE NUMBER!
         if voy_hdr_on_left:
             split_bl_x = bl_box.x1 + bl_box.width * 0.42
-            voy_hdr_box = _make_zone_box(bl_box.x1, bl_box.y1, split_bl_x - 0.002, bl_box.y2, font_h=bl_box.font_height_norm)
-            bl_sub_box = _make_zone_box(split_bl_x + 0.002, bl_box.y1, bl_box.x2, bl_box.y2, font_h=bl_box.font_height_norm)
+            voy_hdr_box = _make_zone_box(
+                bl_box.x1, bl_box.y1, split_bl_x - 0.002, bl_box.y2, font_h=bl_box.font_height_norm
+            )
+            bl_sub_box = _make_zone_box(
+                split_bl_x + 0.002, bl_box.y1, bl_box.x2, bl_box.y2, font_h=bl_box.font_height_norm
+            )
         else:
             split_bl_x = bl_box.x1 + bl_box.width * 0.58
-            bl_sub_box = _make_zone_box(bl_box.x1, bl_box.y1, split_bl_x - 0.002, bl_box.y2, font_h=bl_box.font_height_norm)
-            voy_hdr_box = _make_zone_box(split_bl_x + 0.002, bl_box.y1, bl_box.x2, bl_box.y2, font_h=bl_box.font_height_norm)
+            bl_sub_box = _make_zone_box(
+                bl_box.x1, bl_box.y1, split_bl_x - 0.002, bl_box.y2, font_h=bl_box.font_height_norm
+            )
+            voy_hdr_box = _make_zone_box(
+                split_bl_x + 0.002, bl_box.y1, bl_box.x2, bl_box.y2, font_h=bl_box.font_height_norm
+            )
         bl_html = [f"<b>{_nw(bl_num)}</b>"]
         bl_plain = [bl_num]
         if master_bl:
-            mbl_lbl = _apply_caption_style(rng.choice(["Master B/L No:", "MBL No:"]), caption_casing)
+            mbl_lbl = _apply_caption_style(
+                rng.choice(["Master B/L No:", "MBL No:"]), caption_casing
+            )
             bl_html.append(f'<span class="sub-id">{_esc(mbl_lbl)} {_nw(master_bl)}</span>')
             bl_plain.append(f"{mbl_lbl} {master_bl}")
         if orig_bl_num:
-            obl_lbl = _apply_caption_style(rng.choice(["Original B/L No:", "Orig. B/L No:"]), caption_casing)
+            obl_lbl = _apply_caption_style(
+                rng.choice(["Original B/L No:", "Orig. B/L No:"]), caption_casing
+            )
             bl_html.append(f'<span class="sub-id">{_esc(obl_lbl)} {_nw(orig_bl_num)}</span>')
             bl_plain.append(f"{obl_lbl} {orig_bl_num}")
         if booking_num and not bkg_box.present:
@@ -3780,7 +4028,9 @@ def compile_flow_document_to_html(
                 rng=rng,
             )
         )
-        voy_hdr_cap = _apply_caption_style(rng.choice(["VOYAGE NUMBER", "VOYAGE NO.", "VOYAGE"]), caption_casing)
+        voy_hdr_cap = _apply_caption_style(
+            rng.choice(["VOYAGE NUMBER", "VOYAGE NO.", "VOYAGE"]), caption_casing
+        )
         p0_parts.append(
             fit_cell(
                 "voyage_number",
@@ -3800,7 +4050,9 @@ def compile_flow_document_to_html(
             rng.choice(["B/L No.", "B/L NO:", "Bill of Lading No."]), caption_casing
         )
         bl_sep = "" if bl_lbl_short.endswith(":") else " "
-        bl_html = [f'<span class="cap-inl" style="font-size:6.8pt;">{_esc(bl_lbl_short)}</span>{bl_sep}<b>{_nw(bl_num)}</b>']
+        bl_html = [
+            f'<span class="cap-inl" style="font-size:6.8pt;">{_esc(bl_lbl_short)}</span>{bl_sep}<b>{_nw(bl_num)}</b>'
+        ]
         bl_plain = [f"{bl_lbl_short}{bl_sep}{bl_num}"]
         if sm_str and not bkg_box.present and bl_box.height >= 0.040:
             bl_html.append(f'<span class="sub-id">{_esc(sm_str)}</span>')
@@ -3823,11 +4075,15 @@ def compile_flow_document_to_html(
         bl_html = [f"<b>{_nw(bl_num)}</b>"]
         bl_plain = [bl_num]
         if master_bl:
-            mbl_lbl = _apply_caption_style(rng.choice(["Master B/L No:", "MBL No:"]), caption_casing)
+            mbl_lbl = _apply_caption_style(
+                rng.choice(["Master B/L No:", "MBL No:"]), caption_casing
+            )
             bl_html.append(f'<span class="sub-id">{_esc(mbl_lbl)} {_nw(master_bl)}</span>')
             bl_plain.append(f"{mbl_lbl} {master_bl}")
         if orig_bl_num:
-            obl_lbl = _apply_caption_style(rng.choice(["Original B/L No:", "Orig. B/L No:"]), caption_casing)
+            obl_lbl = _apply_caption_style(
+                rng.choice(["Original B/L No:", "Orig. B/L No:"]), caption_casing
+            )
             bl_html.append(f'<span class="sub-id">{_esc(obl_lbl)} {_nw(orig_bl_num)}</span>')
             bl_plain.append(f"{obl_lbl} {orig_bl_num}")
         if booking_num and not bkg_box.present:
@@ -3879,7 +4135,9 @@ def compile_flow_document_to_html(
             bkg_pool = [
                 c
                 for c in raw_bkg_caps
-                if "BOOKING" not in c.upper() and "S/O" not in c.upper() and "SHIPPING ORDER" not in c.upper()
+                if "BOOKING" not in c.upper()
+                and "S/O" not in c.upper()
+                and "SHIPPING ORDER" not in c.upper()
             ] or [
                 "EXPORT REFERENCES",
                 "EXPORT / CUSTOMS REFERENCE",
@@ -3887,7 +4145,11 @@ def compile_flow_document_to_html(
             ]
             bkg_choice = "EXPORT REFERENCES" if rng.random() < 0.65 else rng.choice(bkg_pool)
         bkg_cap_raw = _apply_caption_style(bkg_choice, caption_casing)
-        bkg_cap = _format_num_caption(bkg_cap_raw, "5", num_style) if theme.numbered_captions else bkg_cap_raw
+        bkg_cap = (
+            _format_num_caption(bkg_cap_raw, "5", num_style)
+            if theme.numbered_captions
+            else bkg_cap_raw
+        )
 
         bkg_html, bkg_plain = [], []
         if booking_num:
@@ -3914,7 +4176,11 @@ def compile_flow_document_to_html(
             pg_lbl = (
                 f"Sheet 1 of {total_pages}"
                 if rng.random() < 0.35
-                else (f"Page 1 of {total_pages}" if caption_casing != "upper" else f"PAGE 1 OF {total_pages}")
+                else (
+                    f"Page 1 of {total_pages}"
+                    if caption_casing != "upper"
+                    else f"PAGE 1 OF {total_pages}"
+                )
             )
             bkg_html.append(pg_lbl)
             bkg_plain.append(pg_lbl)
@@ -4127,7 +4393,14 @@ def compile_flow_document_to_html(
     else:
         goods_origin_disp = goods_origin_name or goods_origin_id
     p0_legal_upper = _build_p0_dense_legal_paragraph(
-        pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=1, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
+        pb,
+        doc_type=doc_type,
+        neg=neg,
+        num_orig=num_orig,
+        rng=rng,
+        n_extra_clauses=1,
+        bare_waybill=bare_waybill,
+        has_containers=bool(all_ctrs),
     )
     export_ref_cap = _apply_caption_style(rng.choice(_EXPORT_REF_BOX_CAPTIONS), caption_casing)
     receipt_box_cap = _apply_caption_style(rng.choice(_RECEIPT_BOX_CAPTIONS), caption_casing)
@@ -4170,7 +4443,9 @@ def compile_flow_document_to_html(
                     "POINT AND COUNTRY OF ORIGIN OF GOODS",
                     "POINT AND COUNTRY OF ORIGIN",
                     "COUNTRY OF ORIGIN OF GOODS",
-                    "ORIGIN CODE / COUNTRY OF ORIGIN" if goods_origin_id else "POINT AND COUNTRY OF ORIGIN (FOR MERCHANT'S REFERENCE ONLY)",
+                    "ORIGIN CODE / COUNTRY OF ORIGIN"
+                    if goods_origin_id
+                    else "POINT AND COUNTRY OF ORIGIN (FOR MERCHANT'S REFERENCE ONLY)",
                 ]
             ),
             caption_casing,
@@ -4205,7 +4480,9 @@ def compile_flow_document_to_html(
                     "notify",
                     n2_box,
                     n2_cap_u,
-                    _style_party_html(notify2_lines, notify_list[1] if len(notify_list) >= 2 else None),
+                    _style_party_html(
+                        notify2_lines, notify_list[1] if len(notify_list) >= 2 else None
+                    ),
                     notify2_lines,
                     theme,
                     page_w_mm=page_w_mm,
@@ -4298,7 +4575,9 @@ def compile_flow_document_to_html(
             and (not da_on_rider_eff)
             and (
                 delivery_agent_placement == "mid_cargo"
-                or (delivery_agent_placement == "footer" and not get_slot("declared_totals").present)
+                or (
+                    delivery_agent_placement == "footer" and not get_slot("declared_totals").present
+                )
             )
         )
     else:
@@ -4312,7 +4591,9 @@ def compile_flow_document_to_html(
     if del_agent_lines and not da_footer_mode and not da_mid_cargo_mode and not da_on_rider_eff:
         da_slot = get_slot("delivery_agent")
         # Never squeeze a multi-line deliveryAgent into a <24%-wide sliver (causes bottom contact clipping!)
-        da_pref = da_slot if (da_slot.present and da_slot.width >= 0.24) else MacroZoneBox(present=False)
+        da_pref = (
+            da_slot if (da_slot.present and da_slot.width >= 0.24) else MacroZoneBox(present=False)
+        )
         da_box_use = _place_upper_right_box(da_pref, min_h=0.076)
         if da_box_use is None and da_slot.present:
             da_box_use = da_slot
@@ -4336,10 +4617,21 @@ def compile_flow_document_to_html(
                     rng=rng,
                 )
             )
-    elif get_slot("delivery_agent").present or (not del_agent_lines and carrier_name and not hide_carrier_in_hdr):
+    elif get_slot("delivery_agent").present or (
+        not del_agent_lines and carrier_name and not hide_carrier_in_hdr
+    ):
         da_slot_alt = get_slot("delivery_agent")
-        da_box = da_slot_alt if da_slot_alt.present else _place_upper_right_box(MacroZoneBox(present=False), min_h=0.072)
-        if da_box is not None and goods_origin_disp and origin_placement == "upper_box" and not origin_printed_upper:
+        da_box = (
+            da_slot_alt
+            if da_slot_alt.present
+            else _place_upper_right_box(MacroZoneBox(present=False), min_h=0.072)
+        )
+        if (
+            da_box is not None
+            and goods_origin_disp
+            and origin_placement == "upper_box"
+            and not origin_printed_upper
+        ):
             _emit_origin_upper_box(da_box)
         elif (
             da_box is not None
@@ -4382,7 +4674,9 @@ def compile_flow_document_to_html(
             # that "any company+address in upper-right box == deliveryAgent" AND teaches carrierName!
             hq_lines_p: list[str] = []
             hq_lines_h: list[str] = []
-            c_style = rng.choices(["cma_carrier_prefix", "corp_hq_box"], weights=[0.55, 0.45], k=1)[0]
+            c_style = rng.choices(["cma_carrier_prefix", "corp_hq_box"], weights=[0.55, 0.45], k=1)[
+                0
+            ]
             if c_style == "cma_carrier_prefix":
                 hq_cap = _apply_caption_style(
                     rng.choice(["CARRIER", "CARRIER DETAILS", "ISSUING CARRIER"]),
@@ -4449,7 +4743,14 @@ def compile_flow_document_to_html(
             )
         elif da_box is not None and rng.random() < 0.62:
             notice_txt = _build_p0_dense_legal_paragraph(
-                pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=1, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
+                pb,
+                doc_type=doc_type,
+                neg=neg,
+                num_orig=num_orig,
+                rng=rng,
+                n_extra_clauses=1,
+                bare_waybill=bare_waybill,
+                has_containers=bool(all_ctrs),
             )
             p0_parts.append(
                 fit_cell(
@@ -4483,7 +4784,9 @@ def compile_flow_document_to_html(
     ):
         upper_filler_blocks.append(
             (
-                _apply_caption_style(carrier_office_distractor_cap or "CARRIER ORIGIN OFFICE", caption_casing),
+                _apply_caption_style(
+                    carrier_office_distractor_cap or "CARRIER ORIGIN OFFICE", caption_casing
+                ),
                 carrier_office_distractor_lines,
                 False,
             )
@@ -4495,7 +4798,14 @@ def compile_flow_document_to_html(
             receipt_box_cap,
             [
                 _build_p0_dense_legal_paragraph(
-                    pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=2, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
+                    pb,
+                    doc_type=doc_type,
+                    neg=neg,
+                    num_orig=num_orig,
+                    rng=rng,
+                    n_extra_clauses=2,
+                    bare_waybill=bare_waybill,
+                    has_containers=bool(all_ctrs),
                 ),
             ],
             True,
@@ -4576,15 +4886,29 @@ def compile_flow_document_to_html(
         if rng.random() < 0.20
         else [""]
     )
-    if pre_carriage_lines == [""] and "pre_carriage" in blank_route_mask_slots and get_slot("pre_carriage").present:
+    if (
+        pre_carriage_lines == [""]
+        and "pre_carriage" in blank_route_mask_slots
+        and get_slot("pre_carriage").present
+    ):
         pre_carriage_lines = [rng.choice(["XXXXXXXX", "XXXXX", "********"])]
         emitted_blank_route_masks.append("pre_carriage")
     por_lines = _loc_lines(rt.get("placeOfReceipt"), get_slot("place_of_receipt"))
-    if por_lines == [""] and "place_of_receipt" in blank_route_mask_slots and get_slot("place_of_receipt").present:
+    if (
+        por_lines == [""]
+        and "place_of_receipt" in blank_route_mask_slots
+        and get_slot("place_of_receipt").present
+    ):
         por_lines = [rng.choice(["XXXXXXXX", "XXXXX", "********"])]
         emitted_blank_route_masks.append("place_of_receipt")
-    pld_lines = _loc_lines(rt.get("placeOfDelivery") or rt.get("finalDestination"), get_slot("place_of_delivery"))
-    if pld_lines == [""] and "place_of_delivery" in blank_route_mask_slots and get_slot("place_of_delivery").present:
+    pld_lines = _loc_lines(
+        rt.get("placeOfDelivery") or rt.get("finalDestination"), get_slot("place_of_delivery")
+    )
+    if (
+        pld_lines == [""]
+        and "place_of_delivery" in blank_route_mask_slots
+        and get_slot("place_of_delivery").present
+    ):
         pld_lines = [rng.choice(["XXXXXXXX", "XXXXX", "********"])]
         emitted_blank_route_masks.append("place_of_delivery")
     # Dedicated TRANSSHIPMENT PORT route cell in flow_boxed_liner when pre_carriage slot is blank!
@@ -4611,8 +4935,18 @@ def compile_flow_document_to_html(
         ("pre_carriage", pre_carriage_cap_use, "7", pre_carriage_lines_use),
         ("place_of_receipt", "PLACE OF RECEIPT", "8", por_lines),
         ("vessel_voyage", "OCEAN VESSEL / VOYAGE NO.", "9", vessel_plain),
-        ("port_of_loading", "PORT OF LOADING", "10", _loc_lines(rt.get("portOfLoading"), get_slot("port_of_loading"))),
-        ("port_of_discharge", "PORT OF DISCHARGE", "11", _loc_lines(rt.get("portOfDischarge"), get_slot("port_of_discharge"))),
+        (
+            "port_of_loading",
+            "PORT OF LOADING",
+            "10",
+            _loc_lines(rt.get("portOfLoading"), get_slot("port_of_loading")),
+        ),
+        (
+            "port_of_discharge",
+            "PORT OF DISCHARGE",
+            "11",
+            _loc_lines(rt.get("portOfDischarge"), get_slot("port_of_discharge")),
+        ),
         ("place_of_delivery", del_cap_chosen, "12", pld_lines),
     ]
     printed_route_keys: set[str] = set()
@@ -4633,8 +4967,12 @@ def compile_flow_document_to_html(
             # Split vessel_voyage slot into 2 distinct side-by-side boxes (58/42 split so 9-char voyages NEVER clip!)
             used_separate_vessel_voyage = True
             split_x = sb.x1 + sb.width * 0.58
-            vsl_box = _make_zone_box(sb.x1, sb.y1, split_x - 0.002, sb.y2, font_h=sb.font_height_norm)
-            voy_box = _make_zone_box(split_x + 0.002, sb.y1, sb.x2, sb.y2, font_h=sb.font_height_norm)
+            vsl_box = _make_zone_box(
+                sb.x1, sb.y1, split_x - 0.002, sb.y2, font_h=sb.font_height_norm
+            )
+            voy_box = _make_zone_box(
+                split_x + 0.002, sb.y1, sb.x2, sb.y2, font_h=sb.font_height_norm
+            )
             vsl_cap = _apply_caption_style(
                 rng.choice(["OCEAN VESSEL", "VESSEL NAME", "VESSEL"]), caption_casing
             )
@@ -4649,7 +4987,8 @@ def compile_flow_document_to_html(
             if ts_str and ts_in_vessel_plain:
                 vsl_p_lines.append(f"TRANSSHIPMENT: {ts_str}")
             vsl_h_lines = [
-                f"<b>{_esc(x)}</b>" if idx_v == 0 else _esc(x) for idx_v, x in enumerate(vsl_p_lines)
+                f"<b>{_esc(x)}</b>" if idx_v == 0 else _esc(x)
+                for idx_v, x in enumerate(vsl_p_lines)
             ]
             p0_parts.append(
                 fit_cell(
@@ -4681,11 +5020,16 @@ def compile_flow_document_to_html(
             )
             continue
         cap_clean = (
-            _apply_caption_style(rng.choice(["VESSEL", "OCEAN VESSEL", "VESSEL NAME"]), caption_casing)
+            _apply_caption_style(
+                rng.choice(["VESSEL", "OCEAN VESSEL", "VESSEL NAME"]), caption_casing
+            )
             if (s_name == "vessel_voyage" and omit_voy_from_vessel)
             else (
                 def_cap
-                if (s_name == "place_of_delivery" or (s_name == "pre_carriage" and ts_in_precarriage_boxed))
+                if (
+                    s_name == "place_of_delivery"
+                    or (s_name == "pre_carriage" and ts_in_precarriage_boxed)
+                )
                 else cap_for(s_name, def_cap, num_p, box=sb)
             )
         )
@@ -4761,8 +5105,7 @@ def compile_flow_document_to_html(
         and not eff_dual_kg_mt_pre
     )
     use_bare_vol_hdr = (
-        measure_surface_style == "bare_under_hdr"
-        and cargo_table_mode != "compact_3col_cargo"
+        measure_surface_style == "bare_under_hdr" and cargo_table_mode != "compact_3col_cargo"
     )
     eff_wt_style = (
         "bare_under_hdr"
@@ -4828,17 +5171,41 @@ def compile_flow_document_to_html(
         if not all_ctrs:
             lbls3 = rng.choice(
                 [
-                    ("Marks and Nos.", "No. of Packages & Description of Goods", "Gross Weight & Measurement"),
-                    ("Marks & Numbers", "Kind of Packages / Units & Description of Goods", "Weight / Measurement"),
-                    ("Marks and Nos.", "Packages & Particulars Furnished by Shipper", "Gross Weight & Measurement"),
+                    (
+                        "Marks and Nos.",
+                        "No. of Packages & Description of Goods",
+                        "Gross Weight & Measurement",
+                    ),
+                    (
+                        "Marks & Numbers",
+                        "Kind of Packages / Units & Description of Goods",
+                        "Weight / Measurement",
+                    ),
+                    (
+                        "Marks and Nos.",
+                        "Packages & Particulars Furnished by Shipper",
+                        "Gross Weight & Measurement",
+                    ),
                 ]
             )
         else:
             lbls3 = rng.choice(
                 [
-                    ("Marks and Nos. / Container No.", "No. of Packages & Description of Goods", "Gross Weight & Measurement"),
-                    ("Container / Marks and Nos.", "Kind of Packages & Description of Goods", "Weight / Measurement"),
-                    ("Marks and Nos.", "Packages & Particulars Furnished by Shipper", "Gross Weight & Measurement"),
+                    (
+                        "Marks and Nos. / Container No.",
+                        "No. of Packages & Description of Goods",
+                        "Gross Weight & Measurement",
+                    ),
+                    (
+                        "Container / Marks and Nos.",
+                        "Kind of Packages & Description of Goods",
+                        "Weight / Measurement",
+                    ),
+                    (
+                        "Marks and Nos.",
+                        "Packages & Particulars Furnished by Shipper",
+                        "Gross Weight & Measurement",
+                    ),
                 ]
             )
         hdr_cols = tuple(
@@ -4850,17 +5217,59 @@ def compile_flow_document_to_html(
         )
     else:
         non_ctr_5col_sets = [
-            ["Marks and Nos.", "No. of Packages", "Description of Packages and Goods", "Gross Weight", "Measurement"],
+            [
+                "Marks and Nos.",
+                "No. of Packages",
+                "Description of Packages and Goods",
+                "Gross Weight",
+                "Measurement",
+            ],
             ["Marks and Nos.", "Kind of Packages", "Description of Goods", "Weight", "Measurement"],
-            ["Marks & Numbers", "No. & Kind of Units", "Description of Goods", "Gross Weight", "Measurement"],
-            ["Marks & Nos.", "No. & Kind", "Particulars Furnished by Shipper", "Gross Weight", "Measurement"],
-            ["Marks and Numbers", "Number of Units / Pkgs", "Description of Cargo", "Gross Weight", "Volume"],
+            [
+                "Marks & Numbers",
+                "No. & Kind of Units",
+                "Description of Goods",
+                "Gross Weight",
+                "Measurement",
+            ],
+            [
+                "Marks & Nos.",
+                "No. & Kind",
+                "Particulars Furnished by Shipper",
+                "Gross Weight",
+                "Measurement",
+            ],
+            [
+                "Marks and Numbers",
+                "Number of Units / Pkgs",
+                "Description of Cargo",
+                "Gross Weight",
+                "Volume",
+            ],
         ]
         canonical_5col_sets = [
-            ["Marks and Nos.", "No. of Packages", "Description of Packages and Goods", "Gross Weight", "Measurement"],
+            [
+                "Marks and Nos.",
+                "No. of Packages",
+                "Description of Packages and Goods",
+                "Gross Weight",
+                "Measurement",
+            ],
             ["Marks and Nos.", "Kind of Packages", "Description of Goods", "Weight", "Measurement"],
-            ["Container No. / Marks & Nos.", "No. & Kind of Packages", "Description of Packages and Goods", "Gross Weight", "Measurement"],
-            ["Marks & Numbers", "No. of Pkgs", "Particulars Furnished by Shipper", "Gross Weight", "Measurement"],
+            [
+                "Container No. / Marks & Nos.",
+                "No. & Kind of Packages",
+                "Description of Packages and Goods",
+                "Gross Weight",
+                "Measurement",
+            ],
+            [
+                "Marks & Numbers",
+                "No. of Pkgs",
+                "Particulars Furnished by Shipper",
+                "Gross Weight",
+                "Measurement",
+            ],
         ]
         hdr5_pool = pb.get("cargo_col_headers_5col") or []
         if not all_ctrs:
@@ -4868,7 +5277,10 @@ def compile_flow_document_to_html(
             non_ctr_pool = [
                 h
                 for h in hdr5_pool
-                if h and not any(k in " ".join(str(x).upper() for x in h) for k in ("CONTAINER", "CNTR", "SEAL"))
+                if h
+                and not any(
+                    k in " ".join(str(x).upper() for x in h) for k in ("CONTAINER", "CNTR", "SEAL")
+                )
             ]
             if non_ctr_pool and rng.random() < 0.35:
                 lbls5 = [str(x) for x in rng.choice(non_ctr_pool)[:5]]
@@ -4931,8 +5343,7 @@ def compile_flow_document_to_html(
         and ctr_id_surface_style != "size_prefix"
         and len(uniq_ctr_sz_tp) == 1
         and all(
-            c.get("sizeCategory") is not None or c.get("typeCategory") is not None
-            for c in all_ctrs
+            c.get("sizeCategory") is not None or c.get("typeCategory") is not None for c in all_ctrs
         )
         and rng.random() < 0.15
     )
@@ -5011,7 +5422,14 @@ def compile_flow_document_to_html(
     if shipment_level_ctr_sz:
         sz_tok = _doc_eq_size_type(all_ctrs[0])
         if sz_tok:
-            hdr_suffix = rng.choice(["", " CONTAINER(S)", " CTR(S)", " CONTAINER" if len(all_ctrs) == 1 else " CONTAINERS"])
+            hdr_suffix = rng.choice(
+                [
+                    "",
+                    " CONTAINER(S)",
+                    " CTR(S)",
+                    " CONTAINER" if len(all_ctrs) == 1 else " CONTAINERS",
+                ]
+            )
             x_sep = rng.choice([" X ", "X", " x "])
             if soc_container_tag:
                 soc_prop = rng.choice([" SOC", " (SOC)", " SHIPPER OWNED"])
@@ -5041,7 +5459,12 @@ def compile_flow_document_to_html(
     def _eq_disp_html(c: Mapping[str, Any]) -> str:
         raw_disp = _eq_disp(c)
         compact = raw_disp.replace(" ", "").replace("-", "")
-        if split_ctr_id_2box and len(compact) == 11 and compact[:4].isalpha() and compact[4:].isdigit():
+        if (
+            split_ctr_id_2box
+            and len(compact) == 11
+            and compact[:4].isalpha()
+            and compact[4:].isdigit()
+        ):
             return (
                 f'<span class="cargo-hi" style="display:inline-flex;gap:8px;">'
                 f"{_nw(compact[:4])}{_nw(compact[4:])}</span>"
@@ -5115,7 +5538,11 @@ def compile_flow_document_to_html(
         if not cm:
             return ""
         bits: list[str] = []
-        m_st = "euro_dot_comma" if measure_surface_style == "euro_dot_comma" else _pick_inline_m_style(rng)
+        m_st = (
+            "euro_dot_comma"
+            if measure_surface_style == "euro_dot_comma"
+            else _pick_inline_m_style(rng)
+        )
         cw = _doc_measure(cm.get("grossWeight"), rng, style=m_st)
         if cw:
             bits.append(cw)
@@ -5150,7 +5577,11 @@ def compile_flow_document_to_html(
         row_roll = _slash_pinned["row_roll"]
         use_cma_msc_inline = bool(row_roll < 0.22)
         use_space_row = bool(0.22 <= row_roll < 0.54)
-        sep_p = " " if (use_space_row or use_cma_msc_inline) else ("/<wbr>" if rng.random() < 0.55 else " / ")
+        sep_p = (
+            " "
+            if (use_space_row or use_cma_msc_inline)
+            else ("/<wbr>" if rng.random() < 0.55 else " / ")
+        )
         if "sep" not in _slash_pinned:
             _slash_pinned["sep"] = sep_p
         sep = _slash_pinned["sep"]
@@ -5158,7 +5589,8 @@ def compile_flow_document_to_html(
         eq_sz = _row_eq_sz(c)
         q_c = split_qty_by_ctr.get(str(c["equipmentIdentifier"]))
         include_row_pkg = bool(
-            q_c is not None and (len(all_ctrs) >= 2 or cargo_qty_mode == "nested_different" or rng.random() < 0.72)
+            q_c is not None
+            and (len(all_ctrs) >= 2 or cargo_qty_mode == "nested_different" or rng.random() < 0.72)
         )
         if use_cma_msc_inline:
             if eq_sz:
@@ -5175,29 +5607,43 @@ def compile_flow_document_to_html(
                 pipe_p = rng.random() < 0.45
                 if "cma_pipe" not in _slash_pinned:
                     _slash_pinned["cma_pipe"] = pipe_p
-                parts.append(f'<span class="cargo-lo">| {q_tok}</span>' if _slash_pinned["cma_pipe"] else f'<span class="cargo-lo">{q_tok}</span>')
+                parts.append(
+                    f'<span class="cargo-lo">| {q_tok}</span>'
+                    if _slash_pinned["cma_pipe"]
+                    else f'<span class="cargo-lo">{q_tok}</span>'
+                )
             seals_c = list(c.get("seals") or [])
             extra_seal_sublines: list[str] = []
             for s_idx, s in enumerate(seals_c):
                 if s_idx >= 1 and rng.random() < 0.55:
-                    extra_seal_sublines.append(f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng)}</span>')
+                    extra_seal_sublines.append(
+                        f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng)}</span>'
+                    )
                 elif s.get("sealingParty"):
-                    parts.append(f'<span class="cargo-lo">{_doc_seal_html(s, rng, allow_bare=False)}</span>')
+                    parts.append(
+                        f'<span class="cargo-lo">{_doc_seal_html(s, rng, allow_bare=False)}</span>'
+                    )
                 else:
                     bare_p = rng.random() < 0.65
                     pfx_p = "" if bare_p else rng.choice(["SEAL ", "SEAL: ", "SL:"])
                     if "cma_seal_pfx" not in _slash_pinned:
                         _slash_pinned["cma_seal_pfx"] = pfx_p
-                    parts.append(f'<span class="cargo-lo">{_slash_pinned["cma_seal_pfx"]}{_nw(str(s["sealNumber"]))}</span>')
+                    parts.append(
+                        f'<span class="cargo-lo">{_slash_pinned["cma_seal_pfx"]}{_nw(str(s["sealNumber"]))}</span>'
+                    )
         elif use_space_row:
             # Maersk/liner space-separated order: CTR_ID SEAL SIZE/TYPE PKGS WEIGHT
             seals_c = list(c.get("seals") or [])
             extra_seal_sublines = []
             for s_idx, s in enumerate(seals_c):
                 if s_idx >= 1 and rng.random() < 0.60:
-                    extra_seal_sublines.append(f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng)}</span>')
+                    extra_seal_sublines.append(
+                        f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng)}</span>'
+                    )
                 elif s.get("sealingParty"):
-                    parts.append(f'<span class="cargo-lo">{_doc_seal_html(s, rng, allow_bare=False)}</span>')
+                    parts.append(
+                        f'<span class="cargo-lo">{_doc_seal_html(s, rng, allow_bare=False)}</span>'
+                    )
                 else:
                     parts.append(f'<span class="cargo-lo">{_nw(str(s["sealNumber"]))}</span>')
             if eq_sz:
@@ -5215,14 +5661,20 @@ def compile_flow_document_to_html(
             extra_seal_sublines = []
             for s_idx, s in enumerate(seals_c):
                 if s_idx >= 1 and rng.random() < 0.55:
-                    extra_seal_sublines.append(f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng)}</span>')
+                    extra_seal_sublines.append(
+                        f'<span class="cargo-lo">{_doc_second_seal_subline(s, rng)}</span>'
+                    )
                 elif s.get("sealingParty"):
-                    parts.append(f'<span class="cargo-lo">{_doc_seal_html(s, rng, allow_bare=False)}</span>')
+                    parts.append(
+                        f'<span class="cargo-lo">{_doc_seal_html(s, rng, allow_bare=False)}</span>'
+                    )
                 else:
                     pfx_p = "" if rng.random() < 0.70 else "SEAL:"
                     if "slash_seal_pfx" not in _slash_pinned:
                         _slash_pinned["slash_seal_pfx"] = pfx_p
-                    parts.append(f'<span class="cargo-lo">{_slash_pinned["slash_seal_pfx"]}{_nw(str(s["sealNumber"]))}</span>')
+                    parts.append(
+                        f'<span class="cargo-lo">{_slash_pinned["slash_seal_pfx"]}{_nw(str(s["sealNumber"]))}</span>'
+                    )
         if (not use_cma_msc_inline) and include_row_pkg:
             count = allocation_count_html(q_c, primary_pkg_noun, in_column=False)
             parts.append(f'<span class="cargo-lo">{count}</span>')
@@ -5243,11 +5695,17 @@ def compile_flow_document_to_html(
                 t_idx_p = rng.choice([0, 1, 2])
                 if _doc_tare_style[0] is None:
                     _doc_tare_style[0] = t_idx_p
-                t_fmt = [f"TARE: {t_kg} KGS", f"TARE {t_kg} KG", f"TARE: {t_kg}"][_doc_tare_style[0]]
+                t_fmt = [f"TARE: {t_kg} KGS", f"TARE {t_kg} KG", f"TARE: {t_kg}"][
+                    _doc_tare_style[0]
+                ]
                 parts.append(f'<span class="cargo-lo">{_esc(t_fmt)}</span>')
         if c.get("temperatureSetpoint"):
             ts = c["temperatureSetpoint"]
-            u = "°C" if (typo_profile.use_non_ascii_glyphs and ts["unit"] == "celsius") else ("C" if ts["unit"] == "celsius" else "F")
+            u = (
+                "°C"
+                if (typo_profile.use_non_ascii_glyphs and ts["unit"] == "celsius")
+                else ("C" if ts["unit"] == "celsius" else "F")
+            )
             temp_val = f"{ts['value']:+.1f} {u}"
             parts.append(f'<span class="cargo-lo">SET TEMP: {_nw(temp_val)}</span>')
         row_main = sep.join(parts)
@@ -5294,7 +5752,10 @@ def compile_flow_document_to_html(
         if not marks_below_ctr:
             for mk in marks_lines_raw:
                 marks_col.append(_esc(mk))
-    def _emit_col_ctr_block(dest_col: list[str], c: Mapping[str, Any], *, hdr_stacked: bool = False) -> None:
+
+    def _emit_col_ctr_block(
+        dest_col: list[str], c: Mapping[str, Any], *, hdr_stacked: bool = False
+    ) -> None:
         if hdr_stacked:
             dest_col.append(f'<span class="cargo-hi">{_nw(_eq_disp(c))}</span>')
             eq_sz = _row_eq_sz(c)
@@ -5359,7 +5820,11 @@ def compile_flow_document_to_html(
     # Realistic non-container alphanumeric distractors (Egyptian ACID customs ref, vehicle VIN)
     if acid_distractor:
         acid_txt = rng.choice(
-            [f"ACID NO: {acid_distractor}", f"ACID #{acid_distractor}", f"ACID NUMBER: {acid_distractor}"]
+            [
+                f"ACID NO: {acid_distractor}",
+                f"ACID #{acid_distractor}",
+                f"ACID NUMBER: {acid_distractor}",
+            ]
         )
         if rng.random() < 0.50:
             marks_col.append(f'<span class="cargo-lo">{_esc(acid_txt)}</span>')
@@ -5378,7 +5843,9 @@ def compile_flow_document_to_html(
     # in the cargo body so the extractor never grabs them into `marksAndNumbers` or `partyIdentifiers`.
     if (not marks_lines_raw) and rng.random() < 0.16:
         inv_num = f"{rng.choice(['PI', 'INV', 'LC', 'DC'])}{rng.randint(100400, 999899)}"
-        pod_u = str((tgt.get("route") or {}).get("portOfDischarge", {}).get("name") or "PORT").upper()
+        pod_u = str(
+            (tgt.get("route") or {}).get("portOfDischarge", {}).get("name") or "PORT"
+        ).upper()
         neg_ref_txt = rng.choice(
             [
                 f"AS PER PROFORMA INVOICE NO. {inv_num}",
@@ -5402,7 +5869,10 @@ def compile_flow_document_to_html(
         # A caption distinguishes a bare quantity from a seal, size or
         # measurement when the count is repeated outside the package column.
         inline_packages.append(f"PACKAGES: {verbose_p}" if bare_count else verbose_p)
-    if cargo_qty_mode in ("nested_different", "equal_unquantified_secondary") and len(inline_packages) == 2:
+    if (
+        cargo_qty_mode in ("nested_different", "equal_unquantified_secondary")
+        and len(inline_packages) == 2
+    ):
         nest_join = rng.choice([" CONTAINING ", " STC ", " / ", " (PACKED IN ", " - "])
         if nest_join == " (PACKED IN ":
             inline_summary = f"{inline_packages[0]} (PACKED IN {inline_packages[1]})"
@@ -5412,7 +5882,9 @@ def compile_flow_document_to_html(
         inline_summary = " + ".join(inline_packages)
     if ctr_count_in_pkgs_col and all_ctrs and (not eff_per_ctr_p0_rider_total):
         c_u_lbl = rng.choice(
-            ["CTNR", "CNTR", "CONTAINER"] if len(all_ctrs) == 1 else ["CTNRS", "CNTRS", "CONTAINERS"]
+            ["CTNR", "CNTR", "CONTAINER"]
+            if len(all_ctrs) == 1
+            else ["CTNRS", "CNTRS", "CONTAINERS"]
         )
         pkgs_col.append(f'<span class="cargo-lo">{len(all_ctrs)} {c_u_lbl}</span>')
     if eff_per_ctr_p0_rider_total:
@@ -5461,11 +5933,19 @@ def compile_flow_document_to_html(
             short_p = pkg_summary_bits[p_idx]
             verbose_p = pkg_summary_bits[p_idx]
             if cross_line_pkg_generic and pkg.get("packageQuantity") and len(pkg_rows) == 1:
-                pkgs_col.append(f'<span class="cargo-hi">{_esc(f"{pkg['packageQuantity']} PACKAGES")}</span>')
-                desc_col.append(f'<span class="cargo-lo">{_esc(f"SAID TO CONTAIN: {verbose_p}")}</span>')
+                pkgs_col.append(
+                    f'<span class="cargo-hi">{_esc(f"{pkg['packageQuantity']} PACKAGES")}</span>'
+                )
+                desc_col.append(
+                    f'<span class="cargo-lo">{_esc(f"SAID TO CONTAIN: {verbose_p}")}</span>'
+                )
             elif pkg_mat_in_desc and pkg.get("packageMaterial") and len(pkg_rows) == 1:
                 # Match REAL-149 (~62% of material docs): generic family in pkg col + material stated in desc col!
-                bare_pkg = {k: v for k, v in pkg.items() if k not in ("packageMaterial", "packageQualifiers")}
+                bare_pkg = {
+                    k: v
+                    for k, v in pkg.items()
+                    if k not in ("packageMaterial", "packageQualifiers")
+                }
                 bare_str, _ = _format_pkg_surface(bare_pkg, rng)
                 mat_only = re.sub(r"^\d[\d,]*\s+", "", verbose_p).strip()
                 mat_line = rng.choice(
@@ -5528,9 +6008,7 @@ def compile_flow_document_to_html(
         "SHIPPER'S STOW, LOAD, COUNT AND WEIGHT",
     ]
     slac_line = (
-        f'<span class="cargo-lo">{_esc(rng.choice(slac_variants))}</span>'
-        if all_ctrs
-        else ""
+        f'<span class="cargo-lo">{_esc(rng.choice(slac_variants))}</span>' if all_ctrs else ""
     )
     slac_mode = rng.choices(
         ["below_desc", "in_pkgs", "line0", "omit"], weights=[0.34, 0.24, 0.20, 0.22], k=1
@@ -5577,13 +6055,16 @@ def compile_flow_document_to_html(
     hs_lbl_chosen = rng.choice(
         ["HS CODE:", "H.S. CODE:", "H.S.CODE:", "HS:", "HSCODE:", "HS NO:", "HARMONIZED CODE:"]
     )
-    hs_fmt_all = ", ".join(_nw(_format_hs_surface(h, style=hs_surface_style)) for h in hs_codes_list)
+    hs_fmt_all = ", ".join(
+        _nw(_format_hs_surface(h, style=hs_surface_style)) for h in hs_codes_list
+    )
 
     desc_str_full = str(goods.get("description") or "").strip()
     if (
         isinstance(goods_description_lines_opt, list)
         and goods_description_lines_opt
-        and " ".join(str(x).strip() for x in goods_description_lines_opt if str(x).strip()) == desc_str_full
+        and " ".join(str(x).strip() for x in goods_description_lines_opt if str(x).strip())
+        == desc_str_full
     ):
         desc_lines_use = [str(x).strip() for x in goods_description_lines_opt if str(x).strip()]
     else:
@@ -5596,9 +6077,7 @@ def compile_flow_document_to_html(
         and desc_disjoint_hs_interleave
     )
     eff_desc_semicolon = bool(
-        len(desc_lines_use) >= 2
-        and (not eff_desc_disjoint_hs)
-        and desc_semicolon_join
+        len(desc_lines_use) >= 2 and (not eff_desc_disjoint_hs) and desc_semicolon_join
     )
 
     eff_desc_on_rider_only = bool(desc_on_rider_only and spill_allowed and desc_lines_use)
@@ -5720,10 +6199,14 @@ def compile_flow_document_to_html(
                 desc_col.append(f'<span class="cargo-hi">{_esc(dl_txt)}</span>')
                 if idx_dl < len(desc_lines_use) - 1:
                     if idx_dl < len(hs_codes_list):
-                        h_one = _nw(_format_hs_surface(hs_codes_list[idx_dl], style=hs_surface_style))
+                        h_one = _nw(
+                            _format_hs_surface(hs_codes_list[idx_dl], style=hs_surface_style)
+                        )
                         desc_col.append(f'<span class="cargo-lo">{hs_lbl_chosen} {h_one}</span>')
                     elif idx_dl == 0:
-                        desc_col.append(f'<span class="cargo-lo">{hs_lbl_chosen} {hs_fmt_all}</span>')
+                        desc_col.append(
+                            f'<span class="cargo-lo">{hs_lbl_chosen} {hs_fmt_all}</span>'
+                        )
             # Ensure any remaining HS codes beyond len(desc_lines_use)-1 are still grounded right below!
             if len(hs_codes_list) >= len(desc_lines_use):
                 rem_hs = ", ".join(
@@ -5746,19 +6229,27 @@ def compile_flow_document_to_html(
                         f'<span class="cargo-lo">{p0_bit} /</span> {rendered_desc_htmls[0]}'
                     )
                 elif desc_glued_prefix_mode == "pkg_of":
-                    rendered_desc_htmls[0] = f'<span class="cargo-lo">{p0_bit} OF</span> {rendered_desc_htmls[0]}'
+                    rendered_desc_htmls[0] = (
+                        f'<span class="cargo-lo">{p0_bit} OF</span> {rendered_desc_htmls[0]}'
+                    )
                 elif desc_glued_prefix_mode == "pkg_with":
-                    rendered_desc_htmls[0] = f'<span class="cargo-lo">{p0_bit} WITH</span> {rendered_desc_htmls[0]}'
+                    rendered_desc_htmls[0] = (
+                        f'<span class="cargo-lo">{p0_bit} WITH</span> {rendered_desc_htmls[0]}'
+                    )
                 elif desc_glued_prefix_mode == "ctr_stc_pkg":
                     if all_ctrs:
                         sz_c0 = _doc_eq_size_type(all_ctrs[0]) or "40'HC"
                         c_pref = f"{len(all_ctrs)}X{sz_c0} CONTAINER STC: {pkg_summary_bits[0]}"
                     else:
                         c_pref = f"STC: {pkg_summary_bits[0]}"
-                    rendered_desc_htmls[0] = f'<span class="cargo-lo">{_esc(c_pref)}</span> {rendered_desc_htmls[0]}'
+                    rendered_desc_htmls[0] = (
+                        f'<span class="cargo-lo">{_esc(c_pref)}</span> {rendered_desc_htmls[0]}'
+                    )
             # Optional glued suffix on last line (`<desc> HS:841490` or `<desc> (ORIGIN: INDIA)`)
             if desc_glued_suffix_mode == "hs_inline" and hs_codes_list and not hs_on_rider:
-                rendered_desc_htmls[-1] = f'{rendered_desc_htmls[-1]} <span class="cargo-lo">HS:{hs_fmt_all}</span>'
+                rendered_desc_htmls[-1] = (
+                    f'{rendered_desc_htmls[-1]} <span class="cargo-lo">HS:{hs_fmt_all}</span>'
+                )
                 hs_already_emitted = True
             elif (
                 desc_glued_suffix_mode == "origin_inline"
@@ -5774,7 +6265,11 @@ def compile_flow_document_to_html(
 
             # Optional repeated description on Page-0 per-container rows OR continuation rider (single deduplicated target!)
             # Covers BOTH repeating HS code per container AND single shared HS code!
-            if desc_repeat_mode == "per_ctr_rows" and len(p0_ctrs) >= 2 and len(desc_str_full) <= 105:
+            if (
+                desc_repeat_mode == "per_ctr_rows"
+                and len(p0_ctrs) >= 2
+                and len(desc_str_full) <= 105
+            ):
                 prefix_with_eq = bool(same_page_ctr_repeat)
                 for idx_rep, c_rep in enumerate(p0_ctrs[:4], start=1):
                     q_rep = split_qty_by_ctr.get(str(c_rep["equipmentIdentifier"]))
@@ -5785,11 +6280,7 @@ def compile_flow_document_to_html(
                         if (repeat_hs_per_ctr and hs_codes_list)
                         else ""
                     )
-                    row_pfx = (
-                        f"{_nw(_eq_disp(c_rep))}: "
-                        if prefix_with_eq
-                        else f"ITEM {idx_rep}: "
-                    )
+                    row_pfx = f"{_nw(_eq_disp(c_rep))}: " if prefix_with_eq else f"ITEM {idx_rep}: "
                     desc_col.append(
                         f'<span class="cargo-lo">{row_pfx}{q_rep_s}'
                         f"{_esc(desc_str_full)}{hs_rep_s}</span>"
@@ -5803,7 +6294,9 @@ def compile_flow_document_to_html(
 
     # Optional total packages / containers in words line (incl. authentic `TWO (2) CONTAINERS ONLY` wording!)
     if total_pkg_in_words_mode and pkg_rows:
-        tot_q_words = sum(int(p["packageQuantity"]) for p in pkg_rows if isinstance(p.get("packageQuantity"), int))
+        tot_q_words = sum(
+            int(p["packageQuantity"]) for p in pkg_rows if isinstance(p.get("packageQuantity"), int)
+        )
         if all_ctrs and len(all_ctrs) <= 20 and rng.random() < 0.45:
             c_words = _int_to_english_words(len(all_ctrs)).upper()
             c_noun = "CONTAINER" if len(all_ctrs) == 1 else "CONTAINERS"
@@ -5825,7 +6318,9 @@ def compile_flow_document_to_html(
                     f"TOTAL NO. OF PACKAGES (IN WORDS): {words_s.upper()} ({tot_q_words}) ONLY"
                 )
             elif rng.random() < 0.45:
-                tot_w_line = f"TOTAL: {words_s.upper()} ({tot_q_words}) {primary_pkg_noun.upper()} ONLY"
+                tot_w_line = (
+                    f"TOTAL: {words_s.upper()} ({tot_q_words}) {primary_pkg_noun.upper()} ONLY"
+                )
             else:
                 tot_w_line = (
                     f"Total Number Of Packages (in words): {words_s} {primary_pkg_noun.title()} Only"
@@ -5867,14 +6362,18 @@ def compile_flow_document_to_html(
             desc_col.append(f'<span class="cargo-lo">{hs_lbl_chosen} {hs_fmt_all}</span>')
     if goods_origin_disp and not origin_printed_upper and not origin_already_emitted:
         orig_in_marks_already = bool(
-            goods_origin_name and (not goods_origin_id) and any(goods_origin_name in str(mk) for mk in marks_lines_raw)
+            goods_origin_name
+            and (not goods_origin_id)
+            and any(goods_origin_name in str(mk) for mk in marks_lines_raw)
         )
         orig_in_desc_already = bool(
             goods_origin_name and (not goods_origin_id) and (goods_origin_name in desc_str_full)
         )
         if not (orig_in_marks_already or orig_in_desc_already):
             if goods_origin_id and not goods_origin_name:
-                orig_lbl = rng.choice(["ORIGIN CODE:", "COUNTRY OF ORIGIN CODE:", "ORIGIN LOCODE:", "ORIGIN:"])
+                orig_lbl = rng.choice(
+                    ["ORIGIN CODE:", "COUNTRY OF ORIGIN CODE:", "ORIGIN LOCODE:", "ORIGIN:"]
+                )
             else:
                 orig_lbl = rng.choice(
                     [
@@ -5916,9 +6415,15 @@ def compile_flow_document_to_html(
     if (sob_in_cargo or sob_only_in_cargo) and sob_date:
         sob_clause = rng.choice(
             [
-                f"SHIPPED ON BOARD {vsl_display} {sob_date}" if vsl_display else f"SHIPPED ON BOARD {sob_date}",
-                f"LADEN ON BOARD THE VESSEL {vsl_display} ON {sob_date}" if vsl_display else f"LADEN ON BOARD {sob_date}",
-                f"SHIPPED ON BOARD THE VESSEL {vsl_display} ON {sob_date}" if vsl_display else f"SHIPPED ON BOARD {sob_date}",
+                f"SHIPPED ON BOARD {vsl_display} {sob_date}"
+                if vsl_display
+                else f"SHIPPED ON BOARD {sob_date}",
+                f"LADEN ON BOARD THE VESSEL {vsl_display} ON {sob_date}"
+                if vsl_display
+                else f"LADEN ON BOARD {sob_date}",
+                f"SHIPPED ON BOARD THE VESSEL {vsl_display} ON {sob_date}"
+                if vsl_display
+                else f"SHIPPED ON BOARD {sob_date}",
                 f"SHIPPED ON BOARD {sob_date}",
                 f"SHIPPED ON BOARD : {sob_date}",
                 f"ON BOARD DATE: {sob_date}",
@@ -5928,10 +6433,19 @@ def compile_flow_document_to_html(
         )
         desc_col.append(f'<span class="cargo-lo">{_esc(sob_clause)}</span>')
     if cargo_freight_stamp:
-        frt_arr_c = str((tgt.get("freight") or {}).get("paymentArrangement") or "").upper().replace("_", " ")
+        frt_arr_c = (
+            str((tgt.get("freight") or {}).get("paymentArrangement") or "")
+            .upper()
+            .replace("_", " ")
+        )
         if frt_arr_c == "PREPAID":
             frt_stamp_txt = rng.choices(
-                ["FREIGHT PREPAID", "Freight Prepaid", "FREIGHT PREPAID / EXPRESS RELEASE", "OCEAN FREIGHT PREPAID"],
+                [
+                    "FREIGHT PREPAID",
+                    "Freight Prepaid",
+                    "FREIGHT PREPAID / EXPRESS RELEASE",
+                    "OCEAN FREIGHT PREPAID",
+                ],
                 weights=[0.52, 0.24, 0.14, 0.10],
                 k=1,
             )[0]
@@ -5974,7 +6488,11 @@ def compile_flow_document_to_html(
             fp_unit = "C" if ft["unit"] == "celsius" else "F"
 
         # v30: Diversify across 4 authentic real-B/L DG formats (with 9/9 fixed IMDG numeric classes!)
-        dg_fmt = rng.choices(["slash_std", "compact_cl", "imo_colon", "imdg_first"], weights=[0.35, 0.25, 0.20, 0.20], k=1)[0]
+        dg_fmt = rng.choices(
+            ["slash_std", "compact_cl", "imo_colon", "imdg_first"],
+            weights=[0.35, 0.25, 0.20, 0.20],
+            k=1,
+        )[0]
         if dg_fmt == "compact_cl":
             bits = []
             if un_v:
@@ -6070,7 +6588,10 @@ def compile_flow_document_to_html(
         _cng_is_bank_or_to = bool(
             _cng_p is None
             or not str(_cng_p.get("name") or "").strip()
-            or any(bw in str(_cng_p.get("name") or "").upper() for bw in ("BANK", "TO ORDER", "TO THE ORDER"))
+            or any(
+                bw in str(_cng_p.get("name") or "").upper()
+                for bw in ("BANK", "TO ORDER", "TO THE ORDER")
+            )
         )
         _is_eg_corridor = bool(corridor_opt == "egypt_acid" or bool(acid_distractor))
         _cargo_role_prefixes: dict[str, tuple[str, ...]] = {
@@ -6123,19 +6644,24 @@ def compile_flow_document_to_html(
                         m_loc = str(role_mentions[pid_idx])
                         if m_loc == "PARTY_BOX":
                             continue
-                        emit_on_rider = (m_loc == "RIDER_PAGE") or (m_loc in ("CARGO_BODY", "BOTH") and party_id_on_rider)
+                        emit_on_rider = (m_loc == "RIDER_PAGE") or (
+                            m_loc in ("CARGO_BODY", "BOTH") and party_id_on_rider
+                        )
                     else:
                         if not ids_in_cargo:
                             continue
                         emit_on_rider = bool(party_id_on_rider)
                     declarations = (
-                        rider_declarations if emit_on_rider and spill_allowed else cargo_declarations
+                        rider_declarations
+                        if emit_on_rider and spill_allowed
+                        else cargo_declarations
                     )
                     role_lines = declarations.setdefault(role_key, [])
                     pid_t = str(pid["identifierType"])
                     if (
                         role_key == "shipper"
-                        and pid_t in (
+                        and pid_t
+                        in (
                             "COMMERCIAL_REGISTRATION_NUMBER",
                             "VALUE_ADDED_TAX_NUMBER",
                             "TAX_REGISTRATION_NUMBER",
@@ -6277,7 +6803,9 @@ def compile_flow_document_to_html(
                     temp_s_bit = f"SET TEMP: {_nw(temp_val_s)}"
                 indent_px = rng.choice([0, 8, 16, 24])
                 ln1 = f"{_eq_disp_html(c)}" + (f" &nbsp; {_esc(eq_sz)}" if eq_sz else "")
-                ln2_bits = [b for b in (seal_s, pkg_s, _esc(cm_s) if cm_s else "", vgm_s, temp_s_bit) if b]
+                ln2_bits = [
+                    b for b in (seal_s, pkg_s, _esc(cm_s) if cm_s else "", vgm_s, temp_s_bit) if b
+                ]
                 if ln2_bits:
                     st_rows.append(
                         f'{ln1}<br/><span class="cargo-lo" style="padding-left:{indent_px}px;">'
@@ -6292,7 +6820,10 @@ def compile_flow_document_to_html(
     else:
         need_ctrs_in_desc = bool(
             p0_ctrs
-            and (use_slash_rows or (not p0_ctrs_emitted_in_left_col and cargo_table_mode != "dedicated_seal_6col"))
+            and (
+                use_slash_rows
+                or (not p0_ctrs_emitted_in_left_col and cargo_table_mode != "dedicated_seal_6col")
+            )
         )
         if explicit_ctr_table_hdr and need_ctrs_in_desc:
             ctr_sub_hdr = rng.choice(
@@ -6309,7 +6840,11 @@ def compile_flow_document_to_html(
         elif need_ctrs_in_desc:
             for c in p0_ctrs:
                 seals_list = list(c.get("seals") or [])
-                if len(seals_list) >= 2 and all(not s.get("sealingParty") for s in seals_list) and rng.random() < 0.45:
+                if (
+                    len(seals_list) >= 2
+                    and all(not s.get("sealingParty") for s in seals_list)
+                    and rng.random() < 0.45
+                ):
                     seals_txt = " / ".join(_nw(str(s["sealNumber"])) for s in seals_list)
                 else:
                     seals_txt = " / ".join(_doc_seal_html(s, rng) for s in seals_list)
@@ -6317,7 +6852,10 @@ def compile_flow_document_to_html(
                 q_c = split_qty_by_ctr.get(str(c["equipmentIdentifier"]))
                 q_bit = (
                     f" / {allocation_count_html(q_c, primary_pkg_noun, in_column=False)}"
-                    if (q_c is not None and (len(all_ctrs) >= 2 or cargo_qty_mode == "nested_different"))
+                    if (
+                        q_c is not None
+                        and (len(all_ctrs) >= 2 or cargo_qty_mode == "nested_different")
+                    )
                     else ""
                 )
                 cm_t = _ctr_meas_text(c)
@@ -6388,7 +6926,12 @@ def compile_flow_document_to_html(
         desc_col.append(f'<span class="cargo-lo">{_esc(ctr_cont_mk)}</span>')
     emitted_repeat_ctr_summary = False
     emitted_same_page_ctr_repeat = False
-    if (repeat_ctr_summary or same_page_ctr_repeat) and p0_ctrs and len(p0_ctrs) <= 4 and (not use_bottom_alloc_strip):
+    if (
+        (repeat_ctr_summary or same_page_ctr_repeat)
+        and p0_ctrs
+        and len(p0_ctrs) <= 4
+        and (not use_bottom_alloc_strip)
+    ):
         if rng.random() < 0.50:
             for c_dup in p0_ctrs:
                 desc_col.append(_format_slash_ctr_row(c_dup))
@@ -6457,7 +7000,11 @@ def compile_flow_document_to_html(
         for dl in del_agent_lines:
             rider_spillover_lines.append(_esc(dl))
     elif del_agent_lines and (
-        (structural_engine == "flow_boxed_liner" and (not del_agent_printed) and (not da_footer_mode))
+        (
+            structural_engine == "flow_boxed_liner"
+            and (not del_agent_printed)
+            and (not da_footer_mode)
+        )
         or (structural_engine != "flow_boxed_liner" and delivery_agent_placement == "mid_cargo")
     ):
         da_c_hdr = rng.choice(_DA_HEADINGS_POOL)
@@ -6497,7 +7044,9 @@ def compile_flow_document_to_html(
     gw_lbl_pool = ["Gross Weight:", "Gross Wt:", "G.W.:", "Gross:"]
     vol_lbl_pool = ["Measurement:", "Volume:", "Meas.:"]
     gw_lbl_txt = _apply_caption_style(rng.choice(gw_lbl_pool), caption_casing)
-    nw_lbl_txt = _apply_caption_style(rng.choice(["Net Weight:", "Net Wt:", "N.W.:", "Net:"]), caption_casing)
+    nw_lbl_txt = _apply_caption_style(
+        rng.choice(["Net Weight:", "Net Wt:", "N.W.:", "Net:"]), caption_casing
+    )
     vol_lbl_txt = _apply_caption_style(rng.choice(vol_lbl_pool), caption_casing)
 
     # Match Real-Train-600 (68.4% of netWeight printed inside cargo description body, x < 0.62,
@@ -6528,7 +7077,9 @@ def compile_flow_document_to_html(
             rng.choice(["NET WEIGHT:", "N.W.:", "NET WT:", "TOTAL NET WEIGHT:", "NETT WEIGHT:"]),
             caption_casing,
         )
-        desc_col.append(f'<span class="cargo-lo">{_esc(nw_desc_lbl)} {_fmt_m_html(nw_desc_str)}</span>')
+        desc_col.append(
+            f'<span class="cargo-lo">{_esc(nw_desc_lbl)} {_fmt_m_html(nw_desc_str)}</span>'
+        )
         nw_in_desc_emitted = True
         omit_nw_from_wt_col = rng.random() < 0.80
 
@@ -6541,7 +7092,12 @@ def compile_flow_document_to_html(
             lbs_v = float(gw_o["value"]) / KG_PER_POUND
             lbs_sub = f"{lbs_v:,.2f} LBS"
         vo_o = goods.get("volume")
-        if vo_o and vo_o.get("unit") == "cubic_metre" and vo_o.get("value") is not None and rng.random() < 0.25:
+        if (
+            vo_o
+            and vo_o.get("unit") == "cubic_metre"
+            and vo_o.get("value") is not None
+            and rng.random() < 0.25
+        ):
             # One international foot is exactly 0.3048 metres.
             cft_v = float(vo_o["value"]) / 0.3048**3
             cft_sub = f"{cft_v:,.2f} CFT"
@@ -6569,7 +7125,9 @@ def compile_flow_document_to_html(
             cv_s = _doc_measure(cm_w.get("volume"), rng, style=eff_vol_style)
             if cv_s:
                 vol_col.append(f'<span class="cargo-lo">{_fmt_m_html(cv_s)}</span>')
-        tot_wt_lbl = _apply_caption_style(rng.choice(["TOTAL:", "TOTAL GROSS WEIGHT:", "TOTAL"]), caption_casing)
+        tot_wt_lbl = _apply_caption_style(
+            rng.choice(["TOTAL:", "TOTAL GROSS WEIGHT:", "TOTAL"]), caption_casing
+        )
         if gw_str:
             wt_col.append(f'<span class="cargo-lo">{_esc(tot_wt_lbl)}</span>')
             wt_col.append(f'<span class="cargo-hi">{_fmt_m_html(gw_str)}</span>')
@@ -6578,7 +7136,10 @@ def compile_flow_document_to_html(
         if nw_str and not omit_nw_from_wt_col:
             wt_col.append(f'<span class="cargo-lo">{_esc(nw_lbl_txt)} {_fmt_m_html(nw_str)}</span>')
         if vol_str:
-            tot_vol_lbl = re.sub(r"\s*GROSS\s+WEIGHT", "", tot_wt_lbl, flags=re.IGNORECASE).strip() or "TOTAL:"
+            tot_vol_lbl = (
+                re.sub(r"\s*GROSS\s+WEIGHT", "", tot_wt_lbl, flags=re.IGNORECASE).strip()
+                or "TOTAL:"
+            )
             vol_col.append(f'<span class="cargo-lo">{_esc(tot_vol_lbl)}</span>')
             vol_col.append(f'<span class="cargo-hi">{_fmt_m_html(vol_str)}</span>')
             if cft_sub:
@@ -6685,11 +7246,7 @@ def compile_flow_document_to_html(
     )
     v_rule_cls = "vrule" if use_vrule else ""
     # Generous horizontal gutter (>=6.5px / >=8.0px borderless!) so PP-OCRv6 NEVER bridges adjacent cargo columns!
-    col_hpad = (
-        6.8
-        if cargo_table_mode == "dedicated_seal_6col"
-        else (8.2 if not use_vrule else 6.5)
-    )
+    col_hpad = 6.8 if cargo_table_mode == "dedicated_seal_6col" else (8.2 if not use_vrule else 6.5)
     col_specs = (
         (
             (marks_col, w_marks_6),
@@ -6752,9 +7309,13 @@ def compile_flow_document_to_html(
             if not ls_c:
                 continue
             plain_c = [re.sub(r"<[^>]+>", "", item) for item in ls_c]
-            col_w_mm = max(10.0, (w_c / 100.0) * cargo_span * page_w_mm - (2.0 * col_hpad) * 0.2646 - 1.5)
+            col_w_mm = max(
+                10.0, (w_c / 100.0) * cargo_span * page_w_mm - (2.0 * col_hpad) * 0.2646 - 1.5
+            )
             # Conservative bold + .cargo-hi width & height allowance so ZERO bottom lines ever clip!
-            est_l = _estimate_wrapped_lines(plain_c, col_w_mm, cand_pt * 1.16, is_mono=is_mono_cargo)
+            est_l = _estimate_wrapped_lines(
+                plain_c, col_w_mm, cand_pt * 1.16, is_mono=is_mono_cargo
+            )
             used_mm = est_l * (cand_pt * 1.10 * 0.3528 * cand_lh)
             step_max_mm = max(step_max_mm, used_mm)
             if used_mm > avail_mm:
@@ -6815,7 +7376,7 @@ def compile_flow_document_to_html(
         alloc_p0_html = (
             f'<div style="width:100%;padding:2.5px {col_hpad:.1f}px 2.5px {alloc_lpad:.1f}px;{alloc_top_border}'
             f'font-family:{theme.data_font};font-size:{max(5.5, cargo_body_pt - 0.3):.2f}pt;line-height:1.22;">'
-            f'{alloc_hdr_p0}{"<br/>".join(bottom_alloc_rows)}</div>'
+            f"{alloc_hdr_p0}{'<br/>'.join(bottom_alloc_rows)}</div>"
         )
         p0_parts.append(
             f'<div class="cargo-body-box" style="left:{cargo_x1 * 100:.2f}%;top:{cb_y1 * 100:.2f}%;'
@@ -6835,7 +7396,10 @@ def compile_flow_document_to_html(
     frt_arr = str(frt.get("paymentArrangement") or "").upper().replace("_", " ")
     frt_place = _format_location(frt.get("paymentPlace"), rng=rng)
     eff_freight_cargo_only = bool(
-        freight_cargo_only and frt_arr in ("PREPAID", "COLLECT") and (not frt_place) and (not freight_checkbox_mode)
+        freight_cargo_only
+        and frt_arr in ("PREPAID", "COLLECT")
+        and (not frt_place)
+        and (not freight_checkbox_mode)
     )
     frt_arr_footer = "" if eff_freight_cargo_only else frt_arr
     tot_strip_y = cb_body_y2 + 0.002
@@ -6860,7 +7424,9 @@ def compile_flow_document_to_html(
     if dense_p0_legal or caption_casing != "upper":
         disc_txt = to_realistic_mixed_case(disc_txt, mode="sentence")
     # ZERO "VOL N/A" / "GROSS N/A" shortcuts & kill 65x BREAKBULK spam (Real 0.3% vs Synth 19.5%!).
-    is_explicit_bb_mode = str((tgt.get("serviceMode") or {}).get("loadMode") or "").upper() == "BREAKBULK"
+    is_explicit_bb_mode = (
+        str((tgt.get("serviceMode") or {}).get("loadMode") or "").upper() == "BREAKBULK"
+    )
     non_ctr_tot_label = (
         "BREAKBULK CARGO"
         if is_explicit_bb_mode
@@ -6897,7 +7463,9 @@ def compile_flow_document_to_html(
         f'style="left:{cargo_x1 * 100:.2f}%;top:{tot_strip_y * 100:.2f}%;'
         f'width:{cargo_span * 100:.2f}%;height:{mid_band_max_h * 100:.2f}%;overflow:hidden;">'
     )
-    frt_item_pool = list(PROCEDURAL_FREIGHT_CHARGE_ITEMS) + list(pb.get("freight_charge_items") or [])
+    frt_item_pool = list(PROCEDURAL_FREIGHT_CHARGE_ITEMS) + list(
+        pb.get("freight_charge_items") or []
+    )
     if not all_ctrs:
         non_ctr_frt = [
             f
@@ -6917,9 +7485,7 @@ def compile_flow_document_to_html(
             else ""
         )
         tot_bar_html += (
-            tot_row_html
-            + f'<div class="disc-row">{_esc(disc_txt)}</div>'
-            + extra_wit_sf
+            tot_row_html + f'<div class="disc-row">{_esc(disc_txt)}</div>' + extra_wit_sf
         )
     elif freight_band_mode in ("full_4row", "compact_2row"):
         extra_wit_fw = (
@@ -6927,7 +7493,9 @@ def compile_flow_document_to_html(
             if mid_band_max_h >= 0.115
             else ""
         )
-        tot_bar_html += tot_row_html + f'<div class="disc-row">{_esc(disc_txt)}</div>' + extra_wit_fw
+        tot_bar_html += (
+            tot_row_html + f'<div class="disc-row">{_esc(disc_txt)}</div>' + extra_wit_fw
+        )
         n_frt_rows = 4 if freight_band_mode == "full_4row" else 2
         chosen_frt = rng.sample(list(frt_item_pool), k=min(n_frt_rows, len(frt_item_pool)))
         pp_txt = "PREPAID" if frt_arr_footer == "PREPAID" else ""
@@ -6944,8 +7512,20 @@ def compile_flow_document_to_html(
                 f"<tr><td>{desc_f}</td><td>{rev_f}</td><td>{rt_f}</td>"
                 f"<td>{basis_f}</td><td>{p_cell}</td><td>{c_cell}</td></tr>"
             )
-        frt_c0 = rng.choices(["Freight & Charges", "Freight Details", "Ocean Freight & Charges", "Charge Description"], weights=[0.44, 0.24, 0.18, 0.14], k=1)[0]
-        th_frt = [_esc(_apply_caption_style(x, caption_casing)) for x in (frt_c0, "Revenue Tons", "Rate", "Per", "Prepaid", "Collect")]
+        frt_c0 = rng.choices(
+            [
+                "Freight & Charges",
+                "Freight Details",
+                "Ocean Freight & Charges",
+                "Charge Description",
+            ],
+            weights=[0.44, 0.24, 0.18, 0.14],
+            k=1,
+        )[0]
+        th_frt = [
+            _esc(_apply_caption_style(x, caption_casing))
+            for x in (frt_c0, "Revenue Tons", "Rate", "Per", "Prepaid", "Collect")
+        ]
         tot_bar_html += (
             '<table class="mini-frt"><thead><tr>'
             + "".join(f"<th>{t}</th>" for t in th_frt)
@@ -6953,7 +7533,13 @@ def compile_flow_document_to_html(
         )
     elif freight_band_mode == "two_col_clauses":
         extra_clause = _pick_coherent_witness_clause(
-            pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
+            pb,
+            doc_type=doc_type,
+            neg=neg,
+            num_orig=num_orig,
+            rng=rng,
+            bare_waybill=bare_waybill,
+            has_containers=bool(all_ctrs),
         )
         if mid_band_max_h < 0.095 and len(extra_clause) > 210:
             cut_pos = extra_clause.rfind(" ", 0, 210)
@@ -6965,7 +7551,11 @@ def compile_flow_document_to_html(
             else (
                 f"FREIGHT {_esc(frt_arr_footer)}"
                 if frt_arr_footer
-                else ("FREIGHT &amp; CHARGES AS PER CARGO BODY" if eff_freight_cargo_only else "OCEAN FREIGHT PER CONTRACT")
+                else (
+                    "FREIGHT &amp; CHARGES AS PER CARGO BODY"
+                    if eff_freight_cargo_only
+                    else "OCEAN FREIGHT PER CONTRACT"
+                )
             )
         )
         clause_note_c1 = rng.choice(
@@ -6977,26 +7567,34 @@ def compile_flow_document_to_html(
             ]
         )
         tot_bar_html += (
-            tot_line_html
-            + f'<div class="two-col-mid">'
+            tot_line_html + f'<div class="two-col-mid">'
             f'<div class="mid-c1">{_esc(disc_txt)}<br/>{_esc(clause_note_c1)}</div>'
             f'<div class="mid-c2">{_esc(extra_clause)}<br/>'
             f"{pay_line_mid}</div></div>"
         )
     else:
         extra_clause = _pick_coherent_witness_clause(
-            pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
+            pb,
+            doc_type=doc_type,
+            neg=neg,
+            num_orig=num_orig,
+            rng=rng,
+            bare_waybill=bare_waybill,
+            has_containers=bool(all_ctrs),
         )
         repeat_pay_in_mid = (not get_slot("freight_terms").present) or (rng.random() < 0.35)
         pay_at_bit = f" | PAYABLE AT {_esc(frt_place)}" if (repeat_pay_in_mid and frt_place) else ""
         frt_sum_bit = (
             f"BASIC OCEAN FREIGHT ({_esc(frt_arr_footer)})"
             if frt_arr_footer
-            else ("FREIGHT &amp; CHARGES DETAILS" if eff_freight_cargo_only else "BASIC OCEAN FREIGHT PER CONTRACT")
+            else (
+                "FREIGHT &amp; CHARGES DETAILS"
+                if eff_freight_cargo_only
+                else "BASIC OCEAN FREIGHT PER CONTRACT"
+            )
         )
         tot_bar_html += (
-            tot_line_html
-            + f'<div class="disc-row">{_esc(disc_txt)}</div>'
+            tot_line_html + f'<div class="disc-row">{_esc(disc_txt)}</div>'
             f'<div class="disc-row">{_esc(extra_clause)}</div>'
             f'<div class="disc-row">FREIGHT SUMMARY - {frt_sum_bit}{pay_at_bit}.</div>'
         )
@@ -7017,10 +7615,14 @@ def compile_flow_document_to_html(
         if frt_arr_footer:
             frt_lines.append(f"FREIGHT {frt_arr_footer}")
         if frt_place:
-            pay_inline_lbl = rng.choice(["FREIGHT PAYABLE AT", "FREIGHT TO BE PAID AT", "OCEAN FREIGHT PAYABLE AT"])
+            pay_inline_lbl = rng.choice(
+                ["FREIGHT PAYABLE AT", "FREIGHT TO BE PAID AT", "OCEAN FREIGHT PAYABLE AT"]
+            )
             frt_lines.append(f"{pay_inline_lbl} {frt_place}")
         elif freight_payable_keyword_distractor:
-            pay_kw_lbl = rng.choice(["FREIGHT PAYABLE AT:", "FREIGHT TO BE PAID AT:", "PAYABLE AT:"])
+            pay_kw_lbl = rng.choice(
+                ["FREIGHT PAYABLE AT:", "FREIGHT TO BE PAID AT:", "PAYABLE AT:"]
+            )
             frt_lines.append(f"{pay_kw_lbl} {freight_payable_keyword_distractor}")
 
     if sm_str and sm_placement == "footer":
@@ -7060,19 +7662,37 @@ def compile_flow_document_to_html(
         ft_cap_val = _apply_caption_style(rng.choice(ft_pay_caps), caption_casing)
     elif frt_place:
         ft_cap_val = _apply_caption_style(
-            rng.choice(raw_ft_caps or ["FREIGHT & CHARGES", "FREIGHT PAYABLE AT", "FREIGHT TO BE PAID AT"]),
+            rng.choice(
+                raw_ft_caps or ["FREIGHT & CHARGES", "FREIGHT PAYABLE AT", "FREIGHT TO BE PAID AT"]
+            ),
             caption_casing,
         )
     elif empty_payable_at_caption:
         # Match Real-Train-600 & Val-60: print "FREIGHT PAYABLE AT" / "FREIGHT TO BE PAID AT" caption
         # with NO city value (teaches empty caption != copy placeOfIssue!).
         ft_cap_val = _apply_caption_style(
-            rng.choice(["FREIGHT PAYABLE AT", "FREIGHT TO BE PAID AT", "FREIGHT & CHARGES PAYABLE AT", "Freight payable at"]),
+            rng.choice(
+                [
+                    "FREIGHT PAYABLE AT",
+                    "FREIGHT TO BE PAID AT",
+                    "FREIGHT & CHARGES PAYABLE AT",
+                    "Freight payable at",
+                ]
+            ),
             caption_casing,
         )
     else:
-        ft_no_pay = [c for c in raw_ft_caps if "PAYABLE AT" not in c.upper() and "FREIGHT TERMS" not in c.upper() and "PREPAID" not in c.upper()]
-        ft_cap_val = _apply_caption_style(rng.choice(ft_no_pay or ["FREIGHT & CHARGES", "FREIGHT DETAILS", "FREIGHT AMOUNT"]), caption_casing)
+        ft_no_pay = [
+            c
+            for c in raw_ft_caps
+            if "PAYABLE AT" not in c.upper()
+            and "FREIGHT TERMS" not in c.upper()
+            and "PREPAID" not in c.upper()
+        ]
+        ft_cap_val = _apply_caption_style(
+            rng.choice(ft_no_pay or ["FREIGHT & CHARGES", "FREIGHT DETAILS", "FREIGHT AMOUNT"]),
+            caption_casing,
+        )
 
     raw_dt_caps = [
         str(x).strip()
@@ -7090,7 +7710,9 @@ def compile_flow_document_to_html(
             caption_casing,
         )
     else:
-        dt_cap_val = _apply_caption_style(rng.choice(raw_dt_caps or ["DECLARED TOTALS / NO. OF ORIGINALS"]), caption_casing)
+        dt_cap_val = _apply_caption_style(
+            rng.choice(raw_dt_caps or ["DECLARED TOTALS / NO. OF ORIGINALS"]), caption_casing
+        )
 
     emitted_freight_checkbox = False
     if ft_box.present:
@@ -7134,7 +7756,10 @@ def compile_flow_document_to_html(
         elif eff_freight_cargo_only:
             # Freight printed exclusively in cargo body; keep footer Freight & Charges table headers with blank cells!
             frt_cls = f"zone {'ruled' if theme.ruled_cells else 'open'}"
-            th_bl = [_esc(_apply_caption_style(x, caption_casing)) for x in ("Freight & Charges", "Prepaid", "Collect")]
+            th_bl = [
+                _esc(_apply_caption_style(x, caption_casing))
+                for x in ("Freight & Charges", "Prepaid", "Collect")
+            ]
             p0_parts.append(
                 f'<div class="{frt_cls}" style="left:{ft_box.x1 * 100:.3f}%;top:{ft_box.y1 * 100:.3f}%;'
                 f'width:{ft_box.width * 100:.3f}%;height:{ft_box.height * 100:.3f}%;padding:2px 3.5px;">'
@@ -7150,7 +7775,10 @@ def compile_flow_document_to_html(
             frt_cls = f"zone {'ruled' if theme.ruled_cells else 'open'}"
             pp_x = "<b>X</b>" if frt_arr == "PREPAID" else ""
             cc_x = "<b>X</b>" if frt_arr == "COLLECT" else ""
-            th_cb = [_esc(_apply_caption_style(x, caption_casing)) for x in ("Freight & Charges", "Rate", "Prepaid", "Collect")]
+            th_cb = [
+                _esc(_apply_caption_style(x, caption_casing))
+                for x in ("Freight & Charges", "Rate", "Prepaid", "Collect")
+            ]
             p0_parts.append(
                 f'<div class="{frt_cls}" style="left:{ft_box.x1 * 100:.3f}%;top:{ft_box.y1 * 100:.3f}%;'
                 f'width:{ft_box.width * 100:.3f}%;height:{ft_box.height * 100:.3f}%;padding:2px 3.5px;">'
@@ -7173,12 +7801,24 @@ def compile_flow_document_to_html(
                 3 if (freight_band_mode == "split_footer_table" and ft_box.height >= 0.145) else 2
             )
             chosen_sp = rng.sample(list(frt_item_pool), k=min(n_sp_rows, len(frt_item_pool)))
-            pp_v = "Prepaid" if (frt_arr == "PREPAID" and caption_casing != "upper") else ("PREPAID" if frt_arr == "PREPAID" else "")
-            cc_v = "Collect" if (frt_arr == "COLLECT" and caption_casing != "upper") else ("COLLECT" if frt_arr == "COLLECT" else "")
+            pp_v = (
+                "Prepaid"
+                if (frt_arr == "PREPAID" and caption_casing != "upper")
+                else ("PREPAID" if frt_arr == "PREPAID" else "")
+            )
+            cc_v = (
+                "Collect"
+                if (frt_arr == "COLLECT" and caption_casing != "upper")
+                else ("COLLECT" if frt_arr == "COLLECT" else "")
+            )
             sp_rows_html = ""
             for idx_s, f_item in enumerate(chosen_sp):
                 raw_desc_f = _word_trunc(str(f_item.get("description") or "OCEAN FREIGHT"), 26)
-                d_s = _esc(to_realistic_mixed_case(raw_desc_f, mode="title") if caption_casing != "upper" else raw_desc_f)
+                d_s = _esc(
+                    to_realistic_mixed_case(raw_desc_f, mode="title")
+                    if caption_casing != "upper"
+                    else raw_desc_f
+                )
                 b_s = _esc(f_item.get("basis") or "CNTR")
                 sp_rows_html += (
                     f"<tr><td>{d_s}</td><td>{b_s}</td>"
@@ -7198,9 +7838,14 @@ def compile_flow_document_to_html(
                 if frt_place:
                     pay_bits.append(f"FREIGHT PAYABLE AT <b>{_esc(frt_place)}</b>")
                 elif freight_payable_keyword_distractor:
-                    pay_bits.append(f"FREIGHT PAYABLE AT: <b>{_esc(freight_payable_keyword_distractor)}</b>")
+                    pay_bits.append(
+                        f"FREIGHT PAYABLE AT: <b>{_esc(freight_payable_keyword_distractor)}</b>"
+                    )
             pay_note = " &nbsp;|&nbsp; ".join(pay_bits) or "FREIGHT PER CONTRACT"
-            th_sp = [_esc(_apply_caption_style(x, caption_casing)) for x in ("Freight & Charges", "Per", "Prepaid", "Collect")]
+            th_sp = [
+                _esc(_apply_caption_style(x, caption_casing))
+                for x in ("Freight & Charges", "Per", "Prepaid", "Collect")
+            ]
             p0_parts.append(
                 f'<div class="{frt_cls}" style="left:{ft_box.x1 * 100:.3f}%;top:{ft_box.y1 * 100:.3f}%;'
                 f'width:{ft_box.width * 100:.3f}%;height:{ft_box.height * 100:.3f}%;padding:2px 3.5px;">'
@@ -7216,7 +7861,10 @@ def compile_flow_document_to_html(
                     "freight_terms",
                     ft_box,
                     ft_cap_val,
-                    [f"<b>{_esc(x)}</b>" if (idx_f == 0 and use_bare_frt_place) else _esc(x) for idx_f, x in enumerate(frt_lines)],
+                    [
+                        f"<b>{_esc(x)}</b>" if (idx_f == 0 and use_bare_frt_place) else _esc(x)
+                        for idx_f, x in enumerate(frt_lines)
+                    ],
                     frt_lines,
                     theme,
                     page_w_mm=page_w_mm,
@@ -7228,7 +7876,12 @@ def compile_flow_document_to_html(
     # Varied authentic REAL-749 originals caption across all 4 engines (<=2% "NO. OF ORIGINAL B(S)/L")
     if doc_type == "SEA_WAYBILL":
         orig_cap_choices = (
-            ["NUMBER OF ORIGINAL WAYBILLS", "NO. OF ORIGINAL WAYBILLS", "NO. OF ORIGINALS", "ORIGINALS ISSUED"]
+            [
+                "NUMBER OF ORIGINAL WAYBILLS",
+                "NO. OF ORIGINAL WAYBILLS",
+                "NO. OF ORIGINALS",
+                "ORIGINALS ISSUED",
+            ]
             if bare_waybill
             else [
                 "NUMBER OF ORIGINAL WAYBILLS",
@@ -7313,7 +7966,11 @@ def compile_flow_document_to_html(
                     )
                 else:
                     orig_lbl_v = (
-                        ("WAYBILL - EXPRESS RELEASE" if bare_waybill else "SEA WAYBILL - EXPRESS RELEASE")
+                        (
+                            "WAYBILL - EXPRESS RELEASE"
+                            if bare_waybill
+                            else "SEA WAYBILL - EXPRESS RELEASE"
+                        )
                         if doc_type == "SEA_WAYBILL"
                         else "CARRIER TERMS APPLY"
                     )
@@ -7331,7 +7988,13 @@ def compile_flow_document_to_html(
                     ctr_rec_line = (
                         "BREAKBULK CARGO AS DECLARED"
                         if is_explicit_bb_mode
-                        else rng.choice([f"TOTAL: {pkg_sum_txt}", f"SAY {pkg_sum_txt} ONLY", "PARTICULARS AS DECLARED"])
+                        else rng.choice(
+                            [
+                                f"TOTAL: {pkg_sum_txt}",
+                                f"SAY {pkg_sum_txt} ONLY",
+                                "PARTICULARS AS DECLARED",
+                            ]
+                        )
                     )
                 tot_l = [ctr_rec_line, orig_lbl_v]
                 p0_parts.append(
@@ -7352,7 +8015,12 @@ def compile_flow_document_to_html(
     # On split-footer topologies, populate the dedicated Carrier Receipt & Witness Clause box
     # directly above Place/Date of Issue ONLY if strictly clear of all footer slots!
     footer_all_boxes = [get_slot(k) for k in footer_keys]
-    if is_split_footer_topo and pi_box.present and id_box.present and pi_box.y1 - footer_top >= 0.045:
+    if (
+        is_split_footer_topo
+        and pi_box.present
+        and id_box.present
+        and pi_box.y1 - footer_top >= 0.045
+    ):
         wit_x1 = min(pi_box.x1, id_box.x1)
         wit_x2 = max(pi_box.x2, id_box.x2)
         wit_rect = (wit_x1, footer_top, wit_x2, pi_box.y1 - 0.004)
@@ -7379,7 +8047,9 @@ def compile_flow_document_to_html(
     use_combined_pdi = bool(combined_place_date_issue and poi_str and iss_date and pi_box.present)
     if pi_box.present:
         if use_combined_pdi:
-            pdi_style = rng.choices(["space_pair", "comma_pair", "two_line"], weights=[0.46, 0.34, 0.20], k=1)[0]
+            pdi_style = rng.choices(
+                ["space_pair", "comma_pair", "two_line"], weights=[0.46, 0.34, 0.20], k=1
+            )[0]
             if pdi_style == "space_pair":
                 pdi_line = f"{poi_str} {iss_date}"
                 pi_h = [f"<b>{_esc(poi_str)} {_nw(iss_date)}</b>"]
@@ -7392,7 +8062,9 @@ def compile_flow_document_to_html(
                 pi_h = [f"<b>{_esc(poi_str)}</b>", f"<b>{_nw(iss_date)}</b>"]
                 pi_p = [poi_str, iss_date]
             pi_cap = _apply_caption_style(
-                rng.choice(["PLACE AND DATE OF ISSUE", "Place and date of issue", "Place & Date of Issue"]),
+                rng.choice(
+                    ["PLACE AND DATE OF ISSUE", "Place and date of issue", "Place & Date of Issue"]
+                ),
                 caption_casing,
             )
         else:
@@ -7452,7 +8124,13 @@ def compile_flow_document_to_html(
         # Keep narrow date box captions strictly accurate: NEVER label issueDate as "Date Laden on Board"!
         if use_combined_pdi or (not iss_date and sob_date):
             id_cap = _apply_caption_style(
-                rng.choice(["Shipped on Board Date (Local Time)", "Date Laden on Board", "Shipped on Board Date"]),
+                rng.choice(
+                    [
+                        "Shipped on Board Date (Local Time)",
+                        "Date Laden on Board",
+                        "Shipped on Board Date",
+                    ]
+                ),
                 caption_casing,
             )
         elif id_box.width < 0.24:
@@ -7463,7 +8141,9 @@ def compile_flow_document_to_html(
                         "Date of Issue of B/L",
                         "Issued On",
                         "Dated",
-                        "Date of Issue of Waybill" if doc_type == "SEA_WAYBILL" else "Date of B/L Issue",
+                        "Date of Issue of Waybill"
+                        if doc_type == "SEA_WAYBILL"
+                        else "Date of B/L Issue",
                     ]
                 ),
                 caption_casing,
@@ -7506,9 +8186,22 @@ def compile_flow_document_to_html(
             _pol_obj = (tgt.get("route") or {}).get("portOfLoading") or {}
             pol_c_name = str(_pol_obj.get("country") or _pol_obj.get("name") or "MARITIME").title()
             indep_agency_prefixes = (
-                "SEABRIDGE", "EASTERN PORT", "GOODRICH", "CORTEN", "UNITED HARBOUR",
-                "NORTHGATE", "CENTRAL", "ORIENTAL", "BLUEWAVE", "MARINER", "PORTLAND",
-                "GULFSTREAM", "CONTINENTAL", "TRANSWORLD", "MEDPORT", "ATLANTIC",
+                "SEABRIDGE",
+                "EASTERN PORT",
+                "GOODRICH",
+                "CORTEN",
+                "UNITED HARBOUR",
+                "NORTHGATE",
+                "CENTRAL",
+                "ORIENTAL",
+                "BLUEWAVE",
+                "MARINER",
+                "PORTLAND",
+                "GULFSTREAM",
+                "CONTINENTAL",
+                "TRANSWORLD",
+                "MEDPORT",
+                "ATLANTIC",
             )
             indep_agency_suffixes = (
                 "MARITIME AGENCIES PVT. LTD.",
@@ -7537,13 +8230,16 @@ def compile_flow_document_to_html(
             if carrier_placement_style == "header_only":
                 # Only bold an independent local signing agent (~30%) when FULL carrier_name is verbatim in header!
                 if (not short_brand_in_hdr) and rng.random() < 0.30:
-                    ag_sub = rng.choice(
-                        [
-                            "AS AGENT(S) FOR THE CARRIER",
-                            "As Agent for and on behalf of the Carrier",
-                            "AS AGENT ONLY - AUTHORIZED SIGNATURE",
-                        ]
-                    ) + scac_sig
+                    ag_sub = (
+                        rng.choice(
+                            [
+                                "AS AGENT(S) FOR THE CARRIER",
+                                "As Agent for and on behalf of the Carrier",
+                                "AS AGENT ONLY - AUTHORIZED SIGNATURE",
+                            ]
+                        )
+                        + scac_sig
+                    )
                     if is_split_footer_topo:
                         sig_h = [f"<b>{_esc(indep_agent)}</b>", _esc(ag_sub)]
                         sig_p = [indep_agent, ag_sub]
@@ -7589,7 +8285,9 @@ def compile_flow_document_to_html(
                                 f"SIGNED FOR THE CARRIER {carrier_name}",
                             ]
                         )
-                        sub_pat = rng.choices(["cma_by", "maersk_ag", "maersk_bare"], weights=[0.35, 0.50, 0.15], k=1)[0]
+                        sub_pat = rng.choices(
+                            ["cma_by", "maersk_ag", "maersk_bare"], weights=[0.35, 0.50, 0.15], k=1
+                        )[0]
                         if sub_pat == "cma_by":
                             l1 = f"BY {local_agent}"
                             l2 = f"as agents for the carrier {carrier_name}{scac_sig}"
@@ -7599,7 +8297,10 @@ def compile_flow_document_to_html(
                             # Authentic Maersk vertical gap between top caption (`Signed for the Carrier <X>`)
                             # and centered bottom agent signature (`<LocalAgent>` / `As Agent(s)`).
                             l2 = f"As Agent(s){scac_sig}"
-                            sig_h = [f'<div style="margin-top:10px;"><b>{_esc(local_agent)}</b></div>', _esc(l2)]
+                            sig_h = [
+                                f'<div style="margin-top:10px;"><b>{_esc(local_agent)}</b></div>',
+                                _esc(l2),
+                            ]
                             sig_p = [local_agent, l2]
                         else:
                             l1 = f"As Agent(s){scac_sig}"
@@ -7609,13 +8310,16 @@ def compile_flow_document_to_html(
                             sig_h.insert(0, _esc(sig_witness))
                             sig_p.insert(0, sig_witness)
                     elif sig_roll < 0.78 and (must_print_full_carrier or rng.random() < 0.90):
-                        line1_c = rng.choice(
-                            [
-                                f"Signed for the Carrier {carrier_name}",
-                                f"SIGNED FOR THE CARRIER {carrier_name}",
-                                f"FOR {carrier_name}",
-                            ]
-                        ) + scac_sig
+                        line1_c = (
+                            rng.choice(
+                                [
+                                    f"Signed for the Carrier {carrier_name}",
+                                    f"SIGNED FOR THE CARRIER {carrier_name}",
+                                    f"FOR {carrier_name}",
+                                ]
+                            )
+                            + scac_sig
+                        )
                         line2_a = f"{local_agent} As Agent(s)"
                         if is_split_footer_topo:
                             sig_h = [f"<b>{_esc(line1_c)}</b>", _esc(line2_a)]
@@ -7625,27 +8329,37 @@ def compile_flow_document_to_html(
                             sig_p = [sig_witness, line1_c, line2_a]
                     else:
                         if must_print_full_carrier or rng.random() < 0.88:
-                            sig_line_2 = rng.choice(
-                                [
-                                    f"AS AGENT FOR THE CARRIER: {carrier_name}",
-                                    f"SIGNED FOR THE CARRIER {carrier_name} AS AGENT",
-                                    f"AS AGENT FOR AND ON BEHALF OF {carrier_name}",
-                                    f"ON BEHALF OF {carrier_name} AS AGENT",
-                                ]
-                            ) + scac_sig
+                            sig_line_2 = (
+                                rng.choice(
+                                    [
+                                        f"AS AGENT FOR THE CARRIER: {carrier_name}",
+                                        f"SIGNED FOR THE CARRIER {carrier_name} AS AGENT",
+                                        f"AS AGENT FOR AND ON BEHALF OF {carrier_name}",
+                                        f"ON BEHALF OF {carrier_name} AS AGENT",
+                                    ]
+                                )
+                                + scac_sig
+                            )
                         else:
-                            sig_line_2 = rng.choice(
-                                [
-                                    "AS AGENT FOR AND ON BEHALF OF THE CARRIER",
-                                    "AS AGENT ONLY - AUTHORIZED SIGNATURE",
-                                    "SIGNED AS AGENT ON BEHALF OF CARRIER",
-                                ]
-                            ) + scac_sig
+                            sig_line_2 = (
+                                rng.choice(
+                                    [
+                                        "AS AGENT FOR AND ON BEHALF OF THE CARRIER",
+                                        "AS AGENT ONLY - AUTHORIZED SIGNATURE",
+                                        "SIGNED AS AGENT ON BEHALF OF CARRIER",
+                                    ]
+                                )
+                                + scac_sig
+                            )
                         if is_split_footer_topo:
                             sig_h = [f"<b>{_esc(local_agent)}</b>", _esc(sig_line_2)]
                             sig_p = [local_agent, sig_line_2]
                         else:
-                            sig_h = [_esc(sig_witness), f"<b>{_esc(local_agent)}</b>", _esc(sig_line_2)]
+                            sig_h = [
+                                _esc(sig_witness),
+                                f"<b>{_esc(local_agent)}</b>",
+                                _esc(sig_line_2),
+                            ]
                             sig_p = [sig_witness, local_agent, sig_line_2]
                 else:
                     direct_hdr = rng.choice(
@@ -7655,14 +8369,17 @@ def compile_flow_document_to_html(
                             f"FOR {carrier_name}",
                         ]
                     )
-                    direct_sub = rng.choice(
-                        [
-                            "AS CARRIER - AUTHORIZED SIGNATURE",
-                            "FOR THE CARRIER - AUTHORIZED SIGNATORY",
-                            "AUTHORIZED SIGNATURE & STAMP",
-                            "SIGNED ON BEHALF OF THE CARRIER",
-                        ]
-                    ) + scac_sig
+                    direct_sub = (
+                        rng.choice(
+                            [
+                                "AS CARRIER - AUTHORIZED SIGNATURE",
+                                "FOR THE CARRIER - AUTHORIZED SIGNATORY",
+                                "AUTHORIZED SIGNATURE & STAMP",
+                                "SIGNED ON BEHALF OF THE CARRIER",
+                            ]
+                        )
+                        + scac_sig
+                    )
                     if is_split_footer_topo:
                         sig_h = [f"<b>{_esc(direct_hdr)}</b>", _esc(direct_sub)]
                         sig_p = [direct_hdr, direct_sub]
@@ -7686,9 +8403,7 @@ def compile_flow_document_to_html(
         # Snapshot clean carrier/agent signature lines BEFORE appending flow_boxed_liner fallback
         # footer fields & witness prose (Engines 2/3/4 render Freight/Originals/Issue/Witness in
         # their own dedicated right-footer cells and must never duplicate them!).
-        bundle_sig_h = [
-            h for h, p in zip(sig_h, sig_p, strict=True) if p != sig_witness
-        ]
+        bundle_sig_h = [h for h, p in zip(sig_h, sig_p, strict=True) if p != sig_witness]
         bundle_sig_p = [p for p in sig_p if p != sig_witness]
 
         if not ft_box.present and frt_lines:
@@ -7721,13 +8436,27 @@ def compile_flow_document_to_html(
         if not dt_has_originals and not pi_box.present and not id_box.present and orig_str:
             sig_h.append(_esc(f"NO. OF ORIGINALS {orig_str}"))
             sig_p.append(f"NO. OF ORIGINALS {orig_str}")
-        if carrier_name and carrier_placement_style != "header_only" and footer_corporate_lines and sg_box.height >= 0.042 and len(sig_p) <= 5:
+        if (
+            carrier_name
+            and carrier_placement_style != "header_only"
+            and footer_corporate_lines
+            and sg_box.height >= 0.042
+            and len(sig_p) <= 5
+        ):
             for corp_ln in footer_corporate_lines:
                 sig_h.append(f'<span style="font-size:0.74em;color:#333;">{_esc(corp_ln)}</span>')
                 sig_p.append(corp_ln)
             emitted_footer_corp = True
-        elif carrier_name and carrier_placement_style != "header_only" and footer_carrier_contact and sg_box.height >= 0.042 and len(sig_p) <= 5:
-            sig_h.append(f'<span style="font-size:0.78em;color:#333;">{_esc(footer_carrier_contact)}</span>')
+        elif (
+            carrier_name
+            and carrier_placement_style != "header_only"
+            and footer_carrier_contact
+            and sg_box.height >= 0.042
+            and len(sig_p) <= 5
+        ):
+            sig_h.append(
+                f'<span style="font-size:0.78em;color:#333;">{_esc(footer_carrier_contact)}</span>'
+            )
             sig_p.append(footer_carrier_contact)
             emitted_footer_carrier_contact = True
         p0_parts.append(
@@ -7788,7 +8517,7 @@ def compile_flow_document_to_html(
         bot_align = rng.choice(["left", "center", "right"])
         p0_parts.append(
             f'<div style="position:absolute;left:{hull_x1 * 100:.2f}%;top:{bot_y * 100:.2f}%;'
-            f'width:{(hull_x2 - hull_x1) * 100:.2f}%;font-family:{theme.body_font};font-size:6.5pt;'
+            f"width:{(hull_x2 - hull_x1) * 100:.2f}%;font-family:{theme.body_font};font-size:6.5pt;"
             f'color:#333333;text-align:{bot_align};">'
             + " &nbsp;|&nbsp; ".join(_esc(b) for b in extra_bottom_bits)
             + "</div>"
@@ -7847,9 +8576,7 @@ def compile_flow_document_to_html(
     )
     if wm_p0:
         p0_parts.insert(0, wm_p0)
-    scan_strip_p0 = build_scanner_artifact_strip_html(
-        scan_profile=scan_profile_opt, rng=rng
-    )
+    scan_strip_p0 = build_scanner_artifact_strip_html(scan_profile=scan_profile_opt, rng=rng)
     if scan_strip_p0:
         p0_parts.append(scan_strip_p0)
 
@@ -7889,7 +8616,10 @@ def compile_flow_document_to_html(
         eff_sig_p = list(bundle_sig_p)
         if not eff_sig_h:
             if carrier_name and carrier_placement_style != "header_only":
-                eff_sig_h = [f"<b>{_esc(carrier_name)}</b>", "SIGNED FOR THE CARRIER - AUTHORIZED SIGNATURE"]
+                eff_sig_h = [
+                    f"<b>{_esc(carrier_name)}</b>",
+                    "SIGNED FOR THE CARRIER - AUTHORIZED SIGNATURE",
+                ]
                 eff_sig_p = [carrier_name, "SIGNED FOR THE CARRIER - AUTHORIZED SIGNATURE"]
             else:
                 eff_sig_h = ["AUTHORIZED SIGNATURE &amp; STAMP"]
@@ -7910,7 +8640,11 @@ def compile_flow_document_to_html(
             d_bf = _word_trunc(str(f_item.get("description") or "OCEAN FREIGHT"), 28)
             if caption_casing != "upper":
                 d_bf = to_realistic_mixed_case(d_bf, mode="title")
-            b_bf = str(f_item.get("basis") or rng.choice(["CNTR", "BL", "WM", "UNIT"])) if (idx_bf == 0 or rng.random() < 0.45) else ""
+            b_bf = (
+                str(f_item.get("basis") or rng.choice(["CNTR", "BL", "WM", "UNIT"]))
+                if (idx_bf == 0 or rng.random() < 0.45)
+                else ""
+            )
             rv_bf = (
                 rng.choice(["1.00", f"{len(all_ctrs) or 1}.00", ""])
                 if idx_bf == 0
@@ -7922,10 +8656,18 @@ def compile_flow_document_to_html(
             bundle_frt_rows.append((d_bf, rv_bf, rt_bf, b_bf, p_v, c_v))
 
         # Avoid duplicate rendering: Engines 2/3/4 own upper/footer DA directly; desc_col owns mid_cargo!
-        eff_fwd_html = tuple(_style_party_html(fwd_lines, parties.get("forwardingAgent"))) if (fwd_lines and fwd_printed) else ()
+        eff_fwd_html = (
+            tuple(_style_party_html(fwd_lines, parties.get("forwardingAgent")))
+            if (fwd_lines and fwd_printed)
+            else ()
+        )
         eff_fwd_plain = tuple(fwd_lines) if (fwd_lines and fwd_printed) else ()
         eff_da_placement = delivery_agent_placement
-        eff_da_html = tuple(_style_party_html(del_agent_lines, parties.get("deliveryAgent"))) if del_agent_lines else ()
+        eff_da_html = (
+            tuple(_style_party_html(del_agent_lines, parties.get("deliveryAgent")))
+            if del_agent_lines
+            else ()
+        )
         eff_da_plain = tuple(del_agent_lines) if del_agent_lines else ()
         eff_orig_placement = (
             "upper_box"
@@ -7946,14 +8688,19 @@ def compile_flow_document_to_html(
             if c0_short_non_roro
             else (
                 _build_p0_dense_legal_paragraph(
-                    pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, n_extra_clauses=1, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
+                    pb,
+                    doc_type=doc_type,
+                    neg=neg,
+                    num_orig=num_orig,
+                    rng=rng,
+                    n_extra_clauses=1,
+                    bare_waybill=bare_waybill,
+                    has_containers=bool(all_ctrs),
                 ),
             )
         )
         # Never pass multi-sentence legal prose into short `export_ref_lines` for Engines 2/3/4
-        short_bundle_export_refs = tuple(
-            x for x in export_ref_lines if len(str(x).strip()) <= 55
-        )
+        short_bundle_export_refs = tuple(x for x in export_ref_lines if len(str(x).strip()) <= 55)
         tot_pkg_bar = (
             inline_packages[0]
             if cargo_qty_mode in ("nested_different", "equal_unquantified_secondary")
@@ -7975,12 +8722,24 @@ def compile_flow_document_to_html(
             "IN WITNESS WHEREOF the Carrier has signed this transport document."
             if c0_short_non_roro
             else _pick_coherent_witness_clause(
-                pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
+                pb,
+                doc_type=doc_type,
+                neg=neg,
+                num_orig=num_orig,
+                rng=rng,
+                bare_waybill=bare_waybill,
+                has_containers=bool(all_ctrs),
             )
         )
         if upper_legals and _bundle_wit.strip() in " ".join(upper_legals):
             _bundle_wit = _pick_coherent_witness_clause(
-                pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
+                pb,
+                doc_type=doc_type,
+                neg=neg,
+                num_orig=num_orig,
+                rng=rng,
+                bare_waybill=bare_waybill,
+                has_containers=bool(all_ctrs),
             )
         p0_bundle = Page0ContentBundle(
             page0=page0,
@@ -8039,11 +8798,21 @@ def compile_flow_document_to_html(
             consignee_html=tuple(_style_party_html(consignee_lines, parties.get("consignee"))),
             consignee_plain=tuple(consignee_lines),
             notify_cap=cap_for("notify", "NOTIFY PARTY", "3"),
-            notify_html=tuple(_style_party_html(notify_lines, notify_list[0] if notify_list else None)) if notify_lines else (),
+            notify_html=tuple(
+                _style_party_html(notify_lines, notify_list[0] if notify_list else None)
+            )
+            if notify_lines
+            else (),
             notify_plain=tuple(notify_lines) if notify_lines else (),
             forwarding_cap=(
                 _apply_caption_style(
-                    rng.choice(["FORWARDING AGENT", "Forwarding Agent - References", "FORWARDING AGENT / FMC NO."]),
+                    rng.choice(
+                        [
+                            "FORWARDING AGENT",
+                            "Forwarding Agent - References",
+                            "FORWARDING AGENT / FMC NO.",
+                        ]
+                    ),
                     caption_casing,
                 )
                 if empty_forwarding_agent_box
@@ -8064,7 +8833,9 @@ def compile_flow_document_to_html(
             place_of_receipt_lines=tuple(por_lines),
             vessel_cap=cap_for("vessel_voyage", "VESSEL", "9"),
             vessel_display=vsl_display,
-            voyage_cap=_apply_caption_style(rng.choice(["VOYAGE NO.", "VOYAGE NUMBER", "VOYAGE"]), caption_casing),
+            voyage_cap=_apply_caption_style(
+                rng.choice(["VOYAGE NO.", "VOYAGE NUMBER", "VOYAGE"]), caption_casing
+            ),
             voyage_display=voy_display,
             imo_or_ref_line=eff_imo_line,
             transshipment_str=ts_str,
@@ -8120,7 +8891,11 @@ def compile_flow_document_to_html(
             blank_route_mask_slots=frozenset(blank_route_mask_slots),
             voyage_in_top_left_header=use_top_left_voyage,
             notify2_html=(
-                tuple(_style_party_html(notify2_lines, notify_list[1] if len(notify_list) >= 2 else None))
+                tuple(
+                    _style_party_html(
+                        notify2_lines, notify_list[1] if len(notify_list) >= 2 else None
+                    )
+                )
                 if notify2_lines
                 else ()
             ),
@@ -8154,8 +8929,8 @@ def compile_flow_document_to_html(
         )
         pages_html = [p0_alt_html]
         if footer_carrier_contact:
-            emitted_footer_carrier_contact = (
-                footer_carrier_contact in html_lib.unescape(p0_alt_html)
+            emitted_footer_carrier_contact = footer_carrier_contact in html_lib.unescape(
+                p0_alt_html
             )
 
     # Duplex T&C ordering (~22% of multi-page docs with both `legal_terms` and a container rider):
@@ -8232,7 +9007,13 @@ def compile_flow_document_to_html(
 
     def _pick_witness_cont() -> str:
         return _pick_coherent_witness_clause(
-            pb, doc_type=doc_type, neg=neg, num_orig=num_orig, rng=rng, bare_waybill=bare_waybill, has_containers=bool(all_ctrs)
+            pb,
+            doc_type=doc_type,
+            neg=neg,
+            num_orig=num_orig,
+            rng=rng,
+            bare_waybill=bare_waybill,
+            has_containers=bool(all_ctrs),
         )
 
     share_seal_style = "section_seal_style" in opts
@@ -8362,8 +9143,8 @@ html, body {{
   font-family: {theme.data_font}; font-size: {cargo_body_pt:.2f}pt; line-height: 1.24;
   padding: 4px 5px; color: #111111; overflow-wrap: break-word; word-break: normal;
 }}
-.cargo-hi {{ {'font-size: 1.00em; font-weight: 400; color: #111111;' if flat_cargo_typography else f"font-size: 1.12em; font-weight: {'600' if is_mono_cargo else '700'}; color: #0a0a0a;"} }}
-.cargo-lo {{ {'font-size: 0.96em; font-weight: 400; color: #1a1a1a;' if flat_cargo_typography else 'font-size: 0.72em; color: #2d2d2d;'} }}
+.cargo-hi {{ {"font-size: 1.00em; font-weight: 400; color: #111111;" if flat_cargo_typography else f"font-size: 1.12em; font-weight: {'600' if is_mono_cargo else '700'}; color: #0a0a0a;"} }}
+.cargo-lo {{ {"font-size: 0.96em; font-weight: 400; color: #1a1a1a;" if flat_cargo_typography else "font-size: 0.72em; color: #2d2d2d;"} }}
 .sub-id {{ font-size: 0.70em; font-weight: 600; color: #222222; }}
 .sub-grid {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; margin-top: 1px; }}
 .ccol-b.vrule {{ border-right: 0.6px solid {theme.border_color}; }}
@@ -8504,7 +9285,9 @@ html, body {{
         "separate_vessel_voyage": used_separate_vessel_voyage,
         "has_per_ctr_measures": has_per_ctr_m,
         "dual_imperial_units": dual_imperial_units,
-        "empty_payable_at": bool(empty_payable_at_caption and ft_box.present and bool(frt_arr) and not frt_place),
+        "empty_payable_at": bool(
+            empty_payable_at_caption and ft_box.present and bool(frt_arr) and not frt_place
+        ),
         "empty_forwarding_box": emitted_empty_forwarding_box,
         "empty_delivery_box": emitted_empty_delivery_box,
         "net_weight_in_desc": nw_in_desc_emitted,
@@ -8519,7 +9302,9 @@ html, body {{
         "carrier_placement_style": carrier_placement_style,
         "disp_carrier": disp_carrier,
         "carrier_code_style": carrier_code_style,
-        "has_tiled_watermark": bool(wm_tiled_p0) if structural_engine == "flow_boxed_liner" else ("wm-tiled" in pages_html[0]),
+        "has_tiled_watermark": bool(wm_tiled_p0)
+        if structural_engine == "flow_boxed_liner"
+        else ("wm-tiled" in pages_html[0]),
         "has_exporter_country_distractor": bool(exporter_country_distractor),
         "has_non_imo_vessel_ref_distractor": bool(non_imo_vessel_ref_distractor),
         "per_ctr_p0_rider_total_mode": eff_per_ctr_p0_rider_total,
@@ -8530,7 +9315,9 @@ html, body {{
         "cross_page_ctr_repeat": eff_cross_page_ctr_repeat,
         "repeat_desc_in_rider_rows": eff_repeat_desc_in_rider_rows,
         "repeat_hs_in_rider_rows": eff_repeat_hs_in_rider_rows,
-        "ctr_count_in_pkgs_col": bool(ctr_count_in_pkgs_col and all_ctrs and (not eff_per_ctr_p0_rider_total)),
+        "ctr_count_in_pkgs_col": bool(
+            ctr_count_in_pkgs_col and all_ctrs and (not eff_per_ctr_p0_rider_total)
+        ),
         "zero_cbm_placeholder": bool(zero_cbm_placeholder and (not vol_str)),
         "soc_container_tag": bool(soc_container_tag and all_ctrs),
         "disjoint_verbatim_segments": disjoint_verbatim_segments,

@@ -1,0 +1,231 @@
+# Flow V8 Stage 3 Matched Pre-Scale KIE Transfer Gate (N=1,488: 100% Donor-Free Guillotine-R38 Flow V8 + Overflow-Aware R35 Clerk)
+# Exact apples-to-apples training config matching r37-v2-prescale-gate-1500-50lc-50b-fg0 and r37-option-b-v51-gate-1488-50lc-50b-fg0.
+schema_version: 1
+task: bill_of_lading_extraction_r35_reduced_direct
+objective: seq2seq_teacher_forcing
+run:
+  run_id: flow-v8-stage3-prescale-gate-1488-fg0
+  output_dir: artifacts/kie-training
+model:
+  architecture: seq2seq_lm
+  model_type: t5gemma2
+  name_or_path: google/t5gemma-2-270m-270m
+  revision: 7c38f16641f455ef0685b18431faf1b17722d5a1
+  tokenizer_name_or_path: google/t5gemma-2-270m-270m
+  tokenizer_revision: 7c38f16641f455ef0685b18431faf1b17722d5a1
+  tokenizer_use_fast: true
+  token_env: null
+  local_files_only: true
+  trust_remote_code: false
+  dtype: bfloat16
+  attention_implementation: sdpa
+  low_cpu_mem_usage: true
+  use_cache: false
+  spatial_embeddings:
+    pages_field: pages
+    projection_type: fourier_mlp
+    activation: swiglu
+    norm_type: rmsnorm
+    hidden_dim: 640
+    num_layers: 2
+    dropout: 0.05
+    num_fourier_bands: 8
+    fourier_spacing: log
+    fourier_max_freq: 128.0
+    discrete_bins: 1001
+    discrete_dim_per_coord: 64
+    max_pages: 16
+    page_embed_dim: 64
+    page_encoder_type: hybrid_continuous
+    page_anchor_count: 5
+    page_fourier_bands: 4
+    role_embed_dim: 32
+    subtoken_x_interpolation: true
+    include_local_deltas: true
+    include_log_size: true
+    output_init: zero_linear
+    output_scale_mode: embed_scale
+    lr_multiplier: 5.0
+    weight_decay: 0.01
+prompt:
+  path: prompts/training/input_only.txt
+  placeholder: '{{document_text}}'
+  schema_placeholder: null
+task_constraints: null
+dataset:
+  format: jsonl
+  splits:
+    train:
+    - path: artifacts/flow_v8/stage3_r35_1488/flow_v8_r35_train.jsonl
+      sha256: 69660758aa68250bd68da0f26492b0950fa714aa351c274676eb51b4a62e4a57
+      records: 1488
+    validation:
+    - path: data/curated/mpci-bl-r35-paddle-spatial-v1/validation-r35.jsonl
+      sha256: 7ffb0a70cd31351b355f0668f21832b694bd2a214e3705aa1d11011b7b3647fb
+      records: 60
+    test:
+    - path: data/curated/mpci-bl-r35-paddle-spatial-v1/validation-ext-r35.jsonl
+      sha256: 2b6a7f6d41d3b0c7e24bf425ce3ae2a4136a0917708d33c1a146c4686ebf7ebc
+      records: 89
+  fields:
+    document_id: documentId
+    input_text: joinedRawText
+    target: target
+    input_sha256: joinedRawTextSha256
+  preprocessing:
+    target_format: compact
+    max_source_length: 19200
+    max_target_length: 5500
+    source_overflow: error
+    source_add_special_tokens: true
+    num_proc: 4
+    batch_size: 16
+    load_from_cache_file: true
+    cache_dir: artifacts/kie-training/cache/tokenized
+    pad_to_multiple_of: 8
+    max_page_tokens: 6140
+peft:
+  method: lora
+  adapter_name: t5gemma2_270m_mpci_bl_flow_v8_stage3_gate_1488_fg0_local
+  rank: 64
+  alpha: 32
+  dropout: 0.05
+  bias: none
+  use_rslora: true
+  init_lora_weights: eva
+  eva:
+    rho: 1.0
+    tau: 0.99
+    whiten: false
+    sample_count: 512
+    batch_size: 1
+    tokens_per_stream: 512
+    max_forward_passes: 512
+    seed: 20261212
+  target_modules_regex: ^model\.(?:encoder\.text_model|decoder)\.layers\.[0-9]+\.(?:self_attn\.(?:q_proj|k_proj|v_proj|o_proj)|mlp\.(?:gate_proj|up_proj|down_proj))$
+  modules_to_save: []
+  ensure_weight_tying: false
+optimization:
+  num_train_epochs: 6.0
+  max_steps: -1
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 48
+  learning_rate: 0.0001
+  optimizer: schedule_free_adamw
+  optimizer_args: null
+  schedule_free_adamw:
+    warmup_steps: 40
+    r: 0.0
+    weight_lr_power: 2.0
+    foreach: true
+  adam_beta1: 0.9
+  adam_beta2: 0.999
+  adam_epsilon: 1.0e-08
+  lr_scheduler_type: constant
+  lr_scheduler_kwargs: {}
+  warmup_ratio: 0.0
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  label_smoothing_factor: 0.01
+  focal_gamma: 0.0
+  focal_smoothing_mode: detached_confidence
+  average_tokens_across_devices: true
+  seed: 424
+  data_seed: 424
+  full_determinism: false
+  train_sampling_strategy: bucketed_shuffled
+  length_column_name: input_length
+  stratified_ipf: null
+runtime:
+  distributed_processes: 1
+  require_cuda: true
+  cuda_allocator_conf: expandable_segments:True
+  bf16: true
+  fp16: false
+  tf32: true
+  gradient_checkpointing: true
+  gradient_checkpointing_use_reentrant: true
+  torch_compile: false
+  torch_compile_backend: null
+  torch_compile_mode: null
+  torch_empty_cache_steps: null
+  skip_memory_metrics: true
+dataloader:
+  num_workers: 4
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
+  drop_last: false
+evaluation:
+  case_sensitive: false
+  strategy: steps
+  split: validation
+  steps: 62
+  per_device_batch_size: 2
+  on_start: false
+  predict_with_generate: true
+  generation_do_sample: false
+  generation_max_length: 3600
+  generation_num_beams: 1
+  generation_repetition_penalty: 1.0
+  generation_no_repeat_ngram_size: 0
+  generation_length_penalty: 1.0
+  generation_early_stopping: false
+  accumulation_steps: 1
+  early_stopping_patience: null
+  early_stopping_threshold: null
+  run_final_evaluation: true
+  write_predictions_for:
+  - validation
+  - test
+checkpoint:
+  strategy: steps
+  steps: 62
+  save_on_epoch_end: false
+  total_limit: null
+  load_best_model_at_end: true
+  metric_for_best_model: extraction_composite_f1
+  greater_is_better: true
+  resume_from_checkpoint: null
+  fork_from_checkpoint: null
+  enable_jit_checkpoint: false
+  save_only_model: false
+  save_on_each_node: false
+  restore_callback_states_from_checkpoint: true
+logging:
+  strategy: steps
+  steps: 3
+  first_step: true
+  report_to:
+  - mlflow
+  mlflow:
+    tracking_uri: http://127.0.0.1:5000
+    experiment_name: document-ocr-kie-flow-v8-stage3
+    resume_run_id: null
+    log_artifacts: false
+    flatten_params: true
+    max_log_params: null
+    system_metrics: true
+    system_metrics_sampling_interval: 1
+    system_metrics_samples_before_logging: 1
+    tags:
+      training_objective: ce-gamma0-uniform-smoothing-0.01
+      focal_smoothing_mode: detached_confidence
+      spatial_architecture: fourier-mlp-swiglu-640-fp32-hybrid-continuous-pages-v3
+      pipeline: document-ocr-kie
+      task: bill_of_lading_extraction_r35_reduced_direct
+      dataset: flow-v8-stage3-1488-50a-50b
+      input_format: paddle-raw-plus-learned-2d-full-bbox-hybrid-page-embeddings
+      provenance: flow-v8-guillotine-r38-stage3-overflow-clerk-100pct-donor-free
+      sft_train_records: '1488'
+      sampling_strategy: bucketed-shuffled-uniform-unique-layouts
+      checkpoint_cadence: eval-ep2-ep4-ep6-prescale-gate
+      projected_optimizer_updates: '186'
+      hardware: local-rtx-4090
+      max_page_tokens: '6140'
+  structured_log: logs/events.jsonl
+  disable_tqdm: false
+  log_level: info
+  include_num_input_tokens_seen: non_padding
+  filter_nan_inf: false
+  on_each_node: false

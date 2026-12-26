@@ -1,0 +1,105 @@
+{
+  "file_sha256": {
+    "artifacts/probe1-real-cell-parser-100/parsed_cell_forms_100.jsonl": "84c2a87a18d38d3f1e2fde726e0358121de9e5c751faa126cc18486cf4748ac0",
+    "artifacts/r37-structure-20261220/sources.json": "be65217845cf45b8ad56988ebbb2d648cea23e88787c5462a19fa1d4f093b804",
+    "artifacts/step1-layout-tools-bench-24/paddlex_neural/paddlex_bench_report.json": "f90a810deb3c90edbd3d198e8f950b60a57d8ba2bf45bd1d787abdd149545ed8",
+    "artifacts/step1-layout-tools-bench-24/panel_24_manifest.json": "5da74607cb0898c25021853144afb263fc13b9b86009aed8c877a83d8a2f0669",
+    "artifacts/step1-layout-tools-bench-24/vlm_deepseek_v41_flash_1214/deepseek_v41_bench_report.json": "463a4182fd88c4a399ea6f702813be345e1e82059a4f3f6bc7fe57fc869582b8",
+    "artifacts/step1-layout-tools-bench-24/vlm_deepseek_v41_v2_atomic/atomic_probe_report.json": "73a3567d7468f9d57fe233ca7651463c4e7f683dbb712485dd1843ba5d9d553f",
+    "artifacts/step1-layout-tools-bench-24/vlm_gemini31_flash_lite/lite_6page_report.json": "b27302ca7a198fe6d0d064332bc0664160b2c6758ec15dfa5b804c13b09cf13e",
+    "artifacts/step1-layout-tools-bench-24/vlm_gemini38_flash/vlm_bench_report.json": "e1cfa07f3aebfadda87b55dfa7c85d68c8b24126110febcbe99f52d2e999aade",
+    "artifacts/step1-layout-tools-bench-24/vlm_gemini38_flash_low/low_6page_report.json": "a2f4d3d97788e00190606a9f5cb7d19773b6b810467bef2d56dd7095bb0882ae",
+    "artifacts/step2-renderer-fidelity-75/step2_renderer_fidelity_report.json": "4180cd33df23c8f95af189d7ffc4196364608f5462a06c6c7ee66eb5342f94d9",
+    "artifacts/step2-renderer-fidelity-75/step2b_calibrated_report.json": "35190a59370561f180fd9a08d9387d23a5537c5432ab03e5680f0b54ba62a849",
+    "artifacts/step2-renderer-fidelity-75/step2c_rotation_diagnosis.json": "58dbcc971b51f79c50da821608fac3998a26d17824294793f6f6aa4e65025af7",
+    "artifacts/step2-renderer-fidelity-75/step2d_final_footprint_report.json": "f24aa9f3993d6f940480bbee5944586c0a5230e4e898362c80377b01bfa85a25",
+    "artifacts/step3-clerk-dissection/step3_clerk_dissection_report.json": "6bec0d0bad55d776026b92f5cfe9cf6d637bbb63a0666e2479e6f6f75f5cd7bb",
+    "brain/flow_v7_first_principles_blueprint.md": "51a38d930069dec8d0aa2b3c9d6a9137ecc98d97b7420c5564ca8bcfc2ff3766",
+    "brain/probe_cell_owned_and_clerk20_gallery.md": "6bd5290f3adb3983b889fa731638d3848c71df9490a41bc2dff8f5ead305b225",
+    "brain/scratch/build_step1_24doc_manifest.py": "285f45c75d9a4e2c3c63af683d7a3b4c6b4718bbbcca0a449ccfc90a36b59ed4",
+    "brain/scratch/probe_deepseek_clerk_writer_3doc.py": "6e6ff1764c55e3a2bde08c8802a6246172e222c5d0b988ecd6fddb370e945505",
+    "brain/scratch/probe_deepseek_clerk_writer_v2.py": "1e477a7410a5378f7fe5ca06215c8b1b10bebf7967aa015b5b77afd550f7f422",
+    "brain/scratch/probe_deepseek_step1_v2_atomic.py": "98b980192defaddcea060593b6130a4c7356f5b31b54643e02fc0582c3c9a0e2",
+    "brain/scratch/real_cell_form_parser.py": "4be7fb83133715dc20de6e4daa3215be45420782299c054047f1e3d2bedce88c",
+    "brain/scratch/step1_bench_deepseek_v41_flash.py": "ced30709307f99b50aee46da6c6b06ca6343e825b384a44738f44bcb3ce31674",
+    "brain/scratch/step1_run_paddlex_tools.py": "6a218e131aa98d1a2b68ef52ea69f4cc1f0a0bed7213ede9f5e3d267e55aa6cf",
+    "brain/scratch/step1_run_vlm_structure.py": "7789b859742767138c3080d6d43e56a1d9ccbcc74c08c4fe7c5e2292ab23bccb",
+    "brain/scratch/step1_vlm_lite_and_ink_probe.py": "f13af8b8fb86cb55629467e27f337233403b30cd3cd0cce204cdd620588f0004",
+    "brain/scratch/step1_vlm_low_reasoning_probe.py": "c6ed5057897966d1439d7ef3f2d654e0c906515760bd2668413b7f3cd4d1914f",
+    "brain/scratch/step2_renderer_fidelity_bench.py": "76703cb7445ca6a94557d898711f3f01dff9d5efb56f653d8ea5b0d276e090db",
+    "brain/scratch/step2b_vecpdf_calibrated_floor.py": "77e331d8513a9bca252e813681314e3cd3503a36a0c93dbe80d7fe18957ce041",
+    "brain/scratch/step2c_diagnose_box_h_iqr.py": "7a943ff14727874ed1fbf4b8a924b107a9b5698cd7730798080de7d6ee3c700a",
+    "brain/scratch/step2d_exact_renderer_footprint.py": "e4c4859850411d5167748ac6742f3d56823f70697ea7d8ee5e98f635384dc046",
+    "brain/scratch/step3_clerk_full_corpus_dissection.py": "08dfde5a8ce92adc4b3a66b37813b7e246c67ec6635fd9e92d3b0ac1a783050c",
+    "brain/step1_step2_empirical_proof_report.md": "53a4388291a214745dccdf3b27b7fa988a782211578a7dd03cf0e30f19fcc1cb",
+    "data/corpora/r37-generator-rebuild-20261222/baseline/manifest.jsonl": "a4ce24bbaacefdc096b785eaf27997e3872baf58ca3dfb3cb9010431bc993746",
+    "data/corpora/r37-generator-rebuild-20261222/selection/summary.json": "31f77439c70f51a4bb64358d4e05dead0031840626369ecf9e5b15b5398dd710",
+    "data/curated/mpci-bl-r34-paddle-spatial-v1/real-train.jsonl": "ad917e7b5fbbe3e30be5dd7eae580a187d57d3df26620c2be115bc43cf23f07e",
+    "data/curated/mpci-bl-r35-paddle-spatial-v1/validation-ext-r35.jsonl": "2b6a7f6d41d3b0c7e24bf425ce3ae2a4136a0917708d33c1a146c4686ebf7ebc",
+    "data/curated/mpci-bl-r35-paddle-spatial-v1/validation-r35.jsonl": "7ffb0a70cd31351b355f0668f21832b694bd2a214e3705aa1d11011b7b3647fb",
+    "docs/analysis/r27-real-anonymization-20261016/before/real-train.jsonl": "a11f784fa8ee96d57d73f584a4714fc4a38204455b0e7577212103ba704ccc0b",
+    "docs/analysis/r30-full-rebase-20261102/plan.json": "86a2a80120076a68a39399e30fbcc6c1dbedc03d7342fb1c7e17f24c311b9162",
+    "scripts/migrations/rebase_r30_sources.py": "987f33c1c9d73d494b0cbf67e3063fd64d8ed2d20f61cac00f38e78882e647eb",
+    "scripts/r37_selection/policy.py": "76389eefe6d64c788fe6659d865634ef92c291a619b67ad4074a56862c91b0f6",
+    "scripts/r37_selection/release.py": "067432aaef0452be52207231ca3aa1280d42bec881f5ed6236609b4ebe8205fb",
+    "src/document_ocr/synthesis/direct_layout/realism_audit.py": "884ea6445625d1fecab0a6f7de44c92752a2da94584695be25925aeb87ce78a9",
+    "src/document_ocr/synthesis/flow_v6/clerk_v2_target_grounder.py": "96068f337f49ca610eae2f14949255645955d884a76353eb81aecc59de21d1ac",
+    "src/document_ocr/synthesis/flow_v6/corpus_compiler_v61.py": "e9bd179e1cb2a470bc434660fbf1b4567bb52d168b6244f48fe3381484f2d25a",
+    "src/document_ocr/synthesis/vector_pdf/__init__.py": "d7627996ea087a18bab6eb4ca1482f5378e967f6984fa8fa360fe6c9f07ec3b7",
+    "src/document_ocr/synthesis/vector_pdf/metrics.py": "3e4b3e58f008746bab687449eb215b76f13c0121ecbfd0a0c65621e0ef380db0",
+    "src/document_ocr/synthesis/vector_pdf/renderer.py": "6cc175b5b125e8beacfdef8e67e4bb27b2a675d1b6e587b1eb00c3003a002a59",
+    "src/document_ocr/synthesis/vector_pdf/scan_profiles.py": "dea26db119b225c2d00c7aa400e8155ccfd5c6669ab30b7502e564d3bea1a894",
+    "src/document_ocr/synthesis/vector_pdf/schema.py": "24d0cf5ebdb8f4b65522ca8507e9cf435a9e9974aaff815facc16e3f87708d8e",
+    "tests/test_r37_selection.py": "779b54726a448c98e0992ffafd9d9532ad8e1d9e1b63529d59e9a56f5f1fd266",
+    "tests/test_vector_pdf_renderer.py": "a88a37fad47c9dcf8cfdac23f28463ae055bd1d500ff8d886d1f4e4e9eb83bab"
+  },
+  "group_digests": {
+    "R30 edit records, selected historical gold-tagged starts": {
+      "files": 442,
+      "sha256": "c00676fa4223a968dd937a578b95abfc46e5d577023360b9aa67a6753d7b9549"
+    },
+    "R30 original records, selected historical gold-tagged starts": {
+      "files": 442,
+      "sha256": "652c8d64c70eb4e4fa4f64e5b89f5dcef5f63ab60032c1f306bd487499bdcfc4"
+    },
+    "silver label files referenced by selected whole-bill starts": {
+      "files": 6,
+      "sha256": "f2ff4b8349b69bf3475e11cbd59615ddf9de3bc52a56e3df7a7a22faf76a4b6c"
+    },
+    "step1/vlm_deepseek_v41_flash_1214 per-page responses": {
+      "files": 24,
+      "sha256": "304290e759b2deb102134476e294d05f49c81d0dc4e99186d38ca3f2da52f4b5"
+    },
+    "step1/vlm_deepseek_v41_v2_atomic per-page responses": {
+      "files": 6,
+      "sha256": "2c30f8cb576deaef0f758c0ab85014ee6c75942142c14965087532b696748401"
+    },
+    "step1/vlm_gemini31_flash_lite per-page responses": {
+      "files": 6,
+      "sha256": "89cc73fe1b03bd06c06a50e5c31a8123139be447c2abe383705000129403ca0a"
+    },
+    "step1/vlm_gemini38_flash per-page responses": {
+      "files": 24,
+      "sha256": "5c2fb2580b23788714849a7cd46b906fd37ca58a1a9314b9aeffdbfe584ec16d"
+    },
+    "step1/vlm_gemini38_flash_low per-page responses": {
+      "files": 6,
+      "sha256": "6d4f3fd0ef76ddd81fb988bf26c2bbb04b3ec63fb246a8995d97156e7b827771"
+    },
+    "step3/deepseek_clerk_writer_3doc json": {
+      "files": 3,
+      "sha256": "5440b17e9999e26ba0082cb93917a68a7418045b16496edfb4c1dba0b349bdc1"
+    },
+    "step3/deepseek_clerk_writer_v2 json": {
+      "files": 3,
+      "sha256": "1f8c2d1bee2b3e997f01b72e5d661ea901d9d37e13ada2e09a695334c98a53c8"
+    },
+    "step3/deepseek_clerk_writer_v2 pdf": {
+      "files": 3,
+      "sha256": "955943abc6f2db8024ef534d2ebece4d9c5295f50d8cb8972e8ae4fa53b5ff85"
+    }
+  },
+  "group_method": "For each group sort lowercase SHA-256 file digests, retaining duplicates. Add LF to every digest, concatenate in ASCII and take SHA-256. No private member IDs or content included.",
+  "roots": "brain/ denotes the external Antigravity investigation folder 57a01362-72e2-4a5c-9010-f553fe9b17a0. Other paths are relative to the repository.",
+  "scope": "R37 V7 supervision readiness, 2026-12-23. Inputs to the audit, no label approvals."
+}

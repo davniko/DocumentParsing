@@ -1,0 +1,43 @@
+{
+  "all": {
+    "C-C": 69743,
+    "C-S": 1169,
+    "C-unused": 884,
+    "S-C": 530,
+    "S-S": 118400,
+    "S-unused": 16887,
+    "unused-C": 1110,
+    "unused-S": 12990,
+    "unused-unused": 75021
+  },
+  "blinded": {
+    "FF:C-C": 12,
+    "FF:C-S": 1,
+    "FF:C-unused": 1,
+    "FF:S-S": 21,
+    "FF:S-unused": 1,
+    "FF:unused-S": 5,
+    "FF:unused-unused": 17,
+    "MM:C-C": 2,
+    "MM:S-S": 1,
+    "UU:C-C": 2,
+    "UU:S-S": 1,
+    "UU:unused-unused": 1,
+    "VF:unused-unused": 1,
+    "VU:C-C": 1,
+    "VV:C-C": 5
+  },
+  "now": {
+    "C:FF": 12,
+    "C:MM": 2,
+    "C:UU": 2,
+    "C:VU": 1,
+    "C:VV": 5,
+    "S:FF": 27,
+    "S:MM": 1,
+    "S:UU": 1,
+    "unused:FF": 19,
+    "unused:UU": 1,
+    "unused:VF": 1
+  }
+}

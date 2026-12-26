@@ -203,7 +203,15 @@ def _load_ports_by_country(
         "TH": ["LAEM CHABANG", "BANGKOK", "MAP TA PHUT"],
         "TR": ["IZMIR", "MERSIN", "AMBARLI", "GEMLIK", "ALIAGA"],
         "TW": ["KAOHSIUNG", "KEELUNG", "TAICHUNG", "TAIPEI"],
-        "US": ["LOS ANGELES", "LONG BEACH", "SAVANNAH", "HOUSTON", "NEW YORK", "CHARLESTON", "NORFOLK"],
+        "US": [
+            "LOS ANGELES",
+            "LONG BEACH",
+            "SAVANNAH",
+            "HOUSTON",
+            "NEW YORK",
+            "CHARLESTON",
+            "NORFOLK",
+        ],
         "VN": ["HO CHI MINH CITY", "HAIPHONG", "CAI MEP", "DA NANG"],
         "ZA": ["DURBAN", "CAPE TOWN", "PORT ELIZABETH", "NGQURA"],
     }
@@ -378,7 +386,11 @@ def _synth_goods_origin(
     if roll < 0.85:
         city_clean = re.sub(r"\s*\(.*?\)", "", orig_city).strip()
         if city_clean and city_clean.upper() != cty_upper:
-            nm = f"{city_clean.title()}, {cty_upper.title()}" if rng.random() < 0.55 else f"{city_clean.upper()}, {cty_upper}"
+            nm = (
+                f"{city_clean.title()}, {cty_upper.title()}"
+                if rng.random() < 0.55
+                else f"{city_clean.upper()}, {cty_upper}"
+            )
             return {"name": nm}, "city_country"
         return {"name": cty_upper}, "standard_country"
     # UN/LOCODE identifier (~15%, half paired with country name, half identifier-only!)
@@ -502,7 +514,9 @@ def _load_maritime_dg(path: str | Path = DEFAULT_DG_REGISTRY_PATH) -> list[dict[
                 {
                     "unNumber": str(row["un_number"]),
                     "hazardCategory": str(row["hazard_category"]),
-                    "subsidiaryHazardCategories": list(row.get("subsidiary_hazard_categories") or []),
+                    "subsidiaryHazardCategories": list(
+                        row.get("subsidiary_hazard_categories") or []
+                    ),
                     "packingGroupCategory": row.get("packing_group_category"),
                     "properShippingName": psn,
                 }
@@ -528,8 +542,18 @@ def _synth_party_identifiers_base(
     # ~3.5% global OTHER_PARTY_IDENTIFIER (DUNS / LEI) so all 10 R35 enum classes have robust support
     if rng.random() < 0.035:
         if rng.random() < 0.55:
-            return [{"identifierType": "OTHER_PARTY_IDENTIFIER", "value": f"{digits(2)}-{digits(3)}-{digits(4)}"}]
-        return [{"identifierType": "OTHER_PARTY_IDENTIFIER", "value": f"{digits(4)}00{alnum(12)}{digits(2)}"}]
+            return [
+                {
+                    "identifierType": "OTHER_PARTY_IDENTIFIER",
+                    "value": f"{digits(2)}-{digits(3)}-{digits(4)}",
+                }
+            ]
+        return [
+            {
+                "identifierType": "OTHER_PARTY_IDENTIFIER",
+                "value": f"{digits(4)}00{alnum(12)}{digits(2)}",
+            }
+        ]
 
     if cc == "AE":
         # UAE FTA policy-aligned distribution: TRN (100...3) maps primarily to TAX_REGISTRATION_NUMBER,
@@ -541,50 +565,111 @@ def _synth_party_identifiers_base(
                 ids = [{"identifierType": "TAX_REGISTRATION_NUMBER", "value": trn15}]
                 ae_2nd = rng.random()
                 if ae_2nd < 0.14:
-                    ids.append({"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"CN-{digits(7)}"})
+                    ids.append(
+                        {
+                            "identifierType": "COMMERCIAL_REGISTRATION_NUMBER",
+                            "value": f"CN-{digits(7)}",
+                        }
+                    )
                 elif ae_2nd < 0.24:
-                    ids.append({"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": f"AE{digits(8)}"})
+                    ids.append(
+                        {
+                            "identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER",
+                            "value": f"AE{digits(8)}",
+                        }
+                    )
                 return ids
             if ae_roll < 0.66:
                 ids = [{"identifierType": "VALUE_ADDED_TAX_NUMBER", "value": trn15}]
                 if rng.random() < 0.15:
-                    ids.append({"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"CN-{digits(7)}"})
+                    ids.append(
+                        {
+                            "identifierType": "COMMERCIAL_REGISTRATION_NUMBER",
+                            "value": f"CN-{digits(7)}",
+                        }
+                    )
                 return ids
             if ae_roll < 0.80:
                 ids = [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": trn15}]
                 if rng.random() < 0.16:
-                    ids.append({"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": f"AE{digits(8)}"})
+                    ids.append(
+                        {
+                            "identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER",
+                            "value": f"AE{digits(8)}",
+                        }
+                    )
                 return ids
             if ae_roll < 0.88:
-                return [{"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"CN-{digits(7)}"}]
+                return [
+                    {"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"CN-{digits(7)}"}
+                ]
             if ae_roll < 0.95:
-                return [{"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": f"AE{digits(8)}"}]
+                return [
+                    {
+                        "identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER",
+                        "value": f"AE{digits(8)}",
+                    }
+                ]
             if ae_roll < 0.975:
                 yr = rng.randint(1968, 2002)
-                return [{"identifierType": "NATIONAL_IDENTITY_NUMBER", "value": f"784-{yr}-{digits(7)}-{rng.randint(1, 9)}"}]
-            return [{"identifierType": "PASSPORT_NUMBER", "value": f"{rng.choice('ABCDEFGHKMNPRSTW')}{digits(8)}"}]
+                return [
+                    {
+                        "identifierType": "NATIONAL_IDENTITY_NUMBER",
+                        "value": f"784-{yr}-{digits(7)}-{rng.randint(1, 9)}",
+                    }
+                ]
+            return [
+                {
+                    "identifierType": "PASSPORT_NUMBER",
+                    "value": f"{rng.choice('ABCDEFGHKMNPRSTW')}{digits(8)}",
+                }
+            ]
         if ae_roll < 0.42:
             ids = [{"identifierType": "TAX_REGISTRATION_NUMBER", "value": trn15}]
             if role_key == "shipper" and rng.random() < 0.20:
-                ids.append({"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"CN-{digits(7)}"})
+                ids.append(
+                    {"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"CN-{digits(7)}"}
+                )
             return ids
         if ae_roll < 0.58:
             return [{"identifierType": "VALUE_ADDED_TAX_NUMBER", "value": trn15}]
         if ae_roll < 0.72:
             return [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": trn15}]
         if ae_roll < 0.85:
-            return [{"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": f"AE{digits(8)}"}]
+            return [
+                {
+                    "identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER",
+                    "value": f"AE{digits(8)}",
+                }
+            ]
         if ae_roll < 0.96:
-            return [{"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"CN-{digits(7)}"}]
+            return [
+                {"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"CN-{digits(7)}"}
+            ]
         if ae_roll < 0.985:
             yr = rng.randint(1968, 2002)
-            return [{"identifierType": "NATIONAL_IDENTITY_NUMBER", "value": f"784-{yr}-{digits(7)}-{rng.randint(1, 9)}"}]
-        return [{"identifierType": "PASSPORT_NUMBER", "value": f"{rng.choice('ABCDEFGHKMNPRSTW')}{digits(8)}"}]
+            return [
+                {
+                    "identifierType": "NATIONAL_IDENTITY_NUMBER",
+                    "value": f"784-{yr}-{digits(7)}-{rng.randint(1, 9)}",
+                }
+            ]
+        return [
+            {
+                "identifierType": "PASSPORT_NUMBER",
+                "value": f"{rng.choice('ABCDEFGHKMNPRSTW')}{digits(8)}",
+            }
+        ]
 
     # ~0.6% non-UAE personal/private consignee/shipper national ID or passport
     priv_roll = rng.random()
     if priv_roll < 0.003:
-        return [{"identifierType": "NATIONAL_IDENTITY_NUMBER", "value": f"{digits(3)}-{digits(4)}-{digits(7)}-{digits(1)}"}]
+        return [
+            {
+                "identifierType": "NATIONAL_IDENTITY_NUMBER",
+                "value": f"{digits(3)}-{digits(4)}-{digits(7)}-{digits(1)}",
+            }
+        ]
     if priv_roll < 0.006:
         return [{"identifierType": "PASSPORT_NUMBER", "value": f"{cc}{digits(7)}"}]
 
@@ -596,7 +681,9 @@ def _synth_party_identifiers_base(
         if role_key == "shipper" and rng.random() < 0.28:
             ier_cn = rng.choice([f"CN-02-{usci}", f"CN-{digits(7)}", digits(10)])
             if rng.random() < 0.55:
-                return [{"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": ier_cn}]
+                return [
+                    {"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": ier_cn}
+                ]
             return [
                 {"identifierType": "UNIFIED_SOCIAL_CREDIT_CODE", "value": usci},
                 {"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": ier_cn},
@@ -638,9 +725,16 @@ def _synth_party_identifiers_base(
             f"0{digits(11)}",
         ]
         if cc == "IN":
-            pan_i = "".join(rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ") for _ in range(5)) + digits(4) + let
+            pan_i = (
+                "".join(rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ") for _ in range(5)) + digits(4) + let
+            )
             ier_cands.extend([pan_i, digits(10)])
-        return [{"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": rng.choice(ier_cands)}]
+        return [
+            {
+                "identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER",
+                "value": rng.choice(ier_cands),
+            }
+        ]
     if cc == "BR":
         cnpj = f"{digits(2)}.{digits(3)}.{digits(3)}/0001-{digits(2)}"
         return [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": cnpj}]
@@ -656,7 +750,9 @@ def _synth_party_identifiers_base(
                 }
             ]
             if role_key in ("shipper", "consignee") and rng.random() < 0.18:
-                ids.append({"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": digits(10)})
+                ids.append(
+                    {"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": digits(10)}
+                )
             return ids
         if tr_roll < 0.70:
             ids = [
@@ -680,14 +776,21 @@ def _synth_party_identifiers_base(
         # Strict §17.3 policy: India GSTIN -> TAX_REGISTRATION_NUMBER, PAN -> TAX_IDENTIFICATION_NUMBER,
         # IEC -> IMPORTER_EXPORTER_REGISTRATION_NUMBER (including authentic PAN+IEC+GSTIN triples!).
         in_roll = rng.random()
-        pan = "".join(rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ") for _ in range(5)) + digits(4) + rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ")
+        pan = (
+            "".join(rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ") for _ in range(5))
+            + digits(4)
+            + rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ")
+        )
         gst = f"{digits(2)}{pan}1Z{rng.randint(1, 9)}"
         if in_roll < 0.34:
             return [{"identifierType": "TAX_REGISTRATION_NUMBER", "value": gst}]
         if in_roll < 0.62 and role_key == "shipper":
             return [
                 {"identifierType": "TAX_REGISTRATION_NUMBER", "value": gst},
-                {"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": pan if rng.random() < 0.55 else digits(10)},
+                {
+                    "identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER",
+                    "value": pan if rng.random() < 0.55 else digits(10),
+                },
             ]
         if in_roll < 0.76 and role_key in ("shipper", "notify", "consignee"):
             return [
@@ -696,9 +799,28 @@ def _synth_party_identifiers_base(
                 {"identifierType": "TAX_REGISTRATION_NUMBER", "value": gst},
             ]
         if in_roll < 0.90:
-            return [{"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": digits(10)}]
+            return [
+                {"identifierType": "IMPORTER_EXPORTER_REGISTRATION_NUMBER", "value": digits(10)}
+            ]
         return [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": pan}]
-    if cc in ("DE", "NL", "IT", "ES", "GB", "BE", "FR", "PL", "GR", "SE", "DK", "PT", "RO", "SI", "IE", "FI"):
+    if cc in (
+        "DE",
+        "NL",
+        "IT",
+        "ES",
+        "GB",
+        "BE",
+        "FR",
+        "PL",
+        "GR",
+        "SE",
+        "DK",
+        "PT",
+        "RO",
+        "SI",
+        "IE",
+        "FI",
+    ):
         vat = f"{cc}{digits(9)}" + ("B01" if cc == "NL" else "")
         ids = [{"identifierType": "VALUE_ADDED_TAX_NUMBER", "value": vat}]
         eu_extra = rng.random()
@@ -710,7 +832,12 @@ def _synth_party_identifiers_base(
                 }
             )
         elif eu_extra < 0.28:
-            ids.append({"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": digits(rng.choice([5, 8]))})
+            ids.append(
+                {
+                    "identifierType": "COMMERCIAL_REGISTRATION_NUMBER",
+                    "value": digits(rng.choice([5, 8])),
+                }
+            )
         return ids
     if cc == "EG":
         # Egyptian consignees/importers carry 9-digit TAX ID (70%), TAX ID + VAT pair (12%),
@@ -721,7 +848,10 @@ def _synth_party_identifiers_base(
             return [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": tax9}]
         if eg_roll < 0.82 and role_key in ("shipper", "consignee"):
             return [
-                {"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": f"{tax9[:3]}-{tax9[3:6]}-{tax9[6:]}"},
+                {
+                    "identifierType": "TAX_IDENTIFICATION_NUMBER",
+                    "value": f"{tax9[:3]}-{tax9[3:6]}-{tax9[6:]}",
+                },
                 {"identifierType": "VALUE_ADDED_TAX_NUMBER", "value": tax9},
             ]
         if eg_roll < 0.92:
@@ -737,27 +867,50 @@ def _synth_party_identifiers_base(
     if cc in ("SA", "OM", "QA", "KW", "BH", "JO"):
         if role_key == "consignee":
             if rng.random() < 0.72:
-                ids = [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": digits(10) if cc != "SA" else ("3" + digits(13) + "3")}]
+                ids = [
+                    {
+                        "identifierType": "TAX_IDENTIFICATION_NUMBER",
+                        "value": digits(10) if cc != "SA" else ("3" + digits(13) + "3"),
+                    }
+                ]
                 if rng.random() < 0.16:
-                    ids.append({"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": digits(10)})
+                    ids.append(
+                        {"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": digits(10)}
+                    )
                 return ids
             return [{"identifierType": "VALUE_ADDED_TAX_NUMBER", "value": digits(15)}]
         if rng.random() < 0.45:
             return [{"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": digits(10)}]
-        return [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": f"{cc}-{digits(8)}" if cc != "SA" else ("3" + digits(13) + "3")}]
+        return [
+            {
+                "identifierType": "TAX_IDENTIFICATION_NUMBER",
+                "value": f"{cc}-{digits(8)}" if cc != "SA" else ("3" + digits(13) + "3"),
+            }
+        ]
     if cc == "US":
-        return [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": f"{digits(2)}-{digits(7)}"}]
+        return [
+            {"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": f"{digits(2)}-{digits(7)}"}
+        ]
     if cc in ("KR", "JP", "TW", "MY", "VN", "TH", "ID", "SG", "PH", "CL", "MX", "HK"):
         # Strict country coherence: UNIFIED_SOCIAL_CREDIT_CODE belongs strictly to CN, NEVER SG/TW/MY/HK!
         r_al = rng.random()
         if r_al < 0.50:
-            tin_al = f"{digits(3)}-{digits(2)}-{digits(5)}" if cc == "KR" else (f"{cc}{digits(8)}" if rng.random() < 0.40 else digits(10))
+            tin_al = (
+                f"{digits(3)}-{digits(2)}-{digits(5)}"
+                if cc == "KR"
+                else (f"{cc}{digits(8)}" if rng.random() < 0.40 else digits(10))
+            )
             return [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": tin_al}]
         if r_al < 0.78:
             return [{"identifierType": "VALUE_ADDED_TAX_NUMBER", "value": f"{cc}-{digits(9)}"}]
         return [{"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"{cc}-{digits(8)}"}]
     if rng.random() < 0.62:
-        return [{"identifierType": "TAX_IDENTIFICATION_NUMBER", "value": f"{cc}-{digits(8)}" if rng.random() < 0.50 else digits(10)}]
+        return [
+            {
+                "identifierType": "TAX_IDENTIFICATION_NUMBER",
+                "value": f"{cc}-{digits(8)}" if rng.random() < 0.50 else digits(10),
+            }
+        ]
     return [{"identifierType": "COMMERCIAL_REGISTRATION_NUMBER", "value": f"{cc}-{digits(8)}"}]
 
 
@@ -776,7 +929,24 @@ def _synth_party_identifiers(
     ids = _synth_party_identifiers_base(country_code, rng, role_key=role_key)
     cc = country_code.upper()
     m_rng = random.Random(rng.getrandbits(32))
-    eu_ccs = ("DE", "NL", "IT", "ES", "GB", "BE", "FR", "PL", "GR", "SE", "DK", "PT", "RO", "SI", "IE", "FI")
+    eu_ccs = (
+        "DE",
+        "NL",
+        "IT",
+        "ES",
+        "GB",
+        "BE",
+        "FR",
+        "PL",
+        "GR",
+        "SE",
+        "DK",
+        "PT",
+        "RO",
+        "SI",
+        "IE",
+        "FI",
+    )
 
     def _d(n: int) -> str:
         return "".join(str(m_rng.randint(0, 9)) for _ in range(n))
@@ -824,13 +994,19 @@ def _synth_party_identifiers(
                     else _d(9)
                 )
                 return {"identifierType": kind, "value": v}
-            return {"identifierType": kind, "value": f"{cc}{_d(9)}" if m_rng.random() < 0.55 else f"{cc}-{_d(9)}"}
+            return {
+                "identifierType": kind,
+                "value": f"{cc}{_d(9)}" if m_rng.random() < 0.55 else f"{cc}-{_d(9)}",
+            }
         if kind == "COMMERCIAL_REGISTRATION_NUMBER":
             return {"identifierType": kind, "value": f"CN-{_d(7)}" if cc == "AE" else _d(8)}
         if kind == "ECONOMIC_OPERATOR_REGISTRATION_NUMBER":
             return {"identifierType": kind, "value": f"{cc}{_d(9)}"}
         if kind == "TAX_REGISTRATION_NUMBER":
-            return {"identifierType": kind, "value": "100" + _d(11) + "3" if cc == "AE" else f"TRN-{_d(9)}"}
+            return {
+                "identifierType": kind,
+                "value": "100" + _d(11) + "3" if cc == "AE" else f"TRN-{_d(9)}",
+            }
         return {"identifierType": "OTHER_PARTY_IDENTIFIER", "value": f"{_d(2)}-{_d(3)}-{_d(4)}"}
 
     seen_pairs = {(x["identifierType"], x["value"]) for x in ids}
@@ -839,7 +1015,11 @@ def _synth_party_identifiers(
     first_type = str(ids[0]["identifierType"]) if ids else ""
 
     # Calibrated on top of base multi-ID rate (~10%) to land total multi-ID roles at ~13-16% (vs 13.0% real)
-    p_add_2nd = 0.065 if role_key == "shipper" else (0.025 if role_key in ("consignee", "notify") else 0.015)
+    p_add_2nd = (
+        0.065
+        if role_key == "shipper"
+        else (0.025 if role_key in ("consignee", "notify") else 0.015)
+    )
     if len(ids) == 1 and m_rng.random() < p_add_2nd:
         if m_rng.random() < 0.14 and first_type in (
             "IMPORTER_EXPORTER_REGISTRATION_NUMBER",
@@ -859,7 +1039,11 @@ def _synth_party_identifiers(
             elif cc == "AE":
                 cand_types.append("TAX_REGISTRATION_NUMBER")
             cand_types = [t for t in cand_types if t != first_type]
-            if role_key == "shipper" and "IMPORTER_EXPORTER_REGISTRATION_NUMBER" in cand_types and m_rng.random() < 0.45:
+            if (
+                role_key == "shipper"
+                and "IMPORTER_EXPORTER_REGISTRATION_NUMBER" in cand_types
+                and m_rng.random() < 0.45
+            ):
                 chosen_t = "IMPORTER_EXPORTER_REGISTRATION_NUMBER"
             else:
                 chosen_t = m_rng.choice(cand_types)
@@ -871,7 +1055,9 @@ def _synth_party_identifiers(
             seen_vals.add(extra["value"])
 
     # Keep 3-ID triples rare (~1.5-2.5%, matching real 1.7% instead of inflated 6.3%)
-    p_add_3rd = 0.015 if role_key == "shipper" else (0.008 if role_key in ("consignee", "notify") else 0.0)
+    p_add_3rd = (
+        0.015 if role_key == "shipper" else (0.008 if role_key in ("consignee", "notify") else 0.0)
+    )
     if len(ids) == 2 and m_rng.random() < min(0.25, p_add_3rd / max(0.05, p_add_2nd)):
         present_types = {x["identifierType"] for x in ids}
         triple_pool = [
@@ -901,10 +1087,46 @@ def _synth_party_identifiers(
 
 
 _LEASING_CTR_PREFIXES: tuple[str, ...] = (
-    "TLLU", "TCKU", "CAXU", "GESU", "BEAU", "FFAU", "TEMU", "SEGU", "BMOU", "UETU",
-    "TRHU", "TRLU", "FSCU", "CRXU", "DRYU", "FCIU", "GAOU", "SLVU", "HPCU", "TARU",
-    "SZLU", "CLHU", "GCXU", "TGBU", "DFSU", "TGHU", "CXDU", "CXRU", "MSDU", "APHU",
-    "ACSU", "MONU", "PHCU", "VMCU", "NSSU", "CTSU", "SGMU", "PELU", "BCSU", "TMCU",
+    "TLLU",
+    "TCKU",
+    "CAXU",
+    "GESU",
+    "BEAU",
+    "FFAU",
+    "TEMU",
+    "SEGU",
+    "BMOU",
+    "UETU",
+    "TRHU",
+    "TRLU",
+    "FSCU",
+    "CRXU",
+    "DRYU",
+    "FCIU",
+    "GAOU",
+    "SLVU",
+    "HPCU",
+    "TARU",
+    "SZLU",
+    "CLHU",
+    "GCXU",
+    "TGBU",
+    "DFSU",
+    "TGHU",
+    "CXDU",
+    "CXRU",
+    "MSDU",
+    "APHU",
+    "ACSU",
+    "MONU",
+    "PHCU",
+    "VMCU",
+    "NSSU",
+    "CTSU",
+    "SGMU",
+    "PELU",
+    "BCSU",
+    "TMCU",
 )
 
 
@@ -933,7 +1155,9 @@ def _synth_bl_number(carrier: Mapping[str, Any], pol_name: str, rng: random.Rand
     bl_pref = (
         re.sub(r"[^A-Z0-9]", "", str(carrier.get("bl_prefix") or "MRDN").upper())[:4] or "MRDN"
     ).translate(no_oi)
-    scac = (re.sub(r"[^A-Z]", "", str(carrier.get("scac") or bl_pref).upper())[:4] or "MRDN").translate(no_oi)
+    scac = (
+        re.sub(r"[^A-Z]", "", str(carrier.get("scac") or bl_pref).upper())[:4] or "MRDN"
+    ).translate(no_oi)
     scac_safe = _avoid_digit_adjacent_oi(scac)
     pol_code = (re.sub(r"[^A-Z]", "", pol_name.upper())[:3].ljust(3, "X")).translate(no_oi)
     letters = "ABCDEFGHJKLMNPQRSTWXYZ"
@@ -974,7 +1198,9 @@ def _synth_bl_number(carrier: Mapping[str, Any], pol_name: str, rng: random.Rand
         return f"{d(3)}{scac[:3]}{pol_code[:3]}{d(rng.randint(3, 5))}"
     # delimited: 3-segment AND 4-segment real slash formats (`TML/69341/ALX/0423`)
     if rng.random() < 0.42:
-        return f"{scac[:3]}/{d(5)}/{pol_code}/{rng.randint(1, 12):02d}{rng.choice(['24', '25', '26'])}"
+        return (
+            f"{scac[:3]}/{d(5)}/{pol_code}/{rng.randint(1, 12):02d}{rng.choice(['24', '25', '26'])}"
+        )
     sep1 = rng.choice(["/", "-"])
     sep2 = "-" if sep1 == "/" else "/"
     return f"{scac[:3]}{sep1}{pol_code}{sep2}{d(rng.randint(4, 6))}"
@@ -1047,7 +1273,21 @@ def _build_containers(
                 ("TWENTY_FOOT_STANDARD_HEIGHT", "DRY_BULK"),
                 ("TWENTY_FOOT_STANDARD_HEIGHT", "VENTILATED_GENERAL_PURPOSE"),
             ],
-            weights=[0.573, 0.253, 0.045, 0.045, 0.012, 0.031, 0.012, 0.007, 0.005, 0.005, 0.002, 0.005, 0.005],
+            weights=[
+                0.573,
+                0.253,
+                0.045,
+                0.045,
+                0.012,
+                0.031,
+                0.012,
+                0.007,
+                0.005,
+                0.005,
+                0.002,
+                0.005,
+                0.005,
+            ],
             k=1,
         )[0]
         # Real Val-149: 21/21 (100%) containers with omitted size/type carry typeDescription=None
@@ -1098,7 +1338,9 @@ def _build_containers(
     seal_batch_width = 7
     if consec_seals:
         letters = "ABCDEFGHJKLMNPQRSTWXYZ"
-        s_kind = rng.choices(["alpha2", "alpha1", "numeric", "hyphen"], weights=[0.38, 0.22, 0.24, 0.16], k=1)[0]
+        s_kind = rng.choices(
+            ["alpha2", "alpha1", "numeric", "hyphen"], weights=[0.38, 0.22, 0.24, 0.16], k=1
+        )[0]
         if s_kind == "alpha2":
             seal_batch_prefix = "".join(rng.choice(letters) for _ in range(2))
             seal_batch_width = 7
@@ -1146,7 +1388,9 @@ def _build_containers(
     out: list[dict[str, Any]] = []
     for idx in range(n_ctrs):
         eff_size_cat, eff_type_cat = (
-            secondary_sz_tp if (secondary_sz_tp is not None and idx >= secondary_start_idx) else (size_cat, type_cat)
+            secondary_sz_tp
+            if (secondary_sz_tp is not None and idx >= secondary_start_idx)
+            else (size_cat, type_cat)
         )
         pref = (
             rng.choice(_LEASING_CTR_PREFIXES)
@@ -1181,7 +1425,11 @@ def _build_containers(
                     s_num2 = _synth_seal_number(rng)
                 seal2: dict[str, Any] = {"sealNumber": s_num2}
                 if has_explicit_sp and (not mixed_dual_sp):
-                    sp2_pool = [x for x in ("CUSTOMS", "SHIPPER", "TERMINAL_OR_AGENT", "CARRIER") if x != primary_sp]
+                    sp2_pool = [
+                        x
+                        for x in ("CUSTOMS", "SHIPPER", "TERMINAL_OR_AGENT", "CARRIER")
+                        if x != primary_sp
+                    ]
                     seal2["sealingParty"] = rng.choice(sp2_pool)
                 seals.append(seal2)
                 if rng.random() < 0.022:
@@ -1300,13 +1548,23 @@ def sample_r35_document_spec(
     # Document type & negotiability calibrated to REAL-149 (keep HOUSE/MASTER <= 2% overall!)
     if carrier_tier == "forwarder_hbl":
         doc_type = rng.choices(
-            ["BILL_OF_LADING", "HOUSE_BILL_OF_LADING", "MULTIMODAL_TRANSPORT_DOCUMENT", "SEA_WAYBILL"],
+            [
+                "BILL_OF_LADING",
+                "HOUSE_BILL_OF_LADING",
+                "MULTIMODAL_TRANSPORT_DOCUMENT",
+                "SEA_WAYBILL",
+            ],
             weights=[0.74, 0.05, 0.09, 0.12],
             k=1,
         )[0]
     else:
         doc_type = rng.choices(
-            ["BILL_OF_LADING", "SEA_WAYBILL", "MULTIMODAL_TRANSPORT_DOCUMENT", "MASTER_BILL_OF_LADING"],
+            [
+                "BILL_OF_LADING",
+                "SEA_WAYBILL",
+                "MULTIMODAL_TRANSPORT_DOCUMENT",
+                "MASTER_BILL_OF_LADING",
+            ],
             weights=[0.74, 0.21, 0.04, 0.01],
             k=1,
         )[0]
@@ -1359,7 +1617,9 @@ def sample_r35_document_spec(
         orig_cc = _pick_weighted_cc([c for c in all_ccs if c != "EG"], is_origin=True)
     else:
         dest_cc = _pick_weighted_cc([c for c in all_ccs if c not in ("AE", "EG")])
-        orig_cc = _pick_weighted_cc([c for c in all_ccs if c not in (dest_cc, "EG")], is_origin=True)
+        orig_cc = _pick_weighted_cc(
+            [c for c in all_ccs if c not in (dest_cc, "EG")], is_origin=True
+        )
 
     def _draw_company(
         cc_code: str,
@@ -1378,7 +1638,14 @@ def sample_r35_document_spec(
                 addr_u = str(picked.get("address_line") or "").upper()
                 cty_u = str(picked.get("country") or "").upper()
                 picked["country_printed_in_addr"] = bool(
-                    cty_u and (cty_u in addr_u or any(s in addr_u for s in ("UAE", "U.A.E", "USA", "U.S.A", "UK", "U.K", "KSA", "KOREA")))
+                    cty_u
+                    and (
+                        cty_u in addr_u
+                        or any(
+                            s in addr_u
+                            for s in ("UAE", "U.A.E", "USA", "U.S.A", "UK", "U.K", "KSA", "KOREA")
+                        )
+                    )
                 )
                 return picked
         mixed_nm = rng.random() < mixed_name_prob
@@ -1412,13 +1679,19 @@ def sample_r35_document_spec(
     consignee_cc = dest_cc
     cross_border_consignee = False
     if cb_rng.random() < 0.022:
-        cb_cands = [c for c in ("AE", "GB", "CH", "SG", "HK") if c != dest_cc and c != orig_cc and c in _COUNTRY_NAMES]
+        cb_cands = [
+            c
+            for c in ("AE", "GB", "CH", "SG", "HK")
+            if c != dest_cc and c != orig_cc and c in _COUNTRY_NAMES
+        ]
         if cb_cands:
             consignee_cc = cb_rng.choice(cb_cands)
             cross_border_consignee = True
 
     shipper_co = _draw_company(shipper_cc, include_cty_prob=0.76)
-    consignee_co = _draw_company(consignee_cc, exclude_name=shipper_co["name"], include_cty_prob=0.86)
+    consignee_co = _draw_company(
+        consignee_cc, exclude_name=shipper_co["name"], include_cty_prob=0.86
+    )
 
     fax_distractors: dict[str, str] = {}
     party_meta: dict[str, dict[str, Any]] = {}
@@ -1459,7 +1732,11 @@ def sample_r35_document_spec(
         c_det: dict[str, Any] = {}
         if p_rng.random() < cd_prob:
             sp_cd_roll = p_rng.random()
-            if co.get("website") and role_key in ("deliveryAgent", "forwardingAgent", "consignee", "notify") and sp_cd_roll < 0.035:
+            if (
+                co.get("website")
+                and role_key in ("deliveryAgent", "forwardingAgent", "consignee", "notify")
+                and sp_cd_roll < 0.035
+            ):
                 c_det["websiteUrls"] = [str(co["website"])]
             elif co.get("contact_name") and sp_cd_roll < 0.060:
                 c_det["contactName"] = co["contact_name"]
@@ -1480,7 +1757,9 @@ def sample_r35_document_spec(
                     c_det["phoneNumbers"] = phones
                     # ~48% of parties with phone also print a realistic FAX distractor line (excluded from phoneNumbers per policy!)
                     if p_rng.random() < 0.48:
-                        fax_distractors[role_key] = str(co.get("fax") or synth_phone_number(cc_co, p_rng))
+                        fax_distractors[role_key] = str(
+                            co.get("fax") or synth_phone_number(cc_co, p_rng)
+                        )
                 if co.get("contact_name") and has_phone and p_rng.random() < contact_given_cd:
                     c_det["contactName"] = co["contact_name"]
                 if co.get("email") and ((not has_phone) or p_rng.random() < email_given_cd):
@@ -1488,8 +1767,14 @@ def sample_r35_document_spec(
                     if co.get("email2") and p_rng.random() < 0.08:
                         emails.append(str(co["email2"]))
                     c_det["emailAddresses"] = emails
-                eff_web_p = max(web_given_cd, 0.10 if role_key in ("deliveryAgent", "forwardingAgent") else 0.06)
-                if co.get("website") and (has_phone or c_det.get("emailAddresses")) and p_rng.random() < eff_web_p:
+                eff_web_p = max(
+                    web_given_cd, 0.10 if role_key in ("deliveryAgent", "forwardingAgent") else 0.06
+                )
+                if (
+                    co.get("website")
+                    and (has_phone or c_det.get("emailAddresses"))
+                    and p_rng.random() < eff_web_p
+                ):
                     c_det["websiteUrls"] = [str(co["website"])]
         if c_det:
             p_obj["contactDetails"] = c_det
@@ -1499,14 +1784,21 @@ def sample_r35_document_spec(
         return p_obj
 
     shipper_obj = make_party(
-        shipper_co, role_key="shipper", add_id_prob=0.80, cd_prob=0.35, email_given_cd=0.32, contact_given_cd=0.14
+        shipper_co,
+        role_key="shipper",
+        add_id_prob=0.80,
+        cd_prob=0.35,
+        email_given_cd=0.32,
+        contact_given_cd=0.14,
     )
     # Match REAL-149 (~3% addressless/name-only shippers, incl. occasional `name -> partyIdentifiers`!)
     if not shipper_obj.get("contactDetails") and rng.random() < 0.05:
         shipper_obj.pop("addressLine", None)
         shipper_obj.pop("country", None)
     _record_party_meta("shipper", shipper_co, shipper_obj)
-    bare_to_order_consignee = (not cross_border_consignee) and negotiability == "negotiable" and rng.random() < 0.24
+    bare_to_order_consignee = (
+        (not cross_border_consignee) and negotiability == "negotiable" and rng.random() < 0.24
+    )
     # Bug B2 fix: Realistic LC Trade-Finance Bank consignees (~7-8% matching Val-60 8.3% & Val-Ext-89 12.4%
     # combined with bare TO ORDER!), using isolated sub-RNG so existing deterministic streams stay stable.
     bank_rng = random.Random(seed ^ 0xBA4C01)
@@ -1550,17 +1842,32 @@ def sample_r35_document_spec(
             ),
         )
         b_name, b_swift = bank_rng.choice(b_pool)
-        bank_co = sample_open_vocab_company(dest_cc, bank_rng, mixed_case_name=False, mixed_case_addr=bank_rng.random() < 0.20)
+        bank_co = sample_open_vocab_company(
+            dest_cc, bank_rng, mixed_case_name=False, mixed_case_addr=bank_rng.random() < 0.20
+        )
         bank_co["name"] = b_name if bank_rng.random() < 0.75 else b_name.title()
         consignee_obj = make_party(
-            bank_co, role_key="consignee", add_id_prob=0.0, cd_prob=0.22, email_given_cd=0.25, contact_given_cd=0.08, party_rng=bank_rng
+            bank_co,
+            role_key="consignee",
+            add_id_prob=0.0,
+            cd_prob=0.22,
+            email_given_cd=0.25,
+            contact_given_cd=0.08,
+            party_rng=bank_rng,
         )
         if bank_rng.random() < 0.10:
-            consignee_obj["partyIdentifiers"] = [{"identifierType": "OTHER_PARTY_IDENTIFIER", "value": b_swift}]
+            consignee_obj["partyIdentifiers"] = [
+                {"identifierType": "OTHER_PARTY_IDENTIFIER", "value": b_swift}
+            ]
         _record_party_meta("consignee", bank_co, consignee_obj)
     else:
         consignee_obj = make_party(
-            consignee_co, role_key="consignee", add_id_prob=0.82, cd_prob=0.46, email_given_cd=0.38, contact_given_cd=0.18
+            consignee_co,
+            role_key="consignee",
+            add_id_prob=0.82,
+            cd_prob=0.46,
+            email_given_cd=0.38,
+            contact_given_cd=0.18,
         )
         _record_party_meta("consignee", consignee_co, consignee_obj)
 
@@ -1650,7 +1957,11 @@ def sample_r35_document_spec(
                 np_item["contactDetails"] = {
                     "phoneNumbers": [synth_phone_number(dest_cc, rep_cd_rng)]
                 }
-            if isinstance(consignee_obj, dict) and consignee_obj.get("partyIdentifiers") and rng.random() < 0.38:
+            if (
+                isinstance(consignee_obj, dict)
+                and consignee_obj.get("partyIdentifiers")
+                and rng.random() < 0.38
+            ):
                 np_item["partyIdentifiers"] = [dict(x) for x in consignee_obj["partyIdentifiers"]]
             np_item["sameAs"] = None
             notify_parties = [np_item]
@@ -1682,8 +1993,14 @@ def sample_r35_document_spec(
         else:
             notify_parties = []
             notify_mode = "none"
-        if len(notify_parties) == 1 and not notify_parties[0].get("sameAs") and rng.random() < 0.055:
-            alt_notify2 = _draw_company(dest_cc, exclude_name=str(notify_parties[0].get("name") or ""))
+        if (
+            len(notify_parties) == 1
+            and not notify_parties[0].get("sameAs")
+            and rng.random() < 0.055
+        ):
+            alt_notify2 = _draw_company(
+                dest_cc, exclude_name=str(notify_parties[0].get("name") or "")
+            )
             np_item2 = make_party(
                 alt_notify2,
                 role_key="notify2",
@@ -1771,7 +2088,9 @@ def sample_r35_document_spec(
         name_drop_p = 0.028 if addr_role == "deliveryAgent" else 0.080
         if p_a.get("name") and p_a.get("addressLine") and sp_p_roll < addr_drop_p:
             p_a.pop("addressLine", None)
-            kept_cng_country = bool(addr_role == "consignee" and p_a.get("country") and omit_addr_rng.random() < 0.35)
+            kept_cng_country = bool(
+                addr_role == "consignee" and p_a.get("country") and omit_addr_rng.random() < 0.35
+            )
             if not kept_cng_country:
                 p_a.pop("country", None)
             if omit_addr_rng.random() < 0.45:
@@ -1805,7 +2124,12 @@ def sample_r35_document_spec(
         if np_sp_roll < 0.045:
             notify_parties[0].pop("addressLine", None)
             notify_parties[0].pop("country", None)
-        elif np_sp_roll < 0.075 and len(notify_parties) >= 2 and isinstance(notify_parties[1], dict) and notify_parties[1].get("addressLine"):
+        elif (
+            np_sp_roll < 0.075
+            and len(notify_parties) >= 2
+            and isinstance(notify_parties[1], dict)
+            and notify_parties[1].get("addressLine")
+        ):
             notify_parties[1].pop("name", None)
 
     # 3. Sample ports & route (strictly in orig_cc / dest_cc even when shipper/consignee is cross-border!)
@@ -1914,10 +2238,10 @@ def sample_r35_document_spec(
                 rng.randint(2, 4)
                 if container_bucket == "2_4_ctr"
                 else (
-                rng.randint(12, 22)
-                if preferred_total_pages == 5
-                else (rng.randint(8, 16) if preferred_total_pages == 4 else rng.randint(5, 14))
-            )
+                    rng.randint(12, 22)
+                    if preferred_total_pages == 5
+                    else (rng.randint(8, 16) if preferred_total_pages == 4 else rng.randint(5, 14))
+                )
             )
         )
     )
@@ -1961,7 +2285,11 @@ def sample_r35_document_spec(
                 jitter = max(1, int(round(q_base * cargo_rng.uniform(0.65, 1.35))))
                 package_demands.append(jitter)
             # Break accidental uniform parity on 2-ctr or 3+-ctr batches cleanly
-            if n_ctrs >= 2 and sum(package_demands) % min(n_ctrs, 3) == 0 and cargo_rng.random() < 0.55:
+            if (
+                n_ctrs >= 2
+                and sum(package_demands) % min(n_ctrs, 3) == 0
+                and cargo_rng.random() < 0.55
+            ):
                 package_demands[-1] += 1
         loads = draw_loads(
             containers,
@@ -2151,7 +2479,9 @@ def sample_r35_document_spec(
                 0.22,
                 0.08,
                 0.04,
-                0.26 if (is_bb and (not c0_short_non_roro) and is_vehicle_or_machinery_hs) else (0.04 if is_vehicle_or_machinery_hs else 0.0),
+                0.26
+                if (is_bb and (not c0_short_non_roro) and is_vehicle_or_machinery_hs)
+                else (0.04 if is_vehicle_or_machinery_hs else 0.0),
                 0.13,
                 0.07,
                 0.06,
@@ -2210,9 +2540,17 @@ def sample_r35_document_spec(
             lot_code = f"{marks_rng.choice('ABCDEFGH')}{marks_rng.randint(10000, 99999)}"
             marks = marks_rng.choice(
                 [
-                    ["PRODUCT NAME", f"LOT NO. {lot_code}", f"CARTON NOS: 01 TO {max(10, min(pkg_qty, 3999))}"],
+                    [
+                        "PRODUCT NAME",
+                        f"LOT NO. {lot_code}",
+                        f"CARTON NOS: 01 TO {max(10, min(pkg_qty, 3999))}",
+                    ],
                     ["ITEM NAME", "BATCH NO.", f"CASE NO. 1-{max(10, min(pkg_qty, 999))}"],
-                    ["PRODUCT CODE", f"LOT NO.: {lot_code}", f"PALLET NO. 1-{max(2, min(pkg_qty, 99))}"],
+                    [
+                        "PRODUCT CODE",
+                        f"LOT NO.: {lot_code}",
+                        f"PALLET NO. 1-{max(2, min(pkg_qty, 99))}",
+                    ],
                 ]
             )
             if can_origin_in_marks_or_desc:
@@ -2237,15 +2575,21 @@ def sample_r35_document_spec(
             preserve_deterministic_marks = True
             marks = [f"BATCH NO: {b_code}"]
         elif mk_style == "chassis_serial":
-            ser_v = "".join(marks_rng.choice("ABCDEFGHJKLMNPRSTUVWXYZ0123456789") for _ in range(17))
-            marks = [f"{marks_rng.choice(['CHASSIS NO:', 'CHASSIS NOS :', 'VIN No.', 'SERIAL NO:', 'S/N:'])} {ser_v}"]
+            ser_v = "".join(
+                marks_rng.choice("ABCDEFGHJKLMNPRSTUVWXYZ0123456789") for _ in range(17)
+            )
+            marks = [
+                f"{marks_rng.choice(['CHASSIS NO:', 'CHASSIS NOS :', 'VIN No.', 'SERIAL NO:', 'S/N:'])} {ser_v}"
+            ]
         else:
             dest_line = f"{city_short}, {_COUNTRY_NAMES[dest_cc].upper()}"[:26].strip(", ")
             marks = [
                 cng_w0,
                 f"ITEM NO: {marks_rng.choice('ABCDEFGH')}-{marks_rng.randint(100, 9999)}",
                 dest_line,
-                f"MADE IN {orig_country_u}" if can_origin_in_marks_or_desc else f"C/NO. 1-{max(10, min(pkg_qty, 999))}",
+                f"MADE IN {orig_country_u}"
+                if can_origin_in_marks_or_desc
+                else f"C/NO. 1-{max(10, min(pkg_qty, 999))}",
             ]
         marks = [m.strip() for m in marks if m and m.strip()]
     elif mk_roll < 0.62:
@@ -2305,10 +2649,21 @@ def sample_r35_document_spec(
 
     # Calibrate packageMaterial (~10-12% for robust sparse-leaf learning at N=600) and packageQualifiers (~2.8%)
     _raw_pkg_mat = comm.get("package_material")
-    _mat_keep_p = 1.0 if _raw_pkg_mat in ("GLASS", "COMPOSITE", "PLYWOOD", "FIBERBOARD", "ALUMINIUM") else 0.85
+    _mat_keep_p = (
+        1.0
+        if _raw_pkg_mat in ("GLASS", "COMPOSITE", "PLYWOOD", "FIBERBOARD", "ALUMINIUM")
+        else 0.85
+    )
     eff_pkg_mat = _raw_pkg_mat if (_raw_pkg_mat and rng.random() < _mat_keep_p) else None
     _raw_pkg_quals = comm.get("package_qualifiers")
-    _qual_keep_p = 1.0 if (_raw_pkg_quals and any(q in ("SOLID_BULK", "LIQUID_BULK", "UNPACKED") for q in _raw_pkg_quals)) else 0.36
+    _qual_keep_p = (
+        1.0
+        if (
+            _raw_pkg_quals
+            and any(q in ("SOLID_BULK", "LIQUID_BULK", "UNPACKED") for q in _raw_pkg_quals)
+        )
+        else 0.36
+    )
     eff_pkg_quals = _raw_pkg_quals if (_raw_pkg_quals and rng.random() < _qual_keep_p) else None
 
     pkg_surface_alias: str | None = None
@@ -2330,7 +2685,9 @@ def sample_r35_document_spec(
     omit_pkg_family = False
 
     if is_bb:
-        omit_pkg_qty = (comm["package_family"] != "OTHER_PACKAGE_TYPE") and (decl_rng.random() < 0.12)
+        omit_pkg_qty = (comm["package_family"] != "OTHER_PACKAGE_TYPE") and (
+            decl_rng.random() < 0.12
+        )
         cargo_qty_mode = "neither" if omit_pkg_qty else "equal"
         pkg_rows = [
             _clean_pkg_entry(
@@ -2347,8 +2704,14 @@ def sample_r35_document_spec(
         can_nest = (
             not want_reefer
             and can_non_other
-            and comm["package_family"] not in {
-                "BULK", "UNPACKAGED", "TANK", "FLEXITANK", "FLEXIBAG", "VEHICLE",
+            and comm["package_family"]
+            not in {
+                "BULK",
+                "UNPACKAGED",
+                "TANK",
+                "FLEXITANK",
+                "FLEXIBAG",
+                "VEHICLE",
             }
             and max(placement_qty.values()) > 1
         )
@@ -2379,7 +2742,9 @@ def sample_r35_document_spec(
             inner_fam = (
                 comm["package_family"]
                 if comm["package_family"] not in (outer_fam, "OTHER_PACKAGE_TYPE")
-                else decl_rng.choice([f for f in ("CARTON", "BAG", "BOX", "DRUM", "ROLL", "REEL") if f != outer_fam])
+                else decl_rng.choice(
+                    [f for f in ("CARTON", "BAG", "BOX", "DRUM", "ROLL", "REEL") if f != outer_fam]
+                )
             )
             units_per_outer = decl_rng.choice([4, 6, 8, 10, 12, 16, 20, 24, 25, 30, 40])
             # Keep the sampled level, including its material, on its original ID.
@@ -2406,7 +2771,9 @@ def sample_r35_document_spec(
         elif can_nest and c_roll < 0.205:
             cargo_qty_mode = "equal_unquantified_secondary"
             unquantified_secondary_pkg = True
-            fam2 = decl_rng.choice([f for f in ("CARTON", "BAG", "BOX", "DRUM", "ROLL") if f != comm["package_family"]])
+            fam2 = decl_rng.choice(
+                [f for f in ("CARTON", "BAG", "BOX", "DRUM", "ROLL") if f != comm["package_family"]]
+            )
             pkg_rows = [
                 _clean_pkg_entry(
                     pkg_qty,
@@ -2463,7 +2830,9 @@ def sample_r35_document_spec(
             elif comm["package_family"] == "REEL" and rng.random() < 0.25:
                 pkg_surface_alias = "SPOOLS"
 
-    omit_goods_desc = bool((not want_dg) and (not want_reefer) and (not is_bb) and decl_rng.random() < 0.012)
+    omit_goods_desc = bool(
+        (not want_dg) and (not want_reefer) and (not is_bb) and decl_rng.random() < 0.012
+    )
     goods_item: dict[str, Any] = {
         "numberAndTypeOfPackages": pkg_rows,
     }
@@ -2490,8 +2859,16 @@ def sample_r35_document_spec(
     dual_kg_col_mt_body = bool((not omit_gross_weight) and use_mt and rng.random() < 0.45)
     show_net = not omit_gross_weight and (dual_kg_col_mt_body or rng.random() < 0.26)
     show_volume = rng.random() < 0.61
-    # Allow per-container row weights even when shipment grossWeight is omitted (matches real V23/V25/V57!)
+    # Allow per-container row weights on multi-container bills (including omitted aggregate gross!)
+    # AND on ~62% of single-container bills (Real-149: 26/41, Real-600: 200/267 align ID+pkg+gross!).
+    # Use an isolated side-channel RNG for singleton row association so the primary RNG stream
+    # (and cached DeepSeek linguistic request hashes) remain 100% invariant across matched seeds!
     show_rows = len(containers) >= 2 and rng.random() < (0.78 if not omit_gross_weight else 0.55)
+    singleton_show_rows = (
+        len(containers) == 1
+        and (not omit_gross_weight)
+        and random.Random(seed ^ 0x51C5B007).random() < 0.62
+    )
     per_ctr_measures: dict[str, dict[str, Any]] = {}
     if loads:
         # Keep hidden rounding independent of the display stream. Every shipment
@@ -2507,7 +2884,7 @@ def sample_r35_document_spec(
                     "value": packed_mass_kg(weights[key], gross_unit, tare_by_id[key], vgm_dp[key]),
                     "unit": "kilogram",
                 }
-            if show_rows:
+            if show_rows or singleton_show_rows:
                 row = {"grossWeight": {"value": weights[key], "unit": gross_unit}}
                 if show_volume:
                     row["volume"] = {"value": volumes[key], "unit": "cubic_metre"}
@@ -2531,8 +2908,12 @@ def sample_r35_document_spec(
     # 5. Dates, B/L IDs, transport, freight, serviceMode
     # v32 BUGFIX: Full multi-year calendar span (2022-2026) INCLUDING full December (0..364)!
     # Fixes Pass 5 finding where 2026-01-01 + randint(0, 330) produced 0% December dates & 100% 2026!
-    base_year = rng.choices([2022, 2023, 2024, 2025, 2026], weights=[0.06, 0.22, 0.34, 0.26, 0.12], k=1)[0]
-    days_in_yr = 366 if (base_year % 4 == 0 and (base_year % 100 != 0 or base_year % 400 == 0)) else 365
+    base_year = rng.choices(
+        [2022, 2023, 2024, 2025, 2026], weights=[0.06, 0.22, 0.34, 0.26, 0.12], k=1
+    )[0]
+    days_in_yr = (
+        366 if (base_year % 4 == 0 and (base_year % 100 != 0 or base_year % 400 == 0)) else 365
+    )
     base_date = dt.date(base_year, 1, 1) + dt.timedelta(days=rng.randint(0, days_in_yr - 1))
     # Retain equal and distinct date cells, with loading no later than issuance.
     sob_lag = (
@@ -2577,7 +2958,9 @@ def sample_r35_document_spec(
         c_brand_pref = carrier["scac"][:3] if rng.random() < 0.55 else carrier["scac"]
         if not clean_vessel.upper().startswith(c_brand_pref.upper()):
             clean_vessel = f"{c_brand_pref} {clean_vessel}"
-    vessel_prefix = rng.choices(["", "MV ", "M/V ", "M.V. "], weights=[0.58, 0.24, 0.12, 0.06], k=1)[0]
+    vessel_prefix = rng.choices(
+        ["", "MV ", "M/V ", "M.V. "], weights=[0.58, 0.24, 0.12, 0.06], k=1
+    )[0]
     separate_vessel_voyage_boxes = rng.random() < 0.48
     # Match REAL-149 (~3.4% 'V.XXXX' voyage numbers printed verbatim inside a dedicated voyage cell!)
     if voy_num is not None and separate_vessel_voyage_boxes and rng.random() < 0.07:
@@ -2622,9 +3005,17 @@ def sample_r35_document_spec(
     if is_bb:
         bb_sm_roll = random.Random(seed ^ 0xBB5E01).random()
         if bb_sm_roll < 0.06:
-            service_mode = {"loadMode": "BREAKBULK", "originHandover": "PORT", "destinationHandover": "PORT"}
+            service_mode = {
+                "loadMode": "BREAKBULK",
+                "originHandover": "PORT",
+                "destinationHandover": "PORT",
+            }
         elif bb_sm_roll < 0.16:
-            service_mode = {"loadMode": "LESS_THAN_CONTAINER_LOAD", "originHandover": "CONTAINER_FREIGHT_STATION", "destinationHandover": "CONTAINER_FREIGHT_STATION"}
+            service_mode = {
+                "loadMode": "LESS_THAN_CONTAINER_LOAD",
+                "originHandover": "CONTAINER_FREIGHT_STATION",
+                "destinationHandover": "CONTAINER_FREIGHT_STATION",
+            }
         elif bb_sm_roll < 0.30:
             service_mode = {"originHandover": "PORT", "destinationHandover": "PORT"}
     elif sm_roll >= 0.24:
@@ -2635,7 +3026,9 @@ def sample_r35_document_spec(
         )[0]
         o_hand = rng.choices(
             [
-                "CONTAINER_YARD" if load_m in ("FULL_CONTAINER_LOAD", "FCL_TO_LCL") else "CONTAINER_FREIGHT_STATION",
+                "CONTAINER_YARD"
+                if load_m in ("FULL_CONTAINER_LOAD", "FCL_TO_LCL")
+                else "CONTAINER_FREIGHT_STATION",
                 "FREE_IN",
                 "DOOR",
                 "CONTAINER_FREIGHT_STATION",
@@ -2648,7 +3041,9 @@ def sample_r35_document_spec(
         )[0]
         d_hand = rng.choices(
             [
-                "CONTAINER_YARD" if load_m in ("FULL_CONTAINER_LOAD", "LCL_TO_FCL") else "CONTAINER_FREIGHT_STATION",
+                "CONTAINER_YARD"
+                if load_m in ("FULL_CONTAINER_LOAD", "LCL_TO_FCL")
+                else "CONTAINER_FREIGHT_STATION",
                 "FREE_OUT",
                 "DOOR",
                 "CONTAINER_FREIGHT_STATION",
@@ -2750,7 +3145,9 @@ def sample_r35_document_spec(
         elif not omit_bl_num:
             # ONE / Yang Ming / CMA pattern: B/L = SCAC + alnum stem (e.g. `BCNF17952300` or `M240201221`)
             if rng.random() < 0.50:
-                bk_pref4 = _avoid_digit_adjacent_oi("".join(rng.choices("ABCDEFGHKMNPQRSTVWXZ", k=4)))
+                bk_pref4 = _avoid_digit_adjacent_oi(
+                    "".join(rng.choices("ABCDEFGHKMNPQRSTVWXZ", k=4))
+                )
                 bk_core = f"{bk_pref4}{rng.randint(10000000, 99999999)}"
             else:
                 bk_core = f"{rng.choice('ABCDEFGHKMNRSTV')}{rng.randint(22, 26)}{rng.randint(1000000, 9999999)}"
@@ -2760,6 +3157,15 @@ def sample_r35_document_spec(
             target["bookingNumber"] = bk_core
         else:
             target["bookingNumber"] = str(rng.randint(100000000, 9999999999))
+        # Upgrade ~26% of distinct bookings to common real carrier `4L+8D` shape via isolated RNG
+        # (preserving exact primary RNG stream and linguistic cache keys!).
+        if bk_style in ("bk_pref", "alnum", "digits"):
+            bk_v5_rng = random.Random(seed ^ 0x4B8D51C5)
+            if bk_v5_rng.random() < 0.26:
+                bk_p4 = _avoid_digit_adjacent_oi(
+                    "".join(bk_v5_rng.choices("ABCDEFGHKMNPQRSTVWXZ", k=4))
+                )
+                target["bookingNumber"] = f"{bk_p4}{bk_v5_rng.randint(10000000, 99999999)}"
     if (doc_type == "HOUSE_BILL_OF_LADING" and rng.random() < 0.45) or (
         carrier_tier in ("forwarder_hbl", "nvocc")
         and doc_type in ("BILL_OF_LADING", "MULTIMODAL_TRANSPORT_DOCUMENT")
@@ -2814,10 +3220,15 @@ def sample_r35_document_spec(
         elif fp_roll < 0.73:
             side_cc = orig_cc if freight_obj.get("paymentArrangement") == "prepaid" else dest_cc
             inland_pool = [
-                c for c in (cities_by_cc.get(side_cc) or [])[:20]
+                c
+                for c in (cities_by_cc.get(side_cc) or [])[:20]
                 if c.upper() not in (pol_name.upper(), pod_name.upper())
             ]
-            fp_nm = rng.choice(inland_pool) if inland_pool else (pol_name if side_cc == orig_cc else pod_name)
+            fp_nm = (
+                rng.choice(inland_pool)
+                if inland_pool
+                else (pol_name if side_cc == orig_cc else pod_name)
+            )
             freight_obj["paymentPlace"] = _loc_entry(fp_nm, side_cc, country_prob=0.25)
         elif fp_roll < 0.93:
             freight_obj["paymentPlace"] = _loc_entry(pol_name, orig_cc, country_prob=0.25)
@@ -2846,7 +3257,9 @@ def sample_r35_document_spec(
     )[0]
 
     # Rendering options (varied across docs so model never learns single-convention shortcuts!)
-    caption_casing = rng.choices(["title", "upper", "mixed_inst"], weights=[0.55, 0.30, 0.15], k=1)[0]
+    caption_casing = rng.choices(["title", "upper", "mixed_inst"], weights=[0.55, 0.30, 0.15], k=1)[
+        0
+    ]
     # Realistic 19-digit Egypt ACID (<9-digit consignee TAX ID> + YYYYMM + 4d):
     # On ~30% of Egypt ACID docs where consignee has a single 9-digit TIN, render the 19-digit ACID
     # as the sole carrier of that 9-digit TIN (acid_prefix_tin_mode='acid_only') so the model learns
@@ -2857,7 +3270,11 @@ def sample_r35_document_spec(
     # (`acid_prefix_tin_only = False`, matching 0/138 = 0.0% real Val-60 + Val-Ext-89 docs!).
     importer_pid_src = (
         notify_parties[0]
-        if ((bare_to_order_consignee or bank_consignee) and notify_parties and isinstance(notify_parties[0], dict))
+        if (
+            (bare_to_order_consignee or bank_consignee)
+            and notify_parties
+            and isinstance(notify_parties[0], dict)
+        )
         else consignee_obj
     )
     if isinstance(importer_pid_src, dict):
@@ -2874,9 +3291,7 @@ def sample_r35_document_spec(
     )
     acid_prefix9 = cng_tax9 if cng_tax9 else f"{rng.randint(100000000, 999999999)}"
     acid_distractor = (
-        f"{acid_prefix9}{base_date.strftime('%Y%m')}{rng.randint(1000, 9999)}"
-        if want_acid
-        else ""
+        f"{acid_prefix9}{base_date.strftime('%Y%m')}{rng.randint(1000, 9999)}" if want_acid else ""
     )
     acid_prefix_tin_only = False
     # Explicit non-PID customs/commercial reference distractors (~24% of docs) so the extractor NEVER
@@ -2918,7 +3333,10 @@ def sample_r35_document_spec(
             if "/" in _ad_s:
                 _bs_p["addressLine"] = _ad_s.replace("/", "\\", 1)
             elif ", " in _ad_s:
-                _bs_p["addressLine"] = f"PLOT {non_pid_ref_rng.randint(1, 99)}\\{non_pid_ref_rng.choice('ABCDEF')} " + _ad_s
+                _bs_p["addressLine"] = (
+                    f"PLOT {non_pid_ref_rng.randint(1, 99)}\\{non_pid_ref_rng.choice('ABCDEF')} "
+                    + _ad_s
+                )
     vin_chars = "ABCDEFGHJKLMNPRSTUVWXYZ0123456789"
     # Strictly gate CHASSIS / VIN NO distractors to vehicle/machinery HS chapters (84/87)!
     vin_distractor = (
@@ -2940,19 +3358,26 @@ def sample_r35_document_spec(
             sample_carrier_local_office_distractor(carrier, pol_name, orig_cc, rng)
         )
     delivery_agent_is_carrier_subsidiary = bool(
-        "deliveryAgent" in parties
-        and (not unbranded_logo_only)
-        and rng.random() < 0.28
+        "deliveryAgent" in parties and (not unbranded_logo_only) and rng.random() < 0.28
     )
     # Realistic non-target SWIFT/BIC banking distractors (~4% of consignee/notify blocks)
     swift_bic_distractors: dict[str, str] = {}
     _bic_letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"
     if isinstance(consignee_obj, dict) and (not bank_consignee) and rng.random() < 0.04:
         b4 = "".join(rng.choice(_bic_letters) for _ in range(4))
-        swift_bic_distractors["consignee"] = f"{b4}{dest_cc.upper()}{rng.choice(['2A', 'DX', 'CA', 'XX'])}{rng.choice(['', 'XXX'])}"
-    if notify_parties and isinstance(notify_parties[0], dict) and not notify_parties[0].get("sameAs") and rng.random() < 0.03:
+        swift_bic_distractors["consignee"] = (
+            f"{b4}{dest_cc.upper()}{rng.choice(['2A', 'DX', 'CA', 'XX'])}{rng.choice(['', 'XXX'])}"
+        )
+    if (
+        notify_parties
+        and isinstance(notify_parties[0], dict)
+        and not notify_parties[0].get("sameAs")
+        and rng.random() < 0.03
+    ):
         b4 = "".join(rng.choice(_bic_letters) for _ in range(4))
-        swift_bic_distractors["notify"] = f"{b4}{dest_cc.upper()}{rng.choice(['2X', 'AD', 'AL', 'XX'])}"
+        swift_bic_distractors["notify"] = (
+            f"{b4}{dest_cc.upper()}{rng.choice(['2X', 'AD', 'AL', 'XX'])}"
+        )
     # Authentic non-date/non-UN year distractors (~8%, e.g. CONTRACT NO. 2024/8841, INCOTERMS 2020)
     negative_year_distractor = (
         rng.choice(
@@ -2980,7 +3405,9 @@ def sample_r35_document_spec(
         exporter_country_distractor = ""
         exporter_country_code_distractor = ""
     # Calibrated to REAL-749 DA position spread including mid-right band (0.33<=y<0.67)
-    delivery_agent_placement = rng.choices(["upper", "footer", "mid_cargo"], weights=[0.42, 0.24, 0.34], k=1)[0]
+    delivery_agent_placement = rng.choices(
+        ["upper", "footer", "mid_cargo"], weights=[0.42, 0.24, 0.34], k=1
+    )[0]
     carrier_code_style = rng.choices(
         ["scac_colon", "scac_space", "carrier_code_colon", "dedicated_box"],
         weights=[0.35, 0.20, 0.25, 0.20],
@@ -3027,7 +3454,9 @@ def sample_r35_document_spec(
         and (not omit_pkg_qty)
         and rng.random() < 0.38
     )
-    total_pkg_in_words_mode = bool(len(containers) >= 2 and (not omit_pkg_qty) and rng.random() < 0.09)
+    total_pkg_in_words_mode = bool(
+        len(containers) >= 2 and (not omit_pkg_qty) and rng.random() < 0.09
+    )
     desc_glued_prefix_mode = (
         rng.choices(["pkg_of", "ctr_stc_pkg", "pkg_with"], weights=[0.40, 0.35, 0.25], k=1)[0]
         if ((not cross_line_generic_pkg_header) and (not omit_pkg_qty) and rng.random() < 0.105)
@@ -3036,11 +3465,7 @@ def sample_r35_document_spec(
     desc_glued_suffix_mode = (
         "origin_inline"
         if (want_goods_origin and origin_placement == "cargo_line" and rng.random() < 0.14)
-        else (
-            "hs_inline"
-            if (goods_item.get("hsCodes") and rng.random() < 0.065)
-            else ""
-        )
+        else ("hs_inline" if (goods_item.get("hsCodes") and rng.random() < 0.065) else "")
     )
     desc_repeat_mode = ""
     if len(containers) >= 2 and rng.random() < 0.18:
@@ -3065,13 +3490,9 @@ def sample_r35_document_spec(
         and rng.random() < 0.12
     )
     repeat_hs_per_ctr = bool(
-        goods_item.get("hsCodes")
-        and desc_repeat_mode == "per_ctr_rows"
-        and rng.random() < 0.78
+        goods_item.get("hsCodes") and desc_repeat_mode == "per_ctr_rows" and rng.random() < 0.78
     )
-    same_page_ctr_repeat = bool(
-        containers and len(containers) <= 4 and rng.random() < 0.055
-    )
+    same_page_ctr_repeat = bool(containers and len(containers) <= 4 and rng.random() < 0.055)
     cross_page_ctr_repeat = bool(
         containers
         and page_bucket != "1_page"
@@ -3104,19 +3525,14 @@ def sample_r35_document_spec(
         "forwardingAgent": 0.040,
         "deliveryAgent": 0.095,
     }
-    party_glued_name_addr = {
-        r_k: (rng.random() < _glued_na_probs[r_k])
-        for r_k in v30_party_roles
-    }
-    party_glued_addr_contact = {
-        r_k: (rng.random() < 0.18)
-        for r_k in v30_party_roles
-    }
+    party_glued_name_addr = {r_k: (rng.random() < _glued_na_probs[r_k]) for r_k in v30_party_roles}
+    party_glued_addr_contact = {r_k: (rng.random() < 0.18) for r_k in v30_party_roles}
     party_disjoint_interrupted = {
-        r_k: ((not party_glued_name_addr[r_k]) and rng.random() < 0.048)
-        for r_k in v30_party_roles
+        r_k: ((not party_glued_name_addr[r_k]) and rng.random() < 0.048) for r_k in v30_party_roles
     }
-    hs_surface_style = rng.choices(["plain", "dotted", "spaced", "slashed"], weights=[0.50, 0.26, 0.16, 0.08], k=1)[0]
+    hs_surface_style = rng.choices(
+        ["plain", "dotted", "spaced", "slashed"], weights=[0.50, 0.26, 0.16, 0.08], k=1
+    )[0]
     voy_hdr_roll = rng.random()
     voy_top_left = bool(voy_num is not None and voy_hdr_roll < 0.14)
     voy_top_right = bool(voy_num is not None and 0.14 <= voy_hdr_roll < 0.28)
@@ -3132,12 +3548,18 @@ def sample_r35_document_spec(
         bl_bare_numeric_ref = bl_num[4:]
 
     # Decoupled per-mention party ID placement: breaks the 100% co-location shortcut on multi-ID roles!
-    base_pid_placement = rng.choices(["PARTY_BOX", "CARGO_BODY", "BOTH"], weights=[0.20, 0.44, 0.36], k=1)[0]
+    base_pid_placement = rng.choices(
+        ["PARTY_BOX", "CARGO_BODY", "BOTH"], weights=[0.20, 0.44, 0.36], k=1
+    )[0]
     pid_place_rng = random.Random(seed ^ 0x1D591AC)
     party_id_mentions: dict[str, list[str]] = {}
     has_rider_pg = page_bucket != "1_page"
     for role_m in ("shipper", "consignee", "notifyParties", "forwardingAgent", "deliveryAgent"):
-        p_m = (parties.get("notifyParties") or [None])[0] if role_m == "notifyParties" else parties.get(role_m)
+        p_m = (
+            (parties.get("notifyParties") or [None])[0]
+            if role_m == "notifyParties"
+            else parties.get(role_m)
+        )
         pids_m = list(p_m.get("partyIdentifiers") or []) if isinstance(p_m, dict) else []
         if not pids_m:
             continue
@@ -3146,7 +3568,8 @@ def sample_r35_document_spec(
         elif (
             role_m == "notifyParties"
             and (bank_consignee or bare_to_order_consignee)
-            and pid_place_rng.random() < (0.85 if (bank_consignee and (dest_cc == "EG" or corridor == "egypt_acid")) else 0.68)
+            and pid_place_rng.random()
+            < (0.85 if (bank_consignee and (dest_cc == "EG" or corridor == "egypt_acid")) else 0.68)
         ):
             # Bank/TO-ORDER L/C bills: print Importer Tax/VAT/TRN ID strictly in CARGO_BODY (NOT inside Notify box!)
             # so model learns Bank consignee + cargo-body "IMPORTER TAX ID" -> notifyParties[0] (`bank_notify_ownership`)!
@@ -3159,14 +3582,20 @@ def sample_r35_document_spec(
             # agrees with printed OCR reading order (zero out-of-order inversions).
             sp_roll = pid_place_rng.random()
             if sp_roll < 0.54:
-                second_loc = "RIDER_PAGE" if (has_rider_pg and pid_place_rng.random() < 0.38) else "CARGO_BODY"
+                second_loc = (
+                    "RIDER_PAGE"
+                    if (has_rider_pg and pid_place_rng.random() < 0.38)
+                    else "CARGO_BODY"
+                )
                 locs_m = ["PARTY_BOX"] + [second_loc for _ in range(len(pids_m) - 1)]
                 if len(pids_m) >= 3 and has_rider_pg and pid_place_rng.random() < 0.50:
                     locs_m[1] = "CARGO_BODY"
                     locs_m[2] = "RIDER_PAGE"
                 party_id_mentions[role_m] = locs_m
             elif sp_roll < 0.74:
-                party_id_mentions[role_m] = ["BOTH"] + ["CARGO_BODY" for _ in range(len(pids_m) - 1)]
+                party_id_mentions[role_m] = ["BOTH"] + [
+                    "CARGO_BODY" for _ in range(len(pids_m) - 1)
+                ]
             else:
                 party_id_mentions[role_m] = [base_pid_placement for _ in pids_m]
 
@@ -3177,7 +3606,9 @@ def sample_r35_document_spec(
     if not containers:
         c0_dist_rng = random.Random(seed ^ 0xC0D157)
         if c0_dist_rng.random() < 0.28:
-            d_owner = "".join(c0_dist_rng.choices("ABCDEFGHKMNPRSTVWXZ", k=3)) + c0_dist_rng.choice("UJZ")
+            d_owner = "".join(c0_dist_rng.choices("ABCDEFGHKMNPRSTVWXZ", k=3)) + c0_dist_rng.choice(
+                "UJZ"
+            )
             d_ser = f"{c0_dist_rng.randint(100000, 999999):06d}"
             d_chk = compute_iso6346_check_digit(d_owner, d_ser)
             c0_iso_ref_distractor = f"{d_owner}{d_ser}{d_chk}"
@@ -3212,7 +3643,9 @@ def sample_r35_document_spec(
         "voyage_in_top_left_header": voy_top_left,
         "voyage_in_top_right_header": voy_top_right,
         "notify2_in_upper": bool(len(notify_parties) >= 2 and rng.random() < 0.58),
-        "transshipment_dedicated_cell": bool(route.get("transshipmentPort") and rng.random() < 0.58),
+        "transshipment_dedicated_cell": bool(
+            route.get("transshipmentPort") and rng.random() < 0.58
+        ),
         "dual_kg_col_mt_body": dual_kg_col_mt_body,
         "carrier_office_distractor_cap": carrier_office_distractor_cap,
         "carrier_office_distractor_lines": carrier_office_distractor_lines,
@@ -3220,7 +3653,9 @@ def sample_r35_document_spec(
         "negative_year_distractor": negative_year_distractor,
         # v32: Match REAL-149 container line format (STANDALONE_END ~55%, AFTER=SIZE_TYPE ~18%!)
         "interleave_ctr_in_marks_col": rng.random() < 0.34,
-        "cross_line_generic_pkg_header": bool(cross_line_generic_pkg_header and cargo_qty_mode == "equal" and not omit_pkg_family),
+        "cross_line_generic_pkg_header": bool(
+            cross_line_generic_pkg_header and cargo_qty_mode == "equal" and not omit_pkg_family
+        ),
         "include_negative_legal_clauses": (False if c0_short_non_roro else (rng.random() < 0.78)),
         "vessel_prefix": vessel_prefix,
         "voyage_prefix": voyage_prefix,
@@ -3232,13 +3667,19 @@ def sample_r35_document_spec(
         "caption_casing": caption_casing,
         "contact_no_space": rng.random() < 0.48,
         "inline_bl_number": rng.random() < 0.30,
-        "show_carrier_hq_distractor": (not unbranded_logo_only) and (not c0_short_non_roro) and (rng.random() < 0.48),
-        "carrier_hq_line": "" if (unbranded_logo_only or c0_short_non_roro) else sample_carrier_hq_distractor(carrier, rng),
+        "show_carrier_hq_distractor": (not unbranded_logo_only)
+        and (not c0_short_non_roro)
+        and (rng.random() < 0.48),
+        "carrier_hq_line": ""
+        if (unbranded_logo_only or c0_short_non_roro)
+        else sample_carrier_hq_distractor(carrier, rng),
         "show_giant_wordmark": (not unbranded_logo_only) and (rng.random() < 0.68),
         "dense_p0_legal": (False if c0_short_non_roro else (rng.random() < 0.92)),
         # v13/v14 anti-shortcut rendering diversity
         "flat_cargo_typography": rng.random() < 0.55,
-        "show_totals_bar": (not per_ctr_p0_rider_total_mode) and (cargo_qty_mode != "rows_only") and (rng.random() < 0.30),
+        "show_totals_bar": (not per_ctr_p0_rider_total_mode)
+        and (cargo_qty_mode != "rows_only")
+        and (rng.random() < 0.30),
         "inline_to_order": rng.random() < 0.50,
         "slash_ctr_rows": (len(containers) >= 1 and rng.random() < 0.18),
         "sm_placement": sm_placement,
@@ -3253,12 +3694,24 @@ def sample_r35_document_spec(
             k=1,
         )[0],
         "stack_per_ctr_wt_above_total": bool(
-            per_ctr_measures and (not per_ctr_p0_rider_total_mode) and (cargo_qty_mode == "equal") and rng.random() < 0.86
+            show_rows
+            and (not per_ctr_p0_rider_total_mode)
+            and (cargo_qty_mode == "equal")
+            and rng.random() < 0.86
         ),
-        "pkg_material_in_desc": bool(eff_pkg_mat and cargo_qty_mode == "equal" and not omit_pkg_family and rng.random() < 0.65),
+        "pkg_material_in_desc": bool(
+            eff_pkg_mat
+            and cargo_qty_mode == "equal"
+            and not omit_pkg_family
+            and rng.random() < 0.65
+        ),
         "keep_3_5_ctrs_on_p0": keep_3_5_ctrs_on_p0,
-        "per_ctr_p0_rider_total_mode": bool(per_ctr_p0_rider_total_mode and cargo_qty_mode == "equal"),
-        "total_pkg_in_words_mode": bool(total_pkg_in_words_mode and cargo_qty_mode == "equal" and not omit_pkg_family),
+        "per_ctr_p0_rider_total_mode": bool(
+            per_ctr_p0_rider_total_mode and cargo_qty_mode == "equal"
+        ),
+        "total_pkg_in_words_mode": bool(
+            total_pkg_in_words_mode and cargo_qty_mode == "equal" and not omit_pkg_family
+        ),
         "desc_glued_prefix_mode": desc_glued_prefix_mode,
         "desc_glued_suffix_mode": desc_glued_suffix_mode,
         "desc_repeat_mode": desc_repeat_mode,
@@ -3279,7 +3732,10 @@ def sample_r35_document_spec(
         "blank_route_mask_slots": [
             s_k
             for s_k, is_empty in (
-                ("place_of_delivery", "placeOfDelivery" not in route and "finalDestination" not in route),
+                (
+                    "place_of_delivery",
+                    "placeOfDelivery" not in route and "finalDestination" not in route,
+                ),
                 ("place_of_receipt", "placeOfReceipt" not in route),
                 ("pre_carriage", True),
             )
@@ -3310,7 +3766,9 @@ def sample_r35_document_spec(
             and rng.random() < 0.25
         ),
         "per_ctr_measures": per_ctr_measures,
-        "dual_imperial_units": (not use_mt and not use_lb and (not per_ctr_p0_rider_total_mode) and rng.random() < 0.025),
+        "dual_imperial_units": (
+            not use_mt and not use_lb and (not per_ctr_p0_rider_total_mode) and rng.random() < 0.025
+        ),
         "major_liner_stc_leadin": bool(
             containers
             and (not per_ctr_p0_rider_total_mode)
@@ -3335,9 +3793,7 @@ def sample_r35_document_spec(
             r_k: (rng.random() < 0.045)
             for r_k in ("shipper", "consignee", "notify", "deliveryAgent")
         },
-        "empty_delivery_agent_box": bool(
-            "deliveryAgent" not in parties and rng.random() < 0.30
-        ),
+        "empty_delivery_agent_box": bool("deliveryAgent" not in parties and rng.random() < 0.30),
         "footer_corporate_lines": (
             sample_carrier_corporate_footer(carrier, pol_name, orig_cc, rng)
             if (
@@ -3348,7 +3804,11 @@ def sample_r35_document_spec(
         ),
         "footer_carrier_contact": (
             sample_carrier_footer_contact(carrier, rng)
-            if ((not unbranded_logo_only) and delivery_agent_placement != "footer" and rng.random() < 0.16)
+            if (
+                (not unbranded_logo_only)
+                and delivery_agent_placement != "footer"
+                and rng.random() < 0.16
+            )
             else ""
         ),
         # v33 calibrated to REAL-749 (~55-58% combined Place & Date of Issue vs ~42% separate Date of Issue!)

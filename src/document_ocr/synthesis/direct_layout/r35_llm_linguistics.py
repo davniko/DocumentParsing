@@ -2040,9 +2040,11 @@ def apply_r35_linguistic_output(
             (_apply_verbatim_desc_quirk(ln, rng_q) if i_ln == q_idx else ln)
             for i_ln, ln in enumerate(raw_desc_lines)
         ]
-    opts["goods_description_lines"] = quirked_desc_lines
     if goods.get("description") is not None:
+        opts["goods_description_lines"] = quirked_desc_lines
         goods["description"] = " ".join(quirked_desc_lines)
+    else:
+        opts["goods_description_lines"] = []
     if (
         str(ctx.get("marks_mode")) == "substantive"
         and (not bool(ctx.get("preserve_deterministic_marks")))

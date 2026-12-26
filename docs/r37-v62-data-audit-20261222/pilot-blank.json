@@ -1,0 +1,222 @@
+{
+  "family_groups": 125,
+  "n": 169,
+  "ref": {
+    "caps": 2584,
+    "different_counts": 82,
+    "different_fingerprints": 115,
+    "macros": 1091,
+    "pseudo_lines": [
+      6257,
+      6133
+    ]
+  },
+  "runs": {
+    "3": {
+      "3401": {
+        "caps": 2579,
+        "different_counts": 109,
+        "different_fingerprints": 139,
+        "historical_cv": [
+          {
+            "auc": 0.8869,
+            "footer": 0.7328
+          },
+          {
+            "auc": 0.8686,
+            "footer": 0.7028
+          }
+        ],
+        "macros": 1256,
+        "paired_families": [
+          {
+            "auc": 0.8878,
+            "footer": 0.7245
+          },
+          {
+            "auc": 0.8781,
+            "footer": 0.7168
+          }
+        ],
+        "pseudo_lines": [
+          5929,
+          5734
+        ]
+      },
+      "3402": {
+        "caps": 2576,
+        "different_counts": 106,
+        "different_fingerprints": 132,
+        "historical_cv": [
+          {
+            "auc": 0.8862,
+            "footer": 0.703
+          },
+          {
+            "auc": 0.8977,
+            "footer": 0.7017
+          }
+        ],
+        "macros": 1205,
+        "paired_families": [
+          {
+            "auc": 0.8773,
+            "footer": 0.7133
+          },
+          {
+            "auc": 0.892,
+            "footer": 0.7225
+          }
+        ],
+        "pseudo_lines": [
+          5618,
+          5448
+        ]
+      },
+      "3403": {
+        "caps": 2646,
+        "different_counts": 96,
+        "different_fingerprints": 129,
+        "historical_cv": [
+          {
+            "auc": 0.8898,
+            "footer": 0.7433
+          },
+          {
+            "auc": 0.9082,
+            "footer": 0.7531
+          }
+        ],
+        "macros": 1271,
+        "paired_families": [
+          {
+            "auc": 0.879,
+            "footer": 0.7409
+          },
+          {
+            "auc": 0.8883,
+            "footer": 0.7414
+          }
+        ],
+        "pseudo_lines": [
+          5933,
+          5783
+        ]
+      },
+      "sha256": "c540ddf073c86c4fe688462299ff9e80ea025ffebf914b56b739aecc0e6d1e74",
+      "weights": {
+        "aux_align_ce_weight": 0.35,
+        "aux_exists_bce_weight": 0.8,
+        "aux_style_ce_weight": 0.5,
+        "exists_dim_weight": 2.0,
+        "geom_l1_weight": 2.5,
+        "macro_geom_weight": 1.8,
+        "macro_overlap_weight": 2.5,
+        "margin_bounds_weight": 2.5
+      }
+    },
+    "5": {
+      "3401": {
+        "caps": 2538,
+        "different_counts": 115,
+        "different_fingerprints": 142,
+        "historical_cv": [
+          {
+            "auc": 0.9126,
+            "footer": 0.7173
+          },
+          {
+            "auc": 0.9099,
+            "footer": 0.7108
+          }
+        ],
+        "macros": 1183,
+        "paired_families": [
+          {
+            "auc": 0.8897,
+            "footer": 0.7314
+          },
+          {
+            "auc": 0.9003,
+            "footer": 0.7277
+          }
+        ],
+        "pseudo_lines": [
+          5688,
+          5491
+        ]
+      },
+      "3402": {
+        "caps": 2517,
+        "different_counts": 114,
+        "different_fingerprints": 133,
+        "historical_cv": [
+          {
+            "auc": 0.8962,
+            "footer": 0.7137
+          },
+          {
+            "auc": 0.8994,
+            "footer": 0.7236
+          }
+        ],
+        "macros": 1176,
+        "paired_families": [
+          {
+            "auc": 0.9067,
+            "footer": 0.6969
+          },
+          {
+            "auc": 0.9088,
+            "footer": 0.7173
+          }
+        ],
+        "pseudo_lines": [
+          5547,
+          5334
+        ]
+      },
+      "3403": {
+        "caps": 2580,
+        "different_counts": 101,
+        "different_fingerprints": 130,
+        "historical_cv": [
+          {
+            "auc": 0.9204,
+            "footer": 0.7184
+          },
+          {
+            "auc": 0.9212,
+            "footer": 0.7221
+          }
+        ],
+        "macros": 1218,
+        "paired_families": [
+          {
+            "auc": 0.9049,
+            "footer": 0.7178
+          },
+          {
+            "auc": 0.9178,
+            "footer": 0.7277
+          }
+        ],
+        "pseudo_lines": [
+          5735,
+          5565
+        ]
+      },
+      "sha256": "e17b9da4b769d3fbabe49059ed2dac818943c840969e879a689ff16746247e9d",
+      "weights": {
+        "aux_align_ce_weight": 0.35,
+        "aux_exists_bce_weight": 0.8,
+        "aux_style_ce_weight": 0.5,
+        "exists_dim_weight": 2.0,
+        "geom_l1_weight": 0.0,
+        "macro_geom_weight": 1.8,
+        "macro_overlap_weight": 1.0,
+        "margin_bounds_weight": 0.4
+      }
+    }
+  }
+}

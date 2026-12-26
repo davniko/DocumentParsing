@@ -1,0 +1,97 @@
+{
+  "additional_external_sha256": {
+    "scratch/diag_a1_a15_a2.py": "8015073bd982c29493256ed1fafae96c4bfe8e71fe254ac85500b91a132cad76",
+    "scratch/diag_stage1b_variance.py": "6b594e96b65e32c3f00564bd04addd517ced3ff46e7aa42a16d2b9f0183d034a",
+    "scratch/diag_v4.py": "5db32c7e5f41cb1f39841345b3fd2448da051328f13a2c8fc4d55b8de6a3af0f",
+    "scratch/diag_v4_rejects.py": "0cc9ee4858d53072aa910252f523a110bb047f00847a8f092c15de8443368f56",
+    "scratch/diag_v5.py": "8f5ef11a11b840d26cf9a8442d94836acd3b38472854a05b669d509f840383ce"
+  },
+  "additional_repository_sha256": {
+    "artifacts/flow-v62-decoupled-cert-120-v4/batch_manifest.json": "1f7ce44cb86fe36ec44baab377c692307ca77c34d7868140fd8073689f808f7a",
+    "artifacts/flow-v62-decoupled-cert-120-v4/batch_records.jsonl": "fb6971d678a1480d059936244ffa08dc804d481ea33df336d56f11fdfe23dbca",
+    "artifacts/flow-v62-decoupled-cert-120-v4/certification_report.json": "d5ceab945df8607bdb9decf31eb53fb322ccf7ddb3a07716e8d75801f97d4087",
+    "artifacts/flow-v62-decoupled-cert-120-v4/ocr_fit_summary.json": "beda5705678ead798ed16bfb9b204d428f09cfbb0c80930d7823bb7bae33e9ec",
+    "artifacts/flow-v62-decoupled-cert-120-v5/batch_manifest.json": "40d3c2c633d103c728253e30e2d5f5962f63d8c3d31599b739b5da63620a42eb",
+    "artifacts/flow-v62-decoupled-cert-120-v5/batch_records.jsonl": "bc9b761867952bcc46d64eb341b3006b3cce313c52a3b47eec657d39ce003710",
+    "artifacts/flow-v62-decoupled-cert-120-v5/certification_report.json": "a73b67740a4127bd80c7c7f0ea25d0e647dc0a3514b2f56c67f1bdf090cdf905",
+    "artifacts/flow-v62-decoupled-cert-120-v5/ocr_fit_summary.json": "b865a5455d0d8d839d6e88a7ce9139304e74835317f3b635f63cda4508701a72",
+    "artifacts/flow-v62-models/stage1b-blank-form-flow-v5/blank_form_flow_v1.pt": "e17b9da4b769d3fbabe49059ed2dac818943c840969e879a689ff16746247e9d",
+    "artifacts/flow-v62-models/stage1b-blank-form-flow-v5/train_summary.json": "3034d5b2c19ffdf2125209ac676beababcaac4dd79a9f4b193a4bc09eddbf31e",
+    "data/curated/mpci-bl-r35-paddle-spatial-v1/validation-ext-r35.jsonl": "2b6a7f6d41d3b0c7e24bf425ce3ae2a4136a0917708d33c1a146c4686ebf7ebc",
+    "data/curated/mpci-bl-r35-paddle-spatial-v1/validation-r35.jsonl": "7ffb0a70cd31351b355f0668f21832b694bd2a214e3705aa1d11011b7b3647fb",
+    "data/synthesis/pillar1_carrier_phrase_bank_v2.json": "8e7258ce8a1de200b710b5d47c8237fd4369a120a6cb85e1049348bce81ddb29",
+    "scripts/certify_flow_v61.py": "00f761197b692f42967aa05ef1209c3b658b4a32e091cd54c37a978c6313dcea",
+    "scripts/run_pillar1_validation_batch.py": "6832d4827da217cc69f2f4fd3aef1f8065a6d88ea706eba8be5270e3e514f4da",
+    "src/document_ocr/synthesis/direct_layout/realism_audit.py": "884ea6445625d1fecab0a6f7de44c92752a2da94584695be25925aeb87ce78a9"
+  },
+  "aggregate_sha256": {
+    "pilot-blank.json": "6ca7a90761ed226f80a8fab4f45bb88c0ee6c8322202be5a10a95f623450e95a",
+    "pilot-captions.json": "8c8f77d5e7629f1b18f2198ca63731589bbd507be0c7a33acacebd714cb69820",
+    "pilot-coverage.json": "7ce1b791ffdb996be2e77b6fae816cc616611894204128ca4e4649afc58b2ed7",
+    "pilot-inputs.json": "1fcb55ba0c1bfdb3b492143f849dda8348440edcacafab6922279f3e2fc24bcf",
+    "pilot-outcomes.json": "4709d4e8936b28d3ae11896f8342ed9720236265aba3a3502a503bfd7928eed5"
+  },
+  "captured_at": "2026-12-22T12:12:11+01:00",
+  "external_sha256_changed": {},
+  "external_sha256_checked": 9,
+  "gallery_review": {
+    "checked_at": "2026-12-22T12:24:57+01:00",
+    "external_sha256": {
+      "flow_v62_gate_b_gallery.md": "e829c51d0215d305af5f569c23d48f3a5f0b6d9662a72d99d895bfa06073e735"
+    },
+    "repository_sha256": {
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120-clean/batch_manifest.json": "ad5dff2b1ac5a3baed7968503a6336f24c10a1c93f98ea427c4c6daac1a23243",
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120-clean/certification_report.json": "48ece6bec3bc66bc4ff01099123e4c04bbbe0804f5345f3d0d3341fcc06bd069",
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120-opt1/batch_manifest.json": "b60ca6a77d170a2a65d91166e6c8782adeab02e05b84083ab38ea6c28b15d28d",
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120-opt1/certification_report.json": "4b8e446a3323d67495767a7411c3eee2c206d6999ac4e35d2d3b931094ca3d4b",
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120-opt11/batch_manifest.json": "ba2143c20242df70aae0067166e2b46332fcc95fe6887ed2d4b84dcfa57a279b",
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120-opt11/certification_report.json": "8fce853ca82aa105220ac97d9f4d4987ae38f3424dee4b01422ec8e2d9ee795e",
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120-opt12/batch_manifest.json": "ba2143c20242df70aae0067166e2b46332fcc95fe6887ed2d4b84dcfa57a279b",
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120-opt12/certification_report.json": "b19af541042d44595f23a4801f830e1a13457b4ed373f9aa6c42df78373bc78e",
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120/batch_manifest.json": "5acdd64b872670d96a642bc0937af7e49ae60f669e4a327df23db6493d4fd0ed",
+      "artifacts/flow-v61-clerk-gpt-v2-cert-120/certification_report.json": "65a9bff96afc2d854b0d118750bc6aa6a12e2e43017f1eaed5afa2d5a183332a",
+      "artifacts/flow-v62-decoupled-cert-120-v6/batch_manifest.json": "40d3c2c633d103c728253e30e2d5f5962f63d8c3d31599b739b5da63620a42eb",
+      "artifacts/r37-option-b-v51-gate-1500/raw_batch/batch_manifest.json": "6d2a7b5822577c35fe3b3722453514ff6709a009e094d8c788032d2010b20595",
+      "artifacts/r37-option-b-v51-gate-1500/train-1488.jsonl": "a5408e99cb4876ad207980064b40a834ccebd8db232e6ec3565f3fd1d2904679"
+    }
+  },
+  "html_hash_method": "SHA-256 of concatenated lowercase hex SHA-256 digests of the HTML files in document manifest order, with no separator.",
+  "html_set_sha256": {
+    "flow-v62-decoupled-cert-120-v3": "6378d1977c7f63e6f94e38e17f8ff492b7b8d867dba3e98b82c89d1ec1187712",
+    "flow-v62-decoupled-cert-120-v4": "4f467c1f8994277b0a39d6a7792ac6ab4d2f3a800825beac4582c3f27bd496e5",
+    "flow-v62-decoupled-cert-120-v5": "5165e452aa7951eec01c5a40288546da8c068126f1b4be950d776d651db84407"
+  },
+  "parent_pins_sha256": "62b524e27b52b0edbc0881cd71917f292fd5b537a523521fe3eb9bce68874f9b",
+  "repository_sha256_changed": {
+    "scripts/certify_decoupled_block_flow.py": "752a74659f4c9aa11f8221f42b88b3ac5be2859ed7d69f53de04d7b745b0fab9",
+    "scripts/train_blank_form_flow.py": "b342500124f6ab2f1722043df3f60242983ed3953c71370d5f80ae298b606bfb",
+    "src/document_ocr/synthesis/flow_v6/blank_form_flow_model.py": "491be5944ff89dccff134d98715087d158c1c384653e0511d3955e33b0bf690a",
+    "src/document_ocr/synthesis/flow_v6/block_realizer.py": "b8e13c0182fea67dc51219e4cbf535962ed905a4e7466a0d47242820aeaea703",
+    "src/document_ocr/synthesis/flow_v6/decoupled_block_schema.py": "d33164cef71652dbc3ec108461713afd00cf3a28a2a66592f05faddaf77fe186"
+  },
+  "repository_sha256_checked": 93,
+  "scope": "Working files at follow-up. Hashes name observed bytes and do not establish training-time provenance. See pins.json for the V3 baseline.",
+  "v6": {
+    "artifact_sha256": {
+      "artifacts/flow-v62-decoupled-cert-120-v6/batch_manifest.json": "40d3c2c633d103c728253e30e2d5f5962f63d8c3d31599b739b5da63620a42eb",
+      "artifacts/flow-v62-decoupled-cert-120-v6/batch_records.jsonl": "cf76f50d46553f318178a6e75e8301340eb36202a81a23919c65a1dd46e25c35",
+      "artifacts/flow-v62-decoupled-cert-120-v6/certification_report.json": "e9a607e2ab39e30ea26db765a727fce9c302290edd0eb6d5577b58002b93a847",
+      "artifacts/flow-v62-decoupled-cert-120-v6/ocr_fit_summary.json": "ee751b4b679dba7a9cbf4aac275322ff996a6d80197786f74ce6897ae7df42f5"
+    },
+    "external_sha256_checked": 14,
+    "external_sha256_subsequent_drift": {},
+    "html_set_sha256": {
+      "flow-v62-decoupled-cert-120-v6": "36992827dbc36c175db574655bc9b955cac47b3ea44d02349b502955cdd3371a"
+    },
+    "repository_sha256_checked": 113,
+    "repository_sha256_subsequent_drift": {
+      "src/document_ocr/synthesis/flow_v6/decoupled_block_schema.py": "d33164cef71652dbc3ec108461713afd00cf3a28a2a66592f05faddaf77fe186"
+    },
+    "source_sha256_at_1213": {
+      "src/document_ocr/synthesis/flow_v6/blank_form_flow_model.py": "0c2b693350d0e65cefd0ee3ae3fa1640f70a52cb9ba5676e3fc990e1f2e294db",
+      "src/document_ocr/synthesis/flow_v6/block_realizer.py": "773cd89441b21fc42d98e08e8001ac265508830f42c18544d637234d6f28d56f",
+      "src/document_ocr/synthesis/flow_v6/decoupled_block_schema.py": "3411a35e1299d28cca56db5deffdee352dc1b3c2b5262019e3d6e473f0b235f1"
+    },
+    "verified_at": "2026-12-22T12:19:14+01:00"
+  }
+}

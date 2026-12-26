@@ -1,0 +1,80 @@
+# Experiment 5 (Flow V7.1): Pairwise Geometric Attention + Iterative Box Self-Conditioning
+# + EDM Unit-Variance Velocity Weighting + Containment-Aware t^2 Overlap + Right-Sized Capacity
+# Built on winning Run 4 (development + known_form, masked_ot, use_region_kind_cond=true).
+experiment_name: exp5_geo_selfcond_v2_kinds
+mode: full_v2
+lanes:
+  - development
+  - known_form
+dataset_dir: data/corpora/r38-flow-v7-20261223/ml-release-12823-v2
+summary_sha256: 4381b27be98e0bd85b15d7271deefabf462e5f25d160cfceb85002350fb2d56e
+
+val_group_fraction: 0.20
+split_seed: 20261224
+group_balance_alpha: 0.75
+max_group_weight_cap: 1.0
+min_active_boxes_per_page: 1
+include_types_only_pages: false
+
+# Right-sized capacity for ESS=495 (284 unique form groups) + pairwise geo attention
+d_model: 192
+n_heads: 6
+n_layers: 4
+mlp_ratio: 4.0
+dropout: 0.18
+time_embed_dim: 64
+use_region_kind_cond: true
+use_transport_family_collapse: false
+border_self_cond_prob: 0.50
+use_pairwise_geo_attn: true
+geo_edge_dim: 48
+box_self_cond_prob: 0.50
+
+ot_mode: masked_ot
+batch_size: 32
+learning_rate: 0.0006
+weight_decay: 0.02
+grad_clip_norm: 1.0
+cond_drop_prob: 0.15
+edm_unit_var_vel_weight: true
+overlap_t_power: 2
+overlap_containment_mode: true
+jitter_min_scale: 0.92
+jitter_max_shift: 0.025
+optimizer:
+  name: schedule_free_adamw
+  betas: [0.9, 0.99]
+  eps: 1.0e-8
+  warmup_steps: 600
+  r: 0.0
+  weight_lr_power: 2.0
+
+max_epochs: 2500
+min_epochs: 250
+eval_every_epochs: 10
+sample_eval_every_epochs: 25
+early_stop_patience_evals: 30
+early_stop_min_delta: 0.0001
+
+box_vel_weight: 1.0
+giou_weight: 0.75
+size_l1_weight: 1.5
+align_weight: 5.0
+aspect_vel_weight: 0.5
+bounds_hinge_weight: 2.0
+order_hinge_weight: 10.0
+overlap_weight: 5.0
+caption_h_vel_weight: 0.5
+border_bce_weight: 1.0
+chrome_ce_weight: 0.4
+placement_ce_weight: 0.4
+line_bucket_ce_weight: 0.3
+orientation_ce_weight: 0.2
+table_used_bce_weight: 0.8
+table_x_vel_weight: 1.0
+table_div_bce_weight: 0.5
+
+ode_steps: 40
+ode_t_stop: 0.92
+cfg_scale: 1.25
+seed: 7005

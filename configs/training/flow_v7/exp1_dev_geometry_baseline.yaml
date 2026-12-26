@@ -1,0 +1,61 @@
+# Experiment 1: Fast Leak-Free Geometry Baseline (`development` lane only, geometry_only)
+# Run 1A (default): --ot-mode independent
+# Run 1B (paired OT check): --ot-mode masked_ot
+experiment_name: exp1_dev_geometry_baseline
+mode: geometry_only
+lanes:
+  - development
+dataset_dir: data/corpora/r38-flow-v7-20261223/ml-release-12823-v2
+summary_sha256: 4381b27be98e0bd85b15d7271deefabf462e5f25d160cfceb85002350fb2d56e
+
+val_group_fraction: 0.20
+split_seed: 20261224
+group_balance_alpha: 0.50
+max_group_weight_cap: 1.0
+min_active_boxes_per_page: 1
+include_types_only_pages: false
+
+d_model: 256
+n_heads: 8
+n_layers: 6
+mlp_ratio: 4.0
+dropout: 0.15
+time_embed_dim: 64
+use_region_kind_cond: false
+use_transport_family_collapse: false
+border_self_cond_prob: 0.50
+
+ot_mode: independent
+batch_size: 32
+learning_rate: 0.0008
+weight_decay: 0.02
+grad_clip_norm: 1.0
+cond_drop_prob: 0.15
+optimizer:
+  name: schedule_free_adamw
+  betas: [0.9, 0.99]
+  eps: 1.0e-8
+  warmup_steps: 400
+  r: 0.0
+  weight_lr_power: 2.0
+
+# Generous ceiling + true validation early stopping so the model never stops while improving
+max_epochs: 2500
+min_epochs: 200
+eval_every_epochs: 10
+sample_eval_every_epochs: 50
+early_stop_patience_evals: 30
+early_stop_min_delta: 0.0001
+
+box_vel_weight: 1.0
+giou_weight: 0.5
+size_l1_weight: 1.0
+align_weight: 3.5
+aspect_vel_weight: 0.5
+bounds_hinge_weight: 2.0
+order_hinge_weight: 10.0
+overlap_weight: 3.0
+
+ode_steps: 40
+cfg_scale: 1.25
+seed: 7001

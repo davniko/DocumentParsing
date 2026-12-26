@@ -87,26 +87,45 @@ def check_private_residue(privacy, rendered):
             require(not survives, f"original private owner survives: {edit['owner']}")
 
 
-def check_synthetic_relations(target):
-    equipment = [c["equipmentIdentifier"] for c in target.get("containerInformation", [])]
-    require(len(equipment) == len(set(equipment)), "duplicate generated equipment identity")
-    for goods in target.get("goodsItemDetails", []):
-        allocations = goods.get("splitGoodsPlacement", [])
-        ids = [a["equipmentIdentifier"] for a in allocations]
-        require(set(ids) <= set(equipment), "allocation references absent equipment")
-        require(len(ids) == len(set(ids)), "duplicate generated allocation")
-        packages = goods.get("numberAndTypeOfPackages", [])
-        if (
-            packages
-            and ids
-            and set(ids) == set(equipment)
-            and all("packageQuantity" in a for a in allocations)
-        ):
-            require(
-                sum(a["packageQuantity"] for a in allocations)
-                == sum(p["packageQuantity"] for p in packages),
-                "complete allocation ledger differs from declared packages",
-            )
+def check_synthetic_relations(target, *, allocation_levels: dict[int, int] | None = None):
+    """Check links and comparable complete counts. Never derive a missing declaration.
+
+    A nested declaration needs a witnessed package index per goods index. Without
+    such a binding the existing same-level ledger contract applies.
+    """
+    containers = target.get("containerInformation") or ()
+    equipment = {c["equipmentIdentifier"] for c in containers}
+    require(len(equipment) == len(containers), "duplicate generated equipment identity")
+    items = target.get("goodsItemDetails") or ()
+    if allocation_levels is not None:
+        for item, level in allocation_levels.items():
+            require(type(item) is int and 0 <= item < len(items), "unknown allocation goods index")
+            rows = items[item].get("numberAndTypeOfPackages") or ()
+            require(type(level) is int and 0 <= level < len(rows), "unknown allocation package level")
+    for index, goods in enumerate(items):
+        allocations = goods.get("splitGoodsPlacement") or ()
+        ids = {a["equipmentIdentifier"] for a in allocations}
+        require(ids <= equipment, "allocation references absent equipment")
+        require(len(ids) == len(allocations), "duplicate generated allocation")
+        packages = goods.get("numberAndTypeOfPackages") or ()
+        if not packages or not ids or ids != equipment:
+            continue
+        if any(a.get("packageQuantity") is None for a in allocations):
+            continue
+        if allocation_levels is not None and index in allocation_levels:
+            packages = (packages[allocation_levels[index]],)
+        declared = packages[0].get("packageQuantity")
+        if len(packages) > 1:
+            # A missing portion makes an additive total indeterminate.
+            if any(p.get("packageQuantity") is None for p in packages):
+                raise ValueError("incomplete package ledger needs an explicit allocation level")
+            declared = sum(p["packageQuantity"] for p in packages)
+        if declared is None:
+            continue
+        require(
+            sum(a["packageQuantity"] for a in allocations) == declared,
+            "complete allocation ledger differs from declared packages",
+        )
 
 
 def source_privacy_edits(record):

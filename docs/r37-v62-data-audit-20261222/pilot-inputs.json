@@ -1,0 +1,1184 @@
+{
+  "contexts": {
+    "4": {
+      "counters": {
+        "affected_docs": 77,
+        "affected_pages": 89,
+        "blocks": 2699,
+        "changed_cover_allocation": 0,
+        "cover": 113,
+        "cover_changed_leaves": 0,
+        "cover_changed_nodes": 0,
+        "cover_changed_pages": 0,
+        "cover_pages": 120,
+        "equipment": 358,
+        "have_service_leaf": 41,
+        "id_page_matches": 358,
+        "manifests": 120,
+        "n_endpoint": 61,
+        "n_equipment_docs": 109,
+        "n_riders": 34,
+        "out_of_support": 93,
+        "outside_1A": 38,
+        "outside_1B": 35,
+        "packages": 120,
+        "rider_changed_leaves": 33,
+        "rider_changed_nodes": 67,
+        "rider_changed_pages": 20,
+        "rider_deferred_no_equipment": 1,
+        "rider_only": 33,
+        "rider_pages": 44,
+        "unchanged_plan_remove_both": 46,
+        "unchanged_plan_replace_dest": 61
+      },
+      "cover_requests": {
+        "bl_number": 120,
+        "booking_no": 70,
+        "cargo_remarks_0": 53,
+        "cargo_remarks_1": 16,
+        "carrier_name": 116,
+        "consignee_block": 120,
+        "consignee_id_corner": 19,
+        "consolidator_block": 1,
+        "container_manifest_block": 76,
+        "delivery_agent_block": 57,
+        "forwarding_agent_block": 17,
+        "freight_place_block": 43,
+        "freight_terms_block": 109,
+        "goods_desc_block": 120,
+        "goods_gross_wt_block": 112,
+        "goods_marks_block": 78,
+        "goods_pkgs_block": 120,
+        "goods_vol_block": 74,
+        "issue_combined_block": 83,
+        "issue_date_block": 25,
+        "issue_place_block": 26,
+        "notify_block": 118,
+        "notify_id_corner": 14,
+        "num_originals_block": 92,
+        "place_delivery_block": 48,
+        "place_receipt_block": 53,
+        "port_discharge_block": 118,
+        "port_loading_block": 120,
+        "service_mode_block": 57,
+        "shipper_block": 120,
+        "shipper_id_corner": 20,
+        "sob_stamp_block": 85,
+        "transshipment_block": 10,
+        "vessel_only_block": 6,
+        "vessel_voyage_block": 113,
+        "voyage_only_block": 5
+      },
+      "demand": {
+        "by_role": {
+          "cargo_col_container": {
+            "n": 65,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 45,
+            "p10_50_90": [
+              17.0,
+              94.0,
+              343.0
+            ]
+          },
+          "cargo_col_description": {
+            "n": 153,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 69,
+            "p10_50_90": [
+              112.0,
+              138.0,
+              174.8
+            ]
+          },
+          "cargo_col_marks": {
+            "n": 105,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 47,
+            "p10_50_90": [
+              17.0,
+              35.0,
+              75.0
+            ]
+          },
+          "cont_footer_bar": {
+            "n": 113,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 1,
+            "p10_50_90": [
+              27.0,
+              27.0,
+              27.0
+            ]
+          },
+          "cont_legal_col": {
+            "n": 167,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 1,
+            "p10_50_90": [
+              1097.0,
+              1097.0,
+              1097.0
+            ]
+          },
+          "delivery_agent": {
+            "n": 65,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 45,
+            "p10_50_90": [
+              14.0,
+              136.0,
+              189.2
+            ]
+          },
+          "service_mode_aux": {
+            "n": 74,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 4,
+            "p10_50_90": [
+              16.0,
+              36.0,
+              36.0
+            ]
+          }
+        },
+        "total": {
+          "empty": 0,
+          "leaves": 3896,
+          "saturated_chars": 0,
+          "saturated_em": 0,
+          "zero_vector": 0
+        }
+      },
+      "heads": {
+        "cargo_layout_mode": {
+          "column_aligned": 83,
+          "inline_slash": 3,
+          "rider_deferred": 34
+        },
+        "clerk_font_family": {
+          "mono_edi": 3,
+          "sans_reg": 81,
+          "serif": 36
+        },
+        "freight_terms_placement": {
+          "footer_cell": 120
+        },
+        "merge_issue_place_date": {
+          "false": 29,
+          "true": 91
+        },
+        "merge_vessel_voyage": {
+          "false": 6,
+          "true": 114
+        },
+        "n_cargo_remarks_blocks": {
+          "0": 67,
+          "1": 37,
+          "2": 16
+        },
+        "party_id_style": {
+          "inline_below": 93,
+          "right_corner": 27
+        },
+        "sob_placement": {
+          "cargo_canvas": 9,
+          "footer_cell": 111
+        }
+      },
+      "later_requests": {
+        "bl_number": 113,
+        "carrier_name": 108,
+        "container_manifest_block": 44
+      },
+      "pages_by_type": {
+        "cover_p0": {
+          "captions_before_fit": 2942,
+          "legal_before_fit": 1453,
+          "manifest_headers": 265,
+          "ocr_regions": 9558,
+          "pages": 120,
+          "target_before_fit": 4399
+        },
+        "legal_terms": {
+          "captions_before_fit": 75,
+          "legal_before_fit": 3858,
+          "manifest_headers": 0,
+          "ocr_regions": 4102,
+          "pages": 69,
+          "target_before_fit": 143
+        },
+        "rider_inline": {
+          "captions_before_fit": 66,
+          "legal_before_fit": 15,
+          "manifest_headers": 43,
+          "ocr_regions": 370,
+          "pages": 11,
+          "target_before_fit": 283
+        },
+        "rider_table": {
+          "captions_before_fit": 316,
+          "legal_before_fit": 210,
+          "manifest_headers": 38,
+          "ocr_regions": 1307,
+          "pages": 33,
+          "target_before_fit": 778
+        }
+      },
+      "style": {
+        "carrier_tier": {
+          "forwarder_hbl": 37,
+          "major_liner": 60,
+          "regional_liner": 23
+        },
+        "document_type": {
+          "BILL_OF_LADING": 92,
+          "MBL": 1,
+          "MULTIMODAL": 6,
+          "SEA_WAYBILL": 21
+        },
+        "form_style": {
+          "open_text": 7,
+          "ruled_grid": 95,
+          "semi_ruled": 18
+        },
+        "has_logo": {
+          "false": 4,
+          "true": 116
+        },
+        "has_stamp": {
+          "false": 60,
+          "true": 60
+        },
+        "n": 120,
+        "negotiability": {
+          "negotiable": 17,
+          "non_negotiable": 103
+        },
+        "unique": 41
+      },
+      "support_failures": {
+        "container_manifest_block": 85,
+        "goods_pkgs_block": 8
+      }
+    },
+    "5": {
+      "counters": {
+        "affected_docs": 78,
+        "affected_pages": 107,
+        "blocks": 2733,
+        "changed_cover_allocation": 24,
+        "cover": 156,
+        "cover_changed_leaves": 35,
+        "cover_changed_nodes": 107,
+        "cover_changed_pages": 24,
+        "cover_pages": 120,
+        "equipment": 358,
+        "have_service_leaf": 41,
+        "id_page_matches": 358,
+        "manifests": 144,
+        "n_endpoint": 61,
+        "n_equipment_docs": 109,
+        "n_riders": 34,
+        "out_of_support": 114,
+        "outside_1A": 38,
+        "outside_1B": 35,
+        "packages": 120,
+        "rider_changed_leaves": 66,
+        "rider_changed_nodes": 133,
+        "rider_changed_pages": 38,
+        "rider_deferred_no_equipment": 1,
+        "rider_only": 9,
+        "rider_pages": 44,
+        "unchanged_plan_remove_both": 46,
+        "unchanged_plan_replace_dest": 61
+      },
+      "cover_requests": {
+        "bl_number": 120,
+        "booking_no": 70,
+        "cargo_remarks_0": 58,
+        "cargo_remarks_1": 14,
+        "carrier_name": 116,
+        "consignee_block": 120,
+        "consignee_id_corner": 19,
+        "consolidator_block": 1,
+        "container_manifest_block": 100,
+        "delivery_agent_block": 57,
+        "forwarding_agent_block": 17,
+        "freight_place_block": 43,
+        "freight_terms_block": 109,
+        "goods_desc_block": 120,
+        "goods_gross_wt_block": 112,
+        "goods_marks_block": 78,
+        "goods_pkgs_block": 120,
+        "goods_vol_block": 74,
+        "issue_combined_block": 78,
+        "issue_date_block": 30,
+        "issue_place_block": 31,
+        "notify_block": 118,
+        "notify_id_corner": 14,
+        "num_originals_block": 92,
+        "place_delivery_block": 48,
+        "place_receipt_block": 53,
+        "port_discharge_block": 118,
+        "port_loading_block": 120,
+        "service_mode_block": 57,
+        "shipper_block": 120,
+        "shipper_id_corner": 20,
+        "sob_stamp_block": 85,
+        "transshipment_block": 10,
+        "vessel_only_block": 8,
+        "vessel_voyage_block": 111,
+        "voyage_only_block": 7
+      },
+      "demand": {
+        "by_role": {
+          "cargo_col_container": {
+            "n": 65,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 45,
+            "p10_50_90": [
+              17.0,
+              94.0,
+              343.0
+            ]
+          },
+          "cargo_col_description": {
+            "n": 153,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 69,
+            "p10_50_90": [
+              112.0,
+              138.0,
+              174.8
+            ]
+          },
+          "cargo_col_marks": {
+            "n": 105,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 47,
+            "p10_50_90": [
+              17.0,
+              35.0,
+              75.0
+            ]
+          },
+          "cont_footer_bar": {
+            "n": 113,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 1,
+            "p10_50_90": [
+              27.0,
+              27.0,
+              27.0
+            ]
+          },
+          "cont_legal_col": {
+            "n": 167,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 1,
+            "p10_50_90": [
+              1097.0,
+              1097.0,
+              1097.0
+            ]
+          },
+          "delivery_agent": {
+            "n": 65,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 45,
+            "p10_50_90": [
+              14.0,
+              136.0,
+              189.2
+            ]
+          },
+          "service_mode_aux": {
+            "n": 74,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 4,
+            "p10_50_90": [
+              16.0,
+              36.0,
+              36.0
+            ]
+          }
+        },
+        "total": {
+          "empty": 0,
+          "leaves": 3896,
+          "saturated_chars": 0,
+          "saturated_em": 0,
+          "zero_vector": 0
+        }
+      },
+      "heads": {
+        "cargo_layout_mode": {
+          "column_aligned": 97,
+          "hapag_stacked_ctr": 3,
+          "inline_slash": 10,
+          "rider_deferred": 10
+        },
+        "clerk_font_family": {
+          "mono_edi": 2,
+          "sans_med": 1,
+          "sans_reg": 88,
+          "serif": 29
+        },
+        "freight_terms_placement": {
+          "cargo_canvas": 1,
+          "footer_cell": 119
+        },
+        "merge_issue_place_date": {
+          "false": 36,
+          "true": 84
+        },
+        "merge_vessel_voyage": {
+          "false": 8,
+          "true": 112
+        },
+        "n_cargo_remarks_blocks": {
+          "0": 62,
+          "1": 44,
+          "2": 14
+        },
+        "party_id_style": {
+          "inline_below": 92,
+          "right_corner": 28
+        },
+        "sob_placement": {
+          "cargo_canvas": 10,
+          "footer_cell": 110
+        }
+      },
+      "later_requests": {
+        "bl_number": 113,
+        "carrier_name": 108,
+        "container_manifest_block": 44
+      },
+      "pages_by_type": {
+        "cover_p0": {
+          "captions_before_fit": 3032,
+          "legal_before_fit": 1359,
+          "manifest_headers": 309,
+          "ocr_regions": 9674,
+          "pages": 120,
+          "target_before_fit": 4536
+        },
+        "legal_terms": {
+          "captions_before_fit": 70,
+          "legal_before_fit": 7592,
+          "manifest_headers": 0,
+          "ocr_regions": 7752,
+          "pages": 69,
+          "target_before_fit": 145
+        },
+        "rider_inline": {
+          "captions_before_fit": 69,
+          "legal_before_fit": 11,
+          "manifest_headers": 43,
+          "ocr_regions": 340,
+          "pages": 11,
+          "target_before_fit": 253
+        },
+        "rider_table": {
+          "captions_before_fit": 305,
+          "legal_before_fit": 194,
+          "manifest_headers": 38,
+          "ocr_regions": 1159,
+          "pages": 33,
+          "target_before_fit": 642
+        }
+      },
+      "style": {
+        "carrier_tier": {
+          "forwarder_hbl": 37,
+          "major_liner": 60,
+          "regional_liner": 23
+        },
+        "document_type": {
+          "BILL_OF_LADING": 92,
+          "MBL": 1,
+          "MULTIMODAL": 6,
+          "SEA_WAYBILL": 21
+        },
+        "form_style": {
+          "open_text": 7,
+          "ruled_grid": 95,
+          "semi_ruled": 18
+        },
+        "has_logo": {
+          "false": 4,
+          "true": 116
+        },
+        "has_stamp": {
+          "false": 60,
+          "true": 60
+        },
+        "n": 120,
+        "negotiability": {
+          "negotiable": 17,
+          "non_negotiable": 103
+        },
+        "unique": 41
+      },
+      "support_failures": {
+        "container_manifest_block": 106,
+        "goods_pkgs_block": 8
+      }
+    },
+    "6": {
+      "counters": {
+        "affected_docs": 78,
+        "affected_pages": 107,
+        "blocks": 2733,
+        "changed_cover_allocation": 24,
+        "cover": 156,
+        "cover_changed_leaves": 35,
+        "cover_changed_nodes": 107,
+        "cover_changed_pages": 24,
+        "cover_pages": 120,
+        "equipment": 358,
+        "have_service_leaf": 41,
+        "id_page_matches": 358,
+        "manifests": 144,
+        "n_endpoint": 61,
+        "n_equipment_docs": 109,
+        "n_riders": 34,
+        "out_of_support": 114,
+        "outside_1A": 38,
+        "outside_1B": 35,
+        "packages": 120,
+        "rider_changed_leaves": 66,
+        "rider_changed_nodes": 133,
+        "rider_changed_pages": 38,
+        "rider_deferred_no_equipment": 1,
+        "rider_only": 9,
+        "rider_pages": 44,
+        "unchanged_plan_remove_both": 46,
+        "unchanged_plan_replace_dest": 61
+      },
+      "cover_requests": {
+        "bl_number": 120,
+        "booking_no": 70,
+        "cargo_remarks_0": 58,
+        "cargo_remarks_1": 14,
+        "carrier_name": 116,
+        "consignee_block": 120,
+        "consignee_id_corner": 19,
+        "consolidator_block": 1,
+        "container_manifest_block": 100,
+        "delivery_agent_block": 57,
+        "forwarding_agent_block": 17,
+        "freight_place_block": 43,
+        "freight_terms_block": 109,
+        "goods_desc_block": 120,
+        "goods_gross_wt_block": 112,
+        "goods_marks_block": 78,
+        "goods_pkgs_block": 120,
+        "goods_vol_block": 74,
+        "issue_combined_block": 78,
+        "issue_date_block": 30,
+        "issue_place_block": 31,
+        "notify_block": 118,
+        "notify_id_corner": 14,
+        "num_originals_block": 92,
+        "place_delivery_block": 48,
+        "place_receipt_block": 53,
+        "port_discharge_block": 118,
+        "port_loading_block": 120,
+        "service_mode_block": 57,
+        "shipper_block": 120,
+        "shipper_id_corner": 20,
+        "sob_stamp_block": 85,
+        "transshipment_block": 10,
+        "vessel_only_block": 8,
+        "vessel_voyage_block": 111,
+        "voyage_only_block": 7
+      },
+      "demand": {
+        "by_role": {
+          "cargo_col_container": {
+            "n": 65,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 45,
+            "p10_50_90": [
+              17.0,
+              94.0,
+              343.0
+            ]
+          },
+          "cargo_col_description": {
+            "n": 153,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 69,
+            "p10_50_90": [
+              112.0,
+              138.0,
+              174.8
+            ]
+          },
+          "cargo_col_marks": {
+            "n": 105,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 47,
+            "p10_50_90": [
+              17.0,
+              35.0,
+              75.0
+            ]
+          },
+          "cont_footer_bar": {
+            "n": 113,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 1,
+            "p10_50_90": [
+              27.0,
+              27.0,
+              27.0
+            ]
+          },
+          "cont_legal_col": {
+            "n": 167,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 1,
+            "p10_50_90": [
+              1097.0,
+              1097.0,
+              1097.0
+            ]
+          },
+          "delivery_agent": {
+            "n": 65,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 45,
+            "p10_50_90": [
+              14.0,
+              136.0,
+              189.2
+            ]
+          },
+          "service_mode_aux": {
+            "n": 74,
+            "n_sat_chars": 0,
+            "n_sat_em": 0,
+            "n_unique": 4,
+            "p10_50_90": [
+              16.0,
+              36.0,
+              36.0
+            ]
+          }
+        },
+        "total": {
+          "empty": 0,
+          "leaves": 3896,
+          "saturated_chars": 0,
+          "saturated_em": 0,
+          "zero_vector": 0
+        }
+      },
+      "heads": {
+        "cargo_layout_mode": {
+          "column_aligned": 97,
+          "hapag_stacked_ctr": 3,
+          "inline_slash": 10,
+          "rider_deferred": 10
+        },
+        "clerk_font_family": {
+          "mono_edi": 2,
+          "sans_med": 1,
+          "sans_reg": 88,
+          "serif": 29
+        },
+        "freight_terms_placement": {
+          "cargo_canvas": 1,
+          "footer_cell": 119
+        },
+        "merge_issue_place_date": {
+          "false": 36,
+          "true": 84
+        },
+        "merge_vessel_voyage": {
+          "false": 8,
+          "true": 112
+        },
+        "n_cargo_remarks_blocks": {
+          "0": 62,
+          "1": 44,
+          "2": 14
+        },
+        "party_id_style": {
+          "inline_below": 92,
+          "right_corner": 28
+        },
+        "sob_placement": {
+          "cargo_canvas": 10,
+          "footer_cell": 110
+        }
+      },
+      "later_requests": {
+        "bl_number": 113,
+        "carrier_name": 108,
+        "container_manifest_block": 44
+      },
+      "pages_by_type": {
+        "cover_p0": {
+          "captions_before_fit": 3669,
+          "legal_before_fit": 1308,
+          "manifest_headers": 309,
+          "ocr_regions": 10238,
+          "pages": 120,
+          "target_before_fit": 4515
+        },
+        "legal_terms": {
+          "captions_before_fit": 70,
+          "legal_before_fit": 7592,
+          "manifest_headers": 0,
+          "ocr_regions": 7752,
+          "pages": 69,
+          "target_before_fit": 145
+        },
+        "rider_inline": {
+          "captions_before_fit": 69,
+          "legal_before_fit": 11,
+          "manifest_headers": 43,
+          "ocr_regions": 340,
+          "pages": 11,
+          "target_before_fit": 253
+        },
+        "rider_table": {
+          "captions_before_fit": 306,
+          "legal_before_fit": 194,
+          "manifest_headers": 38,
+          "ocr_regions": 1160,
+          "pages": 33,
+          "target_before_fit": 642
+        }
+      },
+      "style": {
+        "carrier_tier": {
+          "forwarder_hbl": 37,
+          "major_liner": 60,
+          "regional_liner": 23
+        },
+        "document_type": {
+          "BILL_OF_LADING": 92,
+          "MBL": 1,
+          "MULTIMODAL": 6,
+          "SEA_WAYBILL": 21
+        },
+        "form_style": {
+          "open_text": 7,
+          "ruled_grid": 95,
+          "semi_ruled": 18
+        },
+        "has_logo": {
+          "false": 4,
+          "true": 116
+        },
+        "has_stamp": {
+          "false": 60,
+          "true": 60
+        },
+        "n": 120,
+        "negotiability": {
+          "negotiable": 17,
+          "non_negotiable": 103
+        },
+        "unique": 41
+      },
+      "support_failures": {
+        "container_manifest_block": 106,
+        "goods_pkgs_block": 8
+      }
+    }
+  },
+  "delivery_agent_home_replay": {
+    "panel_after_1A_cpu": {
+      "changed_pages": 0,
+      "changed_requests": 0,
+      "delivery_requests": 57,
+      "home_differences": 0,
+      "pages": 233,
+      "requests": 2733
+    },
+    "panel_pre_1A": {
+      "changed": 0,
+      "first_delivery_agent": 57,
+      "n": 57
+    },
+    "prior": [
+      "delivery_agent",
+      "forwarding_agent",
+      "export_refs_aux",
+      "cargo_canvas"
+    ],
+    "train": {
+      "changed": 8,
+      "changed_on_cover": 8,
+      "first_witness_legal_footer": 8,
+      "n": 884,
+      "prior_center_within_changed": 1,
+      "prior_different_vs_stored": 0,
+      "v6_center_within_changed": 0,
+      "v6_different_vs_stored": 8
+    },
+    "v6": [
+      "delivery_agent",
+      "forwarding_agent",
+      "export_refs_aux",
+      "carrier_notice_aux",
+      "witness_legal_footer",
+      "footer_canvas"
+    ],
+    "val": {
+      "n": 125,
+      "prior_different_vs_stored": 0,
+      "v6_different_vs_stored": 0
+    }
+  },
+  "demand_1a": {
+    "by_role": {
+      "cargo_col_container": {
+        "n": 1713,
+        "n_sat_chars": 1,
+        "n_sat_em": 0,
+        "n_unique": 456,
+        "p10_50_90": [
+          27.0,
+          132.0,
+          354.0
+        ]
+      },
+      "cargo_col_description": {
+        "n": 2494,
+        "n_sat_chars": 18,
+        "n_sat_em": 18,
+        "n_unique": 928,
+        "p10_50_90": [
+          8.0,
+          253.5,
+          930.7
+        ]
+      },
+      "cargo_col_marks": {
+        "n": 1062,
+        "n_sat_chars": 0,
+        "n_sat_em": 0,
+        "n_unique": 420,
+        "p10_50_90": [
+          24.0,
+          130.5,
+          536.0
+        ]
+      },
+      "cont_footer_bar": {
+        "n": 1363,
+        "n_sat_chars": 9,
+        "n_sat_em": 5,
+        "n_unique": 432,
+        "p10_50_90": [
+          0.0,
+          72.0,
+          639.0
+        ]
+      },
+      "cont_legal_col": {
+        "n": 329,
+        "n_sat_chars": 230,
+        "n_sat_em": 228,
+        "n_unique": 300,
+        "p10_50_90": [
+          352.8,
+          10185.0,
+          17021.4
+        ]
+      },
+      "delivery_agent": {
+        "n": 661,
+        "n_sat_chars": 0,
+        "n_sat_em": 0,
+        "n_unique": 250,
+        "p10_50_90": [
+          0.0,
+          96.0,
+          325.0
+        ]
+      },
+      "service_mode_aux": {
+        "n": 385,
+        "n_sat_chars": 0,
+        "n_sat_em": 0,
+        "n_unique": 99,
+        "p10_50_90": [
+          0.0,
+          22.0,
+          120.0
+        ]
+      }
+    },
+    "total": {
+      "empty": 5218,
+      "leaves": 49833,
+      "saturated_chars": 269,
+      "saturated_em": 256,
+      "zero_vector": 5218
+    }
+  },
+  "style_1a": {
+    "carrier_tier": {
+      "forwarder_hbl": 466,
+      "major_liner": 889,
+      "regional_liner": 113
+    },
+    "document_type": {
+      "BILL_OF_LADING": 1468
+    },
+    "form_style": {
+      "open_text": 29,
+      "ruled_grid": 1337,
+      "semi_ruled": 102
+    },
+    "has_logo": {
+      "false": 658,
+      "true": 810
+    },
+    "has_stamp": {
+      "false": 1282,
+      "true": 186
+    },
+    "n": 1468,
+    "negotiability": {
+      "negotiable": 117,
+      "non_negotiable": 1349,
+      "unknown": 2
+    },
+    "unique": 49
+  },
+  "style_decoupled": {
+    "carrier_tier": {
+      "forwarder_hbl": 503,
+      "major_liner": 941,
+      "regional_liner": 113
+    },
+    "document_type": {
+      "BILL_OF_LADING": 1537,
+      "SEA_WAYBILL": 20
+    },
+    "form_style": {
+      "open_text": 29,
+      "ruled_grid": 1426,
+      "semi_ruled": 102
+    },
+    "has_logo": {
+      "false": 695,
+      "true": 862
+    },
+    "has_stamp": {
+      "false": 1371,
+      "true": 186
+    },
+    "n": 1557,
+    "negotiability": {
+      "negotiable": 126,
+      "non_negotiable": 1429,
+      "unknown": 2
+    },
+    "unique": 52
+  },
+  "style_heads_train": {
+    "cargo_layout_mode": {
+      "column_aligned": 970,
+      "edi_80col_mono": 70,
+      "hapag_stacked_ctr": 83,
+      "inline_slash": 298,
+      "open_canvas_mid_table": 14,
+      "rider_deferred": 122
+    },
+    "clerk_font_family": {
+      "mono_edi": 233,
+      "sans_med": 105,
+      "sans_reg": 951,
+      "serif": 268
+    },
+    "freight_terms_placement": {
+      "cargo_canvas": 900,
+      "footer_cell": 657
+    },
+    "merge_issue_place_date": {
+      "false": 914,
+      "true": 643
+    },
+    "merge_vessel_voyage": {
+      "false": 232,
+      "true": 1325
+    },
+    "n_cargo_remarks_blocks": {
+      "0": 446,
+      "1": 607,
+      "2": 504
+    },
+    "party_id_style": {
+      "inline_below": 1516,
+      "right_corner": 41
+    },
+    "sob_placement": {
+      "cargo_canvas": 340,
+      "footer_cell": 1217
+    }
+  },
+  "train_blocks": {
+    "cover": {
+      "alt_doc_ref": 6,
+      "bl_number": 1268,
+      "booking_no": 426,
+      "cargo_remarks_0": 1111,
+      "cargo_remarks_1": 504,
+      "carrier_name": 626,
+      "consignee_block": 1532,
+      "consignee_id_corner": 21,
+      "container_manifest_block": 1338,
+      "delivery_agent_block": 753,
+      "forwarding_agent_block": 295,
+      "freight_place_block": 492,
+      "freight_terms_block": 1213,
+      "goods_desc_block": 1522,
+      "goods_gross_wt_block": 1251,
+      "goods_marks_block": 944,
+      "goods_pkgs_block": 1227,
+      "goods_vol_block": 781,
+      "issue_combined_block": 643,
+      "issue_date_block": 708,
+      "issue_place_block": 754,
+      "notify_block": 1509,
+      "notify_id_corner": 26,
+      "num_originals_block": 600,
+      "place_delivery_block": 582,
+      "place_receipt_block": 683,
+      "port_discharge_block": 1506,
+      "port_loading_block": 1515,
+      "service_mode_block": 973,
+      "shipper_block": 1553,
+      "shipper_id_corner": 33,
+      "sob_stamp_block": 1187,
+      "transshipment_block": 11,
+      "vessel_only_block": 232,
+      "vessel_voyage_block": 1283,
+      "voyage_only_block": 256
+    },
+    "later": {
+      "bl_number": 941,
+      "booking_no": 93,
+      "carrier_name": 69,
+      "consignee_block": 45,
+      "container_manifest_block": 438,
+      "delivery_agent_block": 131,
+      "forwarding_agent_block": 12,
+      "freight_place_block": 80,
+      "freight_terms_block": 323,
+      "goods_desc_block": 797,
+      "goods_gross_wt_block": 301,
+      "goods_marks_block": 78,
+      "goods_pkgs_block": 176,
+      "goods_vol_block": 221,
+      "issue_combined_block": 77,
+      "issue_date_block": 73,
+      "issue_place_block": 37,
+      "notify_block": 130,
+      "place_delivery_block": 20,
+      "place_receipt_block": 21,
+      "port_discharge_block": 100,
+      "port_loading_block": 105,
+      "shipper_block": 60,
+      "sob_stamp_block": 76,
+      "transshipment_block": 1,
+      "vessel_only_block": 81,
+      "vessel_voyage_block": 121,
+      "voyage_only_block": 363
+    }
+  },
+  "val_blocks": {
+    "cover": {
+      "alt_doc_ref": 1,
+      "bl_number": 126,
+      "booking_no": 28,
+      "cargo_remarks_0": 110,
+      "cargo_remarks_1": 61,
+      "carrier_name": 51,
+      "consignee_block": 167,
+      "consignee_id_corner": 2,
+      "container_manifest_block": 136,
+      "delivery_agent_block": 124,
+      "forwarding_agent_block": 30,
+      "freight_place_block": 50,
+      "freight_terms_block": 135,
+      "goods_desc_block": 163,
+      "goods_gross_wt_block": 117,
+      "goods_marks_block": 109,
+      "goods_pkgs_block": 125,
+      "goods_vol_block": 71,
+      "issue_combined_block": 77,
+      "issue_date_block": 66,
+      "issue_place_block": 62,
+      "notify_block": 161,
+      "num_originals_block": 63,
+      "place_delivery_block": 90,
+      "place_receipt_block": 83,
+      "port_discharge_block": 163,
+      "port_loading_block": 165,
+      "service_mode_block": 89,
+      "shipper_block": 169,
+      "shipper_id_corner": 1,
+      "sob_stamp_block": 95,
+      "transshipment_block": 1,
+      "vessel_only_block": 4,
+      "vessel_voyage_block": 157,
+      "voyage_only_block": 10
+    },
+    "later": {
+      "bl_number": 51,
+      "booking_no": 4,
+      "carrier_name": 1,
+      "consignee_block": 2,
+      "container_manifest_block": 37,
+      "delivery_agent_block": 1,
+      "freight_terms_block": 10,
+      "goods_desc_block": 40,
+      "goods_gross_wt_block": 18,
+      "goods_marks_block": 7,
+      "goods_pkgs_block": 15,
+      "goods_vol_block": 12,
+      "issue_combined_block": 1,
+      "issue_date_block": 1,
+      "notify_block": 4,
+      "place_delivery_block": 3,
+      "port_discharge_block": 2,
+      "port_loading_block": 3,
+      "shipper_block": 2,
+      "sob_stamp_block": 3,
+      "vessel_voyage_block": 6,
+      "voyage_only_block": 10
+    }
+  }
+}

@@ -1,0 +1,3 @@
+# Prior control observation, separate from the training review
+
+An earlier exploratory read inspected service mode occurrences in the evaluation references before the training-only restriction. Seven validation cases with a numbered FCL cue and no other detected mode had a full-load label. Three external-reference examples with other FCL wording lacked a load-mode label. Those groups are not matched controls. This does not establish label correctness or error rates. No document text, identifiers or target values from those cases were transferred to the donor map, regeneration, selection or eligibility checks. The subsequent decision review used only training documents and written policy. The historical control observation cannot serve as a blind test of that policy.

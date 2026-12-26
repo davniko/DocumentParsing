@@ -1,0 +1,267 @@
+{
+  "3401": {
+    "pages": 161,
+    "sample_captions": 3584,
+    "teacher_absent": 476,
+    "teacher_present": 570
+  },
+  "3402": {
+    "pages": 160,
+    "sample_captions": 3622,
+    "teacher_absent": 475,
+    "teacher_present": 630
+  },
+  "3403": {
+    "pages": 161,
+    "sample_captions": 3655,
+    "teacher_absent": 456,
+    "teacher_present": 619
+  },
+  "roles": [
+    "bl_number",
+    "booking_export_ref",
+    "cargo_col_container",
+    "cargo_col_description",
+    "cargo_col_marks",
+    "cargo_col_measurement",
+    "cargo_col_packages",
+    "cargo_col_seal",
+    "cargo_col_weight",
+    "consignee",
+    "delivery_agent",
+    "export_refs_aux",
+    "final_destination_aux",
+    "forwarding_agent",
+    "freight_payable_at",
+    "notify",
+    "place_and_date_combined",
+    "place_of_delivery",
+    "place_of_receipt",
+    "port_of_discharge",
+    "port_of_loading",
+    "pre_carriage",
+    "shipper",
+    "signature_stamp",
+    "vessel_voyage"
+  ],
+  "train": {
+    "by_role": {
+      "bl_number": {
+        "absent": 684,
+        "present": 844
+      },
+      "booking_export_ref": {
+        "absent": 125,
+        "present": 465
+      },
+      "cargo_col_container": {
+        "absent": 278,
+        "present": 408
+      },
+      "cargo_col_description": {
+        "absent": 595,
+        "present": 933
+      },
+      "cargo_col_marks": {
+        "absent": 202,
+        "present": 911
+      },
+      "cargo_col_measurement": {
+        "absent": 406,
+        "present": 1082
+      },
+      "cargo_col_packages": {
+        "absent": 615,
+        "present": 656
+      },
+      "cargo_col_seal": {
+        "absent": 82,
+        "present": 276
+      },
+      "cargo_col_weight": {
+        "absent": 303,
+        "present": 1216
+      },
+      "consignee": {
+        "absent": 235,
+        "present": 1293
+      },
+      "delivery_agent": {
+        "absent": 247,
+        "present": 423
+      },
+      "export_refs_aux": {
+        "absent": 558,
+        "present": 564
+      },
+      "final_destination_aux": {
+        "absent": 260,
+        "present": 105
+      },
+      "forwarding_agent": {
+        "absent": 22,
+        "present": 344
+      },
+      "freight_payable_at": {
+        "absent": 893,
+        "present": 635
+      },
+      "notify": {
+        "absent": 302,
+        "present": 1126
+      },
+      "place_and_date_combined": {
+        "absent": 554,
+        "present": 657
+      },
+      "place_of_delivery": {
+        "absent": 432,
+        "present": 1051
+      },
+      "place_of_receipt": {
+        "absent": 478,
+        "present": 815
+      },
+      "port_of_discharge": {
+        "absent": 354,
+        "present": 1096
+      },
+      "port_of_loading": {
+        "absent": 421,
+        "present": 1081
+      },
+      "pre_carriage": {
+        "absent": 221,
+        "present": 442
+      },
+      "shipper": {
+        "absent": 217,
+        "present": 1311
+      },
+      "signature_stamp": {
+        "absent": 951,
+        "present": 577
+      },
+      "vessel_voyage": {
+        "absent": 342,
+        "present": 1157
+      }
+    },
+    "counts": {
+      "absent": 9777,
+      "docs": 1528,
+      "docs_with_absent": 1528,
+      "present": 19468
+    }
+  },
+  "val": {
+    "by_role": {
+      "bl_number": {
+        "absent": 64,
+        "present": 97
+      },
+      "booking_export_ref": {
+        "absent": 8,
+        "present": 15
+      },
+      "cargo_col_container": {
+        "absent": 20,
+        "present": 42
+      },
+      "cargo_col_description": {
+        "absent": 59,
+        "present": 102
+      },
+      "cargo_col_marks": {
+        "absent": 14,
+        "present": 119
+      },
+      "cargo_col_measurement": {
+        "absent": 54,
+        "present": 101
+      },
+      "cargo_col_packages": {
+        "absent": 52,
+        "present": 88
+      },
+      "cargo_col_seal": {
+        "absent": 5,
+        "present": 14
+      },
+      "cargo_col_weight": {
+        "absent": 28,
+        "present": 129
+      },
+      "consignee": {
+        "absent": 33,
+        "present": 128
+      },
+      "delivery_agent": {
+        "absent": 44,
+        "present": 53
+      },
+      "export_refs_aux": {
+        "absent": 70,
+        "present": 44
+      },
+      "final_destination_aux": {
+        "absent": 62,
+        "present": 17
+      },
+      "forwarding_agent": {
+        "absent": 5,
+        "present": 39
+      },
+      "freight_payable_at": {
+        "absent": 88,
+        "present": 73
+      },
+      "notify": {
+        "absent": 42,
+        "present": 104
+      },
+      "place_and_date_combined": {
+        "absent": 47,
+        "present": 99
+      },
+      "place_of_delivery": {
+        "absent": 65,
+        "present": 91
+      },
+      "place_of_receipt": {
+        "absent": 19,
+        "present": 108
+      },
+      "port_of_discharge": {
+        "absent": 31,
+        "present": 123
+      },
+      "port_of_loading": {
+        "absent": 39,
+        "present": 122
+      },
+      "pre_carriage": {
+        "absent": 6,
+        "present": 61
+      },
+      "shipper": {
+        "absent": 31,
+        "present": 130
+      },
+      "signature_stamp": {
+        "absent": 93,
+        "present": 68
+      },
+      "vessel_voyage": {
+        "absent": 32,
+        "present": 125
+      }
+    },
+    "counts": {
+      "absent": 1011,
+      "docs": 161,
+      "docs_with_absent": 161,
+      "present": 2092
+    }
+  }
+}

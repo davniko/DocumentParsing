@@ -1,0 +1,139 @@
+{
+  "aws": {
+    "AA": 231,
+    "BA": 1,
+    "BB": 69,
+    "BU": 2,
+    "CC": 169,
+    "UA": 2,
+    "UB": 1,
+    "UC": 2,
+    "UU": 11
+  },
+  "aws_by_class": {
+    "awbc": {
+      "CC": 114
+    },
+    "blc": {
+      "AA": 94,
+      "UA": 1
+    },
+    "coo": {
+      "CC": 1
+    },
+    "dummy": {
+      "AA": 92,
+      "BA": 1,
+      "BB": 65,
+      "BU": 1,
+      "CC": 27,
+      "UC": 1,
+      "UU": 4
+    },
+    "excluded_reported": {
+      "AA": 2
+    },
+    "inv": {
+      "CC": 3
+    },
+    "missing_final_without_drop_report": {
+      "AA": 5,
+      "CC": 3
+    },
+    "never_classified": {
+      "AA": 6,
+      "CC": 2,
+      "UU": 4
+    },
+    "no_manifest": {
+      "AA": 4,
+      "BB": 4,
+      "BU": 1,
+      "UA": 1,
+      "UB": 1,
+      "UU": 3
+    },
+    "pl": {
+      "CC": 6
+    },
+    "swb": {
+      "AA": 28
+    },
+    "unknown": {
+      "CC": 13,
+      "UC": 1
+    }
+  },
+  "aws_by_lane": {
+    "calib": {
+      "AA": 181,
+      "BA": 1,
+      "CC": 9,
+      "UA": 1,
+      "UC": 1,
+      "UU": 2
+    },
+    "fiata": {
+      "AA": 4,
+      "BB": 4,
+      "BU": 1,
+      "UA": 1,
+      "UB": 1,
+      "UU": 1
+    },
+    "raw": {
+      "AA": 46,
+      "BB": 65,
+      "BU": 1,
+      "CC": 160,
+      "UC": 1,
+      "UU": 8
+    }
+  },
+  "im": {
+    "AA": 45,
+    "CC": 141,
+    "UC": 1,
+    "UU": 1
+  },
+  "images": {
+    "blc": {
+      "AA": 44,
+      "CC": 2
+    },
+    "coo": {
+      "CC": 56
+    },
+    "inv": {
+      "CC": 34,
+      "UU": 1
+    },
+    "pl": {
+      "CC": 46
+    },
+    "unknown": {
+      "AA": 1,
+      "CC": 3,
+      "UC": 1
+    }
+  },
+  "recur": {
+    "C": {
+      "FF": 14,
+      "MM": 2,
+      "UU": 2,
+      "VU": 1,
+      "VV": 5
+    },
+    "S": {
+      "FF": 22,
+      "MM": 1,
+      "UU": 1
+    },
+    "unused": {
+      "FF": 22,
+      "UU": 1,
+      "VF": 1
+    }
+  }
+}

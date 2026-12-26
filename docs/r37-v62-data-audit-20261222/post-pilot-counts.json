@@ -1,0 +1,460 @@
+{
+  "cover_repeats": {
+    "by_source": {
+      "legacy": {
+        "distinct_unseen": 182,
+        "distinct_within": 191,
+        "matching_hard": 0,
+        "matching_held": 0,
+        "matching_protected": 1,
+        "matching_train": 41,
+        "matching_val": 0,
+        "n": 224,
+        "sources_repeating_a_known_face": 42
+      },
+      "newtemplate": {
+        "distinct_unseen": 147,
+        "distinct_within": 147,
+        "matching_hard": 0,
+        "matching_held": 0,
+        "matching_protected": 0,
+        "matching_train": 0,
+        "matching_val": 0,
+        "n": 147,
+        "sources_repeating_a_known_face": 0
+      },
+      "noanswer": {
+        "distinct_unseen": 9,
+        "distinct_within": 10,
+        "matching_hard": 0,
+        "matching_held": 0,
+        "matching_protected": 0,
+        "matching_train": 1,
+        "matching_val": 0,
+        "n": 10,
+        "sources_repeating_a_known_face": 1
+      },
+      "oldtemplate": {
+        "distinct_unseen": 65,
+        "distinct_within": 65,
+        "matching_hard": 0,
+        "matching_held": 0,
+        "matching_protected": 0,
+        "matching_train": 0,
+        "matching_val": 0,
+        "n": 65,
+        "sources_repeating_a_known_face": 0
+      },
+      "quarantine": {
+        "distinct_unseen": 2,
+        "distinct_within": 6,
+        "matching_hard": 0,
+        "matching_held": 0,
+        "matching_protected": 0,
+        "matching_train": 50,
+        "matching_val": 0,
+        "n": 56,
+        "sources_repeating_a_known_face": 50
+      },
+      "sparse": {
+        "distinct_unseen": 66,
+        "distinct_within": 67,
+        "matching_hard": 0,
+        "matching_held": 0,
+        "matching_protected": 3,
+        "matching_train": 0,
+        "matching_val": 0,
+        "n": 69,
+        "sources_repeating_a_known_face": 3
+      }
+    },
+    "versions_verified_at_200": 119
+  },
+  "current": {
+    "train": {
+      "cover": {
+        "active_captions": 24124,
+        "active_macros": 11958,
+        "clerk_blocks": 29364,
+        "n": 1557
+      },
+      "gap": {
+        "blocks": 22,
+        "captions": 67,
+        "macros": 56,
+        "n": 13,
+        "n_ocr": 4742,
+        "tree": 608
+      },
+      "partition": {
+        "docs": 1468,
+        "leaves": 49833,
+        "nodes": 74403,
+        "pages": 2831
+      },
+      "placements": {
+        "freight_cargo_canvas_with": 900,
+        "freight_footer_cell_with": 313,
+        "freight_footer_cell_without": 344,
+        "sob_cargo_canvas_with": 340,
+        "sob_footer_cell_with": 847,
+        "sob_footer_cell_without": 370
+      },
+      "provenance": {
+        "gold_real": {
+          "active_block_pages": 774,
+          "active_captions": 8185,
+          "active_macros": 4453,
+          "blocks": 10057,
+          "captions": 14563,
+          "docs": 420,
+          "macros": 13736,
+          "no_freight": 51,
+          "no_sob": 77,
+          "no_sob_or_no_freight": 116,
+          "ocr_regions": 69652,
+          "pages": 808,
+          "region_count_difference": 1,
+          "service_blocks": 334,
+          "style_decisions": 3360
+        },
+        "none": {
+          "active_block_pages": 4,
+          "active_captions": 42,
+          "active_macros": 16,
+          "blocks": 27,
+          "captions": 86,
+          "docs": 3,
+          "macros": 68,
+          "no_freight": 1,
+          "no_sob": 2,
+          "no_sob_or_no_freight": 2,
+          "ocr_regions": 296,
+          "pages": 4,
+          "region_count_difference": 0,
+          "service_blocks": 0,
+          "style_decisions": 24
+        },
+        "r34v2_silver": {
+          "active_block_pages": 2053,
+          "active_captions": 21663,
+          "active_macros": 11839,
+          "blocks": 24250,
+          "captions": 37658,
+          "docs": 1134,
+          "macros": 36771,
+          "no_freight": 292,
+          "no_sob": 291,
+          "no_sob_or_no_freight": 475,
+          "ocr_regions": 226786,
+          "pages": 2163,
+          "region_count_difference": 12,
+          "service_blocks": 639,
+          "style_decisions": 9072
+        }
+      },
+      "total": {
+        "active_block_pages": 2831,
+        "active_captions": 29890,
+        "active_macros": 16308,
+        "blocks": 34334,
+        "captions": 52307,
+        "docs": 1557,
+        "macros": 50575,
+        "no_freight": 344,
+        "no_sob": 370,
+        "no_sob_or_no_freight": 593,
+        "ocr_regions": 296734,
+        "pages": 2975,
+        "region_count_difference": 13,
+        "service_blocks": 973,
+        "style_decisions": 12456
+      }
+    },
+    "val": {
+      "cover": {
+        "active_captions": 2584,
+        "active_macros": 1091,
+        "clerk_blocks": 3062,
+        "n": 169
+      },
+      "gap": {
+        "blocks": 2,
+        "captions": 7,
+        "macros": 12,
+        "n": 2,
+        "n_ocr": 512,
+        "tree": 88
+      },
+      "partition": {
+        "docs": 169,
+        "leaves": 4905,
+        "nodes": 7455,
+        "pages": 253
+      },
+      "placements": {
+        "freight_cargo_canvas_with": 75,
+        "freight_footer_cell_with": 60,
+        "freight_footer_cell_without": 34,
+        "sob_cargo_canvas_with": 35,
+        "sob_footer_cell_with": 60,
+        "sob_footer_cell_without": 74
+      },
+      "provenance": {
+        "gold_real": {
+          "active_block_pages": 70,
+          "active_captions": 900,
+          "active_macros": 358,
+          "blocks": 1118,
+          "captions": 1526,
+          "docs": 55,
+          "macros": 1190,
+          "no_freight": 5,
+          "no_sob": 21,
+          "no_sob_or_no_freight": 22,
+          "ocr_regions": 6232,
+          "pages": 70,
+          "region_count_difference": 0,
+          "service_blocks": 37,
+          "style_decisions": 440
+        },
+        "r34v2_silver": {
+          "active_block_pages": 167,
+          "active_captions": 1905,
+          "active_macros": 923,
+          "blocks": 2177,
+          "captions": 3379,
+          "docs": 114,
+          "macros": 3111,
+          "no_freight": 29,
+          "no_sob": 53,
+          "no_sob_or_no_freight": 63,
+          "ocr_regions": 21923,
+          "pages": 183,
+          "region_count_difference": 2,
+          "service_blocks": 52,
+          "style_decisions": 912
+        }
+      },
+      "total": {
+        "active_block_pages": 237,
+        "active_captions": 2805,
+        "active_macros": 1281,
+        "blocks": 3295,
+        "captions": 4905,
+        "docs": 169,
+        "macros": 4301,
+        "no_freight": 34,
+        "no_sob": 74,
+        "no_sob_or_no_freight": 85,
+        "ocr_regions": 28155,
+        "pages": 253,
+        "region_count_difference": 2,
+        "service_blocks": 89,
+        "style_decisions": 1352
+      }
+    }
+  },
+  "groups": {
+    "files": {
+      "hard": 13,
+      "legacy": 224,
+      "newtemplate": 147,
+      "noanswer": 10,
+      "oldtemplate": 65,
+      "quarantine": 56,
+      "sparse": 69
+    },
+    "pages": {
+      "hard": 32,
+      "legacy": 442,
+      "newtemplate": 943,
+      "noanswer": 27,
+      "oldtemplate": 142,
+      "quarantine": 112,
+      "sparse": 121
+    }
+  },
+  "local_blind": {
+    "all_pairs": {
+      "AA": 398,
+      "AU": 1,
+      "BB": 2,
+      "CC": 64,
+      "CU": 1,
+      "UC": 2,
+      "UU": 1
+    },
+    "by_source": {
+      "legacy": {
+        "n": 182,
+        "pages": 358,
+        "pages_AA": 356,
+        "pair_counts": {
+          "AA": 180,
+          "CC": 2
+        }
+      },
+      "newtemplate": {
+        "n": 147,
+        "pages": 943,
+        "pages_AA": 943,
+        "pair_counts": {
+          "AA": 147
+        }
+      },
+      "noanswer": {
+        "n": 9,
+        "pages": 19,
+        "pages_AA": 17,
+        "pair_counts": {
+          "AA": 7,
+          "AU": 1,
+          "BB": 1
+        }
+      },
+      "oldtemplate": {
+        "n": 65,
+        "pages": 142,
+        "pages_AA": 138,
+        "pair_counts": {
+          "AA": 63,
+          "BB": 1,
+          "UC": 1
+        }
+      },
+      "sparse": {
+        "n": 66,
+        "pages": 97,
+        "pages_AA": 2,
+        "pair_counts": {
+          "AA": 1,
+          "CC": 62,
+          "CU": 1,
+          "UC": 1,
+          "UU": 1
+        }
+      }
+    },
+    "n": 469,
+    "n_presented": 482,
+    "pages": 1559,
+    "pages_AA": 1456
+  },
+  "omitted_train": {
+    "after_check": {
+      "?": 1,
+      "B": 1,
+      "F": 52,
+      "L": 30,
+      "R": 12
+    },
+    "before_screen": 863,
+    "earlier_filter": {
+      "blank": 12,
+      "cross": 3,
+      "other": 821,
+      "same": 20,
+      "text": 7
+    },
+    "low_ink": 12,
+    "matching_kept": 20,
+    "preceding": {
+      "n": 186,
+      "omitted": 170,
+      "sample_F": 17,
+      "unique": 86,
+      "unique_outside_kept": 70
+    },
+    "repeat_candidates_rendered": 463,
+    "residual": 831,
+    "residual_distinct": 484,
+    "sample_files": 62,
+    "screen": {
+      "BB": 2,
+      "FF": 52,
+      "LL": 29,
+      "RR": 12,
+      "UB": 1
+    },
+    "screen_200_distinct_nonlow": {
+      "?": 0,
+      "B": 0,
+      "F": 47,
+      "L": 10,
+      "R": 12
+    },
+    "top_repeat": 186,
+    "top_sample_count": 19,
+    "top_source_count": 16
+  },
+  "other_inputs": {
+    "artifacts/macro-layout-flow-v4/post-ocr-firewall-audit-v4.json": "5da6e7f26a9ae3e97de31a71d0775fb504f8657bef666ce1f51e061f36c77190",
+    "artifacts/r37-generator-data-20261220/dataset/private.json": "1472bc64dc1b804e92615fe9d2b5dc981bd4789eb528b2521cfa5ee36f3faab0",
+    "data/corpora/paddle-bl-swb-filtered-max5/selection.json": "2e6bf377275e72d8c1fd1a5382c1d1791a03a514e0701523e12b5b6cfa6a4ffe",
+    "data/corpora/paddle-bl-swb-untapped-v4-clipped5/selection-v4.json": "abb9188bb0557cb4cc29d1a5b96e420e86638803cd884639bd47c86b1872e5d8",
+    "docs/r37-v62-data-audit-20261222/grounding.md": "672b4bcc731cf8586c76c7bce584da9a0f97ffec829512d3369bfd951e632709",
+    "docs/r37-v62-data-audit-20261222/v3.md": "1060da42a15b87dc84b4c46c0f9ba1cc25129d4f145c0a4950a2c2d7a33f6c03"
+  },
+  "priority_local": {
+    "above_5": 99,
+    "embedded_alnum100_and_ink": 264,
+    "multipage": 312
+  },
+  "quarantine_matches": {
+    "existing_train_with_cover_equal_to_quarantined": 8,
+    "of_which_in_additional_89": 8
+  },
+  "scenarios": {
+    "broad": 684,
+    "core": 521,
+    "counts_by_share": {
+      "25": {
+        "521": 130,
+        "57752": 14438,
+        "684": 171
+      },
+      "50": {
+        "521": 261,
+        "57752": 28876,
+        "684": 342
+      },
+      "75": {
+        "521": 391,
+        "57752": 43314,
+        "684": 513
+      }
+    }
+  },
+  "verification": {
+    "aggregate_sha256": {
+      "changed_or_missing": [],
+      "n": 20
+    },
+    "external_sha256": {
+      "changed_or_missing": [],
+      "n": 15
+    },
+    "html": {
+      "flow-v62-decoupled-cert-120": 120,
+      "flow-v62-decoupled-cert-120-v2": 120,
+      "flow-v62-decoupled-cert-120-v3": 120,
+      "flow-v62-decoupled-cert-120-v4": 120,
+      "flow-v62-decoupled-cert-120-v5": 120,
+      "flow-v62-decoupled-cert-120-v6": 120
+    },
+    "parent": {
+      "pilot-pins.json": "98edafa8e96d641b1005aafb0430444db11a4b5301a34f91676b6eab7d96579a",
+      "pins.json": "62b524e27b52b0edbc0881cd71917f292fd5b537a523521fe3eb9bce68874f9b"
+    },
+    "repository_sha256": {
+      "changed_or_missing": [],
+      "n": 125
+    },
+    "time": "2026-12-22T14:27:54+01:00"
+  },
+  "versions": {
+    "Pillow": "12.3.0",
+    "pypdfium2": "5.12.1"
+  }
+}

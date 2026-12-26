@@ -1,0 +1,83 @@
+[
+  {
+    "limit": 8,
+    "matches": {
+      "id": 118,
+      "kept": 48763,
+      "sim": 95
+    },
+    "obs": {
+      "C": 10457,
+      "C_all": 38581,
+      "C_value": 1171,
+      "S": 42336,
+      "S_all": 52366,
+      "S_value": 138,
+      "code": 5,
+      "code_all": 1392,
+      "covers_positive": 1269,
+      "covers_with_two": 1270,
+      "lines": 123918,
+      "other_layer": 41925,
+      "recur": 72856,
+      "unused": 20063,
+      "unused_all": 32971,
+      "unused_value": 193
+    },
+    "tol": 0.015
+  },
+  {
+    "limit": 12,
+    "matches": {
+      "id": 118,
+      "kept": 23692,
+      "sim": 88
+    },
+    "obs": {
+      "C": 8004,
+      "C_all": 32822,
+      "C_value": 929,
+      "S": 35998,
+      "S_all": 45436,
+      "S_value": 112,
+      "code": 5,
+      "code_all": 1217,
+      "covers_positive": 1069,
+      "covers_with_two": 1072,
+      "lines": 105894,
+      "other_layer": 29976,
+      "recur": 59730,
+      "unused": 15728,
+      "unused_all": 27636,
+      "unused_value": 156
+    },
+    "tol": 0.008
+  },
+  {
+    "limit": 6,
+    "matches": {
+      "id": 143,
+      "kept": 68562,
+      "sim": 96
+    },
+    "obs": {
+      "C": 12012,
+      "C_all": 42699,
+      "C_value": 1367,
+      "S": 45871,
+      "S_all": 56441,
+      "S_value": 152,
+      "code": 5,
+      "code_all": 1494,
+      "covers_positive": 1410,
+      "covers_with_two": 1413,
+      "lines": 135859,
+      "other_layer": 50483,
+      "recur": 80335,
+      "unused": 22452,
+      "unused_all": 36719,
+      "unused_value": 222
+    },
+    "tol": 0.025
+  }
+]

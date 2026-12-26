@@ -1,0 +1,61 @@
+{
+  "by_ext": {
+    ".pdf": 3514
+  },
+  "by_name": {
+    "aci_blc.tar.gz": {
+      "entries": 493,
+      "local": 372,
+      "s3new": 121
+    },
+    "aci_blc_new.tar.gz": {
+      "entries": 1951,
+      "local": 1760,
+      "s3new": 191
+    },
+    "ebl_blc_bl.tar.gz": {
+      "entries": 36,
+      "local": 9,
+      "s3new": 27
+    },
+    "standard_bl.tar.gz": {
+      "entries": 128,
+      "local": 124,
+      "s3new": 4
+    },
+    "standard_blc.tar.gz": {
+      "entries": 500,
+      "local": 397,
+      "other.pdf": 2,
+      "s3new": 101
+    },
+    "standard_fiata.tar.gz": {
+      "entries": 13,
+      "local": 11,
+      "s3new": 2
+    },
+    "standard_hbl.tar.gz": {
+      "entries": 111,
+      "local": 60,
+      "s3new": 51
+    },
+    "standard_mbl.tar.gz": {
+      "entries": 147,
+      "local": 98,
+      "s3new": 49
+    },
+    "standard_neg.tar.gz": {
+      "entries": 2,
+      "local": 2
+    },
+    "standard_swb.tar.gz": {
+      "entries": 133,
+      "local": 123,
+      "s3new": 10
+    }
+  },
+  "compressed_bytes": 2034238527,
+  "outside": 1,
+  "outside_pdf": 1,
+  "total": 2989
+}

@@ -1,0 +1,62 @@
+{
+  "all": {
+    "both": 85,
+    "n": 120,
+    "neither": 11,
+    "policy": 102,
+    "verbatim": 92
+  },
+  "both": {
+    "00": 19,
+    "01": 45,
+    "10": 16,
+    "11": 40
+  },
+  "current": {
+    "00": 8,
+    "01": 29,
+    "10": 10,
+    "11": 73
+  },
+  "dest": {
+    "both": 3,
+    "n": 4,
+    "neither": 1,
+    "policy": 3,
+    "verbatim": 3
+  },
+  "hand": {
+    "both": 41,
+    "n": 61,
+    "neither": 6,
+    "policy": 50,
+    "verbatim": 46
+  },
+  "handonly": {
+    "both": 19,
+    "n": 28,
+    "neither": 2,
+    "policy": 24,
+    "verbatim": 21
+  },
+  "intervention": {
+    "both_accept_and_retain": 41,
+    "changed_status": 0,
+    "no_load_both": 19,
+    "policy_accept_and_retain": 50,
+    "verb_accept": 46
+  },
+  "notify": {
+    "both": 5,
+    "n": 6,
+    "neither": 0,
+    "policy": 5,
+    "verbatim": 6
+  },
+  "verb": {
+    "00": 13,
+    "01": 44,
+    "10": 15,
+    "11": 48
+  }
+}

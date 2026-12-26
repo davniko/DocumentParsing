@@ -1,0 +1,33 @@
+{
+  "all": {
+    "blank_diff": 11,
+    "both_blocks_after": 290,
+    "both_flipped": 24,
+    "both_intact": 59,
+    "clean": 264,
+    "clerk_diff": 268,
+    "distinct": 1477,
+    "exact_set": 299,
+    "one_flipped": 48,
+    "paired_hits": 290,
+    "swapBoth": 241,
+    "swapCount": 531
+  },
+  "gold": {
+    "distinct": 405
+  },
+  "silver": {
+    "blank_diff": 11,
+    "both_blocks_after": 290,
+    "both_flipped": 24,
+    "both_intact": 59,
+    "clean": 264,
+    "clerk_diff": 268,
+    "distinct": 1072,
+    "exact_set": 299,
+    "one_flipped": 48,
+    "paired_hits": 290,
+    "swapBoth": 241,
+    "swapCount": 531
+  }
+}

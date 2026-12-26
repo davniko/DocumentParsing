@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="415" viewBox="0 0 1060 415" font-family="DejaVu Sans, sans-serif" role="img" aria-labelledby="t d"><title id="t">OCR box heights on covers</title><desc id="d">V8 has shorter, less variable regions. The across-cover median of typical box height falls from 0.898 percent of page height in real records to 0.727 percent in V8.</desc><rect width="1060" height="415" rx="14" fill="#f7fafc"/>
+<text x="31" y="42" text-anchor="start" font-weight="700" font-size="26" fill="#183651">The text on V8 covers is smaller and varies less in height</text>
+<text x="31" y="74" text-anchor="start" font-weight="400" font-size="16" fill="#183651">Each bill contributes one observation per panel. Both axes use percent of page height.</text>
+<text x="32" y="170" text-anchor="start" font-weight="700" font-size="15" fill="#143b55">Real   ·   149</text>
+<text x="32" y="221" text-anchor="start" font-weight="700" font-size="15" fill="#8c9aaa">R37 v2   ·   1,488</text>
+<text x="32" y="272" text-anchor="start" font-weight="700" font-size="15" fill="#157873">R37 Option B   ·   1,488</text>
+<text x="32" y="323" text-anchor="start" font-weight="700" font-size="15" fill="#bc4720">V8   ·   1,488</text>
+<text x="406" y="119" text-anchor="middle" font-weight="700" font-size="15" fill="#183651">Median OCR box height</text>
+<path d="M261.0 139 L261.0 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="261.0" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.6</text>
+<path d="M311.833 139 L311.833 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="311.833" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.7</text>
+<path d="M362.667 139 L362.667 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="362.667" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.8</text>
+<path d="M413.5 139 L413.5 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="413.5" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.9</text>
+<path d="M464.333 139 L464.333 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="464.333" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">1.0</text>
+<path d="M515.167 139 L515.167 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="515.167" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">1.1</text>
+<path d="M566.0 139 L566.0 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="566.0" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">1.2</text>
+<path d="M347.36 164 L521.056 164" stroke="#143b55" stroke-width="2" fill="none"/>
+<path d="M390.659 164 L477.59 164" stroke="#143b55" stroke-width="14" fill="none"/>
+<path d="M412.587 154 L412.587 174" stroke="white" stroke-width="4" fill="none"/>
+<text x="580" y="169" text-anchor="start" font-weight="700" font-size="14" fill="#143b55">0.898</text>
+<path d="M364.121 215 L531.475 215" stroke="#8c9aaa" stroke-width="2" fill="none"/>
+<path d="M386.928 215 L482.059 215" stroke="#8c9aaa" stroke-width="14" fill="none"/>
+<path d="M427.124 205 L427.124 225" stroke="white" stroke-width="4" fill="none"/>
+<text x="580" y="220" text-anchor="start" font-weight="700" font-size="14" fill="#8c9aaa">0.927</text>
+<path d="M363.347 266 L529.369 266" stroke="#157873" stroke-width="2" fill="none"/>
+<path d="M386.748 266 L482.027 266" stroke="#157873" stroke-width="14" fill="none"/>
+<path d="M428.78 256 L428.78 276" stroke="white" stroke-width="4" fill="none"/>
+<text x="580" y="271" text-anchor="start" font-weight="700" font-size="14" fill="#157873">0.930</text>
+<path d="M288.538 317 L377.137 317" stroke="#bc4720" stroke-width="2" fill="none"/>
+<path d="M304.174 317 L353.135 317" stroke="#bc4720" stroke-width="14" fill="none"/>
+<path d="M325.444 307 L325.444 327" stroke="white" stroke-width="4" fill="none"/>
+<text x="580" y="322" text-anchor="start" font-weight="700" font-size="14" fill="#bc4720">0.727</text>
+<text x="798" y="119" text-anchor="middle" font-weight="700" font-size="15" fill="#183651">Height spread on the cover (P90 − P10)</text>
+<path d="M653.0 139 L653.0 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="653.0" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.1</text>
+<path d="M703.833 139 L703.833 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="703.833" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.2</text>
+<path d="M754.667 139 L754.667 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="754.667" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.3</text>
+<path d="M805.5 139 L805.5 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="805.5" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.4</text>
+<path d="M856.333 139 L856.333 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="856.333" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.5</text>
+<path d="M907.167 139 L907.167 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="907.167" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.6</text>
+<path d="M958.0 139 L958.0 337" stroke="#d7e1ea" stroke-width="1" fill="none"/>
+<text x="958.0" y="358" text-anchor="middle" font-weight="400" font-size="14" fill="#183651">0.7</text>
+<path d="M732.564 164 L876.689 164" stroke="#143b55" stroke-width="2" fill="none"/>
+<path d="M755.147 164 L821.674 164" stroke="#143b55" stroke-width="14" fill="none"/>
+<path d="M797.763 154 L797.763 174" stroke="white" stroke-width="4" fill="none"/>
+<text x="972" y="169" text-anchor="start" font-weight="700" font-size="14" fill="#143b55">0.385</text>
+<path d="M732.751 215 L859.6 215" stroke="#8c9aaa" stroke-width="2" fill="none"/>
+<path d="M752.109 215 L811.698 215" stroke="#8c9aaa" stroke-width="14" fill="none"/>
+<path d="M778.061 205 L778.061 225" stroke="white" stroke-width="4" fill="none"/>
+<text x="972" y="220" text-anchor="start" font-weight="700" font-size="14" fill="#8c9aaa">0.346</text>
+<path d="M733.519 266 L854.191 266" stroke="#157873" stroke-width="2" fill="none"/>
+<path d="M752.476 266 L813.02 266" stroke="#157873" stroke-width="14" fill="none"/>
+<path d="M778.939 256 L778.939 276" stroke="white" stroke-width="4" fill="none"/>
+<text x="972" y="271" text-anchor="start" font-weight="700" font-size="14" fill="#157873">0.348</text>
+<path d="M684.181 317 L754.639 317" stroke="#bc4720" stroke-width="2" fill="none"/>
+<path d="M700.62 317 L739.567 317" stroke="#bc4720" stroke-width="14" fill="none"/>
+<path d="M721.634 307 L721.634 327" stroke="white" stroke-width="4" fill="none"/>
+<text x="972" y="322" text-anchor="start" font-weight="700" font-size="14" fill="#bc4720">0.235</text>
+<text x="32" y="395" text-anchor="start" font-weight="400" font-size="15" fill="#183651">Thin line covers P10–P90. Thick bar covers P25–P75. White mark and number show the median across bills.</text>
+</svg>

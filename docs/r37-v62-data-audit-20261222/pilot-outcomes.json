@@ -1,0 +1,786 @@
+{
+  "browser": {
+    "3": {
+      "aux": 504,
+      "below5pt_aux": 25,
+      "below5pt_target": 20,
+      "docs": 120,
+      "docs_affected": 66,
+      "docs_below5pt_aux": 25,
+      "docs_below5pt_target": 11,
+      "docs_lost_caption": 29,
+      "docs_lost_legal": 14,
+      "docs_lost_other": 16,
+      "docs_lost_static": 49,
+      "docs_resized_static": 25,
+      "evicted": 1808,
+      "expanded": 742,
+      "hidden_aux": 90,
+      "lost_caption": 35,
+      "lost_legal": 34,
+      "lost_other": 16,
+      "lost_static": 85,
+      "resized_static": 33,
+      "scaled": 3070,
+      "target": 5716,
+      "visible_caption": 3805,
+      "visible_legal": 4507,
+      "visible_other": 289,
+      "visible_static": 8601
+    },
+    "4": {
+      "aux": 742,
+      "below5pt_aux": 24,
+      "below5pt_target": 9,
+      "docs": 120,
+      "docs_affected": 32,
+      "docs_below5pt_aux": 24,
+      "docs_below5pt_target": 4,
+      "docs_lost_caption": 17,
+      "docs_lost_legal": 10,
+      "docs_lost_other": 6,
+      "docs_lost_static": 26,
+      "docs_resized_static": 8,
+      "evicted": 163,
+      "expanded": 461,
+      "hidden_aux": 84,
+      "lost_caption": 20,
+      "lost_legal": 27,
+      "lost_other": 6,
+      "lost_static": 53,
+      "resized_static": 9,
+      "scaled": 1706,
+      "target": 5603,
+      "visible_caption": 3399,
+      "visible_legal": 5517,
+      "visible_other": 357,
+      "visible_static": 9273
+    },
+    "5": {
+      "aux": 724,
+      "below5pt_aux": 31,
+      "below5pt_target": 13,
+      "docs": 120,
+      "docs_affected": 58,
+      "docs_below5pt_aux": 31,
+      "docs_below5pt_target": 5,
+      "docs_lost_caption": 23,
+      "docs_lost_legal": 36,
+      "docs_lost_other": 13,
+      "docs_lost_static": 54,
+      "docs_resized_static": 11,
+      "evicted": 196,
+      "expanded": 488,
+      "gained_static": 2,
+      "hidden_aux": 9,
+      "lost_caption": 36,
+      "lost_legal": 107,
+      "lost_other": 13,
+      "lost_static": 156,
+      "resized_static": 13,
+      "scaled": 1868,
+      "target": 5576,
+      "visible_caption": 3476,
+      "visible_legal": 9139,
+      "visible_other": 333,
+      "visible_static": 12948
+    },
+    "6": {
+      "aux": 730,
+      "below5pt_aux": 29,
+      "below5pt_target": 15,
+      "docs": 120,
+      "docs_affected": 50,
+      "docs_below5pt_aux": 29,
+      "docs_below5pt_target": 7,
+      "docs_lost_caption": 19,
+      "docs_lost_legal": 34,
+      "docs_lost_other": 10,
+      "docs_lost_static": 46,
+      "docs_resized_static": 9,
+      "evicted": 186,
+      "expanded": 484,
+      "gained_static": 2,
+      "hidden_aux": 21,
+      "lost_caption": 26,
+      "lost_legal": 98,
+      "lost_other": 10,
+      "lost_static": 134,
+      "resized_static": 11,
+      "scaled": 2037,
+      "target": 5555,
+      "visible_caption": 4114,
+      "visible_legal": 9088,
+      "visible_other": 333,
+      "visible_static": 13535
+    }
+  },
+  "gallery_controls": {
+    "Option B raw": {
+      "n": 1860,
+      "seed_member": 0,
+      "target_member": 0
+    },
+    "Option B seed 3401": {
+      "equal_ordered_dpi": 7,
+      "equal_ordered_scans": 46,
+      "equal_ordered_targets": 0,
+      "n": 120,
+      "target_member": 0
+    },
+    "Option B selected": {
+      "n": 1488,
+      "target_member": 0
+    },
+    "flow-v61-clerk-gpt-v2-cert-120": {
+      "auc26": 0.9504,
+      "equal_ordered_dpi": 120,
+      "equal_ordered_scans": 120,
+      "equal_ordered_targets": 120,
+      "n": 120,
+      "n_policy": 51,
+      "n_verbatim": 48,
+      "seed_member": 120,
+      "target_member": 120
+    },
+    "flow-v61-clerk-gpt-v2-cert-120-clean": {
+      "auc26": 0.9371,
+      "equal_ordered_dpi": 120,
+      "equal_ordered_scans": 120,
+      "equal_ordered_targets": 120,
+      "n": 120,
+      "n_policy": 79,
+      "n_verbatim": 65,
+      "seed_member": 120,
+      "target_member": 120
+    },
+    "flow-v61-clerk-gpt-v2-cert-120-opt1": {
+      "auc26": 0.9833,
+      "equal_ordered_dpi": 120,
+      "equal_ordered_scans": 120,
+      "equal_ordered_targets": 120,
+      "n": 120,
+      "n_policy": 85,
+      "n_verbatim": 92,
+      "seed_member": 120,
+      "target_member": 120
+    },
+    "flow-v61-clerk-gpt-v2-cert-120-opt11": {
+      "auc26": 0.9816,
+      "equal_ordered_dpi": 120,
+      "equal_ordered_scans": 120,
+      "equal_ordered_targets": 120,
+      "n": 120,
+      "n_policy": 105,
+      "n_verbatim": 96,
+      "seed_member": 120,
+      "target_member": 120
+    },
+    "flow-v61-clerk-gpt-v2-cert-120-opt12": {
+      "auc26": 0.9402,
+      "equal_ordered_dpi": 120,
+      "equal_ordered_scans": 120,
+      "equal_ordered_targets": 120,
+      "n": 120,
+      "n_policy": 107,
+      "n_verbatim": 93,
+      "seed_member": 120,
+      "target_member": 120
+    }
+  },
+  "gates": {
+    "3": {
+      "all": {
+        "both": 85,
+        "n": 120,
+        "neither": 11,
+        "policy": 102,
+        "retained": 102,
+        "verbatim": 92
+      },
+      "dest": {
+        "both": 3,
+        "n": 4,
+        "neither": 1,
+        "policy": 3,
+        "retained": 3,
+        "verbatim": 3
+      },
+      "hand": {
+        "both": 41,
+        "n": 61,
+        "neither": 6,
+        "policy": 50,
+        "retained": 50,
+        "verbatim": 46
+      },
+      "handonly": {
+        "both": 19,
+        "n": 28,
+        "neither": 2,
+        "policy": 24,
+        "retained": 24,
+        "verbatim": 21
+      },
+      "intervention": {
+        "both_accept_and_retain": 41,
+        "changed_status": 0
+      },
+      "notify": {
+        "both": 5,
+        "n": 6,
+        "neither": 0,
+        "policy": 5,
+        "retained": 5,
+        "verbatim": 6
+      },
+      "with_equipment": {
+        "both": 80,
+        "n": 109,
+        "neither": 9,
+        "policy": 94,
+        "retained": 94,
+        "verbatim": 86
+      }
+    },
+    "4": {
+      "all": {
+        "both": 85,
+        "n": 120,
+        "neither": 7,
+        "policy": 106,
+        "retained": 106,
+        "verbatim": 92
+      },
+      "dest": {
+        "both": 3,
+        "n": 4,
+        "neither": 1,
+        "policy": 3,
+        "retained": 3,
+        "verbatim": 3
+      },
+      "hand": {
+        "both": 44,
+        "n": 61,
+        "neither": 2,
+        "policy": 56,
+        "retained": 56,
+        "verbatim": 47
+      },
+      "handonly": {
+        "both": 20,
+        "n": 28,
+        "neither": 1,
+        "policy": 25,
+        "retained": 25,
+        "verbatim": 22
+      },
+      "html": {
+        "CARRIER RECEIPT: CARGO AS DECLARED": 7,
+        "NON-NEGOTIABLE COPY": 69,
+        "TOTAL CONTAINERS:": 73
+      },
+      "intervention": {
+        "both_accept_and_retain": 44,
+        "changed_status": 0
+      },
+      "notify": {
+        "both": 5,
+        "n": 6,
+        "neither": 0,
+        "policy": 6,
+        "retained": 6,
+        "verbatim": 5
+      },
+      "styles_changed_vs_previous": 0,
+      "transitions_both": {
+        "00": 21,
+        "01": 14,
+        "10": 14,
+        "11": 71
+      },
+      "transitions_policy": {
+        "00": 8,
+        "01": 10,
+        "10": 6,
+        "11": 96
+      },
+      "transitions_verbatim": {
+        "00": 16,
+        "01": 12,
+        "10": 12,
+        "11": 80
+      },
+      "vs_previous_both": {
+        "00": 21,
+        "01": 14,
+        "10": 14,
+        "11": 71
+      },
+      "vs_previous_policy": {
+        "00": 8,
+        "01": 10,
+        "10": 6,
+        "11": 96
+      },
+      "vs_previous_verbatim": {
+        "00": 16,
+        "01": 12,
+        "10": 12,
+        "11": 80
+      },
+      "vs_ref": {
+        "changed_clerk_style": 0,
+        "changed_documentId": 0,
+        "changed_dpi": 0,
+        "changed_expected_pages": 0,
+        "changed_palette": 0,
+        "changed_scan_profile": 0,
+        "changed_seed": 0,
+        "changed_target": 0
+      },
+      "with_equipment": {
+        "both": 76,
+        "n": 109,
+        "neither": 6,
+        "policy": 96,
+        "retained": 96,
+        "verbatim": 83
+      }
+    },
+    "5": {
+      "all": {
+        "both": 89,
+        "n": 120,
+        "neither": 5,
+        "policy": 111,
+        "retained": 111,
+        "verbatim": 93
+      },
+      "dest": {
+        "both": 4,
+        "n": 4,
+        "neither": 0,
+        "policy": 4,
+        "retained": 4,
+        "verbatim": 4
+      },
+      "hand": {
+        "both": 46,
+        "n": 61,
+        "neither": 1,
+        "policy": 58,
+        "retained": 58,
+        "verbatim": 48
+      },
+      "handonly": {
+        "both": 17,
+        "n": 28,
+        "neither": 1,
+        "policy": 25,
+        "retained": 25,
+        "verbatim": 19
+      },
+      "html": {
+        "CARRIER RECEIPT: CARGO AS DECLARED": 8,
+        "NON-NEGOTIABLE COPY": 53,
+        "TOTAL CONTAINERS:": 68
+      },
+      "intervention": {
+        "both_accept_and_retain": 46,
+        "changed_status": 0
+      },
+      "notify": {
+        "both": 5,
+        "n": 6,
+        "neither": 0,
+        "policy": 6,
+        "retained": 6,
+        "verbatim": 5
+      },
+      "styles_changed_vs_previous": 60,
+      "transitions_both": {
+        "00": 14,
+        "01": 21,
+        "10": 17,
+        "11": 68
+      },
+      "transitions_policy": {
+        "00": 3,
+        "01": 15,
+        "10": 6,
+        "11": 96
+      },
+      "transitions_verbatim": {
+        "00": 11,
+        "01": 17,
+        "10": 16,
+        "11": 76
+      },
+      "vs_previous_both": {
+        "00": 15,
+        "01": 20,
+        "10": 16,
+        "11": 69
+      },
+      "vs_previous_policy": {
+        "00": 4,
+        "01": 10,
+        "10": 5,
+        "11": 101
+      },
+      "vs_previous_verbatim": {
+        "00": 11,
+        "01": 17,
+        "10": 16,
+        "11": 76
+      },
+      "vs_ref": {
+        "changed_clerk_style": 60,
+        "changed_documentId": 0,
+        "changed_dpi": 0,
+        "changed_expected_pages": 0,
+        "changed_palette": 0,
+        "changed_scan_profile": 0,
+        "changed_seed": 0,
+        "changed_target": 0
+      },
+      "with_equipment": {
+        "both": 79,
+        "n": 109,
+        "neither": 4,
+        "policy": 101,
+        "retained": 101,
+        "verbatim": 83
+      }
+    },
+    "6": {
+      "all": {
+        "both": 87,
+        "n": 120,
+        "neither": 9,
+        "policy": 104,
+        "retained": 104,
+        "verbatim": 94
+      },
+      "dest": {
+        "both": 2,
+        "n": 4,
+        "neither": 2,
+        "policy": 2,
+        "retained": 2,
+        "verbatim": 2
+      },
+      "hand": {
+        "both": 45,
+        "n": 61,
+        "neither": 4,
+        "policy": 54,
+        "retained": 54,
+        "verbatim": 48
+      },
+      "handonly": {
+        "both": 16,
+        "n": 28,
+        "neither": 4,
+        "policy": 22,
+        "retained": 22,
+        "verbatim": 18
+      },
+      "html": {
+        "CARRIER RECEIPT: CARGO AS DECLARED": 9,
+        "NON-NEGOTIABLE COPY": 55,
+        "TOTAL CONTAINERS:": 69
+      },
+      "intervention": {
+        "both_accept_and_retain": 45,
+        "changed_status": 0
+      },
+      "notify": {
+        "both": 4,
+        "n": 6,
+        "neither": 0,
+        "policy": 5,
+        "retained": 5,
+        "verbatim": 5
+      },
+      "styles_changed_vs_previous": 0,
+      "transitions_both": {
+        "00": 19,
+        "01": 12,
+        "10": 14,
+        "11": 75
+      },
+      "transitions_policy": {
+        "00": 5,
+        "01": 4,
+        "10": 11,
+        "11": 100
+      },
+      "transitions_verbatim": {
+        "00": 15,
+        "01": 12,
+        "10": 11,
+        "11": 82
+      },
+      "vs_previous_both": {
+        "00": 19,
+        "01": 12,
+        "10": 14,
+        "11": 75
+      },
+      "vs_previous_policy": {
+        "00": 5,
+        "01": 4,
+        "10": 11,
+        "11": 100
+      },
+      "vs_previous_verbatim": {
+        "00": 15,
+        "01": 12,
+        "10": 11,
+        "11": 82
+      },
+      "vs_ref": {
+        "changed_clerk_style": 0,
+        "changed_documentId": 0,
+        "changed_dpi": 0,
+        "changed_expected_pages": 0,
+        "changed_palette": 0,
+        "changed_scan_profile": 0,
+        "changed_seed": 0,
+        "changed_target": 0
+      },
+      "with_equipment": {
+        "both": 79,
+        "n": 109,
+        "neither": 7,
+        "policy": 95,
+        "retained": 95,
+        "verbatim": 86
+      }
+    }
+  },
+  "legend": {
+    "html": "Number of bills containing a selected fixed phrase in the saved HTML.",
+    "intervention": "Only records with both endpoints. Replace destinationHandover on the original OCR.",
+    "retained": "Policy passed and serviceMode retained unchanged",
+    "transition_bits": "Earlier then later. 1 = pass, 0 = fail. Missing cells in count maps mean zero.",
+    "vs_previous": "Previous panel in numerical order",
+    "vs_ref_and_transitions": {
+      "4": "3",
+      "5": "3",
+      "6": "5"
+    }
+  },
+  "reported": {
+    "3": {
+      "discriminator_cv_auc_mean": 0.9791,
+      "discriminator_cv_auc_std": 0.022,
+      "footer_only_cv_auc_mean": 0.7929,
+      "layout_fp_174d_cv_auc_mean": 0.97,
+      "n_cand": 120,
+      "n_real": 149,
+      "nn_novelty_vs_ref_mean": 0.4142,
+      "nn_novelty_vs_ref_p50": 0.4212,
+      "pct_distinct_from_ref_sim_lt_085": 100.0,
+      "physical": {
+        "lines_font_scaled": 3070,
+        "lines_right_expanded": 742,
+        "n_docs": 120,
+        "pdf_overflow_docs": 0,
+        "total_pages_ocr": 233
+      },
+      "policy_rejections": {
+        "gate0_miss:ctr": 4,
+        "gate0_miss:issueDate": 2,
+        "gate0_miss:shippedOnBoardDate": 2,
+        "gate0_miss:verbatim_mismatch:goodsItemDetails": 4,
+        "gate0_miss:verbatim_mismatch:parties.deliveryAgent.addressLine": 1,
+        "gate0_miss:verbatim_mismatch:parties.deliveryAgent.name": 3,
+        "gate0_miss:verbatim_mismatch:placeOfIssue.name": 1,
+        "gate0_miss:verbatim_mismatch:transport.voyageNumber": 1
+      },
+      "real_within_layout_diversity": 0.6004,
+      "verbatim_failures": {
+        "verbatim_mismatch:goodsItemDetails": 12,
+        "verbatim_mismatch:parties.consignee.addressLine": 3,
+        "verbatim_mismatch:parties.consignee.name": 1,
+        "verbatim_mismatch:parties.consolidator.addressLine": 1,
+        "verbatim_mismatch:parties.deliveryAgent.addressLine": 4,
+        "verbatim_mismatch:parties.deliveryAgent.contactDetails.contactName": 2,
+        "verbatim_mismatch:parties.deliveryAgent.name": 3,
+        "verbatim_mismatch:parties.notifyParties": 2,
+        "verbatim_mismatch:parties.shipper.addressLine": 5,
+        "verbatim_mismatch:parties.shipper.name": 1,
+        "verbatim_mismatch:placeOfIssue.name": 1,
+        "verbatim_mismatch:transport.carrierName": 1,
+        "verbatim_mismatch:transport.voyageNumber": 1
+      },
+      "within_layout_diversity": 0.573
+    },
+    "4": {
+      "discriminator_cv_auc_mean": 0.9683,
+      "discriminator_cv_auc_std": 0.03,
+      "footer_only_cv_auc_mean": 0.8842,
+      "layout_fp_174d_cv_auc_mean": 0.9583,
+      "n_cand": 120,
+      "n_real": 149,
+      "nn_novelty_vs_ref_mean": 0.3932,
+      "nn_novelty_vs_ref_p50": 0.3972,
+      "pct_distinct_from_ref_sim_lt_085": 100.0,
+      "physical": {
+        "lines_font_scaled": 1706,
+        "lines_right_expanded": 461,
+        "n_docs": 120,
+        "pdf_overflow_docs": 0,
+        "total_pages_ocr": 233
+      },
+      "policy_rejections": {
+        "gate0_miss:ctr": 4,
+        "gate0_miss:issueDate": 2,
+        "gate0_miss:route.transshipmentPort": 1,
+        "gate0_miss:shippedOnBoardDate": 1,
+        "gate0_miss:verbatim_mismatch:parties.deliveryAgent.addressLine": 1,
+        "gate0_miss:verbatim_mismatch:parties.deliveryAgent.name": 2,
+        "gate0_miss:verbatim_mismatch:placeOfIssue.name": 1,
+        "gate0_miss:verbatim_mismatch:route.portOfLoading.name": 1,
+        "gate0_miss:verbatim_mismatch:transport.vesselName": 1
+      },
+      "real_within_layout_diversity": 0.6004,
+      "verbatim_failures": {
+        "verbatim_mismatch:goodsItemDetails": 6,
+        "verbatim_mismatch:parties.consignee.addressLine": 7,
+        "verbatim_mismatch:parties.consignee.name": 1,
+        "verbatim_mismatch:parties.consolidator.addressLine": 1,
+        "verbatim_mismatch:parties.deliveryAgent.addressLine": 4,
+        "verbatim_mismatch:parties.deliveryAgent.contactDetails.contactName": 1,
+        "verbatim_mismatch:parties.deliveryAgent.name": 3,
+        "verbatim_mismatch:parties.forwardingAgent.addressLine": 1,
+        "verbatim_mismatch:parties.notifyParties": 2,
+        "verbatim_mismatch:parties.shipper.addressLine": 3,
+        "verbatim_mismatch:parties.shipper.name": 1,
+        "verbatim_mismatch:placeOfIssue.name": 1,
+        "verbatim_mismatch:route.portOfLoading.name": 1,
+        "verbatim_mismatch:transport.vesselName": 1
+      },
+      "within_layout_diversity": 0.5472
+    },
+    "5": {
+      "discriminator_cv_auc_mean": 0.9742,
+      "discriminator_cv_auc_std": 0.0322,
+      "footer_only_cv_auc_mean": 0.8218,
+      "layout_fp_174d_cv_auc_mean": 0.9462,
+      "n_cand": 120,
+      "n_real": 149,
+      "nn_novelty_vs_ref_mean": 0.4154,
+      "nn_novelty_vs_ref_p50": 0.4214,
+      "pct_distinct_from_ref_sim_lt_085": 100.0,
+      "physical": {
+        "lines_font_scaled": 1868,
+        "lines_right_expanded": 488,
+        "n_docs": 120,
+        "pdf_overflow_docs": 0,
+        "total_pages_ocr": 233
+      },
+      "policy_rejections": {
+        "gate0_miss:ctr": 1,
+        "gate0_miss:issueDate": 2,
+        "gate0_miss:parties.consignee.id": 1,
+        "gate0_miss:shippedOnBoardDate": 1,
+        "gate0_miss:verbatim_mismatch:parties.deliveryAgent.name": 1,
+        "gate0_miss:verbatim_mismatch:parties.shipper.addressLine": 1,
+        "gate0_miss:verbatim_mismatch:transport.vesselName": 1,
+        "gate0_miss:verbatim_mismatch:transport.voyageNumber": 1
+      },
+      "real_within_layout_diversity": 0.6004,
+      "verbatim_failures": {
+        "verbatim_mismatch:goodsItemDetails": 4,
+        "verbatim_mismatch:parties.consignee.addressLine": 4,
+        "verbatim_mismatch:parties.consignee.name": 2,
+        "verbatim_mismatch:parties.deliveryAgent.addressLine": 4,
+        "verbatim_mismatch:parties.deliveryAgent.name": 2,
+        "verbatim_mismatch:parties.forwardingAgent.addressLine": 1,
+        "verbatim_mismatch:parties.notifyParties": 4,
+        "verbatim_mismatch:parties.shipper.addressLine": 5,
+        "verbatim_mismatch:parties.shipper.name": 1,
+        "verbatim_mismatch:transport.carrierName": 1,
+        "verbatim_mismatch:transport.vesselName": 1,
+        "verbatim_mismatch:transport.voyageNumber": 1
+      },
+      "within_layout_diversity": 0.571
+    },
+    "6": {
+      "discriminator_cv_auc_mean": 0.9557,
+      "discriminator_cv_auc_std": 0.0579,
+      "footer_only_cv_auc_mean": 0.7994,
+      "layout_fp_174d_cv_auc_mean": 0.9436,
+      "n_cand": 120,
+      "n_real": 149,
+      "nn_novelty_vs_ref_mean": 0.4081,
+      "nn_novelty_vs_ref_p50": 0.4098,
+      "pct_distinct_from_ref_sim_lt_085": 100.0,
+      "physical": {
+        "lines_font_scaled": 2037,
+        "lines_right_expanded": 484,
+        "n_docs": 120,
+        "pdf_overflow_docs": 0,
+        "total_pages_ocr": 233
+      },
+      "policy_rejections": {
+        "gate0_miss:ctr": 1,
+        "gate0_miss:issueDate": 4,
+        "gate0_miss:parties.consignee.id": 2,
+        "gate0_miss:parties.notify": 1,
+        "gate0_miss:shippedOnBoardDate": 1,
+        "gate0_miss:verbatim_mismatch:goodsItemDetails": 1,
+        "gate0_miss:verbatim_mismatch:parties.deliveryAgent.addressLine": 3,
+        "gate0_miss:verbatim_mismatch:parties.shipper.name": 1,
+        "gate0_miss:verbatim_mismatch:route.portOfLoading.name": 1,
+        "gate0_miss:verbatim_mismatch:transport.voyageNumber": 1
+      },
+      "real_within_layout_diversity": 0.6004,
+      "verbatim_failures": {
+        "verbatim_mismatch:goodsItemDetails": 7,
+        "verbatim_mismatch:parties.consignee.addressLine": 3,
+        "verbatim_mismatch:parties.consignee.contactDetails.emailAddresses": 1,
+        "verbatim_mismatch:parties.consignee.name": 2,
+        "verbatim_mismatch:parties.deliveryAgent.addressLine": 5,
+        "verbatim_mismatch:parties.deliveryAgent.name": 1,
+        "verbatim_mismatch:parties.forwardingAgent.addressLine": 1,
+        "verbatim_mismatch:parties.notifyParties": 3,
+        "verbatim_mismatch:parties.shipper.addressLine": 4,
+        "verbatim_mismatch:parties.shipper.name": 1,
+        "verbatim_mismatch:route.portOfLoading.name": 1,
+        "verbatim_mismatch:transport.carrierName": 2,
+        "verbatim_mismatch:transport.voyageNumber": 1
+      },
+      "within_layout_diversity": 0.5561
+    }
+  },
+  "v5_to_v6_by_delivery_agent": {
+    "with_agent": {
+      "both_00": 9,
+      "both_01": 8,
+      "both_10": 7,
+      "both_11": 33,
+      "n": 57,
+      "policy_00": 2,
+      "policy_01": 1,
+      "policy_10": 5,
+      "policy_11": 49
+    },
+    "without_agent": {
+      "both_00": 10,
+      "both_01": 4,
+      "both_10": 7,
+      "both_11": 42,
+      "n": 63,
+      "policy_00": 3,
+      "policy_01": 3,
+      "policy_10": 6,
+      "policy_11": 51
+    }
+  }
+}

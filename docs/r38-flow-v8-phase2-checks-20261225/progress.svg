@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="506" viewBox="0 0 1000 506" role="img" aria-labelledby="t d"><title id="t">How much of real input variation is covered?</title><desc id="d">Phase 2b closes much of the geometry gap to R37 Option B. Token shape and position still trail.</desc><rect width="1000" height="506" fill="#fafcfe"/><g font-family="DejaVu Sans, sans-serif">
+<text x="25" y="36" text-anchor="start" font-weight="700" font-size="23" fill="#1a3247">How the generated bills changed across three rounds</text>
+<text x="25" y="63" text-anchor="start" font-weight="400" font-size="16" fill="#1a3247">Share of 149 real bills with a nearby synthetic example in each view of the extractor input</text>
+<text x="330" y="104" text-anchor="middle" font-weight="700" font-size="15" fill="#963d13">Original V8</text>
+<text x="515" y="104" text-anchor="middle" font-weight="700" font-size="15" fill="#415486">Phase 2</text>
+<text x="700" y="104" text-anchor="middle" font-weight="700" font-size="15" fill="#006e66">Phase 2b</text>
+<text x="885" y="104" text-anchor="middle" font-weight="700" font-size="15" fill="#563579">R37 Option B</text>
+<rect x="15" y="113" width="970" height="43" fill="#eff3f8"/>
+<text x="25" y="141" text-anchor="start" font-weight="600" font-size="15" fill="#1a3247">Cover width and height</text>
+<rect x="255" y="128" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="255" y="128" width="31.5" height="14" rx="2" fill="#963d13"/>
+<text x="414" y="141" text-anchor="end" font-weight="700" font-size="15" fill="#963d13">31.5%</text>
+<rect x="440" y="128" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="440" y="128" width="71.1" height="14" rx="2" fill="#415486"/>
+<text x="599" y="141" text-anchor="end" font-weight="700" font-size="15" fill="#415486">71.1%</text>
+<rect x="625" y="128" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="625" y="128" width="75.2" height="14" rx="2" fill="#006e66"/>
+<text x="784" y="141" text-anchor="end" font-weight="700" font-size="15" fill="#006e66">75.2%</text>
+<rect x="810" y="128" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="810" y="128" width="47.7" height="14" rx="2" fill="#563579"/>
+<text x="969" y="141" text-anchor="end" font-weight="700" font-size="15" fill="#563579">47.7%</text>
+<text x="25" y="188" text-anchor="start" font-weight="600" font-size="15" fill="#1a3247">Cover position</text>
+<rect x="255" y="175" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="255" y="175" width="12.8" height="14" rx="2" fill="#963d13"/>
+<text x="414" y="188" text-anchor="end" font-weight="700" font-size="15" fill="#963d13">12.8%</text>
+<rect x="440" y="175" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="440" y="175" width="33.6" height="14" rx="2" fill="#415486"/>
+<text x="599" y="188" text-anchor="end" font-weight="700" font-size="15" fill="#415486">33.6%</text>
+<rect x="625" y="175" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="625" y="175" width="45.0" height="14" rx="2" fill="#006e66"/>
+<text x="784" y="188" text-anchor="end" font-weight="700" font-size="15" fill="#006e66">45.0%</text>
+<rect x="810" y="175" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="810" y="175" width="38.3" height="14" rx="2" fill="#563579"/>
+<text x="969" y="188" text-anchor="end" font-weight="700" font-size="15" fill="#563579">38.3%</text>
+<rect x="15" y="207" width="970" height="43" fill="#eff3f8"/>
+<text x="25" y="235" text-anchor="start" font-weight="600" font-size="15" fill="#1a3247">Cover geometry</text>
+<rect x="255" y="222" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="255" y="222" width="14.8" height="14" rx="2" fill="#963d13"/>
+<text x="414" y="235" text-anchor="end" font-weight="700" font-size="15" fill="#963d13">14.8%</text>
+<rect x="440" y="222" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="440" y="222" width="30.9" height="14" rx="2" fill="#415486"/>
+<text x="599" y="235" text-anchor="end" font-weight="700" font-size="15" fill="#415486">30.9%</text>
+<rect x="625" y="222" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="625" y="222" width="51.0" height="14" rx="2" fill="#006e66"/>
+<text x="784" y="235" text-anchor="end" font-weight="700" font-size="15" fill="#006e66">51.0%</text>
+<rect x="810" y="222" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="810" y="222" width="43.6" height="14" rx="2" fill="#563579"/>
+<text x="969" y="235" text-anchor="end" font-weight="700" font-size="15" fill="#563579">43.6%</text>
+<text x="25" y="282" text-anchor="start" font-weight="600" font-size="15" fill="#1a3247">Cover shape and position</text>
+<rect x="255" y="269" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="255" y="269" width="9.4" height="14" rx="2" fill="#963d13"/>
+<text x="414" y="282" text-anchor="end" font-weight="700" font-size="15" fill="#963d13">9.4%</text>
+<rect x="440" y="269" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="440" y="269" width="18.8" height="14" rx="2" fill="#415486"/>
+<text x="599" y="282" text-anchor="end" font-weight="700" font-size="15" fill="#415486">18.8%</text>
+<rect x="625" y="269" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="625" y="269" width="22.1" height="14" rx="2" fill="#006e66"/>
+<text x="784" y="282" text-anchor="end" font-weight="700" font-size="15" fill="#006e66">22.1%</text>
+<rect x="810" y="269" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="810" y="269" width="34.2" height="14" rx="2" fill="#563579"/>
+<text x="969" y="282" text-anchor="end" font-weight="700" font-size="15" fill="#563579">34.2%</text>
+<rect x="15" y="301" width="970" height="43" fill="#eff3f8"/>
+<text x="25" y="329" text-anchor="start" font-weight="600" font-size="15" fill="#1a3247">Document geometry</text>
+<rect x="255" y="316" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="255" y="316" width="14.8" height="14" rx="2" fill="#963d13"/>
+<text x="414" y="329" text-anchor="end" font-weight="700" font-size="15" fill="#963d13">14.8%</text>
+<rect x="440" y="316" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="440" y="316" width="28.2" height="14" rx="2" fill="#415486"/>
+<text x="599" y="329" text-anchor="end" font-weight="700" font-size="15" fill="#415486">28.2%</text>
+<rect x="625" y="316" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="625" y="316" width="59.1" height="14" rx="2" fill="#006e66"/>
+<text x="784" y="329" text-anchor="end" font-weight="700" font-size="15" fill="#006e66">59.1%</text>
+<rect x="810" y="316" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="810" y="316" width="60.4" height="14" rx="2" fill="#563579"/>
+<text x="969" y="329" text-anchor="end" font-weight="700" font-size="15" fill="#563579">60.4%</text>
+<text x="25" y="376" text-anchor="start" font-weight="600" font-size="15" fill="#1a3247">Reading order</text>
+<rect x="255" y="363" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="255" y="363" width="43.0" height="14" rx="2" fill="#963d13"/>
+<text x="414" y="376" text-anchor="end" font-weight="700" font-size="15" fill="#963d13">43.0%</text>
+<rect x="440" y="363" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="440" y="363" width="54.4" height="14" rx="2" fill="#415486"/>
+<text x="599" y="376" text-anchor="end" font-weight="700" font-size="15" fill="#415486">54.4%</text>
+<rect x="625" y="363" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="625" y="363" width="62.4" height="14" rx="2" fill="#006e66"/>
+<text x="784" y="376" text-anchor="end" font-weight="700" font-size="15" fill="#006e66">62.4%</text>
+<rect x="810" y="363" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="810" y="363" width="59.7" height="14" rx="2" fill="#563579"/>
+<text x="969" y="376" text-anchor="end" font-weight="700" font-size="15" fill="#563579">59.7%</text>
+<rect x="15" y="395" width="970" height="43" fill="#eff3f8"/>
+<text x="25" y="423" text-anchor="start" font-weight="600" font-size="15" fill="#1a3247">Token shape and position</text>
+<rect x="255" y="410" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="255" y="410" width="14.8" height="14" rx="2" fill="#963d13"/>
+<text x="414" y="423" text-anchor="end" font-weight="700" font-size="15" fill="#963d13">14.8%</text>
+<rect x="440" y="410" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="440" y="410" width="21.5" height="14" rx="2" fill="#415486"/>
+<text x="599" y="423" text-anchor="end" font-weight="700" font-size="15" fill="#415486">21.5%</text>
+<rect x="625" y="410" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="625" y="410" width="29.5" height="14" rx="2" fill="#006e66"/>
+<text x="784" y="423" text-anchor="end" font-weight="700" font-size="15" fill="#006e66">29.5%</text>
+<rect x="810" y="410" width="100" height="14" rx="2" fill="#dbe2ea"/><rect x="810" y="410" width="40.3" height="14" rx="2" fill="#563579"/>
+<text x="969" y="423" text-anchor="end" font-weight="700" font-size="15" fill="#563579">40.3%</text>
+<text x="25" y="471" text-anchor="start" font-weight="400" font-size="14" fill="#1a3247">Medians of 15 draws of 149 bills per pool. Each gray track spans 0–100%. Higher indicates broader coverage.</text>
+<text x="25" y="492" text-anchor="start" font-weight="400" font-size="14" fill="#1a3247">Both new rounds use generated covers. These measurements describe input coverage. They do not score extraction.</text>
+</g></svg>
