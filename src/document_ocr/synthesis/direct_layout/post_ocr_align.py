@@ -187,12 +187,21 @@ def _build_spatial_streams(pages: Sequence[PaddlePage]) -> list[str]:
     return deduped
 
 
+_OCR_CONFUSABLE_FOLD = str.maketrans({"1": "l", "i": "l", "0": "o"})
+
+
 def _token_sim(a: str, b: str) -> float:
     na, nb = _norm_alnum(a), _norm_alnum(b)
     if not na or not nb:
         return 1.0 if a.lower() == b.lower() else 0.0
     if na == nb:
         return 1.0
+    # Preserve short leading/trailing OCR confusables (`Al` <-> `AI`, `El` <-> `E1`) so short
+    # initial words on party names/addresses are never silently dropped during alignment.
+    if len(na) == len(nb) <= 4 and na.translate(_OCR_CONFUSABLE_FOLD) == nb.translate(
+        _OCR_CONFUSABLE_FOLD
+    ):
+        return 0.95
     if na in nb or nb in na:
         return min(len(na), len(nb)) / max(len(na), len(nb))
     return difflib.SequenceMatcher(None, na, nb).ratio()

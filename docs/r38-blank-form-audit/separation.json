@@ -1,0 +1,1264 @@
+{
+  "release": {
+    "bl_long": {
+      "diff": 1,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 1,
+      "nwords": 0,
+      "first": 1,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {
+        "bl_number": 1
+      }
+    },
+    "bl_short": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "control": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {
+        "777": 33,
+        "555": 5
+      },
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "fixed_replay": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 38,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "long_description": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 19,
+      "mode": 44,
+      "override": 0,
+      "ncases": 149,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "omit_agent": {
+      "diff": 49,
+      "rules": 0,
+      "rects": 0,
+      "words": 49,
+      "n": 85,
+      "nwords": 67,
+      "first": 49,
+      "switch": 0,
+      "mode": 1,
+      "override": 0,
+      "ncases": 78,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "signature": 41,
+        "delivery_agent": 25,
+        "num_originals": 1
+      },
+      "region_changes": {
+        "signature": 41,
+        "other_ref_box": 1,
+        "other_route_box": 3,
+        "delivery_agent": 25,
+        "declared_value": 2,
+        "freight_charges": 2,
+        "issue_place_date": 2,
+        "total_pkgs_or_ctrs_words": 1,
+        "carrier_receipt": 1,
+        "place_delivery": 1,
+        "port_discharge": 1,
+        "vessel_voyage": 1,
+        "movement_or_service_type": 1,
+        "num_originals": 1,
+        "vessel_only": 1,
+        "voyage_only": 1
+      }
+    },
+    "omit_booking": {
+      "diff": 4,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 4,
+      "nwords": 0,
+      "first": 4,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 84,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {
+        "other_ref_box": 4
+      }
+    },
+    "omit_transshipment": {
+      "diff": 8,
+      "rules": 0,
+      "rects": 0,
+      "words": 8,
+      "n": 8,
+      "nwords": 8,
+      "first": 8,
+      "switch": 0,
+      "mode": 0,
+      "override": 8,
+      "ncases": 15,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "other_route_box": 8
+      },
+      "region_changes": {
+        "other_route_box": 8
+      }
+    },
+    "shipper": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "vessel": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 147,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "causal": {
+      "has_da": 30,
+      "has_sig": 76,
+      "caption": 30,
+      "da_after": 5,
+      "rng_shift": 78,
+      "sig_shift": 36,
+      "print": {
+        "agent_in_target": [
+          30,
+          30
+        ],
+        "agent_absent": [
+          3,
+          15
+        ],
+        "assigned": [
+          30,
+          30
+        ],
+        "unassigned": [
+          3,
+          15
+        ]
+      },
+      "omit": {
+        "any": 49,
+        "wording": 49,
+        "signature": 36,
+        "delivery": 25,
+        "other": 1
+      },
+      "rewind": {
+        "any": 29,
+        "wording": 26,
+        "signature": 0,
+        "delivery": 25,
+        "other": 1
+      },
+      "occupancy": {
+        "any": 36,
+        "wording": 36,
+        "signature": 36,
+        "delivery": 0,
+        "other": 0
+      },
+      "both": {
+        "any": 0,
+        "wording": 0,
+        "signature": 0,
+        "delivery": 0,
+        "other": 0
+      }
+    }
+  },
+  "depth": {
+    "bl_long": {
+      "diff": 1,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 1,
+      "nwords": 0,
+      "first": 1,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {
+        "bl_number": 1
+      }
+    },
+    "bl_short": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "control": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {
+        "777": 38,
+        "555": 3
+      },
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "fixed_replay": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 41,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "long_description": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 18,
+      "mode": 50,
+      "override": 0,
+      "ncases": 149,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "omit_agent": {
+      "diff": 54,
+      "rules": 0,
+      "rects": 0,
+      "words": 52,
+      "n": 79,
+      "nwords": 72,
+      "first": 54,
+      "switch": 0,
+      "mode": 1,
+      "override": 0,
+      "ncases": 78,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "delivery_agent": 26,
+        "signature": 43,
+        "external": 3
+      },
+      "region_changes": {
+        "delivery_agent": 26,
+        "signature": 43,
+        "carrier_receipt": 1,
+        "freight_charges": 2,
+        "issue_place_date": 2,
+        "num_originals": 1,
+        "external": 3,
+        "total_pkgs_or_ctrs_words": 1
+      }
+    },
+    "omit_booking": {
+      "diff": 4,
+      "rules": 0,
+      "rects": 0,
+      "words": 1,
+      "n": 4,
+      "nwords": 1,
+      "first": 4,
+      "switch": 0,
+      "mode": 0,
+      "override": 1,
+      "ncases": 84,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "other_route_box": 1
+      },
+      "region_changes": {
+        "other_ref_box": 3,
+        "other_route_box": 1
+      }
+    },
+    "omit_transshipment": {
+      "diff": 6,
+      "rules": 0,
+      "rects": 0,
+      "words": 6,
+      "n": 6,
+      "nwords": 6,
+      "first": 6,
+      "switch": 0,
+      "mode": 0,
+      "override": 6,
+      "ncases": 15,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "other_route_box": 6
+      },
+      "region_changes": {
+        "other_route_box": 6
+      }
+    },
+    "shipper": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "vessel": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 147,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "causal": {
+      "has_da": 29,
+      "has_sig": 75,
+      "caption": 29,
+      "da_after": 3,
+      "rng_shift": 78,
+      "sig_shift": 35,
+      "print": {
+        "agent_in_target": [
+          29,
+          29
+        ],
+        "agent_absent": [
+          3,
+          23
+        ],
+        "assigned": [
+          29,
+          29
+        ],
+        "unassigned": [
+          3,
+          23
+        ]
+      },
+      "omit": {
+        "any": 54,
+        "wording": 52,
+        "signature": 35,
+        "delivery": 26,
+        "other": 3
+      },
+      "rewind": {
+        "any": 29,
+        "wording": 26,
+        "signature": 0,
+        "delivery": 26,
+        "other": 0
+      },
+      "occupancy": {
+        "any": 37,
+        "wording": 37,
+        "signature": 35,
+        "delivery": 0,
+        "other": 3
+      },
+      "both": {
+        "any": 0,
+        "wording": 0,
+        "signature": 0,
+        "delivery": 0,
+        "other": 0
+      }
+    }
+  },
+  "local": {
+    "bl_long": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "bl_short": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "control": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {
+        "777": 34,
+        "555": 3
+      },
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "fixed_replay": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 37,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "long_description": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 20,
+      "mode": 57,
+      "override": 0,
+      "ncases": 149,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "omit_agent": {
+      "diff": 53,
+      "rules": 0,
+      "rects": 0,
+      "words": 51,
+      "n": 72,
+      "nwords": 69,
+      "first": 53,
+      "switch": 0,
+      "mode": 1,
+      "override": 0,
+      "ncases": 78,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "signature": 41,
+        "delivery_agent": 25,
+        "external": 3
+      },
+      "region_changes": {
+        "signature": 41,
+        "delivery_agent": 25,
+        "external": 3,
+        "issue_place_date": 1,
+        "freight_charges": 1,
+        "sob_stamp": 1
+      }
+    },
+    "omit_booking": {
+      "diff": 3,
+      "rules": 0,
+      "rects": 0,
+      "words": 1,
+      "n": 3,
+      "nwords": 1,
+      "first": 3,
+      "switch": 0,
+      "mode": 0,
+      "override": 1,
+      "ncases": 84,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "other_route_box": 1
+      },
+      "region_changes": {
+        "other_route_box": 1,
+        "other_ref_box": 2
+      }
+    },
+    "omit_transshipment": {
+      "diff": 5,
+      "rules": 0,
+      "rects": 0,
+      "words": 5,
+      "n": 5,
+      "nwords": 5,
+      "first": 5,
+      "switch": 0,
+      "mode": 0,
+      "override": 5,
+      "ncases": 15,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "other_route_box": 5
+      },
+      "region_changes": {
+        "other_route_box": 5
+      }
+    },
+    "shipper": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 150,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "vessel": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 147,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "causal": {
+      "has_da": 29,
+      "has_sig": 75,
+      "caption": 29,
+      "da_after": 4,
+      "rng_shift": 78,
+      "sig_shift": 35,
+      "print": {
+        "agent_in_target": [
+          29,
+          29
+        ],
+        "agent_absent": [
+          3,
+          24
+        ],
+        "assigned": [
+          29,
+          29
+        ],
+        "unassigned": [
+          3,
+          24
+        ]
+      },
+      "omit": {
+        "any": 53,
+        "wording": 51,
+        "signature": 35,
+        "delivery": 25,
+        "other": 3
+      },
+      "rewind": {
+        "any": 28,
+        "wording": 25,
+        "signature": 0,
+        "delivery": 25,
+        "other": 0
+      },
+      "occupancy": {
+        "any": 38,
+        "wording": 38,
+        "signature": 35,
+        "delivery": 0,
+        "other": 3
+      },
+      "both": {
+        "any": 0,
+        "wording": 0,
+        "signature": 0,
+        "delivery": 0,
+        "other": 0
+      }
+    }
+  },
+  "all": {
+    "bl_long": {
+      "diff": 2,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 2,
+      "nwords": 0,
+      "first": 2,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 450,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {
+        "bl_number": 2
+      }
+    },
+    "bl_short": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 450,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "control": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 450,
+      "fails": {},
+      "salt": {
+        "777": 105,
+        "555": 11
+      },
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "fixed_replay": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 116,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "long_description": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 57,
+      "mode": 151,
+      "override": 0,
+      "ncases": 447,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "omit_agent": {
+      "diff": 156,
+      "rules": 0,
+      "rects": 0,
+      "words": 152,
+      "n": 236,
+      "nwords": 208,
+      "first": 156,
+      "switch": 0,
+      "mode": 3,
+      "override": 0,
+      "ncases": 234,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "signature": 125,
+        "delivery_agent": 76,
+        "external": 6,
+        "num_originals": 1
+      },
+      "region_changes": {
+        "signature": 125,
+        "delivery_agent": 76,
+        "other_ref_box": 1,
+        "other_route_box": 3,
+        "carrier_receipt": 2,
+        "freight_charges": 5,
+        "issue_place_date": 5,
+        "num_originals": 2,
+        "external": 6,
+        "total_pkgs_or_ctrs_words": 2,
+        "declared_value": 2,
+        "place_delivery": 1,
+        "port_discharge": 1,
+        "vessel_voyage": 1,
+        "sob_stamp": 1,
+        "movement_or_service_type": 1,
+        "vessel_only": 1,
+        "voyage_only": 1
+      }
+    },
+    "omit_booking": {
+      "diff": 11,
+      "rules": 0,
+      "rects": 0,
+      "words": 2,
+      "n": 11,
+      "nwords": 2,
+      "first": 11,
+      "switch": 0,
+      "mode": 0,
+      "override": 2,
+      "ncases": 252,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "other_route_box": 2
+      },
+      "region_changes": {
+        "other_ref_box": 9,
+        "other_route_box": 2
+      }
+    },
+    "omit_transshipment": {
+      "diff": 19,
+      "rules": 0,
+      "rects": 0,
+      "words": 19,
+      "n": 19,
+      "nwords": 19,
+      "first": 19,
+      "switch": 0,
+      "mode": 0,
+      "override": 19,
+      "ncases": 45,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "other_route_box": 19
+      },
+      "region_changes": {
+        "other_route_box": 19
+      }
+    },
+    "shipper": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 450,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "vessel": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 441,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "causal": {
+      "has_da": 88,
+      "has_sig": 226,
+      "caption": 88,
+      "da_after": 12,
+      "rng_shift": 234,
+      "sig_shift": 106,
+      "print": {
+        "agent_in_target": [
+          88,
+          88
+        ],
+        "agent_absent": [
+          9,
+          62
+        ],
+        "assigned": [
+          88,
+          88
+        ],
+        "unassigned": [
+          9,
+          62
+        ]
+      },
+      "omit": {
+        "any": 156,
+        "wording": 152,
+        "signature": 106,
+        "delivery": 76,
+        "other": 7
+      },
+      "rewind": {
+        "any": 86,
+        "wording": 77,
+        "signature": 0,
+        "delivery": 76,
+        "other": 1
+      },
+      "occupancy": {
+        "any": 111,
+        "wording": 111,
+        "signature": 106,
+        "delivery": 0,
+        "other": 6
+      },
+      "both": {
+        "any": 0,
+        "wording": 0,
+        "signature": 0,
+        "delivery": 0,
+        "other": 0
+      }
+    }
+  },
+  "recent": {
+    "bl_long": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 100,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "bl_short": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 100,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "control": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 100,
+      "fails": {},
+      "salt": {
+        "777": 23
+      },
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "fixed_replay": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 23,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "long_description": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 10,
+      "mode": 26,
+      "override": 0,
+      "ncases": 100,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "omit_agent": {
+      "diff": 27,
+      "rules": 0,
+      "rects": 0,
+      "words": 27,
+      "n": 34,
+      "nwords": 34,
+      "first": 27,
+      "switch": 1,
+      "mode": 1,
+      "override": 0,
+      "ncases": 48,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "signature": 25,
+        "delivery_agent": 9
+      },
+      "region_changes": {
+        "signature": 25,
+        "delivery_agent": 9
+      }
+    },
+    "omit_booking": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 61,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "omit_transshipment": {
+      "diff": 4,
+      "rules": 0,
+      "rects": 0,
+      "words": 4,
+      "n": 4,
+      "nwords": 4,
+      "first": 4,
+      "switch": 0,
+      "mode": 0,
+      "override": 4,
+      "ncases": 11,
+      "fails": {},
+      "salt": {},
+      "word_changes": {
+        "other_route_box": 4
+      },
+      "region_changes": {
+        "other_route_box": 4
+      }
+    },
+    "shipper": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 100,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "vessel": {
+      "diff": 0,
+      "rules": 0,
+      "rects": 0,
+      "words": 0,
+      "n": 0,
+      "nwords": 0,
+      "first": 0,
+      "switch": 0,
+      "mode": 0,
+      "override": 0,
+      "ncases": 96,
+      "fails": {},
+      "salt": {},
+      "word_changes": {},
+      "region_changes": {}
+    },
+    "causal": {
+      "has_da": 10,
+      "has_sig": 48,
+      "caption": 9,
+      "da_after": 0,
+      "rng_shift": 48,
+      "sig_shift": 22,
+      "print": {
+        "agent_in_target": [
+          9,
+          10
+        ],
+        "agent_absent": [
+          1,
+          12
+        ],
+        "assigned": [
+          9,
+          9
+        ],
+        "unassigned": [
+          1,
+          13
+        ]
+      },
+      "omit": {
+        "any": 27,
+        "wording": 27,
+        "signature": 22,
+        "delivery": 9,
+        "other": 0
+      },
+      "rewind": {
+        "any": 9,
+        "wording": 9,
+        "signature": 0,
+        "delivery": 9,
+        "other": 0
+      },
+      "occupancy": {
+        "any": 22,
+        "wording": 22,
+        "signature": 22,
+        "delivery": 0,
+        "other": 0
+      },
+      "both": {
+        "any": 0,
+        "wording": 0,
+        "signature": 0,
+        "delivery": 0,
+        "other": 0
+      }
+    }
+  }
+}

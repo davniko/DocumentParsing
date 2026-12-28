@@ -1,0 +1,83 @@
+[
+  {
+    "tag": "release",
+    "i": 8,
+    "page": 0,
+    "printed": 1,
+    "expected": 13,
+    "repacked": 1,
+    "cuts": [],
+    "boxes": 1
+  },
+  {
+    "tag": "release",
+    "i": 23,
+    "page": 1,
+    "printed": 10,
+    "expected": 10,
+    "repacked": 10,
+    "cuts": [
+      3,
+      8,
+      9
+    ],
+    "boxes": 4
+  },
+  {
+    "tag": "release",
+    "i": 143,
+    "page": 0,
+    "printed": 0,
+    "expected": 14,
+    "repacked": 14,
+    "cuts": [],
+    "boxes": 1
+  },
+  {
+    "tag": "release",
+    "i": 146,
+    "page": 0,
+    "printed": 4,
+    "expected": 12,
+    "repacked": 3,
+    "cuts": [
+      1,
+      2
+    ],
+    "boxes": 3
+  },
+  {
+    "tag": "recent",
+    "i": 52,
+    "page": 0,
+    "printed": 2,
+    "expected": 13,
+    "repacked": 2,
+    "cuts": [],
+    "boxes": 1
+  },
+  {
+    "tag": "recent",
+    "i": 71,
+    "page": 0,
+    "printed": 7,
+    "expected": 14,
+    "repacked": 14,
+    "cuts": [
+      7
+    ],
+    "boxes": 2
+  },
+  {
+    "tag": "recent",
+    "i": 71,
+    "page": 1,
+    "printed": 7,
+    "expected": 14,
+    "repacked": 14,
+    "cuts": [
+      8
+    ],
+    "boxes": 2
+  }
+]

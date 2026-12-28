@@ -862,10 +862,21 @@ def test_v10_donor_free_granularity_and_semantic_contradiction_guards() -> None:
     assert any("conflicting package noun (BAG)" in e for e in errs_bag)
 
     ok_drum = _valid_output().model_copy(
-        update={"goodsDescriptionLines": ["MINERAL BASE OIL IN 200L STEEL DRUMS"]}
+        update={"goodsDescriptionLines": ["MINERAL BASE OIL IN 200L DRUMS"]}
     )
     _, errs_drum = validate_r35_linguistic_output(req_drum, ok_drum)
     assert errs_drum == []
+
+    # Unauthorized packaging material ('STEEL DRUMS' when packageSummary omits STEEL) is blocked,
+    # while explicitly authorized '80 STEEL DRUMS' is accepted!
+    bad_mat = _valid_output().model_copy(
+        update={"goodsDescriptionLines": ["MINERAL BASE OIL IN 200L STEEL DRUMS"]}
+    )
+    _, errs_mat = validate_r35_linguistic_output(req_drum, bad_mat)
+    assert any("unauthorized packaging material" in e for e in errs_mat)
+    req_steel = req_drum.model_copy(update={"packageSummary": "80 STEEL DRUMS"})
+    _, errs_steel = validate_r35_linguistic_output(req_steel, bad_mat)
+    assert errs_steel == []
 
     # Generic PACKAGE allows inner retail packing wording
     req_generic = req_drum.model_copy(
@@ -1184,7 +1195,7 @@ def test_v33c_country_canonical_parenthetical_desc_dual_contact_and_phones() -> 
     from document_ocr.synthesis.direct_layout.open_vocab_entities import synth_phone_number
     from document_ocr.synthesis.direct_layout.r35_llm_linguistics import PROMPT_VERSION
 
-    assert PROMPT_VERSION == "r35_llm_ling_v16"
+    assert PROMPT_VERSION == "r35_llm_ling_v17"
 
     # 1. 100% UPPERCASE canonical .country across all route, placeOfIssue, freight, and party targets
     freight_cargo_only_cnt = 0

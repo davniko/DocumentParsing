@@ -1,0 +1,1456 @@
+{
+  "train": {
+    "n": 1564,
+    "leaves": 46085,
+    "aspect": {
+      "mean": 0.716999,
+      "sd": 0.038383,
+      "med": 0.70714,
+      "lo": 0.607143,
+      "hi": 1.414148,
+      "a4": 1276,
+      "letter": 190,
+      "a4_narrow": 1241,
+      "letter_narrow": 189
+    },
+    "sidebar": {
+      "absent": 1276,
+      "floating": 101,
+      "left": 125,
+      "top": 46,
+      "bottom": 11,
+      "right": 5
+    },
+    "height": {
+      "mean": 0.009285,
+      "sd": 0.005469,
+      "med": 0.008551,
+      "lo": 0.003848,
+      "hi": 0.101753
+    }
+  },
+  "val": {
+    "n": 94,
+    "leaves": 2918,
+    "aspect": {
+      "mean": 0.710139,
+      "sd": 0.014037,
+      "med": 0.70714,
+      "lo": 0.692668,
+      "hi": 0.772727,
+      "a4": 87,
+      "letter": 4,
+      "a4_narrow": 84,
+      "letter_narrow": 4
+    },
+    "sidebar": {
+      "none": 79,
+      "left": 15,
+      "right": 0
+    }
+  },
+  "calibration": {
+    "kind": {
+      "role": {
+        "n": 1267,
+        "accuracy": 0.93528,
+        "target": {
+          "__unk": 0,
+          "brand_header": 140,
+          "cargo_canvas": 29,
+          "cargo_header": 25,
+          "container_band": 13,
+          "execution_box": 164,
+          "freight_table": 3,
+          "legal_clause": 77,
+          "margin_sidebar": 14,
+          "party_box": 253,
+          "ref_box": 147,
+          "route_box": 372,
+          "freight_panel": 24,
+          "freight_list": 0,
+          "freight_unspecified": 6
+        },
+        "counts": {
+          "__unk": 0,
+          "brand_header": 137,
+          "cargo_canvas": 31,
+          "cargo_header": 25,
+          "container_band": 11,
+          "execution_box": 190,
+          "freight_table": 14,
+          "legal_clause": 81,
+          "margin_sidebar": 0,
+          "party_box": 255,
+          "ref_box": 137,
+          "route_box": 362,
+          "freight_panel": 24,
+          "freight_list": 0,
+          "freight_unspecified": 0
+        },
+        "correct": {
+          "__unk": 0,
+          "brand_header": 131,
+          "cargo_canvas": 28,
+          "cargo_header": 25,
+          "container_band": 11,
+          "execution_box": 160,
+          "freight_table": 3,
+          "legal_clause": 64,
+          "margin_sidebar": 0,
+          "party_box": 253,
+          "ref_box": 137,
+          "route_box": 360,
+          "freight_panel": 13,
+          "freight_list": 0,
+          "freight_unspecified": 0
+        },
+        "balanced": 0.768888
+      },
+      "unseen": 0,
+      "val": {
+        "__unk": 0,
+        "brand_header": 140,
+        "cargo_canvas": 29,
+        "cargo_header": 25,
+        "container_band": 13,
+        "execution_box": 164,
+        "freight_table": 3,
+        "legal_clause": 77,
+        "margin_sidebar": 14,
+        "party_box": 253,
+        "ref_box": 147,
+        "route_box": 372,
+        "freight_panel": 24,
+        "freight_list": 0,
+        "freight_unspecified": 6
+      },
+      "train": {
+        "__unk": 0,
+        "brand_header": 2510,
+        "cargo_canvas": 545,
+        "cargo_header": 531,
+        "container_band": 23,
+        "execution_box": 4412,
+        "freight_table": 127,
+        "legal_clause": 1464,
+        "margin_sidebar": 156,
+        "party_box": 3990,
+        "ref_box": 3312,
+        "route_box": 7064,
+        "freight_panel": 323,
+        "freight_list": 6,
+        "freight_unspecified": 69
+      }
+    },
+    "placement": {
+      "role": {
+        "n": 698,
+        "accuracy": 0.958453,
+        "target": {
+          "above": 635,
+          "beside": 27,
+          "full_panel": 35,
+          "none": 1,
+          "rotated_sidebar": 0
+        },
+        "counts": {
+          "above": 662,
+          "beside": 0,
+          "full_panel": 36,
+          "none": 0,
+          "rotated_sidebar": 0
+        },
+        "correct": {
+          "above": 634,
+          "beside": 0,
+          "full_panel": 35,
+          "none": 0,
+          "rotated_sidebar": 0
+        },
+        "balanced": 0.499606
+      },
+      "unseen": 1,
+      "val": {
+        "above": 635,
+        "beside": 27,
+        "full_panel": 35,
+        "none": 2,
+        "rotated_sidebar": 0
+      },
+      "train": {
+        "above": 12606,
+        "beside": 514,
+        "full_panel": 533,
+        "none": 5,
+        "rotated_sidebar": 0
+      }
+    },
+    "chrome": {
+      "role": {
+        "n": 852,
+        "accuracy": 0.998826,
+        "target": {
+          "brand_chrome": 57,
+          "caption_only": 744,
+          "cargo_col_hdrs": 19,
+          "form_code_stamp": 0,
+          "freight_col_hdrs": 3,
+          "legal_prose": 28,
+          "none": 1,
+          "rotated_legal": 0
+        },
+        "counts": {
+          "brand_chrome": 57,
+          "caption_only": 745,
+          "cargo_col_hdrs": 19,
+          "form_code_stamp": 0,
+          "freight_col_hdrs": 3,
+          "legal_prose": 28,
+          "none": 0,
+          "rotated_legal": 0
+        },
+        "correct": {
+          "brand_chrome": 57,
+          "caption_only": 744,
+          "cargo_col_hdrs": 19,
+          "form_code_stamp": 0,
+          "freight_col_hdrs": 3,
+          "legal_prose": 28,
+          "none": 0,
+          "rotated_legal": 0
+        },
+        "balanced": 0.833333
+      },
+      "unseen": 1,
+      "val": {
+        "brand_chrome": 57,
+        "caption_only": 744,
+        "cargo_col_hdrs": 19,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 3,
+        "legal_prose": 28,
+        "none": 2,
+        "rotated_legal": 0
+      },
+      "train": {
+        "brand_chrome": 1075,
+        "caption_only": 15819,
+        "cargo_col_hdrs": 214,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 113,
+        "legal_prose": 502,
+        "none": 5,
+        "rotated_legal": 0
+      }
+    }
+  },
+  "v83-24": {
+    "aspect": {
+      "mean": 0.715993,
+      "sd": 0.013055,
+      "med": 0.715308,
+      "lo": 0.679433,
+      "hi": 0.769045,
+      "a4": 146,
+      "letter": 1,
+      "a4_narrow": 25,
+      "letter_narrow": 0,
+      "letter_when_letter": 1
+    },
+    "mean_leaf_iou": 0.224244,
+    "split_mae": 0.045688,
+    "kind": {
+      "n": 7602,
+      "accuracy": 0.962247,
+      "target": {
+        "__unk": 0,
+        "brand_header": 840,
+        "cargo_canvas": 174,
+        "cargo_header": 150,
+        "container_band": 78,
+        "execution_box": 984,
+        "freight_table": 18,
+        "legal_clause": 462,
+        "margin_sidebar": 84,
+        "party_box": 1518,
+        "ref_box": 882,
+        "route_box": 2232,
+        "freight_panel": 144,
+        "freight_list": 0,
+        "freight_unspecified": 36
+      },
+      "counts": {
+        "__unk": 0,
+        "brand_header": 805,
+        "cargo_canvas": 168,
+        "cargo_header": 150,
+        "container_band": 78,
+        "execution_box": 985,
+        "freight_table": 18,
+        "legal_clause": 502,
+        "margin_sidebar": 67,
+        "party_box": 1518,
+        "ref_box": 908,
+        "route_box": 2247,
+        "freight_panel": 126,
+        "freight_list": 0,
+        "freight_unspecified": 30
+      },
+      "correct": {
+        "__unk": 0,
+        "brand_header": 792,
+        "cargo_canvas": 162,
+        "cargo_header": 150,
+        "container_band": 78,
+        "execution_box": 927,
+        "freight_table": 18,
+        "legal_clause": 435,
+        "margin_sidebar": 49,
+        "party_box": 1512,
+        "ref_box": 846,
+        "route_box": 2214,
+        "freight_panel": 120,
+        "freight_list": 0,
+        "freight_unspecified": 12
+      },
+      "balanced": 0.88113,
+      "unstable": 8,
+      "all": {
+        "__unk": 0,
+        "brand_header": 1661,
+        "cargo_canvas": 678,
+        "cargo_header": 577,
+        "container_band": 245,
+        "execution_box": 2528,
+        "freight_table": 232,
+        "legal_clause": 1866,
+        "margin_sidebar": 407,
+        "party_box": 2334,
+        "ref_box": 1906,
+        "route_box": 4173,
+        "freight_panel": 653,
+        "freight_list": 1,
+        "freight_unspecified": 247
+      },
+      "ordinary": {
+        "__unk": 0,
+        "brand_header": 0,
+        "cargo_canvas": 0,
+        "cargo_header": 0,
+        "container_band": 0,
+        "execution_box": 1236,
+        "freight_table": 0,
+        "legal_clause": 0,
+        "margin_sidebar": 0,
+        "party_box": 2334,
+        "ref_box": 1638,
+        "route_box": 3366,
+        "freight_panel": 389,
+        "freight_list": 1,
+        "freight_unspecified": 0
+      }
+    },
+    "placement": {
+      "n": 4194,
+      "accuracy": 0.971626,
+      "target": {
+        "above": 3810,
+        "beside": 162,
+        "full_panel": 210,
+        "none": 12,
+        "rotated_sidebar": 0
+      },
+      "counts": {
+        "above": 3781,
+        "beside": 191,
+        "full_panel": 222,
+        "none": 0,
+        "rotated_sidebar": 0
+      },
+      "correct": {
+        "above": 3739,
+        "beside": 126,
+        "full_panel": 210,
+        "none": 0,
+        "rotated_sidebar": 0
+      },
+      "balanced": 0.689786,
+      "unstable": 1,
+      "all": {
+        "above": 11966,
+        "beside": 1809,
+        "full_panel": 3470,
+        "none": 263,
+        "rotated_sidebar": 0
+      },
+      "ordinary": {
+        "above": 8180,
+        "beside": 784,
+        "full_panel": 0,
+        "none": 0,
+        "rotated_sidebar": 0
+      }
+    },
+    "chrome": {
+      "n": 5118,
+      "accuracy": 0.997655,
+      "target": {
+        "brand_chrome": 342,
+        "caption_only": 4464,
+        "cargo_col_hdrs": 114,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 12,
+        "rotated_legal": 0
+      },
+      "counts": {
+        "brand_chrome": 342,
+        "caption_only": 4470,
+        "cargo_col_hdrs": 120,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 0,
+        "rotated_legal": 0
+      },
+      "correct": {
+        "brand_chrome": 342,
+        "caption_only": 4464,
+        "cargo_col_hdrs": 114,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 0,
+        "rotated_legal": 0
+      },
+      "balanced": 0.833333,
+      "unstable": 0,
+      "all": {
+        "brand_chrome": 1245,
+        "caption_only": 13605,
+        "cargo_col_hdrs": 997,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 438,
+        "legal_prose": 1137,
+        "none": 86,
+        "rotated_legal": 0
+      },
+      "ordinary": {
+        "brand_chrome": 0,
+        "caption_only": 8964,
+        "cargo_col_hdrs": 0,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 0,
+        "legal_prose": 0,
+        "none": 0,
+        "rotated_legal": 0
+      }
+    },
+    "height": {
+      "n": 1073,
+      "val": {
+        "mean": 0.010429,
+        "sd": 0.005493,
+        "med": 0.009217,
+        "lo": 0.0,
+        "hi": 0.051732
+      },
+      "pred": {
+        "mean": 0.009091,
+        "sd": 0.003832,
+        "med": 0.008289,
+        "lo": 0.003352,
+        "hi": 0.036093
+      },
+      "mae": 0.002481,
+      "clip_mae": 0.002115,
+      "clip": 2856
+    },
+    "sidebar": {
+      "n": 564,
+      "accuracy": 0.85461,
+      "target": {
+        "none": 474,
+        "left": 90,
+        "right": 0
+      },
+      "counts": {
+        "none": 532,
+        "left": 32,
+        "right": 0
+      },
+      "correct": {
+        "none": 462,
+        "left": 20,
+        "right": 0
+      },
+      "balanced": 0.598453
+    },
+    "cargo": {
+      "div": {
+        "n": 258,
+        "accuracy": 0.782946,
+        "target": {
+          "open": 120,
+          "drawn": 138
+        },
+        "counts": {
+          "open": 104,
+          "drawn": 154
+        },
+        "correct": {
+          "open": 84,
+          "drawn": 118
+        },
+        "balanced": 0.777536
+      },
+      "ncut": 19,
+      "cut_abs": 0.044872
+    },
+    "freight": {
+      "div": {
+        "n": 48,
+        "accuracy": 1.0,
+        "target": {
+          "open": 0,
+          "drawn": 48
+        },
+        "counts": {
+          "open": 0,
+          "drawn": 48
+        },
+        "correct": {
+          "open": 0,
+          "drawn": 48
+        },
+        "balanced": 1.0
+      },
+      "ncut": 6,
+      "cut_abs": 0.174501
+    }
+  },
+  "v83-8": {
+    "aspect": {
+      "mean": 0.716176,
+      "sd": 0.018028,
+      "med": 0.716136,
+      "lo": 0.657988,
+      "hi": 0.780346,
+      "a4": 122,
+      "letter": 2,
+      "a4_narrow": 18,
+      "letter_narrow": 0,
+      "letter_when_letter": 0
+    },
+    "mean_leaf_iou": 0.225538,
+    "split_mae": 0.045831
+  },
+  "v83-72": {
+    "aspect": {
+      "mean": 0.715425,
+      "sd": 0.016591,
+      "med": 0.714969,
+      "lo": 0.670614,
+      "hi": 0.781345,
+      "a4": 130,
+      "letter": 2,
+      "a4_narrow": 29,
+      "letter_narrow": 0,
+      "letter_when_letter": 0
+    },
+    "mean_leaf_iou": 0.21819,
+    "split_mae": 0.046867
+  },
+  "local-24": {
+    "aspect": {
+      "mean": 0.717535,
+      "sd": 0.015434,
+      "med": 0.715665,
+      "lo": 0.673464,
+      "hi": 0.789827,
+      "a4": 159,
+      "letter": 2,
+      "a4_narrow": 31,
+      "letter_narrow": 1,
+      "letter_when_letter": 0
+    },
+    "mean_leaf_iou": 0.238934,
+    "split_mae": 0.042265,
+    "kind": {
+      "n": 7602,
+      "accuracy": 0.959616,
+      "target": {
+        "__unk": 0,
+        "brand_header": 840,
+        "cargo_canvas": 174,
+        "cargo_header": 150,
+        "container_band": 78,
+        "execution_box": 984,
+        "freight_table": 18,
+        "legal_clause": 462,
+        "margin_sidebar": 84,
+        "party_box": 1518,
+        "ref_box": 882,
+        "route_box": 2232,
+        "freight_panel": 144,
+        "freight_list": 0,
+        "freight_unspecified": 36
+      },
+      "counts": {
+        "__unk": 0,
+        "brand_header": 826,
+        "cargo_canvas": 168,
+        "cargo_header": 150,
+        "container_band": 78,
+        "execution_box": 1047,
+        "freight_table": 18,
+        "legal_clause": 428,
+        "margin_sidebar": 48,
+        "party_box": 1512,
+        "ref_box": 912,
+        "route_box": 2239,
+        "freight_panel": 138,
+        "freight_list": 0,
+        "freight_unspecified": 38
+      },
+      "correct": {
+        "__unk": 0,
+        "brand_header": 800,
+        "cargo_canvas": 168,
+        "cargo_header": 150,
+        "container_band": 78,
+        "execution_box": 956,
+        "freight_table": 18,
+        "legal_clause": 412,
+        "margin_sidebar": 33,
+        "party_box": 1506,
+        "ref_box": 844,
+        "route_box": 2202,
+        "freight_panel": 126,
+        "freight_list": 0,
+        "freight_unspecified": 2
+      },
+      "balanced": 0.849246,
+      "unstable": 12,
+      "all": {
+        "__unk": 0,
+        "brand_header": 1721,
+        "cargo_canvas": 669,
+        "cargo_header": 558,
+        "container_band": 264,
+        "execution_box": 2629,
+        "freight_table": 213,
+        "legal_clause": 1595,
+        "margin_sidebar": 382,
+        "party_box": 2328,
+        "ref_box": 2025,
+        "route_box": 4190,
+        "freight_panel": 636,
+        "freight_list": 1,
+        "freight_unspecified": 297
+      },
+      "ordinary": {
+        "__unk": 0,
+        "brand_header": 0,
+        "cargo_canvas": 0,
+        "cargo_header": 0,
+        "container_band": 0,
+        "execution_box": 1229,
+        "freight_table": 0,
+        "legal_clause": 0,
+        "margin_sidebar": 0,
+        "party_box": 2328,
+        "ref_box": 1662,
+        "route_box": 3384,
+        "freight_panel": 348,
+        "freight_list": 1,
+        "freight_unspecified": 12
+      }
+    },
+    "placement": {
+      "n": 4194,
+      "accuracy": 0.973057,
+      "target": {
+        "above": 3810,
+        "beside": 162,
+        "full_panel": 210,
+        "none": 12,
+        "rotated_sidebar": 0
+      },
+      "counts": {
+        "above": 3843,
+        "beside": 141,
+        "full_panel": 210,
+        "none": 0,
+        "rotated_sidebar": 0
+      },
+      "correct": {
+        "above": 3770,
+        "beside": 101,
+        "full_panel": 210,
+        "none": 0,
+        "rotated_sidebar": 0
+      },
+      "balanced": 0.65324,
+      "unstable": 3,
+      "all": {
+        "above": 12741,
+        "beside": 1453,
+        "full_panel": 3061,
+        "none": 247,
+        "rotated_sidebar": 6
+      },
+      "ordinary": {
+        "above": 8308,
+        "beside": 649,
+        "full_panel": 4,
+        "none": 3,
+        "rotated_sidebar": 0
+      }
+    },
+    "chrome": {
+      "n": 5118,
+      "accuracy": 0.997655,
+      "target": {
+        "brand_chrome": 342,
+        "caption_only": 4464,
+        "cargo_col_hdrs": 114,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 12,
+        "rotated_legal": 0
+      },
+      "counts": {
+        "brand_chrome": 342,
+        "caption_only": 4470,
+        "cargo_col_hdrs": 120,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 0,
+        "rotated_legal": 0
+      },
+      "correct": {
+        "brand_chrome": 342,
+        "caption_only": 4464,
+        "cargo_col_hdrs": 114,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 0,
+        "rotated_legal": 0
+      },
+      "balanced": 0.833333,
+      "unstable": 0,
+      "all": {
+        "brand_chrome": 1302,
+        "caption_only": 13630,
+        "cargo_col_hdrs": 934,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 438,
+        "legal_prose": 1096,
+        "none": 108,
+        "rotated_legal": 0
+      },
+      "ordinary": {
+        "brand_chrome": 0,
+        "caption_only": 8958,
+        "cargo_col_hdrs": 0,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 0,
+        "legal_prose": 0,
+        "none": 6,
+        "rotated_legal": 0
+      }
+    },
+    "height": {
+      "n": 1073,
+      "val": {
+        "mean": 0.010429,
+        "sd": 0.005493,
+        "med": 0.009217,
+        "lo": 0.0,
+        "hi": 0.051732
+      },
+      "pred": {
+        "mean": 0.009724,
+        "sd": 0.003821,
+        "med": 0.008952,
+        "lo": 0.005052,
+        "hi": 0.039061
+      },
+      "mae": 0.002071,
+      "clip_mae": 0.002022,
+      "clip": 1723
+    },
+    "sidebar": {
+      "n": 564,
+      "accuracy": 0.863475,
+      "target": {
+        "none": 474,
+        "left": 90,
+        "right": 0
+      },
+      "counts": {
+        "none": 505,
+        "left": 47,
+        "right": 12
+      },
+      "correct": {
+        "none": 457,
+        "left": 30,
+        "right": 0
+      },
+      "balanced": 0.648734
+    },
+    "cargo": {
+      "div": {
+        "n": 258,
+        "accuracy": 0.724806,
+        "target": {
+          "open": 120,
+          "drawn": 138
+        },
+        "counts": {
+          "open": 109,
+          "drawn": 149
+        },
+        "correct": {
+          "open": 79,
+          "drawn": 108
+        },
+        "balanced": 0.720471
+      },
+      "ncut": 19,
+      "cut_abs": 0.040538
+    },
+    "freight": {
+      "div": {
+        "n": 48,
+        "accuracy": 1.0,
+        "target": {
+          "open": 0,
+          "drawn": 48
+        },
+        "counts": {
+          "open": 0,
+          "drawn": 48
+        },
+        "correct": {
+          "open": 0,
+          "drawn": 48
+        },
+        "balanced": 1.0
+      },
+      "ncut": 6,
+      "cut_abs": 0.140052
+    }
+  },
+  "local-8": {
+    "aspect": {
+      "mean": 0.719734,
+      "sd": 0.019171,
+      "med": 0.717601,
+      "lo": 0.670778,
+      "hi": 0.792311,
+      "a4": 113,
+      "letter": 5,
+      "a4_narrow": 22,
+      "letter_narrow": 1,
+      "letter_when_letter": 0
+    },
+    "mean_leaf_iou": 0.242973,
+    "split_mae": 0.041648
+  },
+  "local-72": {
+    "aspect": {
+      "mean": 0.717624,
+      "sd": 0.016472,
+      "med": 0.715654,
+      "lo": 0.668379,
+      "hi": 0.800023,
+      "a4": 148,
+      "letter": 1,
+      "a4_narrow": 28,
+      "letter_narrow": 1,
+      "letter_when_letter": 0
+    },
+    "mean_leaf_iou": 0.234165,
+    "split_mae": 0.042849
+  },
+  "public-local-24": {
+    "aspect": {
+      "mean": 0.72154,
+      "sd": 0.01571,
+      "med": 0.720431,
+      "lo": 0.680777,
+      "hi": 0.811571,
+      "a4": 92,
+      "letter": 3,
+      "a4_narrow": 28,
+      "letter_narrow": 0,
+      "letter_when_letter": 0
+    },
+    "mean_leaf_iou": 0.235887,
+    "split_mae": 0.042401,
+    "kind": {
+      "n": 7602,
+      "accuracy": 0.960668,
+      "target": {
+        "__unk": 0,
+        "brand_header": 840,
+        "cargo_canvas": 174,
+        "cargo_header": 150,
+        "container_band": 78,
+        "execution_box": 984,
+        "freight_table": 18,
+        "legal_clause": 462,
+        "margin_sidebar": 84,
+        "party_box": 1518,
+        "ref_box": 882,
+        "route_box": 2232,
+        "freight_panel": 144,
+        "freight_list": 0,
+        "freight_unspecified": 36
+      },
+      "counts": {
+        "__unk": 0,
+        "brand_header": 809,
+        "cargo_canvas": 172,
+        "cargo_header": 158,
+        "container_band": 76,
+        "execution_box": 1024,
+        "freight_table": 18,
+        "legal_clause": 440,
+        "margin_sidebar": 70,
+        "party_box": 1512,
+        "ref_box": 932,
+        "route_box": 2230,
+        "freight_panel": 139,
+        "freight_list": 0,
+        "freight_unspecified": 22
+      },
+      "correct": {
+        "__unk": 0,
+        "brand_header": 786,
+        "cargo_canvas": 168,
+        "cargo_header": 150,
+        "container_band": 76,
+        "execution_box": 946,
+        "freight_table": 18,
+        "legal_clause": 416,
+        "margin_sidebar": 52,
+        "party_box": 1506,
+        "ref_box": 846,
+        "route_box": 2206,
+        "freight_panel": 127,
+        "freight_list": 0,
+        "freight_unspecified": 6
+      },
+      "balanced": 0.872669,
+      "unstable": 15,
+      "all": {
+        "__unk": 0,
+        "brand_header": 1677,
+        "cargo_canvas": 682,
+        "cargo_header": 572,
+        "container_band": 262,
+        "execution_box": 2677,
+        "freight_table": 240,
+        "legal_clause": 1601,
+        "margin_sidebar": 444,
+        "party_box": 2328,
+        "ref_box": 2091,
+        "route_box": 4104,
+        "freight_panel": 647,
+        "freight_list": 0,
+        "freight_unspecified": 183
+      },
+      "ordinary": {
+        "__unk": 0,
+        "brand_header": 0,
+        "cargo_canvas": 0,
+        "cargo_header": 0,
+        "container_band": 0,
+        "execution_box": 1239,
+        "freight_table": 0,
+        "legal_clause": 0,
+        "margin_sidebar": 0,
+        "party_box": 2328,
+        "ref_box": 1680,
+        "route_box": 3358,
+        "freight_panel": 359,
+        "freight_list": 0,
+        "freight_unspecified": 0
+      }
+    },
+    "placement": {
+      "n": 4194,
+      "accuracy": 0.972818,
+      "target": {
+        "above": 3810,
+        "beside": 162,
+        "full_panel": 210,
+        "none": 12,
+        "rotated_sidebar": 0
+      },
+      "counts": {
+        "above": 3815,
+        "beside": 169,
+        "full_panel": 210,
+        "none": 0,
+        "rotated_sidebar": 0
+      },
+      "correct": {
+        "above": 3759,
+        "beside": 111,
+        "full_panel": 210,
+        "none": 0,
+        "rotated_sidebar": 0
+      },
+      "balanced": 0.66795,
+      "unstable": 5,
+      "all": {
+        "above": 12256,
+        "beside": 2004,
+        "full_panel": 2970,
+        "none": 278,
+        "rotated_sidebar": 0
+      },
+      "ordinary": {
+        "above": 8274,
+        "beside": 676,
+        "full_panel": 0,
+        "none": 14,
+        "rotated_sidebar": 0
+      }
+    },
+    "chrome": {
+      "n": 5118,
+      "accuracy": 0.997655,
+      "target": {
+        "brand_chrome": 342,
+        "caption_only": 4464,
+        "cargo_col_hdrs": 114,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 12,
+        "rotated_legal": 0
+      },
+      "counts": {
+        "brand_chrome": 342,
+        "caption_only": 4470,
+        "cargo_col_hdrs": 120,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 0,
+        "rotated_legal": 0
+      },
+      "correct": {
+        "brand_chrome": 342,
+        "caption_only": 4464,
+        "cargo_col_hdrs": 114,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 0,
+        "rotated_legal": 0
+      },
+      "balanced": 0.833333,
+      "unstable": 0,
+      "all": {
+        "brand_chrome": 1298,
+        "caption_only": 13774,
+        "cargo_col_hdrs": 811,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 438,
+        "legal_prose": 1113,
+        "none": 74,
+        "rotated_legal": 0
+      },
+      "ordinary": {
+        "brand_chrome": 0,
+        "caption_only": 8964,
+        "cargo_col_hdrs": 0,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 0,
+        "legal_prose": 0,
+        "none": 0,
+        "rotated_legal": 0
+      }
+    },
+    "height": {
+      "n": 1073,
+      "val": {
+        "mean": 0.010429,
+        "sd": 0.005493,
+        "med": 0.009217,
+        "lo": 0.0,
+        "hi": 0.051732
+      },
+      "pred": {
+        "mean": 0.009677,
+        "sd": 0.003574,
+        "med": 0.009022,
+        "lo": 0.004787,
+        "hi": 0.039419
+      },
+      "mae": 0.002062,
+      "clip_mae": 0.002007,
+      "clip": 1627
+    },
+    "sidebar": {
+      "n": 564,
+      "accuracy": 0.87766,
+      "target": {
+        "none": 474,
+        "left": 90,
+        "right": 0
+      },
+      "counts": {
+        "none": 493,
+        "left": 71,
+        "right": 0
+      },
+      "correct": {
+        "none": 449,
+        "left": 46,
+        "right": 0
+      },
+      "balanced": 0.729184
+    },
+    "cargo": {
+      "div": {
+        "n": 258,
+        "accuracy": 0.775194,
+        "target": {
+          "open": 120,
+          "drawn": 138
+        },
+        "counts": {
+          "open": 70,
+          "drawn": 188
+        },
+        "correct": {
+          "open": 66,
+          "drawn": 134
+        },
+        "balanced": 0.760507
+      },
+      "ncut": 19,
+      "cut_abs": 0.050254
+    },
+    "freight": {
+      "div": {
+        "n": 48,
+        "accuracy": 1.0,
+        "target": {
+          "open": 0,
+          "drawn": 48
+        },
+        "counts": {
+          "open": 0,
+          "drawn": 48
+        },
+        "correct": {
+          "open": 0,
+          "drawn": 48
+        },
+        "balanced": 1.0
+      },
+      "ncut": 6,
+      "cut_abs": 0.149662
+    }
+  },
+  "direct-24": {
+    "aspect": {
+      "mean": 0.718323,
+      "sd": 0.015583,
+      "med": 0.716512,
+      "lo": 0.667202,
+      "hi": 0.800462,
+      "a4": 143,
+      "letter": 2,
+      "a4_narrow": 32,
+      "letter_narrow": 0,
+      "letter_when_letter": 0
+    },
+    "mean_leaf_iou": 0.218265,
+    "split_mae": 0.044912,
+    "kind": {
+      "n": 7602,
+      "accuracy": 0.958564,
+      "target": {
+        "__unk": 0,
+        "brand_header": 840,
+        "cargo_canvas": 174,
+        "cargo_header": 150,
+        "container_band": 78,
+        "execution_box": 984,
+        "freight_table": 18,
+        "legal_clause": 462,
+        "margin_sidebar": 84,
+        "party_box": 1518,
+        "ref_box": 882,
+        "route_box": 2232,
+        "freight_panel": 144,
+        "freight_list": 0,
+        "freight_unspecified": 36
+      },
+      "counts": {
+        "__unk": 0,
+        "brand_header": 810,
+        "cargo_canvas": 168,
+        "cargo_header": 156,
+        "container_band": 78,
+        "execution_box": 1039,
+        "freight_table": 18,
+        "legal_clause": 447,
+        "margin_sidebar": 61,
+        "party_box": 1512,
+        "ref_box": 905,
+        "route_box": 2238,
+        "freight_panel": 132,
+        "freight_list": 0,
+        "freight_unspecified": 38
+      },
+      "correct": {
+        "__unk": 0,
+        "brand_header": 786,
+        "cargo_canvas": 168,
+        "cargo_header": 150,
+        "container_band": 78,
+        "execution_box": 954,
+        "freight_table": 18,
+        "legal_clause": 410,
+        "margin_sidebar": 41,
+        "party_box": 1506,
+        "ref_box": 838,
+        "route_box": 2207,
+        "freight_panel": 120,
+        "freight_list": 0,
+        "freight_unspecified": 11
+      },
+      "balanced": 0.870475,
+      "unstable": 11,
+      "all": {
+        "__unk": 0,
+        "brand_header": 1695,
+        "cargo_canvas": 678,
+        "cargo_header": 570,
+        "container_band": 258,
+        "execution_box": 2662,
+        "freight_table": 220,
+        "legal_clause": 1609,
+        "margin_sidebar": 457,
+        "party_box": 2324,
+        "ref_box": 1959,
+        "route_box": 4158,
+        "freight_panel": 626,
+        "freight_list": 5,
+        "freight_unspecified": 287
+      },
+      "ordinary": {
+        "__unk": 0,
+        "brand_header": 0,
+        "cargo_canvas": 0,
+        "cargo_header": 0,
+        "container_band": 0,
+        "execution_box": 1250,
+        "freight_table": 0,
+        "legal_clause": 0,
+        "margin_sidebar": 0,
+        "party_box": 2324,
+        "ref_box": 1666,
+        "route_box": 3353,
+        "freight_panel": 366,
+        "freight_list": 5,
+        "freight_unspecified": 0
+      }
+    },
+    "placement": {
+      "n": 4194,
+      "accuracy": 0.967573,
+      "target": {
+        "above": 3810,
+        "beside": 162,
+        "full_panel": 210,
+        "none": 12,
+        "rotated_sidebar": 0
+      },
+      "counts": {
+        "above": 3822,
+        "beside": 162,
+        "full_panel": 210,
+        "none": 0,
+        "rotated_sidebar": 0
+      },
+      "correct": {
+        "above": 3748,
+        "beside": 100,
+        "full_panel": 210,
+        "none": 0,
+        "rotated_sidebar": 0
+      },
+      "balanced": 0.650253,
+      "unstable": 2,
+      "all": {
+        "above": 12839,
+        "beside": 1225,
+        "full_panel": 3306,
+        "none": 138,
+        "rotated_sidebar": 0
+      },
+      "ordinary": {
+        "above": 8331,
+        "beside": 628,
+        "full_panel": 5,
+        "none": 0,
+        "rotated_sidebar": 0
+      }
+    },
+    "chrome": {
+      "n": 5118,
+      "accuracy": 0.997655,
+      "target": {
+        "brand_chrome": 342,
+        "caption_only": 4464,
+        "cargo_col_hdrs": 114,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 12,
+        "rotated_legal": 0
+      },
+      "counts": {
+        "brand_chrome": 342,
+        "caption_only": 4470,
+        "cargo_col_hdrs": 120,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 0,
+        "rotated_legal": 0
+      },
+      "correct": {
+        "brand_chrome": 342,
+        "caption_only": 4464,
+        "cargo_col_hdrs": 114,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 18,
+        "legal_prose": 168,
+        "none": 0,
+        "rotated_legal": 0
+      },
+      "balanced": 0.833333,
+      "unstable": 0,
+      "all": {
+        "brand_chrome": 1241,
+        "caption_only": 13791,
+        "cargo_col_hdrs": 823,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 438,
+        "legal_prose": 1099,
+        "none": 116,
+        "rotated_legal": 0
+      },
+      "ordinary": {
+        "brand_chrome": 0,
+        "caption_only": 8964,
+        "cargo_col_hdrs": 0,
+        "form_code_stamp": 0,
+        "freight_col_hdrs": 0,
+        "legal_prose": 0,
+        "none": 0,
+        "rotated_legal": 0
+      }
+    },
+    "height": {
+      "n": 1073,
+      "val": {
+        "mean": 0.010429,
+        "sd": 0.005493,
+        "med": 0.009217,
+        "lo": 0.0,
+        "hi": 0.051732
+      },
+      "pred": {
+        "mean": 0.009707,
+        "sd": 0.00371,
+        "med": 0.008904,
+        "lo": 0.005119,
+        "hi": 0.037106
+      },
+      "mae": 0.002002,
+      "clip_mae": 0.001976,
+      "clip": 1931
+    },
+    "sidebar": {
+      "n": 564,
+      "accuracy": 0.882979,
+      "target": {
+        "none": 474,
+        "left": 90,
+        "right": 0
+      },
+      "counts": {
+        "none": 492,
+        "left": 72,
+        "right": 0
+      },
+      "correct": {
+        "none": 450,
+        "left": 48,
+        "right": 0
+      },
+      "balanced": 0.74135
+    },
+    "cargo": {
+      "div": {
+        "n": 258,
+        "accuracy": 0.77907,
+        "target": {
+          "open": 120,
+          "drawn": 138
+        },
+        "counts": {
+          "open": 105,
+          "drawn": 153
+        },
+        "correct": {
+          "open": 84,
+          "drawn": 117
+        },
+        "balanced": 0.773913
+      },
+      "ncut": 19,
+      "cut_abs": 0.048255
+    },
+    "freight": {
+      "div": {
+        "n": 48,
+        "accuracy": 1.0,
+        "target": {
+          "open": 0,
+          "drawn": 48
+        },
+        "counts": {
+          "open": 0,
+          "drawn": 48
+        },
+        "correct": {
+          "open": 0,
+          "drawn": 48
+        },
+        "balanced": 1.0
+      },
+      "ncut": 6,
+      "cut_abs": 0.144128
+    }
+  }
+}

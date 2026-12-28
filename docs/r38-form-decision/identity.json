@@ -1,0 +1,1396 @@
+{
+  "carrier_repeat_groups": {
+    "ab": {
+      "issuer": {
+        "different": {
+          "accent": 14,
+          "brand": 10,
+          "doc": 7,
+          "font": 9,
+          "form": 6,
+          "hdr_occ": 10,
+          "issuer": 0,
+          "office": 0,
+          "placement": 11,
+          "profile": 5,
+          "ptier": 0,
+          "rev": 13,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 14
+        },
+        "distinct": 267,
+        "groups": 14,
+        "observations": 38,
+        "total": 291
+      },
+      "issuer_doc": {
+        "different": {
+          "accent": 11,
+          "brand": 8,
+          "doc": 0,
+          "font": 6,
+          "form": 5,
+          "hdr_occ": 8,
+          "issuer": 0,
+          "office": 0,
+          "placement": 9,
+          "profile": 0,
+          "ptier": 0,
+          "rev": 10,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 11
+        },
+        "distinct": 274,
+        "groups": 11,
+        "observations": 28,
+        "total": 291
+      },
+      "issuer_doc_profile": {
+        "different": {
+          "accent": 11,
+          "brand": 8,
+          "doc": 0,
+          "font": 6,
+          "form": 5,
+          "hdr_occ": 8,
+          "issuer": 0,
+          "office": 0,
+          "placement": 9,
+          "profile": 0,
+          "ptier": 0,
+          "rev": 10,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 11
+        },
+        "distinct": 274,
+        "groups": 11,
+        "observations": 28,
+        "total": 291
+      },
+      "issuer_doc_profile_neg": {
+        "different": {
+          "accent": 8,
+          "brand": 7,
+          "doc": 0,
+          "font": 4,
+          "form": 3,
+          "hdr_occ": 6,
+          "issuer": 0,
+          "office": 0,
+          "placement": 8,
+          "profile": 0,
+          "ptier": 0,
+          "rev": 8,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 8
+        },
+        "distinct": 279,
+        "groups": 8,
+        "observations": 20,
+        "total": 291
+      },
+      "issuer_doc_profile_neg_placement": {
+        "different": {
+          "accent": 1,
+          "brand": 0,
+          "doc": 0,
+          "font": 1,
+          "form": 0,
+          "hdr_occ": 1,
+          "issuer": 0,
+          "office": 0,
+          "placement": 0,
+          "profile": 0,
+          "ptier": 0,
+          "rev": 1,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 1
+        },
+        "distinct": 290,
+        "groups": 1,
+        "observations": 2,
+        "total": 291
+      },
+      "scenario_carrier_code": {
+        "different": {
+          "accent": 21,
+          "brand": 16,
+          "doc": 11,
+          "font": 10,
+          "form": 9,
+          "hdr_occ": 15,
+          "issuer": 7,
+          "office": 7,
+          "placement": 15,
+          "profile": 12,
+          "ptier": 5,
+          "rev": 20,
+          "scenario_carrier_code": 0,
+          "tier": 3,
+          "title": 20
+        },
+        "distinct": 259,
+        "groups": 21,
+        "observations": 53,
+        "total": 291
+      }
+    },
+    "four_panels": {
+      "issuer": {
+        "different": {
+          "accent": 21,
+          "brand": 17,
+          "doc": 13,
+          "font": 12,
+          "form": 13,
+          "hdr_occ": 15,
+          "issuer": 0,
+          "office": 0,
+          "placement": 19,
+          "profile": 19,
+          "ptier": 0,
+          "rev": 21,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 21
+        },
+        "distinct": 485,
+        "groups": 22,
+        "observations": 75,
+        "total": 538
+      },
+      "issuer_doc": {
+        "different": {
+          "accent": 17,
+          "brand": 14,
+          "doc": 0,
+          "font": 11,
+          "form": 9,
+          "hdr_occ": 12,
+          "issuer": 0,
+          "office": 0,
+          "placement": 16,
+          "profile": 15,
+          "ptier": 0,
+          "rev": 18,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 19
+        },
+        "distinct": 500,
+        "groups": 19,
+        "observations": 57,
+        "total": 538
+      },
+      "issuer_doc_profile": {
+        "different": {
+          "accent": 14,
+          "brand": 11,
+          "doc": 0,
+          "font": 7,
+          "form": 6,
+          "hdr_occ": 10,
+          "issuer": 0,
+          "office": 0,
+          "placement": 12,
+          "profile": 0,
+          "ptier": 0,
+          "rev": 13,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 14
+        },
+        "distinct": 518,
+        "groups": 14,
+        "observations": 34,
+        "total": 538
+      },
+      "issuer_doc_profile_neg": {
+        "different": {
+          "accent": 11,
+          "brand": 10,
+          "doc": 0,
+          "font": 5,
+          "form": 4,
+          "hdr_occ": 8,
+          "issuer": 0,
+          "office": 0,
+          "placement": 11,
+          "profile": 0,
+          "ptier": 0,
+          "rev": 11,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 11
+        },
+        "distinct": 523,
+        "groups": 11,
+        "observations": 26,
+        "total": 538
+      },
+      "issuer_doc_profile_neg_placement": {
+        "different": {
+          "accent": 1,
+          "brand": 0,
+          "doc": 0,
+          "font": 1,
+          "form": 0,
+          "hdr_occ": 1,
+          "issuer": 0,
+          "office": 0,
+          "placement": 0,
+          "profile": 0,
+          "ptier": 0,
+          "rev": 1,
+          "scenario_carrier_code": 0,
+          "tier": 0,
+          "title": 1
+        },
+        "distinct": 537,
+        "groups": 1,
+        "observations": 2,
+        "total": 538
+      },
+      "scenario_carrier_code": {
+        "different": {
+          "accent": 41,
+          "brand": 34,
+          "doc": 25,
+          "font": 21,
+          "form": 23,
+          "hdr_occ": 26,
+          "issuer": 22,
+          "office": 22,
+          "placement": 30,
+          "profile": 41,
+          "ptier": 16,
+          "rev": 42,
+          "scenario_carrier_code": 0,
+          "tier": 6,
+          "title": 42
+        },
+        "distinct": 461,
+        "groups": 44,
+        "observations": 121,
+        "total": 538
+      }
+    }
+  },
+  "date": "2026-12-28",
+  "diagnostic_replays": {
+    "depth": {
+      "baseline_replicas": 51,
+      "cells_have_cue": 140,
+      "duplicates": 8,
+      "fitter_refusals": 2,
+      "mark_region_only": 50,
+      "mark_tested": 50,
+      "missing_in_cells": 2,
+      "name_in_header": 28,
+      "nested_after": 0,
+      "paired": 51,
+      "planned_title_cells": 142,
+      "prefix_after": 0,
+      "recover_compact": 0,
+      "same_after": 0,
+      "two_different_titles": 8,
+      "two_title_cues": 8
+    },
+    "local": {
+      "baseline_replicas": 49,
+      "cells_have_cue": 145,
+      "duplicates": 10,
+      "fitter_refusals": 1,
+      "mark_region_only": 48,
+      "mark_tested": 48,
+      "missing_in_cells": 1,
+      "name_in_header": 26,
+      "nested_after": 0,
+      "paired": 49,
+      "planned_title_cells": 146,
+      "prefix_after": 0,
+      "recover_compact": 0,
+      "same_after": 0,
+      "two_different_titles": 10,
+      "two_title_cues": 10
+    },
+    "recent": {
+      "baseline_replicas": 32,
+      "cells_have_cue": 89,
+      "duplicates": 1,
+      "fitter_refusals": 1,
+      "mark_region_only": 31,
+      "mark_tested": 31,
+      "missing_in_cells": 1,
+      "name_in_header": 19,
+      "nested_after": 0,
+      "paired": 31,
+      "planned_title_cells": 90,
+      "prefix_after": 0,
+      "recover_compact": 0,
+      "same_after": 0,
+      "two_different_titles": 1,
+      "two_title_cues": 1
+    },
+    "release": {
+      "baseline_replicas": 39,
+      "cells_have_cue": 140,
+      "duplicates": 7,
+      "mark_region_only": 38,
+      "mark_tested": 38,
+      "name_in_header": 22,
+      "nested_after": 0,
+      "paired": 39,
+      "planned_title_cells": 140,
+      "prefix_after": 0,
+      "same_after": 0,
+      "two_different_titles": 5,
+      "two_title_cues": 7
+    }
+  },
+  "fit": {
+    "depth": {
+      "failures": 2,
+      "regained": 1
+    },
+    "local": {
+      "failures": 1,
+      "regained": 0
+    },
+    "recent": {
+      "failures": 1,
+      "regained": 1
+    },
+    "release": {}
+  },
+  "gate_challenges": {
+    "empirical_2b": {
+      "billOfLadingNumber": 69,
+      "billOfLadingNumber_accepted": 0,
+      "carrierCode": 14,
+      "carrierCode_accepted": 0,
+      "carrierName": 51,
+      "carrierName_accepted": 51,
+      "n": 100,
+      "ok": 69,
+      "wrong_print": 62,
+      "wrong_print_accepted": 62
+    },
+    "gepa_deepseek": {
+      "billOfLadingNumber": 60,
+      "billOfLadingNumber_accepted": 0,
+      "carrierCode": 11,
+      "carrierCode_accepted": 0,
+      "carrierName": 60,
+      "carrierName_accepted": 60,
+      "n": 100,
+      "ok": 60,
+      "wrong_print": 51,
+      "wrong_print_accepted": 51
+    },
+    "layer1c_clerk_v5": {
+      "billOfLadingNumber": 91,
+      "billOfLadingNumber_accepted": 0,
+      "carrierCode": 20,
+      "carrierCode_accepted": 0,
+      "carrierName": 91,
+      "carrierName_accepted": 91,
+      "n": 100,
+      "ok": 92,
+      "wrong_print": 80,
+      "wrong_print_accepted": 80
+    }
+  },
+  "observations": {
+    "depth": {
+      "counts": {
+        "both_exact_ocr": 51,
+        "honly_no_top": 1,
+        "hq1": 77,
+        "hq1_in_blank": 33,
+        "hq1_in_header": 33,
+        "hq2": 17,
+        "hq2_in_blank": 12,
+        "hq2_in_header": 7,
+        "missing_title_mtd": 0,
+        "missing_title_swb": 2,
+        "multi_title": 8,
+        "n": 150,
+        "sigonly": 30,
+        "sigonly_top": 0,
+        "styles_honly": 30,
+        "with_instrument": 132,
+        "with_instrument_ocr": 132,
+        "with_title_slot": 134,
+        "with_title_text": 132
+      },
+      "ocr": {
+        "12to20": {
+          "internal": 0,
+          "n": 17,
+          "nested": 17,
+          "prefix": 17,
+          "same": 7,
+          "short": 0,
+          "unlinked": 0
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 28,
+          "nested": 28,
+          "prefix": 28,
+          "same": 12,
+          "short": 0,
+          "unlinked": 0
+        },
+        "3to6": {
+          "internal": 0,
+          "n": 2,
+          "nested": 2,
+          "prefix": 2,
+          "same": 0,
+          "short": 2,
+          "unlinked": 0
+        },
+        "7to11": {
+          "internal": 0,
+          "n": 4,
+          "nested": 4,
+          "prefix": 4,
+          "same": 0,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 0,
+          "n": 51,
+          "nested": 51,
+          "prefix": 51,
+          "same": 19,
+          "short": 2,
+          "unlinked": 0
+        },
+        "other_header_prefix": 4,
+        "other_header_substring": 4,
+        "other_header_total": 2550
+      },
+      "vector": {
+        "12to20": {
+          "internal": 0,
+          "n": 17,
+          "nested": 17,
+          "prefix": 17,
+          "same": 7,
+          "short": 0,
+          "unlinked": 0
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 28,
+          "nested": 28,
+          "prefix": 28,
+          "same": 12,
+          "short": 0,
+          "unlinked": 0
+        },
+        "3to6": {
+          "internal": 0,
+          "n": 2,
+          "nested": 2,
+          "prefix": 2,
+          "same": 0,
+          "short": 2,
+          "unlinked": 0
+        },
+        "7to11": {
+          "internal": 0,
+          "n": 4,
+          "nested": 4,
+          "prefix": 4,
+          "same": 0,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 0,
+          "n": 51,
+          "nested": 51,
+          "prefix": 51,
+          "same": 19,
+          "short": 2,
+          "unlinked": 0
+        },
+        "other_header_prefix": 4,
+        "other_header_substring": 4,
+        "other_header_total": 2550
+      }
+    },
+    "local": {
+      "counts": {
+        "both_exact_ocr": 49,
+        "honly_no_top": 2,
+        "hq1": 77,
+        "hq1_in_blank": 34,
+        "hq1_in_header": 34,
+        "hq2": 17,
+        "hq2_in_blank": 11,
+        "hq2_in_header": 6,
+        "missing_title_mtd": 0,
+        "missing_title_swb": 2,
+        "multi_title": 10,
+        "n": 150,
+        "sigonly": 30,
+        "sigonly_top": 0,
+        "styles_honly": 30,
+        "with_instrument": 135,
+        "with_instrument_ocr": 135,
+        "with_title_slot": 136,
+        "with_title_text": 135
+      },
+      "ocr": {
+        "12to20": {
+          "internal": 0,
+          "n": 16,
+          "nested": 16,
+          "prefix": 16,
+          "same": 6,
+          "short": 0,
+          "unlinked": 0
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 26,
+          "nested": 26,
+          "prefix": 26,
+          "same": 12,
+          "short": 0,
+          "unlinked": 0
+        },
+        "3to6": {
+          "internal": 0,
+          "n": 3,
+          "nested": 3,
+          "prefix": 3,
+          "same": 0,
+          "short": 3,
+          "unlinked": 0
+        },
+        "7to11": {
+          "internal": 0,
+          "n": 4,
+          "nested": 4,
+          "prefix": 4,
+          "same": 0,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 0,
+          "n": 49,
+          "nested": 49,
+          "prefix": 49,
+          "same": 18,
+          "short": 3,
+          "unlinked": 0
+        },
+        "other_header_prefix": 8,
+        "other_header_substring": 8,
+        "other_header_total": 2352
+      },
+      "vector": {
+        "12to20": {
+          "internal": 0,
+          "n": 16,
+          "nested": 16,
+          "prefix": 16,
+          "same": 6,
+          "short": 0,
+          "unlinked": 0
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 26,
+          "nested": 26,
+          "prefix": 26,
+          "same": 12,
+          "short": 0,
+          "unlinked": 0
+        },
+        "3to6": {
+          "internal": 0,
+          "n": 3,
+          "nested": 3,
+          "prefix": 3,
+          "same": 0,
+          "short": 3,
+          "unlinked": 0
+        },
+        "7to11": {
+          "internal": 0,
+          "n": 4,
+          "nested": 4,
+          "prefix": 4,
+          "same": 0,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 0,
+          "n": 49,
+          "nested": 49,
+          "prefix": 49,
+          "same": 18,
+          "short": 3,
+          "unlinked": 0
+        },
+        "other_header_prefix": 8,
+        "other_header_substring": 8,
+        "other_header_total": 2352
+      }
+    },
+    "recent": {
+      "counts": {
+        "both_exact_ocr": 31,
+        "honly_no_top": 2,
+        "hq1": 46,
+        "hq1_in_blank": 14,
+        "hq1_in_header": 14,
+        "hq2": 15,
+        "hq2_in_blank": 9,
+        "hq2_in_header": 4,
+        "missing_title_mtd": 2,
+        "missing_title_swb": 4,
+        "multi_title": 1,
+        "n": 100,
+        "sigonly": 25,
+        "sigonly_top": 0,
+        "styles_honly": 22,
+        "with_instrument": 88,
+        "with_instrument_ocr": 88,
+        "with_title_slot": 89,
+        "with_title_text": 88
+      },
+      "ocr": {
+        "12to20": {
+          "internal": 0,
+          "n": 10,
+          "nested": 10,
+          "prefix": 10,
+          "same": 5,
+          "short": 0,
+          "unlinked": 0
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 17,
+          "nested": 17,
+          "prefix": 17,
+          "same": 7,
+          "short": 0,
+          "unlinked": 0
+        },
+        "3to6": {
+          "internal": 0,
+          "n": 1,
+          "nested": 1,
+          "prefix": 1,
+          "same": 1,
+          "short": 1,
+          "unlinked": 0
+        },
+        "7to11": {
+          "internal": 0,
+          "n": 3,
+          "nested": 3,
+          "prefix": 3,
+          "same": 2,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 0,
+          "n": 31,
+          "nested": 31,
+          "prefix": 31,
+          "same": 15,
+          "short": 1,
+          "unlinked": 0
+        },
+        "other_header_prefix": 2,
+        "other_header_substring": 2,
+        "other_header_total": 930
+      },
+      "vector": {
+        "12to20": {
+          "internal": 0,
+          "n": 10,
+          "nested": 10,
+          "prefix": 10,
+          "same": 5,
+          "short": 0,
+          "unlinked": 0
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 17,
+          "nested": 17,
+          "prefix": 17,
+          "same": 7,
+          "short": 0,
+          "unlinked": 0
+        },
+        "3to6": {
+          "internal": 0,
+          "n": 1,
+          "nested": 1,
+          "prefix": 1,
+          "same": 1,
+          "short": 1,
+          "unlinked": 0
+        },
+        "7to11": {
+          "internal": 0,
+          "n": 3,
+          "nested": 3,
+          "prefix": 3,
+          "same": 2,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 0,
+          "n": 31,
+          "nested": 31,
+          "prefix": 31,
+          "same": 15,
+          "short": 1,
+          "unlinked": 0
+        },
+        "other_header_prefix": 2,
+        "other_header_substring": 2,
+        "other_header_total": 930
+      }
+    },
+    "release": {
+      "counts": {
+        "both_exact_ocr": 39,
+        "honly_no_top": 1,
+        "hq1": 77,
+        "hq1_in_blank": 30,
+        "hq1_in_header": 30,
+        "hq2": 17,
+        "hq2_in_blank": 9,
+        "hq2_in_header": 4,
+        "missing_title_mtd": 0,
+        "missing_title_swb": 2,
+        "multi_title": 7,
+        "n": 150,
+        "sigonly": 30,
+        "sigonly_top": 0,
+        "styles_honly": 30,
+        "with_instrument": 133,
+        "with_instrument_ocr": 133,
+        "with_title_slot": 133,
+        "with_title_text": 133
+      },
+      "ocr": {
+        "12to20": {
+          "internal": 0,
+          "n": 14,
+          "nested": 14,
+          "prefix": 14,
+          "same": 3,
+          "short": 0,
+          "unlinked": 0
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 22,
+          "nested": 22,
+          "prefix": 22,
+          "same": 8,
+          "short": 0,
+          "unlinked": 0
+        },
+        "3to6": {},
+        "7to11": {
+          "internal": 0,
+          "n": 3,
+          "nested": 3,
+          "prefix": 3,
+          "same": 1,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 0,
+          "n": 39,
+          "nested": 39,
+          "prefix": 39,
+          "same": 12,
+          "short": 0,
+          "unlinked": 0
+        },
+        "other_header_prefix": 0,
+        "other_header_substring": 0,
+        "other_header_total": 1482
+      },
+      "vector": {
+        "12to20": {
+          "internal": 0,
+          "n": 14,
+          "nested": 14,
+          "prefix": 14,
+          "same": 3,
+          "short": 0,
+          "unlinked": 0
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 22,
+          "nested": 22,
+          "prefix": 22,
+          "same": 8,
+          "short": 0,
+          "unlinked": 0
+        },
+        "3to6": {},
+        "7to11": {
+          "internal": 0,
+          "n": 3,
+          "nested": 3,
+          "prefix": 3,
+          "same": 1,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 0,
+          "n": 39,
+          "nested": 39,
+          "prefix": 39,
+          "same": 12,
+          "short": 0,
+          "unlinked": 0
+        },
+        "other_header_prefix": 0,
+        "other_header_substring": 0,
+        "other_header_total": 1482
+      }
+    },
+    "train": {
+      "('any', 'digital')": {
+        "12to20": {
+          "internal": 2,
+          "n": 95,
+          "nested": 12,
+          "prefix": 10,
+          "same": 0,
+          "short": 0,
+          "unlinked": 83
+        },
+        "21plus": {
+          "internal": 2,
+          "n": 64,
+          "nested": 5,
+          "prefix": 3,
+          "same": 1,
+          "short": 0,
+          "unlinked": 59
+        },
+        "3to6": {
+          "internal": 194,
+          "n": 233,
+          "nested": 200,
+          "prefix": 6,
+          "same": 0,
+          "short": 233,
+          "unlinked": 33
+        },
+        "7to11": {
+          "internal": 14,
+          "n": 41,
+          "nested": 24,
+          "prefix": 10,
+          "same": 0,
+          "short": 0,
+          "unlinked": 17
+        },
+        "all": {
+          "internal": 212,
+          "n": 433,
+          "nested": 241,
+          "prefix": 29,
+          "same": 1,
+          "short": 233,
+          "unlinked": 192
+        },
+        "other_header_prefix": 312,
+        "other_header_substring": 25282,
+        "other_header_total": 187056
+      },
+      "('strict', 'digital')": {
+        "12to20": {
+          "internal": 1,
+          "n": 20,
+          "nested": 9,
+          "prefix": 8,
+          "same": 0,
+          "short": 0,
+          "unlinked": 11
+        },
+        "21plus": {
+          "internal": 1,
+          "n": 21,
+          "nested": 3,
+          "prefix": 2,
+          "same": 0,
+          "short": 0,
+          "unlinked": 18
+        },
+        "3to6": {
+          "internal": 127,
+          "n": 142,
+          "nested": 128,
+          "prefix": 1,
+          "same": 0,
+          "short": 142,
+          "unlinked": 14
+        },
+        "7to11": {
+          "internal": 5,
+          "n": 20,
+          "nested": 11,
+          "prefix": 6,
+          "same": 0,
+          "short": 0,
+          "unlinked": 9
+        },
+        "all": {
+          "internal": 134,
+          "n": 203,
+          "nested": 151,
+          "prefix": 17,
+          "same": 0,
+          "short": 142,
+          "unlinked": 52
+        },
+        "other_header_prefix": 67,
+        "other_header_substring": 13294,
+        "other_header_total": 41006
+      },
+      "any": {
+        "12to20": {
+          "internal": 2,
+          "n": 95,
+          "nested": 12,
+          "prefix": 10,
+          "same": 0,
+          "short": 0,
+          "unlinked": 83
+        },
+        "21plus": {
+          "internal": 2,
+          "n": 64,
+          "nested": 5,
+          "prefix": 3,
+          "same": 1,
+          "short": 0,
+          "unlinked": 59
+        },
+        "3to6": {
+          "internal": 194,
+          "n": 233,
+          "nested": 200,
+          "prefix": 6,
+          "same": 0,
+          "short": 233,
+          "unlinked": 33
+        },
+        "7to11": {
+          "internal": 14,
+          "n": 41,
+          "nested": 24,
+          "prefix": 10,
+          "same": 0,
+          "short": 0,
+          "unlinked": 17
+        },
+        "all": {
+          "internal": 212,
+          "n": 433,
+          "nested": 241,
+          "prefix": 29,
+          "same": 1,
+          "short": 233,
+          "unlinked": 192
+        },
+        "components": 95,
+        "largest": 224,
+        "other_header_prefix": 312,
+        "other_header_substring": 25282,
+        "other_header_total": 187056,
+        "without_largest": {
+          "internal": 27,
+          "n": 209,
+          "nested": 55,
+          "prefix": 28,
+          "same": 1,
+          "short": 44,
+          "unlinked": 154
+        }
+      },
+      "strict": {
+        "12to20": {
+          "internal": 1,
+          "n": 20,
+          "nested": 9,
+          "prefix": 8,
+          "same": 0,
+          "short": 0,
+          "unlinked": 11
+        },
+        "21plus": {
+          "internal": 1,
+          "n": 21,
+          "nested": 3,
+          "prefix": 2,
+          "same": 0,
+          "short": 0,
+          "unlinked": 18
+        },
+        "3to6": {
+          "internal": 127,
+          "n": 142,
+          "nested": 128,
+          "prefix": 1,
+          "same": 0,
+          "short": 142,
+          "unlinked": 14
+        },
+        "7to11": {
+          "internal": 5,
+          "n": 20,
+          "nested": 11,
+          "prefix": 6,
+          "same": 0,
+          "short": 0,
+          "unlinked": 9
+        },
+        "all": {
+          "internal": 134,
+          "n": 203,
+          "nested": 151,
+          "prefix": 17,
+          "same": 0,
+          "short": 142,
+          "unlinked": 52
+        },
+        "components": 42,
+        "largest": 134,
+        "other_header_prefix": 67,
+        "other_header_substring": 13294,
+        "other_header_total": 41006,
+        "without_largest": {
+          "internal": 11,
+          "n": 69,
+          "nested": 28,
+          "prefix": 17,
+          "same": 0,
+          "short": 20,
+          "unlinked": 41
+        }
+      }
+    },
+    "val": {
+      "('any', 'digital')": {
+        "12to20": {
+          "internal": 0,
+          "n": 5,
+          "nested": 0,
+          "prefix": 0,
+          "same": 0,
+          "short": 0,
+          "unlinked": 5
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 7,
+          "nested": 0,
+          "prefix": 0,
+          "same": 0,
+          "short": 0,
+          "unlinked": 7
+        },
+        "3to6": {
+          "internal": 14,
+          "n": 19,
+          "nested": 14,
+          "prefix": 0,
+          "same": 0,
+          "short": 19,
+          "unlinked": 5
+        },
+        "7to11": {
+          "internal": 2,
+          "n": 6,
+          "nested": 6,
+          "prefix": 4,
+          "same": 0,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 16,
+          "n": 37,
+          "nested": 20,
+          "prefix": 4,
+          "same": 0,
+          "short": 19,
+          "unlinked": 17
+        },
+        "other_header_prefix": 6,
+        "other_header_substring": 162,
+        "other_header_total": 1332
+      },
+      "('strict', 'digital')": {
+        "12to20": {
+          "internal": 0,
+          "n": 1,
+          "nested": 0,
+          "prefix": 0,
+          "same": 0,
+          "short": 0,
+          "unlinked": 1
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 3,
+          "nested": 0,
+          "prefix": 0,
+          "same": 0,
+          "short": 0,
+          "unlinked": 3
+        },
+        "3to6": {
+          "internal": 7,
+          "n": 10,
+          "nested": 7,
+          "prefix": 0,
+          "same": 0,
+          "short": 10,
+          "unlinked": 3
+        },
+        "7to11": {
+          "internal": 1,
+          "n": 5,
+          "nested": 5,
+          "prefix": 4,
+          "same": 0,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 8,
+          "n": 19,
+          "nested": 12,
+          "prefix": 4,
+          "same": 0,
+          "short": 10,
+          "unlinked": 7
+        },
+        "other_header_prefix": 6,
+        "other_header_substring": 48,
+        "other_header_total": 342
+      },
+      "any": {
+        "12to20": {
+          "internal": 0,
+          "n": 5,
+          "nested": 0,
+          "prefix": 0,
+          "same": 0,
+          "short": 0,
+          "unlinked": 5
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 7,
+          "nested": 0,
+          "prefix": 0,
+          "same": 0,
+          "short": 0,
+          "unlinked": 7
+        },
+        "3to6": {
+          "internal": 14,
+          "n": 19,
+          "nested": 14,
+          "prefix": 0,
+          "same": 0,
+          "short": 19,
+          "unlinked": 5
+        },
+        "7to11": {
+          "internal": 2,
+          "n": 6,
+          "nested": 6,
+          "prefix": 4,
+          "same": 0,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 16,
+          "n": 37,
+          "nested": 20,
+          "prefix": 4,
+          "same": 0,
+          "short": 19,
+          "unlinked": 17
+        },
+        "components": 19,
+        "largest": 13,
+        "other_header_prefix": 6,
+        "other_header_substring": 162,
+        "other_header_total": 1332,
+        "without_largest": {
+          "internal": 3,
+          "n": 24,
+          "nested": 7,
+          "prefix": 4,
+          "same": 0,
+          "short": 6,
+          "unlinked": 17
+        }
+      },
+      "strict": {
+        "12to20": {
+          "internal": 0,
+          "n": 1,
+          "nested": 0,
+          "prefix": 0,
+          "same": 0,
+          "short": 0,
+          "unlinked": 1
+        },
+        "21plus": {
+          "internal": 0,
+          "n": 3,
+          "nested": 0,
+          "prefix": 0,
+          "same": 0,
+          "short": 0,
+          "unlinked": 3
+        },
+        "3to6": {
+          "internal": 7,
+          "n": 10,
+          "nested": 7,
+          "prefix": 0,
+          "same": 0,
+          "short": 10,
+          "unlinked": 3
+        },
+        "7to11": {
+          "internal": 1,
+          "n": 5,
+          "nested": 5,
+          "prefix": 4,
+          "same": 0,
+          "short": 0,
+          "unlinked": 0
+        },
+        "all": {
+          "internal": 8,
+          "n": 19,
+          "nested": 12,
+          "prefix": 4,
+          "same": 0,
+          "short": 10,
+          "unlinked": 7
+        },
+        "components": 10,
+        "largest": 7,
+        "other_header_prefix": 6,
+        "other_header_substring": 48,
+        "other_header_total": 342,
+        "without_largest": {
+          "internal": 1,
+          "n": 12,
+          "nested": 5,
+          "prefix": 4,
+          "same": 0,
+          "short": 3,
+          "unlinked": 7
+        }
+      }
+    }
+  },
+  "pins": {
+    "clerk.py": "bd07a9ff06d7f339af2b50c0b6aab9af4a04c95e526e96aa8e17eaf63767d5a3",
+    "evidence_gate.py": "1f4a0fc7c997a708efbd5aee367d4b7c00a5353f73f14eb646a26ab74afb837e",
+    "grammar.py": "d97b4059f3a835b21b9f90065128038ea4fd4f30c0032f72debc70f24992020a",
+    "open_vocab_entities.py": "d6a59fd7738a9035e41c28b04130444bbcc375e301ac7910b7c15d6ca4a36b79",
+    "packets.py": "b1557872722be934c074e4917d5f95e0af7e083935fd98dfd205aba27d103843",
+    "r35_scenario_sampler.py": "a4c2f09b5db575938892eaf2eb024ba83a345a547e749bb059656e74da6ba3d2",
+    "renderer.py": "c5dd492a4d864e122f043c52e7d993574e6f45016ca181ad2fca158f3c739f09",
+    "stationery.py": "486ae13ec10b4495b7b1d86cc1fe6adca15b5a851e8a83a6fe5253ec8bf50465",
+    "stationery_selector.py": "cf551c257873819a962073ba566e3eb6296f11ab7971e9d5cd1fd41fe9fb9252"
+  },
+  "population": {
+    "ab": 300,
+    "depth": 150,
+    "local": 150,
+    "recent": 100,
+    "release": 150,
+    "train": 1564,
+    "val": 94
+  },
+  "qualifications": {
+    "real": {
+      "train": {
+        "any_header_line_equal": 12,
+        "any_header_line_prefix": 22,
+        "any_long_header_line_prefix": 19,
+        "long": 61,
+        "n": 203
+      },
+      "val": {
+        "any_header_line_equal": 0,
+        "any_header_line_prefix": 11,
+        "any_long_header_line_prefix": 4,
+        "long": 9,
+        "n": 19
+      }
+    },
+    "styles": {
+      "accent_delta_mark": 57,
+      "accent_rgb_different": 93,
+      "alias_change": 0,
+      "alternate_type_changed": 100,
+      "caption_font_different": 51,
+      "different_profile": 0,
+      "entry_font_different": 67,
+      "form_rev_code_different": 78,
+      "hq1_header_possible": 14,
+      "hq1_unchanged": 14,
+      "hq2_header_possible": 4,
+      "hq2_unchanged": 4,
+      "hq_contact_terms_both": 0,
+      "hq_line1_different": 0,
+      "hq_line2_different": 0,
+      "issuers": 100,
+      "opposite_family_blocked": 100,
+      "printed_mark": 64,
+      "scac_different": 0,
+      "short_brand_different": 0
+    }
+  },
+  "source_cache_sha256": "f800f905f86c27d38fb3038a1232e1d8bae7e259e7efc17a7da4ad4e29e37c8f"
+}

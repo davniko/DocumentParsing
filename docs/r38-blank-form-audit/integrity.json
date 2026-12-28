@@ -1,0 +1,134 @@
+{
+  "recent": {
+    "counts": {
+      "cover": 100,
+      "overlap": 0,
+      "stack": 74,
+      "step": 3,
+      "pages_valid": 207,
+      "explicit": 4590,
+      "below_70": 1,
+      "cover_legal": 77,
+      "cover_legal_below_5p8": 0,
+      "backs": 24,
+      "below_5p8": 20,
+      "swb_pages": 47
+    },
+    "tests": {
+      "blank_ocr": {
+        "tested": 4583
+      },
+      "cover_bl": {
+        "tested": 4590
+      },
+      "legal_terms": {
+        "tested": 3244
+      },
+      "continuation_rider": {
+        "tested": 701
+      },
+      "hybrid_rider": {
+        "tested": 133
+      }
+    }
+  },
+  "release": {
+    "counts": {
+      "cover": 150,
+      "overlap": 0,
+      "pages_valid": 331,
+      "explicit": 7045,
+      "below_70": 1,
+      "cover_legal": 128,
+      "cover_legal_below_5p8": 0,
+      "stack": 111,
+      "step": 3,
+      "backs": 61,
+      "below_5p8": 51,
+      "swb_pages": 50
+    },
+    "tests": {
+      "blank_ocr": {
+        "tested": 7037
+      },
+      "cover_bl": {
+        "tested": 7045
+      },
+      "continuation_rider": {
+        "tested": 1010
+      },
+      "legal_terms": {
+        "tested": 7217
+      },
+      "hybrid_rider": {
+        "tested": 228
+      }
+    }
+  },
+  "depth": {
+    "counts": {
+      "cover": 150,
+      "overlap": 0,
+      "pages_valid": 340,
+      "explicit": 7115,
+      "below_70": 4,
+      "cover_legal": 130,
+      "cover_legal_below_5p8": 0,
+      "stack": 111,
+      "step": 3,
+      "backs": 61,
+      "below_5p8": 50,
+      "swb_pages": 55
+    },
+    "tests": {
+      "blank_ocr": {
+        "tested": 7106
+      },
+      "cover_bl": {
+        "tested": 7115
+      },
+      "continuation_rider": {
+        "tested": 1108
+      },
+      "legal_terms": {
+        "tested": 7369
+      },
+      "hybrid_rider": {
+        "tested": 227
+      }
+    }
+  },
+  "local": {
+    "counts": {
+      "cover": 150,
+      "overlap": 0,
+      "pages_valid": 337,
+      "explicit": 7181,
+      "below_70": 4,
+      "cover_legal": 129,
+      "cover_legal_below_5p8": 0,
+      "stack": 112,
+      "step": 3,
+      "backs": 61,
+      "below_5p8": 52,
+      "swb_pages": 55
+    },
+    "tests": {
+      "blank_ocr": {
+        "tested": 7168
+      },
+      "cover_bl": {
+        "tested": 7181
+      },
+      "continuation_rider": {
+        "tested": 1053
+      },
+      "legal_terms": {
+        "tested": 7456
+      },
+      "hybrid_rider": {
+        "tested": 229
+      }
+    }
+  }
+}

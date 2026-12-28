@@ -1,0 +1,87 @@
+{
+  "depth": {
+    "both_success": 100,
+    "original_dup": 50,
+    "fixed_dup": 53,
+    "diff": 75,
+    "errors": []
+  },
+  "local": {
+    "both_success": 99,
+    "original_dup": 52,
+    "fixed_dup": 55,
+    "diff": 72,
+    "errors": [
+      [
+        {
+          "sufficient": false,
+          "have": 134.39713532328605,
+          "need": 140.11,
+          "columns": [
+            "charge_description",
+            "basis",
+            "rate",
+            "prepaid",
+            "collect"
+          ],
+          "rows": 6,
+          "empty_fit": true,
+          "depth": {
+            "width": 358.86597912311555,
+            "roles": [
+              "charge_description",
+              "basis",
+              "rate",
+              "prepaid",
+              "collect"
+            ]
+          },
+          "recent125": {
+            "width": 541.7430601829291,
+            "roles": [
+              "charge_description",
+              "basis",
+              "rate",
+              "prepaid",
+              "collect"
+            ]
+          }
+        },
+        {
+          "sufficient": false,
+          "have": 134.39713532328605,
+          "need": 140.11,
+          "columns": [
+            "charge_description",
+            "basis",
+            "rate",
+            "prepaid",
+            "collect"
+          ],
+          "rows": 6,
+          "empty_fit": true,
+          "depth": {
+            "width": 358.86597912311555,
+            "roles": [
+              "charge_description",
+              "basis",
+              "rate",
+              "prepaid",
+              "collect"
+            ]
+          },
+          "recent125": {
+            "width": 541.7430601829291,
+            "roles": [
+              "charge_description",
+              "basis",
+              "rate",
+              "prepaid",
+              "collect"
+            ]
+          }
+        }
+      ]
+    ]
+  }
+}

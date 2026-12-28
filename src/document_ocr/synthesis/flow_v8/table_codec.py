@@ -95,6 +95,86 @@ def decode_column_widths_clr_torch(
     return widths, interior_cuts
 
 
+def table_path_bounds(
+    *,
+    col_mask: np.ndarray,
+    cut_target: np.ndarray,
+    cut_mask: np.ndarray,
+    gap_lo: np.ndarray,
+    gap_hi: np.ndarray,
+    gap_mask: np.ndarray,
+    inset: np.ndarray,
+    inset_mask: np.ndarray,
+) -> np.ndarray:
+    """Pack feasible intervals for the training path, leaving observed labels intact.
+
+    In shifted coordinates y[j] = cut[j] - (j+1)*eps, nondecreasing y gives
+    strictly positive float32 widths. One unit of float32 precision at 1 is
+    enough. A print-time width threshold here would discard real thin columns.
+    Padded bounds are (1, 1) so they sort behind every active cut.
+    """
+    active = col_mask[:, 1:]
+    if np.any(active & ~col_mask[:, :-1]):
+        raise ValueError("Non-contiguous table columns")
+    if np.any((cut_mask & gap_mask) | ((cut_mask | gap_mask) & ~active)):
+        raise ValueError("Conflicting or inactive cut evidence")
+    if np.any(inset_mask & (~col_mask[:, 0] | ~np.isfinite(inset) | (inset < 0))):
+        raise ValueError("Invalid first column inset")
+    if np.any(gap_mask & ((gap_lo < 0) | (gap_hi > 1) | (gap_hi <= gap_lo))):
+        raise ValueError("Invalid heading interval")
+
+    eps = np.finfo(np.float32).eps
+    shift = np.arange(1, col_mask.shape[1], dtype=np.float32) * eps
+    lo = np.where(cut_mask, cut_target, np.where(gap_mask, gap_lo, 0.0))
+    hi = np.where(cut_mask, cut_target, np.where(gap_mask, gap_hi, 1.0))
+    lo = np.maximum(0.0, lo - shift)
+    lo[:, 0] = np.maximum(lo[:, 0], np.where(inset_mask, inset, 0.0))
+    # Reserve one representable step for every column, including the last.
+    ceiling = 1.0 - col_mask.sum(axis=1, keepdims=True).astype(np.float32) * eps
+    hi = np.minimum(hi - shift, ceiling)
+    lo = np.maximum.accumulate(np.where(active, lo, 1.0), axis=1)
+    hi = np.minimum.accumulate(np.where(active, hi, 1.0)[:, ::-1], axis=1)[:, ::-1]
+    invalid = ~np.isfinite(lo) | ~np.isfinite(hi) | (lo > hi)
+    if np.any(invalid):
+        row, slot = np.argwhere(invalid)[0]
+        raise ValueError(f"No ordered table completion in row {row} at cut {slot + 1}")
+    return np.stack((lo, hi), axis=1)
+
+
+def sample_table_path_endpoint(
+    bounds: torch.Tensor,
+    col_mask: torch.Tensor,
+    observed: torch.Tensor,
+    clr_mask: torch.Tensor,
+    inset_mask: torch.Tensor,
+    *,
+    generator: torch.Generator | None,
+) -> torch.Tensor:
+    """Draw a feasible latent endpoint for interpolation only, never for a hard label.
+
+    Both interval endpoints are nondecreasing. Sorting independent draws
+    therefore preserves each interval, including point observations. Without
+    evidence this is the uniform-simplex construction up to float precision.
+    With overlapping constraints this is a feasible proposal, not a posterior.
+    """
+    lo, hi = bounds.unbind(1)
+    draws = torch.rand(col_mask.shape, device=lo.device, dtype=lo.dtype, generator=generator)
+    shifted = torch.lerp(lo, hi, draws[:, 1:]).sort(dim=1).values
+    shift = torch.arange(1, col_mask.shape[1], device=lo.device, dtype=lo.dtype)
+    cuts = torch.where(col_mask[:, 1:], shifted + shift * torch.finfo(lo.dtype).eps, 1.0)
+    widths = torch.diff(
+        cuts, dim=1, prepend=torch.zeros_like(cuts[:, :1]), append=torch.ones_like(cuts[:, :1])
+    )
+    log_w = torch.where(col_mask, widths, 1.0).log()
+    mean = log_w.sum(dim=1, keepdim=True) / col_mask.sum(dim=1, keepdim=True).clamp(min=1)
+    clr = torch.where(col_mask, log_w - mean, 0.0)
+    clr = torch.where(clr_mask, observed[:, :-1], clr)
+    # Respect the sampler's inset range and the first cut on the same draw.
+    sampled_inset = draws[:, 0] * cuts[:, 0].clamp(max=0.25)
+    inset = torch.where(inset_mask, observed[:, -1], sampled_inset)
+    return torch.cat((clr, torch.where(col_mask[:, 0], inset, 0.0).unsqueeze(1)), dim=1)
+
+
 def absolute_starts_to_owner_relative(
     x_starts: Sequence[float],
     owner_x1: float,
@@ -135,9 +215,9 @@ def interval_hinge_loss(
     """Zero-loss inside `[lo, hi]`, linear hinge outside, averaged strictly over masked gaps."""
     below = F.relu(interval_lo_rel - pred_cuts_rel)
     above = F.relu(pred_cuts_rel - interval_hi_rel)
-    violation = below + above
+    violation = torch.where(interval_mask, below + above, 0.0)
     denom = interval_mask.to(pred_cuts_rel.dtype).sum().clamp(min=1.0)
-    return (violation * interval_mask.to(pred_cuts_rel.dtype)).sum() / denom
+    return violation.sum() / denom
 
 
 def censored_count_nll(
@@ -220,6 +300,8 @@ __all__ = [
     "interior_cuts_rel_to_widths",
     "interval_hinge_loss",
     "owner_relative_to_absolute_cuts",
+    "sample_table_path_endpoint",
+    "table_path_bounds",
     "verify_table_roundtrip_single",
     "widths_to_interior_cuts_rel",
 ]

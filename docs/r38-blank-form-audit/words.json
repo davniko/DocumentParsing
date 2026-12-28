@@ -1,0 +1,7366 @@
+{
+  "n_terms": 96,
+  "validation": 94,
+  "train": 1564,
+  "old": 300,
+  "profile_overlap": {
+    "release": 135,
+    "depth": 138,
+    "local": 136
+  },
+  "pdf_excluded": 39,
+  "outside_pdf": 482,
+  "release": {
+    "roles": {
+      "shipper": {
+        "vector": {
+          "n": [
+            53,
+            150
+          ],
+          "groups": [
+            30,
+            146
+          ],
+          "rank": 0.5904,
+          "same_n": 2970,
+          "same": 0.5832,
+          "ci": [
+            0.5265,
+            0.6616
+          ]
+        },
+        "ocr": {
+          "n": [
+            53,
+            150
+          ],
+          "groups": [
+            30,
+            146
+          ],
+          "rank": 0.5904,
+          "same_n": 2970,
+          "same": 0.5832
+        },
+        "train": [
+          1100,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              9.85
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              9.66
+            ],
+            "distinct": [
+              6
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "consignee": {
+        "vector": {
+          "n": [
+            64,
+            150
+          ],
+          "groups": [
+            37,
+            146
+          ],
+          "rank": 0.7444,
+          "same_n": 3870,
+          "same": 0.676,
+          "ci": [
+            0.6012,
+            0.8482
+          ]
+        },
+        "ocr": {
+          "n": [
+            64,
+            150
+          ],
+          "groups": [
+            37,
+            146
+          ],
+          "rank": 0.7444,
+          "same_n": 3870,
+          "same": 0.676
+        },
+        "train": [
+          1112,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              22.28
+            ],
+            "distinct": [
+              13
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              23.09
+            ],
+            "distinct": [
+              8
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "notify": {
+        "vector": {
+          "n": [
+            55,
+            150
+          ],
+          "groups": [
+            34,
+            146
+          ],
+          "rank": 0.6976,
+          "same_n": 2790,
+          "same": 0.6688,
+          "ci": [
+            0.513,
+            0.8297
+          ]
+        },
+        "ocr": {
+          "n": [
+            55,
+            150
+          ],
+          "groups": [
+            34,
+            146
+          ],
+          "rank": 0.6976,
+          "same_n": 2790,
+          "same": 0.6688
+        },
+        "train": [
+          1122,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              34.11
+            ],
+            "distinct": [
+              13
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              15.52
+            ],
+            "distinct": [
+              7
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "port_loading": {
+        "vector": {
+          "n": [
+            60,
+            150
+          ],
+          "groups": [
+            32,
+            146
+          ],
+          "rank": 0.5116,
+          "same_n": 3275,
+          "same": 0.5217,
+          "ci": [
+            0.5,
+            0.5351
+          ]
+        },
+        "ocr": {
+          "n": [
+            60,
+            150
+          ],
+          "groups": [
+            32,
+            146
+          ],
+          "rank": 0.5116,
+          "same_n": 3275,
+          "same": 0.5217
+        },
+        "train": [
+          908,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              13.0
+            ],
+            "distinct": [
+              1
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              12.85
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "port_discharge": {
+        "vector": {
+          "n": [
+            49,
+            150
+          ],
+          "groups": [
+            26,
+            146
+          ],
+          "rank": 0.5069,
+          "same_n": 2585,
+          "same": 0.5199,
+          "ci": [
+            0.4901,
+            0.5333
+          ]
+        },
+        "ocr": {
+          "n": [
+            49,
+            149
+          ],
+          "groups": [
+            26,
+            145
+          ],
+          "rank": 0.5069,
+          "same_n": 2567,
+          "same": 0.5199
+        },
+        "train": [
+          1090,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              15.1
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              14.81
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "place_receipt": {
+        "vector": {
+          "n": [
+            56,
+            131
+          ],
+          "groups": [
+            29,
+            128
+          ],
+          "rank": 0.6266,
+          "same_n": 2460,
+          "same": 0.6319,
+          "ci": [
+            0.5407,
+            0.6988
+          ]
+        },
+        "ocr": {
+          "n": [
+            56,
+            131
+          ],
+          "groups": [
+            29,
+            128
+          ],
+          "rank": 0.6266,
+          "same_n": 2460,
+          "same": 0.6319
+        },
+        "train": [
+          1058,
+          270
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              16.86
+            ],
+            "distinct": [
+              5
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              17.34
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "place_delivery": {
+        "vector": {
+          "n": [
+            49,
+            129
+          ],
+          "groups": [
+            25,
+            126
+          ],
+          "rank": 0.6107,
+          "same_n": 2243,
+          "same": 0.623,
+          "ci": [
+            0.517,
+            0.6833
+          ]
+        },
+        "ocr": {
+          "n": [
+            49,
+            127
+          ],
+          "groups": [
+            25,
+            124
+          ],
+          "rank": 0.6053,
+          "same_n": 2207,
+          "same": 0.6174
+        },
+        "train": [
+          809,
+          255
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              18.14
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              18.07
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "vessel_voyage": {
+        "vector": {
+          "n": [
+            43,
+            80
+          ],
+          "groups": [
+            24,
+            80
+          ],
+          "rank": 0.8706,
+          "same_n": 1252,
+          "same": 0.8798,
+          "ci": [
+            0.7617,
+            0.9524
+          ]
+        },
+        "ocr": {
+          "n": [
+            43,
+            80
+          ],
+          "groups": [
+            24,
+            80
+          ],
+          "rank": 0.8706,
+          "same_n": 1252,
+          "same": 0.8798
+        },
+        "train": [
+          524,
+          150
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              12.95
+            ],
+            "distinct": [
+              15
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              13.6
+            ],
+            "distinct": [
+              8
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "pre_carriage": {
+        "vector": {
+          "n": [
+            38,
+            80
+          ],
+          "groups": [
+            16,
+            80
+          ],
+          "rank": 0.5658,
+          "same_n": 1169,
+          "same": 0.5962,
+          "ci": [
+            0.5,
+            0.6905
+          ]
+        },
+        "ocr": {
+          "n": [
+            38,
+            80
+          ],
+          "groups": [
+            16,
+            80
+          ],
+          "rank": 0.5658,
+          "same_n": 1169,
+          "same": 0.5962
+        },
+        "train": [
+          513,
+          152
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              12.87
+            ],
+            "distinct": [
+              2
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              12.02
+            ],
+            "distinct": [
+              2
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "vessel_only": {
+        "vector": {
+          "n": [
+            12,
+            70
+          ],
+          "groups": [
+            9,
+            69
+          ],
+          "rank": 0.7976,
+          "same_n": 453,
+          "same": 0.798,
+          "ci": [
+            0.6311,
+            0.9473
+          ]
+        },
+        "ocr": {
+          "n": [
+            12,
+            70
+          ],
+          "groups": [
+            9,
+            69
+          ],
+          "rank": 0.7976,
+          "same_n": 453,
+          "same": 0.798
+        },
+        "train": [
+          609,
+          150
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              7.83
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              10.64
+            ],
+            "distinct": [
+              2
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "voyage_only": {
+        "vector": {
+          "n": [
+            7,
+            61
+          ],
+          "groups": [
+            6,
+            61
+          ],
+          "rank": 0.6054,
+          "same_n": 198,
+          "same": 0.5303,
+          "ci": [
+            0.286,
+            0.9877
+          ]
+        },
+        "ocr": {
+          "n": [
+            7,
+            61
+          ],
+          "groups": [
+            6,
+            61
+          ],
+          "rank": 0.6054,
+          "same_n": 198,
+          "same": 0.5303
+        },
+        "train": [
+          550,
+          138
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              6.14
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              8.23
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "bl_number": {
+        "vector": {
+          "n": [
+            48,
+            144
+          ],
+          "groups": [
+            26,
+            140
+          ],
+          "rank": 0.6787,
+          "same_n": 2383,
+          "same": 0.7723,
+          "ci": [
+            0.5288,
+            0.7808
+          ]
+        },
+        "ocr": {
+          "n": [
+            48,
+            144
+          ],
+          "groups": [
+            26,
+            140
+          ],
+          "rank": 0.665,
+          "same_n": 2383,
+          "same": 0.7554
+        },
+        "train": [
+          610,
+          292
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              9.42
+            ],
+            "distinct": [
+              9
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              7.22
+            ],
+            "distinct": [
+              12
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "booking_ref": {
+        "vector": {
+          "n": [
+            13,
+            80
+          ],
+          "groups": [
+            5,
+            79
+          ],
+          "rank": 0.7188,
+          "same_n": 535,
+          "same": 0.7093,
+          "ci": [
+            0.6667,
+            0.7744
+          ]
+        },
+        "ocr": {
+          "n": [
+            13,
+            80
+          ],
+          "groups": [
+            5,
+            79
+          ],
+          "rank": 0.7188,
+          "same_n": 535,
+          "same": 0.7093
+        },
+        "train": [
+          554,
+          162
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              9.0
+            ],
+            "distinct": [
+              1
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              8.95
+            ],
+            "distinct": [
+              6
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "export_refs": {
+        "vector": {
+          "n": [
+            18,
+            84
+          ],
+          "groups": [
+            9,
+            84
+          ],
+          "rank": 0.5827,
+          "same_n": 828,
+          "same": 0.5809,
+          "ci": [
+            0.494,
+            0.7448
+          ]
+        },
+        "ocr": {
+          "n": [
+            18,
+            84
+          ],
+          "groups": [
+            9,
+            84
+          ],
+          "rank": 0.5827,
+          "same_n": 828,
+          "same": 0.5809
+        },
+        "train": [
+          651,
+          184
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              18.17
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              16.01
+            ],
+            "distinct": [
+              5
+            ],
+            "mixed": 0
+          }
+        }
+      }
+    },
+    "cohorts": {
+      "parties": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              9.69,
+              18.13,
+              29.47
+            ],
+            "distinct": [
+              4,
+              8,
+              12
+            ],
+            "mixed": 7,
+            "notify_longer_than_consignee": 32,
+            "consignee_longer_than_notify": 9,
+            "both_long": 23
+          },
+          "synth": {
+            "mean_letters": [
+              9.66,
+              23.09,
+              15.52
+            ],
+            "distinct": [
+              6,
+              8,
+              7
+            ],
+            "mixed": 0,
+            "notify_longer_than_consignee": 67,
+            "consignee_longer_than_notify": 83,
+            "both_long": 22
+          }
+        },
+        "text": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.8361,
+          "same_n": 2125,
+          "same": 0.788
+        },
+        "all_letters": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.8819,
+          "same_n": 2125,
+          "same": 0.8532
+        },
+        "l": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.8581,
+          "same_n": 2125,
+          "same": 0.8254
+        },
+        "words": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.7623,
+          "same_n": 2125,
+          "same": 0.7005,
+          "ci": [
+            0.5964,
+            0.8823
+          ]
+        },
+        "balanced": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.89,
+          "same_n": 2125,
+          "same": 0.8261
+        },
+        "ocr": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.7623,
+          "same_n": 2125,
+          "same": 0.7005,
+          "ci": [
+            0.5971,
+            0.8796
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            45,
+            15
+          ],
+          "groups": [
+            27,
+            15
+          ],
+          "rank": 0.7356,
+          "same_n": 214,
+          "same": 0.6636
+        },
+        "clean": {
+          "n": [
+            34,
+            150
+          ],
+          "groups": [
+            19,
+            146
+          ],
+          "rank": 0.7436,
+          "same_n": 1340,
+          "same": 0.6194
+        },
+        "wider": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.7701,
+          "same_n": 2365,
+          "same": 0.7249
+        },
+        "digital": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.7623,
+          "same_n": 2125,
+          "same": 0.7005
+        },
+        "pdf": {
+          "n": [
+            154,
+            150
+          ],
+          "groups": [
+            39,
+            146
+          ],
+          "rank": 0.7448,
+          "same_n": 8415,
+          "same": 0.7413
+        }
+      },
+      "ports": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              13.0,
+              15.11
+            ],
+            "distinct": [
+              1,
+              2
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              12.85,
+              14.81
+            ],
+            "distinct": [
+              3,
+              4
+            ],
+            "mixed": 0
+          }
+        },
+        "text": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.5033,
+          "same_n": 2440,
+          "same": 0.5035
+        },
+        "all_letters": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.537,
+          "same_n": 2440,
+          "same": 0.5264
+        },
+        "l": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.537,
+          "same_n": 2440,
+          "same": 0.5264
+        },
+        "words": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.5,
+          "same_n": 2440,
+          "same": 0.5,
+          "ci": [
+            0.49,
+            0.5099
+          ]
+        },
+        "balanced": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.4933,
+          "same_n": 2440,
+          "same": 0.493
+        },
+        "ocr": {
+          "n": [
+            47,
+            149
+          ],
+          "groups": [
+            24,
+            145
+          ],
+          "rank": 0.5,
+          "same_n": 2423,
+          "same": 0.5,
+          "ci": [
+            0.4899,
+            0.5101
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            47,
+            15
+          ],
+          "groups": [
+            24,
+            15
+          ],
+          "rank": 0.5,
+          "same_n": 239,
+          "same": 0.5
+        },
+        "clean": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            21,
+            145
+          ],
+          "rank": 0.5,
+          "same_n": 1723,
+          "same": 0.5
+        },
+        "wider": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.5,
+          "same_n": 2440,
+          "same": 0.5
+        },
+        "digital": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.5,
+          "same_n": 2440,
+          "same": 0.5
+        },
+        "pdf": {
+          "n": [
+            154,
+            150
+          ],
+          "groups": [
+            39,
+            146
+          ],
+          "rank": 0.4998,
+          "same_n": 8415,
+          "same": 0.5078
+        }
+      },
+      "five": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              9.06,
+              16.91,
+              30.61,
+              13.0,
+              15.0
+            ],
+            "distinct": [
+              3,
+              6,
+              8,
+              1,
+              1
+            ],
+            "mixed": 6
+          },
+          "synth": {
+            "mean_letters": [
+              9.66,
+              23.09,
+              15.52,
+              12.85,
+              14.81
+            ],
+            "distinct": [
+              6,
+              8,
+              7,
+              3,
+              4
+            ],
+            "mixed": 0
+          }
+        },
+        "text": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.8988,
+          "same_n": 1620,
+          "same": 0.8392
+        },
+        "all_letters": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.9191,
+          "same_n": 1620,
+          "same": 0.862
+        },
+        "l": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.9017,
+          "same_n": 1620,
+          "same": 0.8389
+        },
+        "words": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.8463,
+          "same_n": 1620,
+          "same": 0.7577,
+          "ci": [
+            0.6758,
+            0.9414
+          ]
+        },
+        "balanced": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.9329,
+          "same_n": 1620,
+          "same": 0.8855
+        },
+        "ocr": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            18,
+            145
+          ],
+          "rank": 0.8477,
+          "same_n": 1609,
+          "same": 0.7598,
+          "ci": [
+            0.6779,
+            0.9423
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            33,
+            15
+          ],
+          "groups": [
+            18,
+            15
+          ],
+          "rank": 0.8152,
+          "same_n": 161,
+          "same": 0.7205
+        },
+        "clean": {
+          "n": [
+            17,
+            149
+          ],
+          "groups": [
+            12,
+            145
+          ],
+          "rank": 0.7912,
+          "same_n": 671,
+          "same": 0.7154
+        },
+        "wider": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.8463,
+          "same_n": 1620,
+          "same": 0.7577
+        },
+        "digital": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.8463,
+          "same_n": 1620,
+          "same": 0.7577
+        },
+        "pdf": {
+          "n": [
+            154,
+            150
+          ],
+          "groups": [
+            39,
+            146
+          ],
+          "rank": 0.7447,
+          "same_n": 8415,
+          "same": 0.7412
+        },
+        "drop_role": {
+          "shipper": {
+            "n": [
+              39,
+              150
+            ],
+            "groups": [
+              22,
+              146
+            ],
+            "rank": 0.8127,
+            "same_n": 1920,
+            "same": 0.7268
+          },
+          "consignee": {
+            "n": [
+              33,
+              150
+            ],
+            "groups": [
+              18,
+              146
+            ],
+            "rank": 0.813,
+            "same_n": 1620,
+            "same": 0.7173
+          },
+          "notify": {
+            "n": [
+              35,
+              150
+            ],
+            "groups": [
+              18,
+              146
+            ],
+            "rank": 0.8182,
+            "same_n": 1860,
+            "same": 0.7387
+          },
+          "port_loading": {
+            "n": [
+              34,
+              150
+            ],
+            "groups": [
+              19,
+              146
+            ],
+            "rank": 0.8333,
+            "same_n": 1645,
+            "same": 0.7571
+          },
+          "port_discharge": {
+            "n": [
+              42,
+              150
+            ],
+            "groups": [
+              24,
+              146
+            ],
+            "rank": 0.7736,
+            "same_n": 2090,
+            "same": 0.7002
+          }
+        }
+      },
+      "places": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              15.71,
+              16.31
+            ],
+            "distinct": [
+              2,
+              2
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              17.16,
+              17.73
+            ],
+            "distinct": [
+              3,
+              3
+            ],
+            "mixed": 0
+          }
+        },
+        "text": {
+          "n": [
+            42,
+            117
+          ],
+          "groups": [
+            20,
+            114
+          ],
+          "rank": 0.5913,
+          "same_n": 1554,
+          "same": 0.6059
+        },
+        "all_letters": {
+          "n": [
+            42,
+            117
+          ],
+          "groups": [
+            20,
+            114
+          ],
+          "rank": 0.6528,
+          "same_n": 1554,
+          "same": 0.6625
+        },
+        "l": {
+          "n": [
+            42,
+            117
+          ],
+          "groups": [
+            20,
+            114
+          ],
+          "rank": 0.6528,
+          "same_n": 1554,
+          "same": 0.6625
+        },
+        "words": {
+          "n": [
+            42,
+            117
+          ],
+          "groups": [
+            20,
+            114
+          ],
+          "rank": 0.5913,
+          "same_n": 1554,
+          "same": 0.6059,
+          "ci": [
+            0.4591,
+            0.6741
+          ]
+        },
+        "balanced": {
+          "n": [
+            42,
+            117
+          ],
+          "groups": [
+            20,
+            114
+          ],
+          "rank": 0.5913,
+          "same_n": 1554,
+          "same": 0.6059
+        },
+        "ocr": {
+          "n": [
+            42,
+            116
+          ],
+          "groups": [
+            20,
+            113
+          ],
+          "rank": 0.5883,
+          "same_n": 1541,
+          "same": 0.6029,
+          "ci": [
+            0.444,
+            0.6698
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            42,
+            11
+          ],
+          "groups": [
+            20,
+            11
+          ],
+          "rank": 0.645,
+          "same_n": 147,
+          "same": 0.6497
+        },
+        "clean": {
+          "n": [
+            35,
+            116
+          ],
+          "groups": [
+            15,
+            113
+          ],
+          "rank": 0.6158,
+          "same_n": 1297,
+          "same": 0.6388
+        },
+        "wider": {
+          "n": [
+            42,
+            117
+          ],
+          "groups": [
+            20,
+            114
+          ],
+          "rank": 0.5913,
+          "same_n": 1554,
+          "same": 0.6059
+        },
+        "digital": {
+          "n": [
+            42,
+            117
+          ],
+          "groups": [
+            20,
+            114
+          ],
+          "rank": 0.5913,
+          "same_n": 1554,
+          "same": 0.6059
+        }
+      }
+    },
+    "matched": {
+      "core": {
+        "all": {
+          "pairs": 10500,
+          "real": 70,
+          "synthetic": 150,
+          "mean_fields": 4.01,
+          "rank": 0.7362
+        },
+        "same": {
+          "pairs": 4035,
+          "real": 68,
+          "synthetic": 150,
+          "mean_fields": 3.83,
+          "rank": 0.7027
+        }
+      },
+      "all": {
+        "all": {
+          "pairs": 10714,
+          "real": 72,
+          "synthetic": 150,
+          "mean_fields": 6.8,
+          "rank": 0.8529
+        },
+        "same": {
+          "pairs": 4114,
+          "real": 70,
+          "synthetic": 150,
+          "mean_fields": 6.55,
+          "rank": 0.8781
+        }
+      },
+      "parties": {
+        "all": {
+          "pairs": 9900,
+          "real": 66,
+          "synthetic": 150,
+          "mean_fields": 2.61,
+          "rank": 0.7503
+        },
+        "same": {
+          "pairs": 3995,
+          "real": 64,
+          "synthetic": 150,
+          "mean_fields": 2.41,
+          "rank": 0.704
+        }
+      },
+      "routing": {
+        "all": {
+          "pairs": 10126,
+          "real": 69,
+          "synthetic": 150,
+          "mean_fields": 3.71,
+          "rank": 0.7817
+        },
+        "same": {
+          "pairs": 3988,
+          "real": 67,
+          "synthetic": 150,
+          "mean_fields": 3.41,
+          "rank": 0.7862
+        }
+      },
+      "refs": {
+        "all": {
+          "pairs": 7826,
+          "real": 58,
+          "synthetic": 147,
+          "mean_fields": 1.21,
+          "rank": 0.6747
+        },
+        "same": {
+          "pairs": 2883,
+          "real": 56,
+          "synthetic": 147,
+          "mean_fields": 1.3,
+          "rank": 0.7471
+        }
+      }
+    },
+    "presence": 0.4446,
+    "selection": {
+      "shipper": {
+        "n": 150,
+        "short": 0,
+        "selected_match": 150,
+        "full_match": 150,
+        "brief_match": 132,
+        "other": 0
+      },
+      "consignee": {
+        "n": 150,
+        "short": 0,
+        "selected_match": 146,
+        "full_match": 146,
+        "brief_match": 72,
+        "other": 0
+      },
+      "notify": {
+        "n": 150,
+        "short": 0,
+        "selected_match": 150,
+        "full_match": 150,
+        "brief_match": 95,
+        "other": 0
+      },
+      "port_loading": {
+        "n": 150,
+        "short": 62,
+        "selected_match": 150,
+        "full_match": 140,
+        "brief_match": 139,
+        "other": 0
+      },
+      "port_discharge": {
+        "n": 150,
+        "short": 54,
+        "selected_match": 149,
+        "full_match": 138,
+        "brief_match": 141,
+        "other": 0
+      },
+      "place_receipt": {
+        "n": 131,
+        "short": 52,
+        "selected_match": 125,
+        "full_match": 95,
+        "brief_match": 86,
+        "other": 0
+      },
+      "place_delivery": {
+        "n": 129,
+        "short": 51,
+        "selected_match": 127,
+        "full_match": 96,
+        "brief_match": 84,
+        "other": 0
+      },
+      "vessel_voyage": {
+        "n": 80,
+        "short": 34,
+        "selected_match": 80,
+        "full_match": 63,
+        "brief_match": 52,
+        "other": 0
+      },
+      "pre_carriage": {
+        "n": 80,
+        "short": 40,
+        "selected_match": 80,
+        "full_match": 42,
+        "brief_match": 40,
+        "other": 0
+      },
+      "vessel_only": {
+        "n": 70,
+        "short": 26,
+        "selected_match": 70,
+        "full_match": 65,
+        "brief_match": 58,
+        "other": 0
+      },
+      "voyage_only": {
+        "n": 61,
+        "short": 23,
+        "selected_match": 61,
+        "full_match": 58,
+        "brief_match": 55,
+        "other": 0
+      },
+      "bl_number": {
+        "n": 144,
+        "short": 103,
+        "selected_match": 140,
+        "full_match": 98,
+        "brief_match": 122,
+        "other": 4
+      },
+      "booking_ref": {
+        "n": 80,
+        "short": 45,
+        "selected_match": 78,
+        "full_match": 67,
+        "brief_match": 72,
+        "other": 0
+      },
+      "export_refs": {
+        "n": 84,
+        "short": 9,
+        "selected_match": 84,
+        "full_match": 83,
+        "brief_match": 77,
+        "other": 0
+      }
+    },
+    "replay": {
+      "shipper": {
+        "actual": 0.5904,
+        "intended": 0.5904,
+        "full": 0.5904,
+        "short": 0.5486
+      },
+      "consignee": {
+        "actual": 0.7444,
+        "intended": 0.7482,
+        "full": 0.7482,
+        "short": 0.7291
+      },
+      "notify": {
+        "actual": 0.6976,
+        "intended": 0.6976,
+        "full": 0.6976,
+        "short": 0.7896
+      },
+      "port_loading": {
+        "actual": 0.5116,
+        "intended": 0.5116,
+        "full": 0.5083,
+        "short": 0.5149
+      },
+      "port_discharge": {
+        "actual": 0.5069,
+        "intended": 0.5102,
+        "full": 0.5102,
+        "short": 0.5036
+      },
+      "place_receipt": {
+        "actual": 0.6266,
+        "intended": 0.6475,
+        "full": 0.717,
+        "short": 0.488
+      },
+      "place_delivery": {
+        "actual": 0.6107,
+        "intended": 0.6181,
+        "full": 0.6999,
+        "short": 0.4735
+      },
+      "vessel_voyage": {
+        "actual": 0.8706,
+        "intended": 0.8706,
+        "full": 0.8596,
+        "short": 0.881
+      },
+      "pre_carriage": {
+        "actual": 0.5658,
+        "intended": 0.5658,
+        "full": 0.5658,
+        "short": 0.5658
+      },
+      "vessel_only": {
+        "actual": 0.7976,
+        "intended": 0.7976,
+        "full": 0.8333,
+        "short": 0.7119
+      },
+      "voyage_only": {
+        "actual": 0.6054,
+        "intended": 0.6054,
+        "full": 0.5995,
+        "short": 0.6194
+      },
+      "bl_number": {
+        "actual": 0.6787,
+        "intended": 0.6691,
+        "full": 0.5456,
+        "short": 0.7014
+      },
+      "booking_ref": {
+        "actual": 0.7188,
+        "intended": 0.7312,
+        "full": 0.8,
+        "short": 0.6687
+      },
+      "export_refs": {
+        "actual": 0.5827,
+        "intended": 0.5827,
+        "full": 0.5926,
+        "short": 0.5926
+      },
+      "parties": {
+        "actual": 0.7623,
+        "intended": 0.764,
+        "full": 0.764,
+        "short": 0.7879
+      },
+      "combined": {
+        "actual": 0.9339,
+        "intended": 0.9339,
+        "full": 0.9343,
+        "short": 0.9504
+      }
+    },
+    "combined": {
+      "primary": {
+        "n": [
+          31,
+          80
+        ],
+        "groups": [
+          16,
+          80
+        ],
+        "rank": 0.9339,
+        "same_n": 696,
+        "same": 0.967,
+        "ci": [
+          0.8119,
+          0.9981
+        ]
+      },
+      "clean": {
+        "n": [
+          20,
+          80
+        ],
+        "groups": [
+          8,
+          80
+        ],
+        "rank": 0.9475,
+        "same_n": 324,
+        "same": 0.9599
+      },
+      "wider": {
+        "n": [
+          31,
+          80
+        ],
+        "groups": [
+          16,
+          80
+        ],
+        "rank": 0.9339,
+        "same_n": 696,
+        "same": 0.967
+      },
+      "ocr": {
+        "n": [
+          31,
+          80
+        ],
+        "groups": [
+          16,
+          80
+        ],
+        "rank": 0.9339,
+        "same_n": 696,
+        "same": 0.967
+      },
+      "unused_profiles": {
+        "n": [
+          31,
+          11
+        ],
+        "groups": [
+          16,
+          11
+        ],
+        "rank": 0.9179,
+        "same_n": 96,
+        "same": 1.0
+      },
+      "same_support": {
+        "shipper": 0.5663,
+        "consignee": 0.8496,
+        "notify": 0.8238,
+        "vessel_voyage": 0.8696,
+        "parties": 0.8794,
+        "all": 0.9339,
+        "groups_equal": 0.9313
+      }
+    },
+    "controls": {
+      "shipper": {
+        "same_distinct_terms": {
+          "n": [
+            49,
+            150
+          ],
+          "pairs": 5875,
+          "rank": 0.5117
+        },
+        "same_all_terms": {
+          "n": [
+            49,
+            150
+          ],
+          "pairs": 5875,
+          "rank": 0.5117
+        },
+        "same_total_letters": {
+          "n": [
+            48,
+            130
+          ],
+          "pairs": 5540,
+          "rank": 0.5
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            51,
+            150
+          ],
+          "pairs": 2970,
+          "rank": 0.5832
+        }
+      },
+      "consignee": {
+        "same_distinct_terms": {
+          "n": [
+            61,
+            150
+          ],
+          "pairs": 3127,
+          "rank": 0.6834
+        },
+        "same_all_terms": {
+          "n": [
+            61,
+            150
+          ],
+          "pairs": 3103,
+          "rank": 0.6863
+        },
+        "same_total_letters": {
+          "n": [
+            39,
+            121
+          ],
+          "pairs": 2042,
+          "rank": 0.4851
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            62,
+            150
+          ],
+          "pairs": 3870,
+          "rank": 0.676
+        }
+      },
+      "notify": {
+        "same_distinct_terms": {
+          "n": [
+            47,
+            130
+          ],
+          "pairs": 2480,
+          "rank": 0.5935
+        },
+        "same_all_terms": {
+          "n": [
+            34,
+            130
+          ],
+          "pairs": 2518,
+          "rank": 0.583
+        },
+        "same_total_letters": {
+          "n": [
+            25,
+            118
+          ],
+          "pairs": 1230,
+          "rank": 0.5524
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            53,
+            150
+          ],
+          "pairs": 2790,
+          "rank": 0.6688
+        }
+      },
+      "vessel_voyage": {
+        "same_distinct_terms": {
+          "n": [
+            35,
+            80
+          ],
+          "pairs": 1340,
+          "rank": 0.7664
+        },
+        "same_all_terms": {
+          "n": [
+            35,
+            80
+          ],
+          "pairs": 1340,
+          "rank": 0.7664
+        },
+        "same_total_letters": {
+          "n": [
+            21,
+            63
+          ],
+          "pairs": 292,
+          "rank": 0.6045
+        },
+        "only_visible_voy": {
+          "n": [
+            22,
+            72
+          ],
+          "pairs": 1584,
+          "rank": 0.8226
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            30,
+            80
+          ],
+          "pairs": 1252,
+          "rank": 0.8798
+        }
+      },
+      "port_loading": {
+        "same_distinct_terms": {
+          "n": [
+            59,
+            149
+          ],
+          "pairs": 8791,
+          "rank": 0.5
+        },
+        "same_all_terms": {
+          "n": [
+            59,
+            149
+          ],
+          "pairs": 8791,
+          "rank": 0.5
+        },
+        "same_total_letters": {
+          "n": [
+            60,
+            140
+          ],
+          "pairs": 8400,
+          "rank": 0.5083
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            58,
+            150
+          ],
+          "pairs": 3275,
+          "rank": 0.5217
+        }
+      },
+      "port_discharge": {
+        "same_distinct_terms": {
+          "n": [
+            49,
+            149
+          ],
+          "pairs": 7105,
+          "rank": 0.5001
+        },
+        "same_all_terms": {
+          "n": [
+            49,
+            149
+          ],
+          "pairs": 7105,
+          "rank": 0.5001
+        },
+        "same_total_letters": {
+          "n": [
+            48,
+            137
+          ],
+          "pairs": 6576,
+          "rank": 0.5104
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            47,
+            149
+          ],
+          "pairs": 2567,
+          "rank": 0.5199
+        }
+      },
+      "bl_number": {
+        "same_distinct_terms": {
+          "n": [
+            48,
+            141
+          ],
+          "pairs": 2718,
+          "rank": 0.4796
+        },
+        "same_all_terms": {
+          "n": [
+            45,
+            141
+          ],
+          "pairs": 2643,
+          "rank": 0.4847
+        },
+        "same_total_letters": {
+          "n": [
+            38,
+            115
+          ],
+          "pairs": 1186,
+          "rank": 0.4941
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            46,
+            144
+          ],
+          "pairs": 2383,
+          "rank": 0.7554
+        }
+      }
+    }
+  },
+  "depth": {
+    "roles": {
+      "shipper": {
+        "vector": {
+          "n": [
+            53,
+            150
+          ],
+          "groups": [
+            30,
+            146
+          ],
+          "rank": 0.5808,
+          "same_n": 2970,
+          "same": 0.5719,
+          "ci": [
+            0.5126,
+            0.6491
+          ]
+        },
+        "ocr": {
+          "n": [
+            53,
+            150
+          ],
+          "groups": [
+            30,
+            146
+          ],
+          "rank": 0.5808,
+          "same_n": 2970,
+          "same": 0.5719
+        },
+        "train": [
+          1100,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              9.85
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              9.29
+            ],
+            "distinct": [
+              6
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "consignee": {
+        "vector": {
+          "n": [
+            64,
+            150
+          ],
+          "groups": [
+            37,
+            146
+          ],
+          "rank": 0.7544,
+          "same_n": 3870,
+          "same": 0.6893,
+          "ci": [
+            0.6179,
+            0.861
+          ]
+        },
+        "ocr": {
+          "n": [
+            64,
+            150
+          ],
+          "groups": [
+            37,
+            146
+          ],
+          "rank": 0.7544,
+          "same_n": 3870,
+          "same": 0.6893
+        },
+        "train": [
+          1112,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              22.28
+            ],
+            "distinct": [
+              13
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              21.99
+            ],
+            "distinct": [
+              8
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "notify": {
+        "vector": {
+          "n": [
+            55,
+            150
+          ],
+          "groups": [
+            34,
+            146
+          ],
+          "rank": 0.6922,
+          "same_n": 2790,
+          "same": 0.6625,
+          "ci": [
+            0.5081,
+            0.8306
+          ]
+        },
+        "ocr": {
+          "n": [
+            55,
+            150
+          ],
+          "groups": [
+            34,
+            146
+          ],
+          "rank": 0.6922,
+          "same_n": 2790,
+          "same": 0.6625
+        },
+        "train": [
+          1122,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              34.11
+            ],
+            "distinct": [
+              13
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              16.32
+            ],
+            "distinct": [
+              6
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "port_loading": {
+        "vector": {
+          "n": [
+            60,
+            150
+          ],
+          "groups": [
+            32,
+            146
+          ],
+          "rank": 0.5116,
+          "same_n": 3275,
+          "same": 0.5217,
+          "ci": [
+            0.5,
+            0.5357
+          ]
+        },
+        "ocr": {
+          "n": [
+            60,
+            150
+          ],
+          "groups": [
+            32,
+            146
+          ],
+          "rank": 0.5116,
+          "same_n": 3275,
+          "same": 0.5217
+        },
+        "train": [
+          908,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              13.0
+            ],
+            "distinct": [
+              1
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              12.77
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "port_discharge": {
+        "vector": {
+          "n": [
+            49,
+            150
+          ],
+          "groups": [
+            26,
+            146
+          ],
+          "rank": 0.5036,
+          "same_n": 2585,
+          "same": 0.5164,
+          "ci": [
+            0.4866,
+            0.5362
+          ]
+        },
+        "ocr": {
+          "n": [
+            49,
+            150
+          ],
+          "groups": [
+            26,
+            146
+          ],
+          "rank": 0.5036,
+          "same_n": 2585,
+          "same": 0.5164
+        },
+        "train": [
+          1090,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              15.1
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              14.77
+            ],
+            "distinct": [
+              5
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "place_receipt": {
+        "vector": {
+          "n": [
+            56,
+            122
+          ],
+          "groups": [
+            29,
+            121
+          ],
+          "rank": 0.6217,
+          "same_n": 2291,
+          "same": 0.6283,
+          "ci": [
+            0.5369,
+            0.6974
+          ]
+        },
+        "ocr": {
+          "n": [
+            56,
+            121
+          ],
+          "groups": [
+            29,
+            120
+          ],
+          "rank": 0.619,
+          "same_n": 2273,
+          "same": 0.6263
+        },
+        "train": [
+          1058,
+          270
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              16.86
+            ],
+            "distinct": [
+              5
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              17.23
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "place_delivery": {
+        "vector": {
+          "n": [
+            49,
+            111
+          ],
+          "groups": [
+            25,
+            111
+          ],
+          "rank": 0.5947,
+          "same_n": 1924,
+          "same": 0.6081,
+          "ci": [
+            0.4938,
+            0.6678
+          ]
+        },
+        "ocr": {
+          "n": [
+            49,
+            111
+          ],
+          "groups": [
+            25,
+            111
+          ],
+          "rank": 0.5947,
+          "same_n": 1924,
+          "same": 0.6081
+        },
+        "train": [
+          809,
+          255
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              18.14
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              17.62
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "vessel_voyage": {
+        "vector": {
+          "n": [
+            43,
+            80
+          ],
+          "groups": [
+            24,
+            78
+          ],
+          "rank": 0.8674,
+          "same_n": 1244,
+          "same": 0.8758,
+          "ci": [
+            0.7518,
+            0.9509
+          ]
+        },
+        "ocr": {
+          "n": [
+            43,
+            80
+          ],
+          "groups": [
+            24,
+            78
+          ],
+          "rank": 0.8594,
+          "same_n": 1244,
+          "same": 0.8682
+        },
+        "train": [
+          524,
+          150
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              12.95
+            ],
+            "distinct": [
+              15
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              13.09
+            ],
+            "distinct": [
+              9
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "pre_carriage": {
+        "vector": {
+          "n": [
+            38,
+            79
+          ],
+          "groups": [
+            16,
+            78
+          ],
+          "rank": 0.5658,
+          "same_n": 1145,
+          "same": 0.5952,
+          "ci": [
+            0.5,
+            0.6818
+          ]
+        },
+        "ocr": {
+          "n": [
+            38,
+            79
+          ],
+          "groups": [
+            16,
+            78
+          ],
+          "rank": 0.5658,
+          "same_n": 1145,
+          "same": 0.5952
+        },
+        "train": [
+          513,
+          152
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              12.87
+            ],
+            "distinct": [
+              2
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              11.86
+            ],
+            "distinct": [
+              2
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "vessel_only": {
+        "vector": {
+          "n": [
+            12,
+            70
+          ],
+          "groups": [
+            9,
+            69
+          ],
+          "rank": 0.769,
+          "same_n": 465,
+          "same": 0.7484,
+          "ci": [
+            0.594,
+            0.9221
+          ]
+        },
+        "ocr": {
+          "n": [
+            12,
+            70
+          ],
+          "groups": [
+            9,
+            69
+          ],
+          "rank": 0.769,
+          "same_n": 465,
+          "same": 0.7484
+        },
+        "train": [
+          609,
+          150
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              7.83
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              10.36
+            ],
+            "distinct": [
+              2
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "voyage_only": {
+        "vector": {
+          "n": [
+            7,
+            60
+          ],
+          "groups": [
+            6,
+            59
+          ],
+          "rank": 0.6071,
+          "same_n": 198,
+          "same": 0.5379,
+          "ci": [
+            0.287,
+            0.9944
+          ]
+        },
+        "ocr": {
+          "n": [
+            7,
+            60
+          ],
+          "groups": [
+            6,
+            59
+          ],
+          "rank": 0.6071,
+          "same_n": 198,
+          "same": 0.5379
+        },
+        "train": [
+          550,
+          138
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              6.14
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              8.0
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "bl_number": {
+        "vector": {
+          "n": [
+            48,
+            147
+          ],
+          "groups": [
+            26,
+            143
+          ],
+          "rank": 0.6806,
+          "same_n": 2434,
+          "same": 0.7769,
+          "ci": [
+            0.532,
+            0.7843
+          ]
+        },
+        "ocr": {
+          "n": [
+            48,
+            146
+          ],
+          "groups": [
+            26,
+            142
+          ],
+          "rank": 0.6693,
+          "same_n": 2417,
+          "same": 0.7623
+        },
+        "train": [
+          610,
+          292
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              9.42
+            ],
+            "distinct": [
+              9
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              7.47
+            ],
+            "distinct": [
+              12
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "booking_ref": {
+        "vector": {
+          "n": [
+            13,
+            66
+          ],
+          "groups": [
+            5,
+            66
+          ],
+          "rank": 0.7121,
+          "same_n": 443,
+          "same": 0.7099,
+          "ci": [
+            0.6515,
+            0.7727
+          ]
+        },
+        "ocr": {
+          "n": [
+            13,
+            66
+          ],
+          "groups": [
+            5,
+            66
+          ],
+          "rank": 0.7121,
+          "same_n": 443,
+          "same": 0.7099
+        },
+        "train": [
+          554,
+          162
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              9.0
+            ],
+            "distinct": [
+              1
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              8.73
+            ],
+            "distinct": [
+              6
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "export_refs": {
+        "vector": {
+          "n": [
+            18,
+            84
+          ],
+          "groups": [
+            9,
+            83
+          ],
+          "rank": 0.5883,
+          "same_n": 832,
+          "same": 0.5895,
+          "ci": [
+            0.5,
+            0.753
+          ]
+        },
+        "ocr": {
+          "n": [
+            18,
+            84
+          ],
+          "groups": [
+            9,
+            83
+          ],
+          "rank": 0.5883,
+          "same_n": 832,
+          "same": 0.5895
+        },
+        "train": [
+          651,
+          184
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              18.17
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              16.02
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          }
+        }
+      }
+    },
+    "cohorts": {
+      "parties": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              9.69,
+              18.13,
+              29.47
+            ],
+            "distinct": [
+              4,
+              8,
+              12
+            ],
+            "mixed": 7,
+            "notify_longer_than_consignee": 32,
+            "consignee_longer_than_notify": 9,
+            "both_long": 23
+          },
+          "synth": {
+            "mean_letters": [
+              9.29,
+              21.99,
+              16.32
+            ],
+            "distinct": [
+              6,
+              8,
+              6
+            ],
+            "mixed": 0,
+            "notify_longer_than_consignee": 76,
+            "consignee_longer_than_notify": 74,
+            "both_long": 23
+          }
+        },
+        "text": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.8255,
+          "same_n": 2125,
+          "same": 0.7751
+        },
+        "all_letters": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.8776,
+          "same_n": 2125,
+          "same": 0.8489
+        },
+        "l": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.8417,
+          "same_n": 2125,
+          "same": 0.8049
+        },
+        "words": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.7584,
+          "same_n": 2125,
+          "same": 0.6946,
+          "ci": [
+            0.5845,
+            0.8762
+          ]
+        },
+        "balanced": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.888,
+          "same_n": 2125,
+          "same": 0.8216
+        },
+        "ocr": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.7584,
+          "same_n": 2125,
+          "same": 0.6946,
+          "ci": [
+            0.5892,
+            0.8798
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            45,
+            12
+          ],
+          "groups": [
+            27,
+            12
+          ],
+          "rank": 0.7898,
+          "same_n": 174,
+          "same": 0.7356
+        },
+        "clean": {
+          "n": [
+            34,
+            150
+          ],
+          "groups": [
+            19,
+            146
+          ],
+          "rank": 0.7389,
+          "same_n": 1340,
+          "same": 0.6119
+        },
+        "wider": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.7661,
+          "same_n": 2365,
+          "same": 0.7192
+        },
+        "digital": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.7584,
+          "same_n": 2125,
+          "same": 0.6946
+        },
+        "pdf": {
+          "n": [
+            154,
+            150
+          ],
+          "groups": [
+            39,
+            146
+          ],
+          "rank": 0.7403,
+          "same_n": 8415,
+          "same": 0.7359
+        }
+      },
+      "ports": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              13.0,
+              15.11
+            ],
+            "distinct": [
+              1,
+              2
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              12.77,
+              14.77
+            ],
+            "distinct": [
+              3,
+              5
+            ],
+            "mixed": 0
+          }
+        },
+        "text": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.4967,
+          "same_n": 2440,
+          "same": 0.4965
+        },
+        "all_letters": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.554,
+          "same_n": 2440,
+          "same": 0.5418
+        },
+        "l": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.554,
+          "same_n": 2440,
+          "same": 0.5418
+        },
+        "words": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.4967,
+          "same_n": 2440,
+          "same": 0.4965,
+          "ci": [
+            0.4864,
+            0.5068
+          ]
+        },
+        "balanced": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.49,
+          "same_n": 2440,
+          "same": 0.4895
+        },
+        "ocr": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.4967,
+          "same_n": 2440,
+          "same": 0.4965,
+          "ci": [
+            0.4862,
+            0.5068
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            47,
+            12
+          ],
+          "groups": [
+            24,
+            12
+          ],
+          "rank": 0.5,
+          "same_n": 180,
+          "same": 0.5
+        },
+        "clean": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            21,
+            146
+          ],
+          "rank": 0.4967,
+          "same_n": 1735,
+          "same": 0.4965
+        },
+        "wider": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.4967,
+          "same_n": 2440,
+          "same": 0.4965
+        },
+        "digital": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            24,
+            146
+          ],
+          "rank": 0.4967,
+          "same_n": 2440,
+          "same": 0.4965
+        },
+        "pdf": {
+          "n": [
+            154,
+            150
+          ],
+          "groups": [
+            39,
+            146
+          ],
+          "rank": 0.4965,
+          "same_n": 8415,
+          "same": 0.5045
+        }
+      },
+      "five": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              9.06,
+              16.91,
+              30.61,
+              13.0,
+              15.0
+            ],
+            "distinct": [
+              3,
+              6,
+              8,
+              1,
+              1
+            ],
+            "mixed": 6
+          },
+          "synth": {
+            "mean_letters": [
+              9.29,
+              21.99,
+              16.32,
+              12.77,
+              14.77
+            ],
+            "distinct": [
+              6,
+              8,
+              6,
+              3,
+              5
+            ],
+            "mixed": 0
+          }
+        },
+        "text": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.89,
+          "same_n": 1620,
+          "same": 0.8259
+        },
+        "all_letters": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.9177,
+          "same_n": 1620,
+          "same": 0.8617
+        },
+        "l": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.8921,
+          "same_n": 1620,
+          "same": 0.8228
+        },
+        "words": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.8417,
+          "same_n": 1620,
+          "same": 0.7519,
+          "ci": [
+            0.6626,
+            0.9385
+          ]
+        },
+        "balanced": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.93,
+          "same_n": 1620,
+          "same": 0.8778
+        },
+        "ocr": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.8417,
+          "same_n": 1620,
+          "same": 0.7519,
+          "ci": [
+            0.6634,
+            0.9372
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            33,
+            12
+          ],
+          "groups": [
+            18,
+            12
+          ],
+          "rank": 0.8573,
+          "same_n": 126,
+          "same": 0.7937
+        },
+        "clean": {
+          "n": [
+            17,
+            150
+          ],
+          "groups": [
+            12,
+            146
+          ],
+          "rank": 0.7831,
+          "same_n": 675,
+          "same": 0.7052
+        },
+        "wider": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.8417,
+          "same_n": 1620,
+          "same": 0.7519
+        },
+        "digital": {
+          "n": [
+            33,
+            150
+          ],
+          "groups": [
+            18,
+            146
+          ],
+          "rank": 0.8417,
+          "same_n": 1620,
+          "same": 0.7519
+        },
+        "pdf": {
+          "n": [
+            154,
+            150
+          ],
+          "groups": [
+            39,
+            146
+          ],
+          "rank": 0.7362,
+          "same_n": 8415,
+          "same": 0.733
+        },
+        "drop_role": {
+          "shipper": {
+            "n": [
+              39,
+              150
+            ],
+            "groups": [
+              22,
+              146
+            ],
+            "rank": 0.8123,
+            "same_n": 1920,
+            "same": 0.7318
+          },
+          "consignee": {
+            "n": [
+              33,
+              150
+            ],
+            "groups": [
+              18,
+              146
+            ],
+            "rank": 0.8036,
+            "same_n": 1620,
+            "same": 0.7
+          },
+          "notify": {
+            "n": [
+              35,
+              150
+            ],
+            "groups": [
+              18,
+              146
+            ],
+            "rank": 0.8211,
+            "same_n": 1860,
+            "same": 0.7441
+          },
+          "port_loading": {
+            "n": [
+              34,
+              150
+            ],
+            "groups": [
+              19,
+              146
+            ],
+            "rank": 0.8285,
+            "same_n": 1645,
+            "same": 0.7502
+          },
+          "port_discharge": {
+            "n": [
+              42,
+              150
+            ],
+            "groups": [
+              24,
+              146
+            ],
+            "rank": 0.7702,
+            "same_n": 2090,
+            "same": 0.6952
+          }
+        }
+      },
+      "places": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              15.71,
+              16.31
+            ],
+            "distinct": [
+              2,
+              2
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              17.08,
+              17.32
+            ],
+            "distinct": [
+              4,
+              4
+            ],
+            "mixed": 0
+          }
+        },
+        "text": {
+          "n": [
+            42,
+            98
+          ],
+          "groups": [
+            20,
+            98
+          ],
+          "rank": 0.5958,
+          "same_n": 1298,
+          "same": 0.6121
+        },
+        "all_letters": {
+          "n": [
+            42,
+            98
+          ],
+          "groups": [
+            20,
+            98
+          ],
+          "rank": 0.6634,
+          "same_n": 1298,
+          "same": 0.6784
+        },
+        "l": {
+          "n": [
+            42,
+            98
+          ],
+          "groups": [
+            20,
+            98
+          ],
+          "rank": 0.6634,
+          "same_n": 1298,
+          "same": 0.6784
+        },
+        "words": {
+          "n": [
+            42,
+            98
+          ],
+          "groups": [
+            20,
+            98
+          ],
+          "rank": 0.59,
+          "same_n": 1298,
+          "same": 0.6067,
+          "ci": [
+            0.4551,
+            0.6771
+          ]
+        },
+        "balanced": {
+          "n": [
+            42,
+            98
+          ],
+          "groups": [
+            20,
+            98
+          ],
+          "rank": 0.59,
+          "same_n": 1298,
+          "same": 0.6067
+        },
+        "ocr": {
+          "n": [
+            42,
+            98
+          ],
+          "groups": [
+            20,
+            98
+          ],
+          "rank": 0.59,
+          "same_n": 1298,
+          "same": 0.6067,
+          "ci": [
+            0.4524,
+            0.6779
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            42,
+            5
+          ],
+          "groups": [
+            20,
+            5
+          ],
+          "rank": 0.6214,
+          "same_n": 69,
+          "same": 0.5942
+        },
+        "clean": {
+          "n": [
+            35,
+            98
+          ],
+          "groups": [
+            15,
+            98
+          ],
+          "rank": 0.6185,
+          "same_n": 1096,
+          "same": 0.6437
+        },
+        "wider": {
+          "n": [
+            42,
+            98
+          ],
+          "groups": [
+            20,
+            98
+          ],
+          "rank": 0.59,
+          "same_n": 1298,
+          "same": 0.6067
+        },
+        "digital": {
+          "n": [
+            42,
+            98
+          ],
+          "groups": [
+            20,
+            98
+          ],
+          "rank": 0.59,
+          "same_n": 1298,
+          "same": 0.6067
+        }
+      }
+    },
+    "matched": {
+      "core": {
+        "all": {
+          "pairs": 10500,
+          "real": 70,
+          "synthetic": 150,
+          "mean_fields": 4.01,
+          "rank": 0.7335
+        },
+        "same": {
+          "pairs": 4035,
+          "real": 68,
+          "synthetic": 150,
+          "mean_fields": 3.84,
+          "rank": 0.703
+        }
+      },
+      "all": {
+        "all": {
+          "pairs": 10716,
+          "real": 72,
+          "synthetic": 150,
+          "mean_fields": 6.67,
+          "rank": 0.8444
+        },
+        "same": {
+          "pairs": 4116,
+          "real": 70,
+          "synthetic": 150,
+          "mean_fields": 6.42,
+          "rank": 0.8689
+        }
+      },
+      "parties": {
+        "all": {
+          "pairs": 9900,
+          "real": 66,
+          "synthetic": 150,
+          "mean_fields": 2.61,
+          "rank": 0.7482
+        },
+        "same": {
+          "pairs": 3995,
+          "real": 64,
+          "synthetic": 150,
+          "mean_fields": 2.41,
+          "rank": 0.705
+        }
+      },
+      "routing": {
+        "all": {
+          "pairs": 10068,
+          "real": 69,
+          "synthetic": 150,
+          "mean_fields": 3.6,
+          "rank": 0.7614
+        },
+        "same": {
+          "pairs": 3953,
+          "real": 67,
+          "synthetic": 150,
+          "mean_fields": 3.32,
+          "rank": 0.7675
+        }
+      },
+      "refs": {
+        "all": {
+          "pairs": 7887,
+          "real": 58,
+          "synthetic": 147,
+          "mean_fields": 1.19,
+          "rank": 0.6766
+        },
+        "same": {
+          "pairs": 2902,
+          "real": 56,
+          "synthetic": 147,
+          "mean_fields": 1.27,
+          "rank": 0.7507
+        }
+      }
+    },
+    "presence": 0.412,
+    "selection": {
+      "shipper": {
+        "n": 150,
+        "short": 0,
+        "selected_match": 150,
+        "full_match": 150,
+        "brief_match": 136,
+        "other": 0
+      },
+      "consignee": {
+        "n": 150,
+        "short": 0,
+        "selected_match": 145,
+        "full_match": 145,
+        "brief_match": 79,
+        "other": 0
+      },
+      "notify": {
+        "n": 150,
+        "short": 4,
+        "selected_match": 150,
+        "full_match": 148,
+        "brief_match": 93,
+        "other": 0
+      },
+      "port_loading": {
+        "n": 150,
+        "short": 61,
+        "selected_match": 150,
+        "full_match": 134,
+        "brief_match": 144,
+        "other": 0
+      },
+      "port_discharge": {
+        "n": 150,
+        "short": 57,
+        "selected_match": 149,
+        "full_match": 136,
+        "brief_match": 142,
+        "other": 0
+      },
+      "place_receipt": {
+        "n": 122,
+        "short": 58,
+        "selected_match": 117,
+        "full_match": 82,
+        "brief_match": 84,
+        "other": 0
+      },
+      "place_delivery": {
+        "n": 111,
+        "short": 52,
+        "selected_match": 107,
+        "full_match": 73,
+        "brief_match": 81,
+        "other": 0
+      },
+      "vessel_voyage": {
+        "n": 80,
+        "short": 25,
+        "selected_match": 80,
+        "full_match": 65,
+        "brief_match": 55,
+        "other": 0
+      },
+      "pre_carriage": {
+        "n": 79,
+        "short": 48,
+        "selected_match": 79,
+        "full_match": 34,
+        "brief_match": 49,
+        "other": 0
+      },
+      "vessel_only": {
+        "n": 70,
+        "short": 32,
+        "selected_match": 70,
+        "full_match": 61,
+        "brief_match": 60,
+        "other": 0
+      },
+      "voyage_only": {
+        "n": 60,
+        "short": 30,
+        "selected_match": 60,
+        "full_match": 52,
+        "brief_match": 55,
+        "other": 0
+      },
+      "bl_number": {
+        "n": 147,
+        "short": 107,
+        "selected_match": 144,
+        "full_match": 100,
+        "brief_match": 126,
+        "other": 3
+      },
+      "booking_ref": {
+        "n": 66,
+        "short": 37,
+        "selected_match": 65,
+        "full_match": 55,
+        "brief_match": 60,
+        "other": 0
+      },
+      "export_refs": {
+        "n": 84,
+        "short": 12,
+        "selected_match": 84,
+        "full_match": 83,
+        "brief_match": 77,
+        "other": 0
+      }
+    },
+    "replay": {
+      "shipper": {
+        "actual": 0.5808,
+        "intended": 0.5808,
+        "full": 0.5808,
+        "short": 0.5489
+      },
+      "consignee": {
+        "actual": 0.7544,
+        "intended": 0.7494,
+        "full": 0.7494,
+        "short": 0.7334
+      },
+      "notify": {
+        "actual": 0.6922,
+        "intended": 0.6922,
+        "full": 0.6879,
+        "short": 0.7834
+      },
+      "port_loading": {
+        "actual": 0.5116,
+        "intended": 0.5116,
+        "full": 0.5083,
+        "short": 0.5182
+      },
+      "port_discharge": {
+        "actual": 0.5036,
+        "intended": 0.5036,
+        "full": 0.5102,
+        "short": 0.5036
+      },
+      "place_receipt": {
+        "actual": 0.6217,
+        "intended": 0.6404,
+        "full": 0.7337,
+        "short": 0.4878
+      },
+      "place_delivery": {
+        "actual": 0.5947,
+        "intended": 0.612,
+        "full": 0.7113,
+        "short": 0.4742
+      },
+      "vessel_voyage": {
+        "actual": 0.8674,
+        "intended": 0.8674,
+        "full": 0.8626,
+        "short": 0.89
+      },
+      "pre_carriage": {
+        "actual": 0.5658,
+        "intended": 0.5658,
+        "full": 0.5658,
+        "short": 0.5658
+      },
+      "vessel_only": {
+        "actual": 0.769,
+        "intended": 0.769,
+        "full": 0.8333,
+        "short": 0.6976
+      },
+      "voyage_only": {
+        "actual": 0.6071,
+        "intended": 0.6071,
+        "full": 0.5917,
+        "short": 0.6131
+      },
+      "bl_number": {
+        "actual": 0.6806,
+        "intended": 0.6736,
+        "full": 0.5347,
+        "short": 0.7162
+      },
+      "booking_ref": {
+        "actual": 0.7121,
+        "intended": 0.7197,
+        "full": 0.7955,
+        "short": 0.6667
+      },
+      "export_refs": {
+        "actual": 0.5883,
+        "intended": 0.5883,
+        "full": 0.5833,
+        "short": 0.6025
+      },
+      "parties": {
+        "actual": 0.7584,
+        "intended": 0.7561,
+        "full": 0.7539,
+        "short": 0.7833
+      },
+      "combined": {
+        "actual": 0.9308,
+        "intended": 0.9315,
+        "full": 0.9282,
+        "short": 0.9462
+      }
+    },
+    "combined": {
+      "primary": {
+        "n": [
+          31,
+          80
+        ],
+        "groups": [
+          16,
+          78
+        ],
+        "rank": 0.9308,
+        "same_n": 700,
+        "same": 0.9614,
+        "ci": [
+          0.7914,
+          0.9976
+        ]
+      },
+      "clean": {
+        "n": [
+          20,
+          80
+        ],
+        "groups": [
+          8,
+          78
+        ],
+        "rank": 0.9428,
+        "same_n": 334,
+        "same": 0.9506
+      },
+      "wider": {
+        "n": [
+          31,
+          80
+        ],
+        "groups": [
+          16,
+          78
+        ],
+        "rank": 0.9308,
+        "same_n": 700,
+        "same": 0.9614
+      },
+      "ocr": {
+        "n": [
+          31,
+          80
+        ],
+        "groups": [
+          16,
+          78
+        ],
+        "rank": 0.9288,
+        "same_n": 700,
+        "same": 0.9579
+      },
+      "unused_profiles": {
+        "n": [
+          31,
+          7
+        ],
+        "groups": [
+          16,
+          7
+        ],
+        "rank": 0.9447,
+        "same_n": 68,
+        "same": 0.9412
+      },
+      "same_support": {
+        "shipper": 0.5647,
+        "consignee": 0.8573,
+        "notify": 0.8177,
+        "vessel_voyage": 0.8659,
+        "parties": 0.8752,
+        "all": 0.9308,
+        "groups_equal": 0.9293
+      }
+    },
+    "controls": {
+      "shipper": {
+        "same_distinct_terms": {
+          "n": [
+            49,
+            150
+          ],
+          "pairs": 6055,
+          "rank": 0.5152
+        },
+        "same_all_terms": {
+          "n": [
+            49,
+            150
+          ],
+          "pairs": 6055,
+          "rank": 0.5152
+        },
+        "same_total_letters": {
+          "n": [
+            48,
+            133
+          ],
+          "pairs": 5678,
+          "rank": 0.5
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            51,
+            150
+          ],
+          "pairs": 2970,
+          "rank": 0.5719
+        }
+      },
+      "consignee": {
+        "same_distinct_terms": {
+          "n": [
+            61,
+            150
+          ],
+          "pairs": 3397,
+          "rank": 0.6827
+        },
+        "same_all_terms": {
+          "n": [
+            61,
+            150
+          ],
+          "pairs": 3383,
+          "rank": 0.6855
+        },
+        "same_total_letters": {
+          "n": [
+            39,
+            122
+          ],
+          "pairs": 2219,
+          "rank": 0.489
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            62,
+            150
+          ],
+          "pairs": 3870,
+          "rank": 0.6893
+        }
+      },
+      "notify": {
+        "same_distinct_terms": {
+          "n": [
+            47,
+            128
+          ],
+          "pairs": 2472,
+          "rank": 0.6032
+        },
+        "same_all_terms": {
+          "n": [
+            34,
+            128
+          ],
+          "pairs": 2456,
+          "rank": 0.5827
+        },
+        "same_total_letters": {
+          "n": [
+            25,
+            113
+          ],
+          "pairs": 1147,
+          "rank": 0.5628
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            53,
+            150
+          ],
+          "pairs": 2790,
+          "rank": 0.6625
+        }
+      },
+      "vessel_voyage": {
+        "same_distinct_terms": {
+          "n": [
+            43,
+            80
+          ],
+          "pairs": 1379,
+          "rank": 0.781
+        },
+        "same_all_terms": {
+          "n": [
+            43,
+            80
+          ],
+          "pairs": 1379,
+          "rank": 0.781
+        },
+        "same_total_letters": {
+          "n": [
+            21,
+            63
+          ],
+          "pairs": 302,
+          "rank": 0.6225
+        },
+        "only_visible_voy": {
+          "n": [
+            22,
+            75
+          ],
+          "pairs": 1650,
+          "rank": 0.7873
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            42,
+            80
+          ],
+          "pairs": 1244,
+          "rank": 0.8682
+        }
+      },
+      "port_loading": {
+        "same_distinct_terms": {
+          "n": [
+            59,
+            149
+          ],
+          "pairs": 8791,
+          "rank": 0.5
+        },
+        "same_all_terms": {
+          "n": [
+            59,
+            149
+          ],
+          "pairs": 8791,
+          "rank": 0.5
+        },
+        "same_total_letters": {
+          "n": [
+            60,
+            134
+          ],
+          "pairs": 8040,
+          "rank": 0.5083
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            58,
+            150
+          ],
+          "pairs": 3275,
+          "rank": 0.5217
+        }
+      },
+      "port_discharge": {
+        "same_distinct_terms": {
+          "n": [
+            49,
+            150
+          ],
+          "pairs": 7106,
+          "rank": 0.5001
+        },
+        "same_all_terms": {
+          "n": [
+            49,
+            150
+          ],
+          "pairs": 7106,
+          "rank": 0.5001
+        },
+        "same_total_letters": {
+          "n": [
+            48,
+            136
+          ],
+          "pairs": 6528,
+          "rank": 0.5104
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            47,
+            150
+          ],
+          "pairs": 2585,
+          "rank": 0.5164
+        }
+      },
+      "bl_number": {
+        "same_distinct_terms": {
+          "n": [
+            48,
+            143
+          ],
+          "pairs": 2806,
+          "rank": 0.5062
+        },
+        "same_all_terms": {
+          "n": [
+            45,
+            143
+          ],
+          "pairs": 2728,
+          "rank": 0.5125
+        },
+        "same_total_letters": {
+          "n": [
+            38,
+            126
+          ],
+          "pairs": 1230,
+          "rank": 0.5012
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            46,
+            146
+          ],
+          "pairs": 2417,
+          "rank": 0.7623
+        }
+      }
+    }
+  },
+  "local": {
+    "roles": {
+      "shipper": {
+        "vector": {
+          "n": [
+            53,
+            150
+          ],
+          "groups": [
+            30,
+            146
+          ],
+          "rank": 0.597,
+          "same_n": 2970,
+          "same": 0.5891,
+          "ci": [
+            0.5316,
+            0.6662
+          ]
+        },
+        "ocr": {
+          "n": [
+            53,
+            150
+          ],
+          "groups": [
+            30,
+            146
+          ],
+          "rank": 0.597,
+          "same_n": 2970,
+          "same": 0.5891
+        },
+        "train": [
+          1100,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              9.85
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              10.15
+            ],
+            "distinct": [
+              6
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "consignee": {
+        "vector": {
+          "n": [
+            64,
+            150
+          ],
+          "groups": [
+            37,
+            146
+          ],
+          "rank": 0.763,
+          "same_n": 3870,
+          "same": 0.6997,
+          "ci": [
+            0.6323,
+            0.8618
+          ]
+        },
+        "ocr": {
+          "n": [
+            64,
+            150
+          ],
+          "groups": [
+            37,
+            146
+          ],
+          "rank": 0.763,
+          "same_n": 3870,
+          "same": 0.6997
+        },
+        "train": [
+          1112,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              22.28
+            ],
+            "distinct": [
+              13
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              21.45
+            ],
+            "distinct": [
+              8
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "notify": {
+        "vector": {
+          "n": [
+            55,
+            150
+          ],
+          "groups": [
+            34,
+            146
+          ],
+          "rank": 0.6872,
+          "same_n": 2790,
+          "same": 0.6554,
+          "ci": [
+            0.504,
+            0.8246
+          ]
+        },
+        "ocr": {
+          "n": [
+            55,
+            150
+          ],
+          "groups": [
+            34,
+            146
+          ],
+          "rank": 0.6872,
+          "same_n": 2790,
+          "same": 0.6554
+        },
+        "train": [
+          1122,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              34.11
+            ],
+            "distinct": [
+              13
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              16.75
+            ],
+            "distinct": [
+              6
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "port_loading": {
+        "vector": {
+          "n": [
+            60,
+            149
+          ],
+          "groups": [
+            32,
+            145
+          ],
+          "rank": 0.5116,
+          "same_n": 3258,
+          "same": 0.5218,
+          "ci": [
+            0.5,
+            0.5352
+          ]
+        },
+        "ocr": {
+          "n": [
+            60,
+            149
+          ],
+          "groups": [
+            32,
+            145
+          ],
+          "rank": 0.5149,
+          "same_n": 3258,
+          "same": 0.5252
+        },
+        "train": [
+          908,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              13.0
+            ],
+            "distinct": [
+              1
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              12.82
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "port_discharge": {
+        "vector": {
+          "n": [
+            49,
+            150
+          ],
+          "groups": [
+            26,
+            146
+          ],
+          "rank": 0.5102,
+          "same_n": 2585,
+          "same": 0.5232,
+          "ci": [
+            0.5,
+            0.5408
+          ]
+        },
+        "ocr": {
+          "n": [
+            49,
+            150
+          ],
+          "groups": [
+            26,
+            146
+          ],
+          "rank": 0.5102,
+          "same_n": 2585,
+          "same": 0.5232
+        },
+        "train": [
+          1090,
+          300
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              15.1
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              14.81
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "place_receipt": {
+        "vector": {
+          "n": [
+            56,
+            125
+          ],
+          "groups": [
+            29,
+            123
+          ],
+          "rank": 0.5935,
+          "same_n": 2348,
+          "same": 0.5984,
+          "ci": [
+            0.5008,
+            0.6673
+          ]
+        },
+        "ocr": {
+          "n": [
+            56,
+            124
+          ],
+          "groups": [
+            29,
+            122
+          ],
+          "rank": 0.5907,
+          "same_n": 2330,
+          "same": 0.5961
+        },
+        "train": [
+          1058,
+          270
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              16.86
+            ],
+            "distinct": [
+              5
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              16.47
+            ],
+            "distinct": [
+              5
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "place_delivery": {
+        "vector": {
+          "n": [
+            49,
+            114
+          ],
+          "groups": [
+            25,
+            114
+          ],
+          "rank": 0.5666,
+          "same_n": 1984,
+          "same": 0.5829,
+          "ci": [
+            0.4713,
+            0.6358
+          ]
+        },
+        "ocr": {
+          "n": [
+            49,
+            114
+          ],
+          "groups": [
+            25,
+            114
+          ],
+          "rank": 0.5666,
+          "same_n": 1984,
+          "same": 0.5829
+        },
+        "train": [
+          809,
+          255
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              18.14
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              16.85
+            ],
+            "distinct": [
+              5
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "vessel_voyage": {
+        "vector": {
+          "n": [
+            43,
+            82
+          ],
+          "groups": [
+            24,
+            81
+          ],
+          "rank": 0.8707,
+          "same_n": 1278,
+          "same": 0.8846,
+          "ci": [
+            0.7513,
+            0.955
+          ]
+        },
+        "ocr": {
+          "n": [
+            43,
+            82
+          ],
+          "groups": [
+            24,
+            81
+          ],
+          "rank": 0.8707,
+          "same_n": 1278,
+          "same": 0.8846
+        },
+        "train": [
+          524,
+          150
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              12.95
+            ],
+            "distinct": [
+              15
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              13.05
+            ],
+            "distinct": [
+              9
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "pre_carriage": {
+        "vector": {
+          "n": [
+            38,
+            87
+          ],
+          "groups": [
+            16,
+            85
+          ],
+          "rank": 0.5658,
+          "same_n": 1263,
+          "same": 0.5954,
+          "ci": [
+            0.5,
+            0.6875
+          ]
+        },
+        "ocr": {
+          "n": [
+            38,
+            87
+          ],
+          "groups": [
+            16,
+            85
+          ],
+          "rank": 0.5658,
+          "same_n": 1263,
+          "same": 0.5954
+        },
+        "train": [
+          513,
+          152
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              12.87
+            ],
+            "distinct": [
+              2
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              12.08
+            ],
+            "distinct": [
+              2
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "vessel_only": {
+        "vector": {
+          "n": [
+            12,
+            68
+          ],
+          "groups": [
+            9,
+            67
+          ],
+          "rank": 0.7672,
+          "same_n": 442,
+          "same": 0.7613,
+          "ci": [
+            0.592,
+            0.9172
+          ]
+        },
+        "ocr": {
+          "n": [
+            12,
+            68
+          ],
+          "groups": [
+            9,
+            67
+          ],
+          "rank": 0.7672,
+          "same_n": 442,
+          "same": 0.7613
+        },
+        "train": [
+          609,
+          150
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              7.83
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              10.34
+            ],
+            "distinct": [
+              2
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "voyage_only": {
+        "vector": {
+          "n": [
+            7,
+            59
+          ],
+          "groups": [
+            6,
+            58
+          ],
+          "rank": 0.5981,
+          "same_n": 190,
+          "same": 0.5158,
+          "ci": [
+            0.2583,
+            0.9903
+          ]
+        },
+        "ocr": {
+          "n": [
+            7,
+            59
+          ],
+          "groups": [
+            6,
+            58
+          ],
+          "rank": 0.5981,
+          "same_n": 190,
+          "same": 0.5158
+        },
+        "train": [
+          550,
+          138
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              6.14
+            ],
+            "distinct": [
+              4
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              8.2
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "bl_number": {
+        "vector": {
+          "n": [
+            48,
+            146
+          ],
+          "groups": [
+            26,
+            142
+          ],
+          "rank": 0.7048,
+          "same_n": 2417,
+          "same": 0.7942,
+          "ci": [
+            0.5597,
+            0.8057
+          ]
+        },
+        "ocr": {
+          "n": [
+            48,
+            145
+          ],
+          "groups": [
+            26,
+            141
+          ],
+          "rank": 0.6808,
+          "same_n": 2400,
+          "same": 0.7648
+        },
+        "train": [
+          610,
+          292
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              9.42
+            ],
+            "distinct": [
+              9
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              6.9
+            ],
+            "distinct": [
+              10
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "booking_ref": {
+        "vector": {
+          "n": [
+            13,
+            67
+          ],
+          "groups": [
+            5,
+            67
+          ],
+          "rank": 0.7164,
+          "same_n": 450,
+          "same": 0.7133,
+          "ci": [
+            0.6567,
+            0.7761
+          ]
+        },
+        "ocr": {
+          "n": [
+            13,
+            67
+          ],
+          "groups": [
+            5,
+            67
+          ],
+          "rank": 0.7164,
+          "same_n": 450,
+          "same": 0.7133
+        },
+        "train": [
+          554,
+          162
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              9.0
+            ],
+            "distinct": [
+              1
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              9.16
+            ],
+            "distinct": [
+              6
+            ],
+            "mixed": 0
+          }
+        }
+      },
+      "export_refs": {
+        "vector": {
+          "n": [
+            18,
+            85
+          ],
+          "groups": [
+            9,
+            84
+          ],
+          "rank": 0.598,
+          "same_n": 843,
+          "same": 0.5979,
+          "ci": [
+            0.506,
+            0.754
+          ]
+        },
+        "ocr": {
+          "n": [
+            18,
+            85
+          ],
+          "groups": [
+            9,
+            84
+          ],
+          "rank": 0.598,
+          "same_n": 843,
+          "same": 0.5979
+        },
+        "train": [
+          651,
+          184
+        ],
+        "letters": {
+          "real": {
+            "mean_letters": [
+              18.17
+            ],
+            "distinct": [
+              3
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              16.05
+            ],
+            "distinct": [
+              5
+            ],
+            "mixed": 0
+          }
+        }
+      }
+    },
+    "cohorts": {
+      "parties": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              9.69,
+              18.13,
+              29.47
+            ],
+            "distinct": [
+              4,
+              8,
+              12
+            ],
+            "mixed": 7,
+            "notify_longer_than_consignee": 32,
+            "consignee_longer_than_notify": 9,
+            "both_long": 23
+          },
+          "synth": {
+            "mean_letters": [
+              10.15,
+              21.45,
+              16.75
+            ],
+            "distinct": [
+              6,
+              8,
+              6
+            ],
+            "mixed": 0,
+            "notify_longer_than_consignee": 81,
+            "consignee_longer_than_notify": 69,
+            "both_long": 24
+          }
+        },
+        "text": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.8176,
+          "same_n": 2125,
+          "same": 0.7647
+        },
+        "all_letters": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.8669,
+          "same_n": 2125,
+          "same": 0.8353
+        },
+        "l": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.8351,
+          "same_n": 2125,
+          "same": 0.796
+        },
+        "words": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.763,
+          "same_n": 2125,
+          "same": 0.6984,
+          "ci": [
+            0.6056,
+            0.881
+          ]
+        },
+        "balanced": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.887,
+          "same_n": 2125,
+          "same": 0.8221
+        },
+        "ocr": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.763,
+          "same_n": 2125,
+          "same": 0.6984,
+          "ci": [
+            0.6054,
+            0.88
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            45,
+            14
+          ],
+          "groups": [
+            27,
+            14
+          ],
+          "rank": 0.7421,
+          "same_n": 202,
+          "same": 0.6782
+        },
+        "clean": {
+          "n": [
+            34,
+            150
+          ],
+          "groups": [
+            19,
+            146
+          ],
+          "rank": 0.7434,
+          "same_n": 1340,
+          "same": 0.6146
+        },
+        "wider": {
+          "n": [
+            47,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.7702,
+          "same_n": 2365,
+          "same": 0.7218
+        },
+        "digital": {
+          "n": [
+            45,
+            150
+          ],
+          "groups": [
+            27,
+            146
+          ],
+          "rank": 0.763,
+          "same_n": 2125,
+          "same": 0.6984
+        },
+        "pdf": {
+          "n": [
+            154,
+            150
+          ],
+          "groups": [
+            39,
+            146
+          ],
+          "rank": 0.7416,
+          "same_n": 8415,
+          "same": 0.7377
+        }
+      },
+      "ports": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              13.0,
+              15.11
+            ],
+            "distinct": [
+              1,
+              2
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              12.82,
+              14.81
+            ],
+            "distinct": [
+              4,
+              3
+            ],
+            "mixed": 0
+          }
+        },
+        "text": {
+          "n": [
+            47,
+            149
+          ],
+          "groups": [
+            24,
+            145
+          ],
+          "rank": 0.5,
+          "same_n": 2427,
+          "same": 0.5
+        },
+        "all_letters": {
+          "n": [
+            47,
+            149
+          ],
+          "groups": [
+            24,
+            145
+          ],
+          "rank": 0.551,
+          "same_n": 2427,
+          "same": 0.5383
+        },
+        "l": {
+          "n": [
+            47,
+            149
+          ],
+          "groups": [
+            24,
+            145
+          ],
+          "rank": 0.551,
+          "same_n": 2427,
+          "same": 0.5383
+        },
+        "words": {
+          "n": [
+            47,
+            149
+          ],
+          "groups": [
+            24,
+            145
+          ],
+          "rank": 0.5034,
+          "same_n": 2427,
+          "same": 0.5035,
+          "ci": [
+            0.5,
+            0.5102
+          ]
+        },
+        "balanced": {
+          "n": [
+            47,
+            149
+          ],
+          "groups": [
+            24,
+            145
+          ],
+          "rank": 0.4966,
+          "same_n": 2427,
+          "same": 0.4965
+        },
+        "ocr": {
+          "n": [
+            47,
+            149
+          ],
+          "groups": [
+            24,
+            145
+          ],
+          "rank": 0.5067,
+          "same_n": 2427,
+          "same": 0.507,
+          "ci": [
+            0.5,
+            0.5169
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            47,
+            14
+          ],
+          "groups": [
+            24,
+            14
+          ],
+          "rank": 0.5,
+          "same_n": 214,
+          "same": 0.5
+        },
+        "clean": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            21,
+            145
+          ],
+          "rank": 0.5067,
+          "same_n": 1725,
+          "same": 0.507
+        },
+        "wider": {
+          "n": [
+            47,
+            149
+          ],
+          "groups": [
+            24,
+            145
+          ],
+          "rank": 0.5034,
+          "same_n": 2427,
+          "same": 0.5035
+        },
+        "digital": {
+          "n": [
+            47,
+            149
+          ],
+          "groups": [
+            24,
+            145
+          ],
+          "rank": 0.5034,
+          "same_n": 2427,
+          "same": 0.5035
+        },
+        "pdf": {
+          "n": [
+            154,
+            149
+          ],
+          "groups": [
+            39,
+            145
+          ],
+          "rank": 0.5031,
+          "same_n": 8342,
+          "same": 0.511
+        }
+      },
+      "five": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              9.06,
+              16.91,
+              30.61,
+              13.0,
+              15.0
+            ],
+            "distinct": [
+              3,
+              6,
+              8,
+              1,
+              1
+            ],
+            "mixed": 6
+          },
+          "synth": {
+            "mean_letters": [
+              10.17,
+              21.53,
+              16.73,
+              12.82,
+              14.81
+            ],
+            "distinct": [
+              6,
+              8,
+              6,
+              4,
+              3
+            ],
+            "mixed": 0
+          }
+        },
+        "text": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            18,
+            145
+          ],
+          "rank": 0.8876,
+          "same_n": 1610,
+          "same": 0.8217
+        },
+        "all_letters": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            18,
+            145
+          ],
+          "rank": 0.9109,
+          "same_n": 1610,
+          "same": 0.8488
+        },
+        "l": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            18,
+            145
+          ],
+          "rank": 0.8893,
+          "same_n": 1610,
+          "same": 0.8152
+        },
+        "words": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            18,
+            145
+          ],
+          "rank": 0.8484,
+          "same_n": 1610,
+          "same": 0.7596,
+          "ci": [
+            0.688,
+            0.9412
+          ]
+        },
+        "balanced": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            18,
+            145
+          ],
+          "rank": 0.9305,
+          "same_n": 1610,
+          "same": 0.8795
+        },
+        "ocr": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            18,
+            145
+          ],
+          "rank": 0.849,
+          "same_n": 1610,
+          "same": 0.7609,
+          "ci": [
+            0.6776,
+            0.9438
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            33,
+            14
+          ],
+          "groups": [
+            18,
+            14
+          ],
+          "rank": 0.8279,
+          "same_n": 148,
+          "same": 0.7365
+        },
+        "clean": {
+          "n": [
+            17,
+            149
+          ],
+          "groups": [
+            12,
+            145
+          ],
+          "rank": 0.7931,
+          "same_n": 668,
+          "same": 0.7141
+        },
+        "wider": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            18,
+            145
+          ],
+          "rank": 0.8484,
+          "same_n": 1610,
+          "same": 0.7596
+        },
+        "digital": {
+          "n": [
+            33,
+            149
+          ],
+          "groups": [
+            18,
+            145
+          ],
+          "rank": 0.8484,
+          "same_n": 1610,
+          "same": 0.7596
+        },
+        "pdf": {
+          "n": [
+            154,
+            149
+          ],
+          "groups": [
+            39,
+            145
+          ],
+          "rank": 0.7405,
+          "same_n": 8342,
+          "same": 0.7363
+        },
+        "drop_role": {
+          "shipper": {
+            "n": [
+              39,
+              149
+            ],
+            "groups": [
+              22,
+              145
+            ],
+            "rank": 0.8153,
+            "same_n": 1908,
+            "same": 0.7335
+          },
+          "consignee": {
+            "n": [
+              33,
+              149
+            ],
+            "groups": [
+              18,
+              145
+            ],
+            "rank": 0.8064,
+            "same_n": 1610,
+            "same": 0.705
+          },
+          "notify": {
+            "n": [
+              35,
+              149
+            ],
+            "groups": [
+              18,
+              145
+            ],
+            "rank": 0.8381,
+            "same_n": 1850,
+            "same": 0.767
+          },
+          "port_loading": {
+            "n": [
+              34,
+              150
+            ],
+            "groups": [
+              19,
+              146
+            ],
+            "rank": 0.8339,
+            "same_n": 1645,
+            "same": 0.7568
+          },
+          "port_discharge": {
+            "n": [
+              42,
+              149
+            ],
+            "groups": [
+              24,
+              145
+            ],
+            "rank": 0.7763,
+            "same_n": 2076,
+            "same": 0.7009
+          }
+        }
+      },
+      "places": {
+        "descriptive": {
+          "real": {
+            "mean_letters": [
+              15.71,
+              16.31
+            ],
+            "distinct": [
+              2,
+              2
+            ],
+            "mixed": 0
+          },
+          "synth": {
+            "mean_letters": [
+              16.21,
+              16.78
+            ],
+            "distinct": [
+              5,
+              5
+            ],
+            "mixed": 0
+          }
+        },
+        "text": {
+          "n": [
+            42,
+            100
+          ],
+          "groups": [
+            20,
+            100
+          ],
+          "rank": 0.5713,
+          "same_n": 1320,
+          "same": 0.592
+        },
+        "all_letters": {
+          "n": [
+            42,
+            100
+          ],
+          "groups": [
+            20,
+            100
+          ],
+          "rank": 0.6377,
+          "same_n": 1320,
+          "same": 0.6572
+        },
+        "l": {
+          "n": [
+            42,
+            100
+          ],
+          "groups": [
+            20,
+            100
+          ],
+          "rank": 0.6377,
+          "same_n": 1320,
+          "same": 0.6572
+        },
+        "words": {
+          "n": [
+            42,
+            100
+          ],
+          "groups": [
+            20,
+            100
+          ],
+          "rank": 0.5656,
+          "same_n": 1320,
+          "same": 0.5867,
+          "ci": [
+            0.4279,
+            0.6507
+          ]
+        },
+        "balanced": {
+          "n": [
+            42,
+            100
+          ],
+          "groups": [
+            20,
+            100
+          ],
+          "rank": 0.5658,
+          "same_n": 1320,
+          "same": 0.5867
+        },
+        "ocr": {
+          "n": [
+            42,
+            100
+          ],
+          "groups": [
+            20,
+            100
+          ],
+          "rank": 0.5656,
+          "same_n": 1320,
+          "same": 0.5867,
+          "ci": [
+            0.4288,
+            0.6529
+          ]
+        },
+        "unused_profiles": {
+          "n": [
+            42,
+            8
+          ],
+          "groups": [
+            20,
+            8
+          ],
+          "rank": 0.6205,
+          "same_n": 108,
+          "same": 0.6157
+        },
+        "clean": {
+          "n": [
+            35,
+            100
+          ],
+          "groups": [
+            15,
+            100
+          ],
+          "rank": 0.5949,
+          "same_n": 1116,
+          "same": 0.6268
+        },
+        "wider": {
+          "n": [
+            42,
+            100
+          ],
+          "groups": [
+            20,
+            100
+          ],
+          "rank": 0.5656,
+          "same_n": 1320,
+          "same": 0.5867
+        },
+        "digital": {
+          "n": [
+            42,
+            100
+          ],
+          "groups": [
+            20,
+            100
+          ],
+          "rank": 0.5656,
+          "same_n": 1320,
+          "same": 0.5867
+        }
+      }
+    },
+    "matched": {
+      "core": {
+        "all": {
+          "pairs": 10499,
+          "real": 70,
+          "synthetic": 150,
+          "mean_fields": 4.01,
+          "rank": 0.7403
+        },
+        "same": {
+          "pairs": 4035,
+          "real": 68,
+          "synthetic": 150,
+          "mean_fields": 3.83,
+          "rank": 0.7108
+        }
+      },
+      "all": {
+        "all": {
+          "pairs": 10713,
+          "real": 72,
+          "synthetic": 150,
+          "mean_fields": 6.72,
+          "rank": 0.8466
+        },
+        "same": {
+          "pairs": 4113,
+          "real": 70,
+          "synthetic": 150,
+          "mean_fields": 6.48,
+          "rank": 0.8747
+        }
+      },
+      "parties": {
+        "all": {
+          "pairs": 9900,
+          "real": 66,
+          "synthetic": 150,
+          "mean_fields": 2.61,
+          "rank": 0.753
+        },
+        "same": {
+          "pairs": 3995,
+          "real": 64,
+          "synthetic": 150,
+          "mean_fields": 2.41,
+          "rank": 0.7108
+        }
+      },
+      "routing": {
+        "all": {
+          "pairs": 10079,
+          "real": 69,
+          "synthetic": 150,
+          "mean_fields": 3.66,
+          "rank": 0.7566
+        },
+        "same": {
+          "pairs": 3965,
+          "real": 67,
+          "synthetic": 150,
+          "mean_fields": 3.36,
+          "rank": 0.7638
+        }
+      },
+      "refs": {
+        "all": {
+          "pairs": 7849,
+          "real": 58,
+          "synthetic": 146,
+          "mean_fields": 1.19,
+          "rank": 0.6896
+        },
+        "same": {
+          "pairs": 2891,
+          "real": 56,
+          "synthetic": 146,
+          "mean_fields": 1.28,
+          "rank": 0.7558
+        }
+      }
+    },
+    "presence": 0.44,
+    "selection": {
+      "shipper": {
+        "n": 150,
+        "short": 0,
+        "selected_match": 150,
+        "full_match": 150,
+        "brief_match": 130,
+        "other": 0
+      },
+      "consignee": {
+        "n": 150,
+        "short": 0,
+        "selected_match": 145,
+        "full_match": 145,
+        "brief_match": 82,
+        "other": 0
+      },
+      "notify": {
+        "n": 150,
+        "short": 3,
+        "selected_match": 150,
+        "full_match": 149,
+        "brief_match": 88,
+        "other": 0
+      },
+      "port_loading": {
+        "n": 149,
+        "short": 62,
+        "selected_match": 148,
+        "full_match": 137,
+        "brief_match": 139,
+        "other": 0
+      },
+      "port_discharge": {
+        "n": 150,
+        "short": 67,
+        "selected_match": 149,
+        "full_match": 136,
+        "brief_match": 142,
+        "other": 0
+      },
+      "place_receipt": {
+        "n": 125,
+        "short": 63,
+        "selected_match": 118,
+        "full_match": 79,
+        "brief_match": 92,
+        "other": 0
+      },
+      "place_delivery": {
+        "n": 114,
+        "short": 60,
+        "selected_match": 110,
+        "full_match": 71,
+        "brief_match": 88,
+        "other": 0
+      },
+      "vessel_voyage": {
+        "n": 82,
+        "short": 26,
+        "selected_match": 81,
+        "full_match": 65,
+        "brief_match": 59,
+        "other": 0
+      },
+      "pre_carriage": {
+        "n": 87,
+        "short": 43,
+        "selected_match": 87,
+        "full_match": 48,
+        "brief_match": 47,
+        "other": 0
+      },
+      "vessel_only": {
+        "n": 68,
+        "short": 32,
+        "selected_match": 68,
+        "full_match": 59,
+        "brief_match": 58,
+        "other": 0
+      },
+      "voyage_only": {
+        "n": 59,
+        "short": 32,
+        "selected_match": 58,
+        "full_match": 50,
+        "brief_match": 53,
+        "other": 0
+      },
+      "bl_number": {
+        "n": 146,
+        "short": 108,
+        "selected_match": 141,
+        "full_match": 92,
+        "brief_match": 132,
+        "other": 3
+      },
+      "booking_ref": {
+        "n": 67,
+        "short": 41,
+        "selected_match": 66,
+        "full_match": 54,
+        "brief_match": 59,
+        "other": 0
+      },
+      "export_refs": {
+        "n": 85,
+        "short": 10,
+        "selected_match": 85,
+        "full_match": 84,
+        "brief_match": 77,
+        "other": 0
+      }
+    },
+    "replay": {
+      "shipper": {
+        "actual": 0.597,
+        "intended": 0.597,
+        "full": 0.597,
+        "short": 0.5552
+      },
+      "consignee": {
+        "actual": 0.763,
+        "intended": 0.758,
+        "full": 0.758,
+        "short": 0.7277
+      },
+      "notify": {
+        "actual": 0.6872,
+        "intended": 0.6872,
+        "full": 0.685,
+        "short": 0.7853
+      },
+      "port_loading": {
+        "actual": 0.5116,
+        "intended": 0.5116,
+        "full": 0.5083,
+        "short": 0.5182
+      },
+      "port_discharge": {
+        "actual": 0.5102,
+        "intended": 0.5102,
+        "full": 0.5102,
+        "short": 0.5036
+      },
+      "place_receipt": {
+        "actual": 0.5935,
+        "intended": 0.6154,
+        "full": 0.7242,
+        "short": 0.4846
+      },
+      "place_delivery": {
+        "actual": 0.5666,
+        "intended": 0.5792,
+        "full": 0.7008,
+        "short": 0.4787
+      },
+      "vessel_voyage": {
+        "actual": 0.8707,
+        "intended": 0.8707,
+        "full": 0.86,
+        "short": 0.8894
+      },
+      "pre_carriage": {
+        "actual": 0.5658,
+        "intended": 0.5658,
+        "full": 0.5658,
+        "short": 0.5658
+      },
+      "vessel_only": {
+        "actual": 0.7672,
+        "intended": 0.7672,
+        "full": 0.8333,
+        "short": 0.6936
+      },
+      "voyage_only": {
+        "actual": 0.5981,
+        "intended": 0.5969,
+        "full": 0.5847,
+        "short": 0.6126
+      },
+      "bl_number": {
+        "actual": 0.7048,
+        "intended": 0.6854,
+        "full": 0.5275,
+        "short": 0.7166
+      },
+      "booking_ref": {
+        "actual": 0.7164,
+        "intended": 0.7239,
+        "full": 0.8134,
+        "short": 0.6567
+      },
+      "export_refs": {
+        "actual": 0.598,
+        "intended": 0.598,
+        "full": 0.5931,
+        "short": 0.5876
+      },
+      "parties": {
+        "actual": 0.763,
+        "intended": 0.7612,
+        "full": 0.761,
+        "short": 0.786
+      },
+      "combined": {
+        "actual": 0.9343,
+        "intended": 0.9349,
+        "full": 0.9341,
+        "short": 0.9489
+      }
+    },
+    "combined": {
+      "primary": {
+        "n": [
+          31,
+          82
+        ],
+        "groups": [
+          16,
+          81
+        ],
+        "rank": 0.9343,
+        "same_n": 712,
+        "same": 0.9621,
+        "ci": [
+          0.8016,
+          0.9966
+        ]
+      },
+      "clean": {
+        "n": [
+          20,
+          82
+        ],
+        "groups": [
+          8,
+          81
+        ],
+        "rank": 0.947,
+        "same_n": 334,
+        "same": 0.9521
+      },
+      "wider": {
+        "n": [
+          31,
+          82
+        ],
+        "groups": [
+          16,
+          81
+        ],
+        "rank": 0.9343,
+        "same_n": 712,
+        "same": 0.9621
+      },
+      "ocr": {
+        "n": [
+          31,
+          82
+        ],
+        "groups": [
+          16,
+          81
+        ],
+        "rank": 0.9343,
+        "same_n": 712,
+        "same": 0.9621
+      },
+      "unused_profiles": {
+        "n": [
+          31,
+          10
+        ],
+        "groups": [
+          16,
+          10
+        ],
+        "rank": 0.9355,
+        "same_n": 92,
+        "same": 0.9565
+      },
+      "same_support": {
+        "shipper": 0.6001,
+        "consignee": 0.8666,
+        "notify": 0.8082,
+        "vessel_voyage": 0.8694,
+        "parties": 0.8796,
+        "all": 0.9343,
+        "groups_equal": 0.9306
+      }
+    },
+    "controls": {
+      "shipper": {
+        "same_distinct_terms": {
+          "n": [
+            49,
+            150
+          ],
+          "pairs": 5831,
+          "rank": 0.5158
+        },
+        "same_all_terms": {
+          "n": [
+            49,
+            150
+          ],
+          "pairs": 5831,
+          "rank": 0.5158
+        },
+        "same_total_letters": {
+          "n": [
+            48,
+            127
+          ],
+          "pairs": 5358,
+          "rank": 0.5
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            51,
+            150
+          ],
+          "pairs": 2970,
+          "rank": 0.5891
+        }
+      },
+      "consignee": {
+        "same_distinct_terms": {
+          "n": [
+            61,
+            150
+          ],
+          "pairs": 3486,
+          "rank": 0.6832
+        },
+        "same_all_terms": {
+          "n": [
+            61,
+            150
+          ],
+          "pairs": 3481,
+          "rank": 0.686
+        },
+        "same_total_letters": {
+          "n": [
+            39,
+            121
+          ],
+          "pairs": 2254,
+          "rank": 0.4922
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            62,
+            150
+          ],
+          "pairs": 3870,
+          "rank": 0.6997
+        }
+      },
+      "notify": {
+        "same_distinct_terms": {
+          "n": [
+            47,
+            133
+          ],
+          "pairs": 2509,
+          "rank": 0.5984
+        },
+        "same_all_terms": {
+          "n": [
+            34,
+            133
+          ],
+          "pairs": 2520,
+          "rank": 0.5812
+        },
+        "same_total_letters": {
+          "n": [
+            25,
+            118
+          ],
+          "pairs": 1148,
+          "rank": 0.5653
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            53,
+            150
+          ],
+          "pairs": 2790,
+          "rank": 0.6554
+        }
+      },
+      "vessel_voyage": {
+        "same_distinct_terms": {
+          "n": [
+            35,
+            82
+          ],
+          "pairs": 1456,
+          "rank": 0.7837
+        },
+        "same_all_terms": {
+          "n": [
+            35,
+            82
+          ],
+          "pairs": 1456,
+          "rank": 0.7837
+        },
+        "same_total_letters": {
+          "n": [
+            21,
+            68
+          ],
+          "pairs": 328,
+          "rank": 0.6616
+        },
+        "only_visible_voy": {
+          "n": [
+            22,
+            76
+          ],
+          "pairs": 1672,
+          "rank": 0.8086
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            42,
+            82
+          ],
+          "pairs": 1278,
+          "rank": 0.8846
+        }
+      },
+      "port_loading": {
+        "same_distinct_terms": {
+          "n": [
+            59,
+            147
+          ],
+          "pairs": 8673,
+          "rank": 0.5
+        },
+        "same_all_terms": {
+          "n": [
+            59,
+            147
+          ],
+          "pairs": 8673,
+          "rank": 0.5
+        },
+        "same_total_letters": {
+          "n": [
+            60,
+            137
+          ],
+          "pairs": 8220,
+          "rank": 0.5119
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            58,
+            149
+          ],
+          "pairs": 3258,
+          "rank": 0.5252
+        }
+      },
+      "port_discharge": {
+        "same_distinct_terms": {
+          "n": [
+            48,
+            150
+          ],
+          "pairs": 7200,
+          "rank": 0.5
+        },
+        "same_all_terms": {
+          "n": [
+            48,
+            150
+          ],
+          "pairs": 7200,
+          "rank": 0.5
+        },
+        "same_total_letters": {
+          "n": [
+            48,
+            136
+          ],
+          "pairs": 6528,
+          "rank": 0.5104
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            47,
+            150
+          ],
+          "pairs": 2585,
+          "rank": 0.5232
+        }
+      },
+      "bl_number": {
+        "same_distinct_terms": {
+          "n": [
+            48,
+            140
+          ],
+          "pairs": 2695,
+          "rank": 0.5122
+        },
+        "same_all_terms": {
+          "n": [
+            45,
+            140
+          ],
+          "pairs": 2638,
+          "rank": 0.5171
+        },
+        "same_total_letters": {
+          "n": [
+            38,
+            128
+          ],
+          "pairs": 1238,
+          "rank": 0.4915
+        },
+        "same_swb_bills_mtd": {
+          "n": [
+            46,
+            145
+          ],
+          "pairs": 2400,
+          "rank": 0.7648
+        }
+      }
+    }
+  },
+  "bank": {
+    "shipper": {
+      "train": {
+        "words": {
+          "n": 1100,
+          "possible": 998,
+          "joint": 998
+        },
+        "normalized": {
+          "n": 1100,
+          "possible": 935,
+          "joint": 935
+        }
+      },
+      "val": {
+        "words": {
+          "n": 53,
+          "possible": 49,
+          "joint": 49
+        },
+        "normalized": {
+          "n": 53,
+          "possible": 48,
+          "joint": 48
+        }
+      }
+    },
+    "consignee": {
+      "train": {
+        "words": {
+          "n": 1112,
+          "possible": 1007,
+          "joint": 1007
+        },
+        "normalized": {
+          "n": 1112,
+          "possible": 536,
+          "joint": 536
+        }
+      },
+      "val": {
+        "words": {
+          "n": 64,
+          "possible": 42,
+          "joint": 42
+        },
+        "normalized": {
+          "n": 64,
+          "possible": 34,
+          "joint": 34
+        }
+      }
+    },
+    "notify": {
+      "train": {
+        "words": {
+          "n": 1122,
+          "possible": 758,
+          "joint": 758
+        },
+        "normalized": {
+          "n": 1122,
+          "possible": 604,
+          "joint": 604
+        }
+      },
+      "val": {
+        "words": {
+          "n": 55,
+          "possible": 27,
+          "joint": 27
+        },
+        "normalized": {
+          "n": 55,
+          "possible": 25,
+          "joint": 25
+        }
+      }
+    },
+    "port_loading": {
+      "train": {
+        "words": {
+          "n": 908,
+          "possible": 893,
+          "joint": 893
+        },
+        "normalized": {
+          "n": 908,
+          "possible": 893,
+          "joint": 893
+        }
+      },
+      "val": {
+        "words": {
+          "n": 60,
+          "possible": 59,
+          "joint": 59
+        },
+        "normalized": {
+          "n": 60,
+          "possible": 60,
+          "joint": 60
+        }
+      }
+    },
+    "port_discharge": {
+      "train": {
+        "words": {
+          "n": 1090,
+          "possible": 1080,
+          "joint": 1080
+        },
+        "normalized": {
+          "n": 1090,
+          "possible": 1061,
+          "joint": 1061
+        }
+      },
+      "val": {
+        "words": {
+          "n": 49,
+          "possible": 49,
+          "joint": 49
+        },
+        "normalized": {
+          "n": 49,
+          "possible": 47,
+          "joint": 47
+        }
+      }
+    },
+    "place_receipt": {
+      "train": {
+        "words": {
+          "n": 1058,
+          "possible": 453,
+          "joint": 453
+        },
+        "normalized": {
+          "n": 1058,
+          "possible": 441,
+          "joint": 441
+        }
+      },
+      "val": {
+        "words": {
+          "n": 56,
+          "possible": 51,
+          "joint": 51
+        },
+        "normalized": {
+          "n": 56,
+          "possible": 51,
+          "joint": 51
+        }
+      }
+    },
+    "place_delivery": {
+      "train": {
+        "words": {
+          "n": 809,
+          "possible": 334,
+          "joint": 334
+        },
+        "normalized": {
+          "n": 809,
+          "possible": 331,
+          "joint": 331
+        }
+      },
+      "val": {
+        "words": {
+          "n": 49,
+          "possible": 47,
+          "joint": 47
+        },
+        "normalized": {
+          "n": 49,
+          "possible": 47,
+          "joint": 47
+        }
+      }
+    },
+    "vessel_voyage": {
+      "train": {
+        "words": {
+          "n": 524,
+          "possible": 330,
+          "joint": 330
+        },
+        "normalized": {
+          "n": 524,
+          "possible": 231,
+          "joint": 231
+        }
+      },
+      "val": {
+        "words": {
+          "n": 43,
+          "possible": 38,
+          "joint": 38
+        },
+        "normalized": {
+          "n": 43,
+          "possible": 30,
+          "joint": 30
+        }
+      }
+    },
+    "pre_carriage": {
+      "train": {
+        "words": {
+          "n": 513,
+          "possible": 378,
+          "joint": 378
+        },
+        "normalized": {
+          "n": 513,
+          "possible": 402,
+          "joint": 402
+        }
+      },
+      "val": {
+        "words": {
+          "n": 38,
+          "possible": 33,
+          "joint": 33
+        },
+        "normalized": {
+          "n": 38,
+          "possible": 33,
+          "joint": 33
+        }
+      }
+    },
+    "vessel_only": {
+      "train": {
+        "words": {
+          "n": 609,
+          "possible": 494,
+          "joint": 494
+        },
+        "normalized": {
+          "n": 609,
+          "possible": 490,
+          "joint": 490
+        }
+      },
+      "val": {
+        "words": {
+          "n": 12,
+          "possible": 12,
+          "joint": 12
+        },
+        "normalized": {
+          "n": 12,
+          "possible": 10,
+          "joint": 10
+        }
+      }
+    },
+    "voyage_only": {
+      "train": {
+        "words": {
+          "n": 550,
+          "possible": 527,
+          "joint": 527
+        },
+        "normalized": {
+          "n": 550,
+          "possible": 521,
+          "joint": 521
+        }
+      },
+      "val": {
+        "words": {
+          "n": 7,
+          "possible": 6,
+          "joint": 6
+        },
+        "normalized": {
+          "n": 7,
+          "possible": 6,
+          "joint": 6
+        }
+      }
+    },
+    "bl_number": {
+      "train": {
+        "words": {
+          "n": 610,
+          "possible": 509,
+          "joint": 509
+        },
+        "normalized": {
+          "n": 610,
+          "possible": 497,
+          "joint": 497
+        }
+      },
+      "val": {
+        "words": {
+          "n": 48,
+          "possible": 48,
+          "joint": 48
+        },
+        "normalized": {
+          "n": 48,
+          "possible": 38,
+          "joint": 38
+        }
+      }
+    },
+    "booking_ref": {
+      "train": {
+        "words": {
+          "n": 554,
+          "possible": 541,
+          "joint": 541
+        },
+        "normalized": {
+          "n": 554,
+          "possible": 499,
+          "joint": 499
+        }
+      },
+      "val": {
+        "words": {
+          "n": 13,
+          "possible": 13,
+          "joint": 13
+        },
+        "normalized": {
+          "n": 13,
+          "possible": 13,
+          "joint": 13
+        }
+      }
+    },
+    "export_refs": {
+      "train": {
+        "words": {
+          "n": 651,
+          "possible": 609,
+          "joint": 609
+        },
+        "normalized": {
+          "n": 651,
+          "possible": 605,
+          "joint": 605
+        }
+      },
+      "val": {
+        "words": {
+          "n": 18,
+          "possible": 17,
+          "joint": 17
+        },
+        "normalized": {
+          "n": 18,
+          "possible": 17,
+          "joint": 17
+        }
+      }
+    },
+    "parties": {
+      "train": {
+        "words": {
+          "n": 970,
+          "possible": 654,
+          "joint": 648
+        },
+        "normalized": {
+          "n": 970,
+          "possible": 216,
+          "joint": 207
+        }
+      },
+      "val": {
+        "words": {
+          "n": 45,
+          "possible": 21,
+          "joint": 20
+        },
+        "normalized": {
+          "n": 45,
+          "possible": 20,
+          "joint": 18
+        }
+      }
+    },
+    "combined": {
+      "train": {
+        "words": {
+          "n": 346,
+          "possible": 100,
+          "joint": 85
+        },
+        "normalized": {
+          "n": 346,
+          "possible": 91,
+          "joint": 76
+        }
+      },
+      "val": {
+        "words": {
+          "n": 31,
+          "possible": 9,
+          "joint": 8
+        },
+        "normalized": {
+          "n": 31,
+          "possible": 7,
+          "joint": 5
+        }
+      }
+    },
+    "ports": {
+      "train": {
+        "words": {
+          "n": 785,
+          "possible": 769,
+          "joint": 769
+        },
+        "normalized": {
+          "n": 785,
+          "possible": 764,
+          "joint": 764
+        }
+      },
+      "val": {
+        "words": {
+          "n": 47,
+          "possible": 47,
+          "joint": 47
+        },
+        "normalized": {
+          "n": 47,
+          "possible": 46,
+          "joint": 46
+        }
+      }
+    }
+  },
+  "parties": {
+    "train": {
+      "n": 970,
+      "both_20": 457,
+      "mixed_uppercase": 225,
+      "mean_letters": [
+        21.85,
+        47.5,
+        35.05
+      ],
+      "distinct": [
+        37,
+        73,
+        79
+      ]
+    },
+    "val": {
+      "n": 45,
+      "both_20": 10,
+      "mixed_uppercase": 7,
+      "mean_letters": [
+        9.69,
+        18.13,
+        29.47
+      ],
+      "distinct": [
+        4,
+        8,
+        12
+      ]
+    },
+    "pdf": {
+      "n": 154,
+      "both_20": 28,
+      "mixed_uppercase": 75,
+      "mean_letters": [
+        9.12,
+        14.5,
+        38.72
+      ],
+      "distinct": [
+        9,
+        14,
+        19
+      ]
+    },
+    "release": {
+      "n": 150,
+      "both_20": 20,
+      "mixed_uppercase": 0,
+      "mean_letters": [
+        9.66,
+        23.09,
+        15.52
+      ],
+      "distinct": [
+        6,
+        8,
+        7
+      ]
+    },
+    "depth": {
+      "n": 150,
+      "both_20": 22,
+      "mixed_uppercase": 0,
+      "mean_letters": [
+        9.29,
+        21.99,
+        16.32
+      ],
+      "distinct": [
+        6,
+        8,
+        6
+      ]
+    },
+    "local": {
+      "n": 150,
+      "both_20": 23,
+      "mixed_uppercase": 0,
+      "mean_letters": [
+        10.15,
+        21.45,
+        16.75
+      ],
+      "distinct": [
+        6,
+        8,
+        6
+      ]
+    },
+    "full": {
+      "n": 500,
+      "both_20": 98,
+      "mixed_uppercase": 2,
+      "mean_letters": [
+        11.39,
+        27.55,
+        16.93
+      ],
+      "distinct": [
+        12,
+        9,
+        8
+      ]
+    },
+    "short": {
+      "n": 500,
+      "both_20": 0,
+      "mixed_uppercase": 0,
+      "mean_letters": [
+        7.85,
+        9.34,
+        10.34
+      ],
+      "distinct": [
+        7,
+        6,
+        5
+      ]
+    }
+  },
+  "vessel": {
+    "train": {
+      "n": 524,
+      "mentions_voy": 356,
+      "canonical": 47,
+      "pdf_sequence": {
+        "n": 152,
+        "mentions_voy": 88,
+        "canonical": 14
+      }
+    },
+    "val": {
+      "n": 43,
+      "mentions_voy": 22,
+      "canonical": 7
+    },
+    "replay": {
+      "n": 75,
+      "mentions_voy": 71,
+      "canonical": 48
+    },
+    "shipped2": {
+      "n": 75,
+      "mentions_voy": 68,
+      "canonical": 44
+    },
+    "release": {
+      "n": 80,
+      "mentions_voy": 72,
+      "canonical": 43
+    },
+    "depth": {
+      "n": 80,
+      "mentions_voy": 75,
+      "canonical": 48
+    },
+    "local": {
+      "n": 82,
+      "mentions_voy": 76,
+      "canonical": 52
+    },
+    "full": {
+      "n": 500,
+      "mentions_voy": 471,
+      "canonical": 253
+    },
+    "short": {
+      "n": 500,
+      "mentions_voy": 469,
+      "canonical": 399
+    }
+  },
+  "substitution": {
+    "n": 40,
+    "profiles": 20,
+    "release": {
+      "none": {
+        "source": 0.9665,
+        "shuffle": 0.9665
+      },
+      "parties": {
+        "source": 0.735,
+        "shuffle": 0.9662
+      },
+      "notify": {
+        "source": 0.8938,
+        "shuffle": 0.9685
+      },
+      "consignee": {
+        "source": 0.893,
+        "shuffle": 0.9672
+      },
+      "vessel": {
+        "source": 0.8854,
+        "shuffle": 0.9662
+      },
+      "all": {
+        "source": 0.6274,
+        "shuffle": 0.9665
+      }
+    },
+    "depth": {
+      "none": {
+        "source": 0.9639,
+        "shuffle": 0.9639
+      },
+      "parties": {
+        "source": 0.7321,
+        "shuffle": 0.961
+      },
+      "notify": {
+        "source": 0.8893,
+        "shuffle": 0.9639
+      },
+      "consignee": {
+        "source": 0.8831,
+        "shuffle": 0.9628
+      },
+      "vessel": {
+        "source": 0.8797,
+        "shuffle": 0.961
+      },
+      "all": {
+        "source": 0.6274,
+        "shuffle": 0.9639
+      }
+    },
+    "local": {
+      "none": {
+        "source": 0.9614,
+        "shuffle": 0.9614
+      },
+      "parties": {
+        "source": 0.7332,
+        "shuffle": 0.9625
+      },
+      "notify": {
+        "source": 0.8933,
+        "shuffle": 0.9647
+      },
+      "consignee": {
+        "source": 0.8914,
+        "shuffle": 0.9653
+      },
+      "vessel": {
+        "source": 0.8829,
+        "shuffle": 0.9625
+      },
+      "all": {
+        "source": 0.6274,
+        "shuffle": 0.9614
+      }
+    }
+  },
+  "separate": {
+    "train": {
+      "n": 524,
+      "without_separate": 510,
+      "mentions_voy": 350
+    },
+    "val": {
+      "n": 43,
+      "without_separate": 43,
+      "mentions_voy": 22
+    },
+    "pdf": {
+      "n": 42,
+      "without_separate": 41,
+      "mentions_voy": 22
+    },
+    "release": {
+      "n": 80,
+      "without_separate": 80,
+      "mentions_voy": 72
+    },
+    "depth": {
+      "n": 80,
+      "without_separate": 80,
+      "mentions_voy": 75
+    },
+    "local": {
+      "n": 82,
+      "without_separate": 82,
+      "mentions_voy": 76
+    }
+  },
+  "fixed_edition_voyage": {
+    "bank": {
+      "n": 500,
+      "both": 469,
+      "either": 471,
+      "flexible": 2,
+      "neither": 29
+    },
+    "release": {
+      "n": 80,
+      "both": 72,
+      "either": 72,
+      "flexible": 0,
+      "neither": 8
+    },
+    "depth": {
+      "n": 80,
+      "both": 75,
+      "either": 75,
+      "flexible": 0,
+      "neither": 5
+    },
+    "local": {
+      "n": 82,
+      "both": 76,
+      "either": 76,
+      "flexible": 0,
+      "neither": 6
+    }
+  }
+}

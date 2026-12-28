@@ -1,0 +1,820 @@
+{
+  "evidence": {
+    "one-depth": {
+      "adversarial": {
+        "families": {
+          "booking": {
+            "detected": 18,
+            "intent_detected": 18,
+            "proposed": 18,
+            "tested": 18,
+            "valid": 18
+          },
+          "cask": {
+            "detected": 44,
+            "intent_detected": 44,
+            "proposed": 44,
+            "tested": 44,
+            "valid": 44
+          },
+          "country": {
+            "detected": 31,
+            "intent_detected": 31,
+            "proposed": 31,
+            "tested": 31,
+            "valid": 31
+          },
+          "dates": {
+            "detected": 14,
+            "intent_detected": 14,
+            "proposed": 14,
+            "tested": 14,
+            "valid": 14
+          },
+          "flash_point": {
+            "detected": 2,
+            "intent_detected": 2,
+            "proposed": 2,
+            "tested": 2,
+            "valid": 2
+          },
+          "material": {
+            "detected": 3,
+            "intent_detected": 8,
+            "observation_escape": 5,
+            "proposed": 8,
+            "tested": 8,
+            "valid": 8
+          },
+          "names": {
+            "detected": 14,
+            "intent_detected": 14,
+            "proposed": 14,
+            "tested": 14,
+            "valid": 14
+          },
+          "nested": {
+            "detected": 10,
+            "intent_detected": 10,
+            "proposed": 10,
+            "tested": 10,
+            "valid": 10
+          },
+          "originals_drop": {
+            "detected": 35,
+            "intent_detected": 35,
+            "proposed": 35,
+            "tested": 35,
+            "valid": 35
+          },
+          "originals_flip": {
+            "detected": 35,
+            "intent_detected": 35,
+            "proposed": 35,
+            "tested": 35,
+            "valid": 35
+          },
+          "party_id": {
+            "detected": 32,
+            "intent_detected": 42,
+            "observation_escape": 8,
+            "other_reason": 2,
+            "proposed": 42,
+            "tested": 42,
+            "valid": 42
+          },
+          "scac": {
+            "detected": 26,
+            "intent_detected": 26,
+            "proposed": 26,
+            "tested": 26,
+            "valid": 26
+          },
+          "seal": {
+            "detected": 17,
+            "intent_detected": 37,
+            "observation_escape": 20,
+            "proposed": 37,
+            "tested": 37,
+            "valid": 37
+          },
+          "vessel": {
+            "detected": 29,
+            "intent_detected": 44,
+            "invalid_schema": 1,
+            "observation_escape": 15,
+            "proposed": 45,
+            "tested": 44,
+            "valid": 44
+          }
+        },
+        "total": {
+          "detected": 310,
+          "intent_detected": 360,
+          "invalid_schema": 1,
+          "observation_escape": 48,
+          "other_reason": 2,
+          "proposed": 361,
+          "tested": 360,
+          "valid": 360
+        },
+        "unchanged": 45
+      },
+      "duplicate_among_passes": [
+        8,
+        1
+      ],
+      "n": 52,
+      "pages": 117,
+      "passes": 45,
+      "prior_flag": 0,
+      "prior_flag_accept": 0,
+      "reasons": {
+        "gate0_evidence:consignee_missing_on_cover": 1,
+        "gate0_evidence:container_id_missing": 1,
+        "gate0_evidence:measure_unit_missing": 1,
+        "gate0_evidence:shipper_missing_on_cover": 1,
+        "gate0_evidence:vessel_missing_on_cover": 1,
+        "gate0_verbatim:verbatim_mismatch:goodsItemDetails": 1,
+        "gate0_verbatim:verbatim_mismatch:parties.shipper.contactDetails.emailAddresses": 1
+      },
+      "without_extra_sheets": [
+        32,
+        32
+      ]
+    },
+    "one-owner": {
+      "adversarial": {
+        "families": {
+          "booking": {
+            "detected": 22,
+            "intent_detected": 22,
+            "proposed": 22,
+            "tested": 22,
+            "valid": 22
+          },
+          "cask": {
+            "detected": 46,
+            "intent_detected": 46,
+            "proposed": 46,
+            "tested": 46,
+            "valid": 46
+          },
+          "country": {
+            "detected": 34,
+            "intent_detected": 34,
+            "proposed": 34,
+            "tested": 34,
+            "valid": 34
+          },
+          "dates": {
+            "detected": 14,
+            "intent_detected": 14,
+            "proposed": 14,
+            "tested": 14,
+            "valid": 14
+          },
+          "flash_point": {
+            "detected": 2,
+            "intent_detected": 2,
+            "proposed": 2,
+            "tested": 2,
+            "valid": 2
+          },
+          "material": {
+            "detected": 4,
+            "intent_detected": 8,
+            "observation_escape": 4,
+            "proposed": 8,
+            "tested": 8,
+            "valid": 8
+          },
+          "names": {
+            "detected": 14,
+            "intent_detected": 14,
+            "proposed": 14,
+            "tested": 14,
+            "valid": 14
+          },
+          "nested": {
+            "detected": 10,
+            "intent_detected": 10,
+            "proposed": 10,
+            "tested": 10,
+            "valid": 10
+          },
+          "originals_drop": {
+            "detected": 35,
+            "intent_detected": 35,
+            "proposed": 35,
+            "tested": 35,
+            "valid": 35
+          },
+          "originals_flip": {
+            "detected": 35,
+            "intent_detected": 35,
+            "proposed": 35,
+            "tested": 35,
+            "valid": 35
+          },
+          "party_id": {
+            "detected": 33,
+            "intent_detected": 45,
+            "observation_escape": 12,
+            "proposed": 45,
+            "tested": 45,
+            "valid": 45
+          },
+          "scac": {
+            "detected": 26,
+            "intent_detected": 26,
+            "proposed": 26,
+            "tested": 26,
+            "valid": 26
+          },
+          "seal": {
+            "detected": 15,
+            "intent_detected": 37,
+            "observation_escape": 22,
+            "proposed": 37,
+            "tested": 37,
+            "valid": 37
+          },
+          "vessel": {
+            "detected": 34,
+            "intent_detected": 46,
+            "invalid_schema": 1,
+            "observation_escape": 12,
+            "proposed": 47,
+            "tested": 46,
+            "valid": 46
+          }
+        },
+        "total": {
+          "detected": 324,
+          "intent_detected": 374,
+          "invalid_schema": 1,
+          "observation_escape": 50,
+          "proposed": 375,
+          "tested": 374,
+          "valid": 374
+        },
+        "unchanged": 47
+      },
+      "duplicate_among_passes": [
+        7,
+        1
+      ],
+      "n": 60,
+      "pages": 148,
+      "passes": 47,
+      "prior_flag": 1,
+      "prior_flag_accept": 0,
+      "reasons": {
+        "gate0_evidence:container_id_missing": 1,
+        "gate0_evidence:container_sizeType_row_mismatch": 1,
+        "gate0_evidence:issueDate_swapped_into_sob_only": 1,
+        "gate0_evidence:measure_unit_missing": 1,
+        "gate0_evidence:numberOfOriginals_unwitnessed": 1,
+        "gate0_evidence:shippedOnBoardDate_cue_missing": 1,
+        "gate0_evidence:shipper_missing_on_cover": 1,
+        "gate0_evidence:vessel_missing_on_cover": 1,
+        "gate0_verbatim:verbatim_mismatch:goodsItemDetails": 3,
+        "gate0_verbatim:verbatim_mismatch:parties.deliveryAgent.contactDetails.websiteUrls": 1,
+        "gate0_verbatim:verbatim_mismatch:placeOfIssue.name": 1
+      },
+      "without_extra_sheets": [
+        27,
+        27
+      ]
+    },
+    "one-release": {
+      "adversarial": {
+        "families": {
+          "booking": {
+            "detected": 22,
+            "intent_detected": 22,
+            "proposed": 22,
+            "tested": 22,
+            "valid": 22
+          },
+          "cask": {
+            "detected": 50,
+            "intent_detected": 50,
+            "invalid_schema": 1,
+            "proposed": 51,
+            "tested": 50,
+            "valid": 50
+          },
+          "country": {
+            "detected": 31,
+            "intent_detected": 31,
+            "proposed": 31,
+            "tested": 31,
+            "valid": 31
+          },
+          "dates": {
+            "detected": 18,
+            "intent_detected": 18,
+            "proposed": 18,
+            "tested": 18,
+            "valid": 18
+          },
+          "flash_point": {
+            "detected": 2,
+            "intent_detected": 2,
+            "proposed": 2,
+            "tested": 2,
+            "valid": 2
+          },
+          "material": {
+            "detected": 2,
+            "intent_detected": 9,
+            "observation_escape": 7,
+            "proposed": 9,
+            "tested": 9,
+            "valid": 9
+          },
+          "names": {
+            "detected": 15,
+            "intent_detected": 15,
+            "proposed": 15,
+            "tested": 15,
+            "valid": 15
+          },
+          "nested": {
+            "detected": 14,
+            "intent_detected": 14,
+            "proposed": 14,
+            "tested": 14,
+            "valid": 14
+          },
+          "originals_drop": {
+            "detected": 42,
+            "intent_detected": 42,
+            "proposed": 42,
+            "tested": 42,
+            "valid": 42
+          },
+          "originals_flip": {
+            "detected": 42,
+            "intent_detected": 42,
+            "proposed": 42,
+            "tested": 42,
+            "valid": 42
+          },
+          "party_id": {
+            "detected": 35,
+            "intent_detected": 49,
+            "observation_escape": 14,
+            "proposed": 49,
+            "tested": 49,
+            "valid": 49
+          },
+          "scac": {
+            "detected": 27,
+            "intent_detected": 27,
+            "proposed": 27,
+            "tested": 27,
+            "valid": 27
+          },
+          "seal": {
+            "detected": 16,
+            "intent_detected": 42,
+            "observation_escape": 26,
+            "proposed": 42,
+            "tested": 42,
+            "valid": 42
+          },
+          "vessel": {
+            "detected": 37,
+            "intent_detected": 50,
+            "invalid_schema": 1,
+            "observation_escape": 13,
+            "proposed": 51,
+            "tested": 50,
+            "valid": 50
+          }
+        },
+        "total": {
+          "detected": 353,
+          "intent_detected": 413,
+          "invalid_schema": 2,
+          "observation_escape": 60,
+          "proposed": 415,
+          "tested": 413,
+          "valid": 413
+        },
+        "unchanged": 52
+      },
+      "duplicate_among_passes": [
+        4,
+        2
+      ],
+      "n": 64,
+      "pages": 146,
+      "passes": 52,
+      "prior_flag": 1,
+      "prior_flag_accept": 0,
+      "reasons": {
+        "gate0_evidence:container_sizeType_missing": 1,
+        "gate0_evidence:issueDate_swapped_into_sob_only": 1,
+        "gate0_evidence:measure_unit_missing": 1,
+        "gate0_evidence:party_country_missing": 1,
+        "gate0_evidence:party_id_role_swap": 1,
+        "gate0_evidence:shippedOnBoardDate_cue_missing": 1,
+        "gate0_evidence:vessel_missing_on_cover": 2,
+        "gate0_leaf:ctr": 1,
+        "gate0_verbatim:verbatim_mismatch:goodsItemDetails": 2,
+        "gate0_verbatim:verbatim_mismatch:parties.shipper.contactDetails.emailAddresses": 1
+      },
+      "without_extra_sheets": [
+        37,
+        26
+      ]
+    },
+    "release": {
+      "adversarial": {
+        "families": {
+          "booking": {
+            "detected": 15,
+            "intent_detected": 15,
+            "proposed": 15,
+            "tested": 15,
+            "valid": 15
+          },
+          "cask": {
+            "detected": 30,
+            "intent_detected": 30,
+            "proposed": 30,
+            "tested": 30,
+            "valid": 30
+          },
+          "country": {
+            "detected": 16,
+            "intent_detected": 16,
+            "proposed": 16,
+            "tested": 16,
+            "valid": 16
+          },
+          "dates": {
+            "detected": 15,
+            "intent_detected": 15,
+            "proposed": 15,
+            "tested": 15,
+            "valid": 15
+          },
+          "material": {
+            "intent_detected": 3,
+            "observation_escape": 3,
+            "proposed": 3,
+            "tested": 3,
+            "valid": 3
+          },
+          "names": {
+            "detected": 8,
+            "intent_detected": 8,
+            "proposed": 8,
+            "tested": 8,
+            "valid": 8
+          },
+          "nested": {
+            "detected": 7,
+            "intent_detected": 7,
+            "proposed": 7,
+            "tested": 7,
+            "valid": 7
+          },
+          "originals_drop": {
+            "detected": 25,
+            "intent_detected": 25,
+            "proposed": 25,
+            "tested": 25,
+            "valid": 25
+          },
+          "originals_flip": {
+            "detected": 25,
+            "intent_detected": 25,
+            "proposed": 25,
+            "tested": 25,
+            "valid": 25
+          },
+          "party_id": {
+            "detected": 19,
+            "intent_detected": 28,
+            "observation_escape": 9,
+            "proposed": 28,
+            "tested": 28,
+            "valid": 28
+          },
+          "scac": {
+            "detected": 24,
+            "intent_detected": 24,
+            "proposed": 24,
+            "tested": 24,
+            "valid": 24
+          },
+          "seal": {
+            "detected": 10,
+            "intent_detected": 25,
+            "observation_escape": 15,
+            "proposed": 25,
+            "tested": 25,
+            "valid": 25
+          },
+          "vessel": {
+            "detected": 27,
+            "intent_detected": 29,
+            "invalid_schema": 1,
+            "observation_escape": 2,
+            "proposed": 30,
+            "tested": 29,
+            "valid": 29
+          }
+        },
+        "total": {
+          "detected": 221,
+          "intent_detected": 250,
+          "invalid_schema": 1,
+          "observation_escape": 29,
+          "proposed": 251,
+          "tested": 250,
+          "valid": 250
+        },
+        "unchanged": 30
+      },
+      "n": 43,
+      "pages": 94,
+      "passes": 30,
+      "prior_flag": 0,
+      "prior_flag_accept": 0,
+      "reasons": {
+        "gate0_evidence:consignee_missing_on_cover": 1,
+        "gate0_evidence:container_id_missing": 1,
+        "gate0_evidence:issueDate_swapped_into_sob_only": 1,
+        "gate0_evidence:issueDate_unwitnessed": 2,
+        "gate0_evidence:numberOfOriginals_unwitnessed": 1,
+        "gate0_evidence:party_id_missing": 1,
+        "gate0_evidence:shippedOnBoardDate_cue_missing": 1,
+        "gate0_evidence:vessel_missing_on_cover": 2,
+        "gate0_verbatim:verbatim_mismatch:goodsItemDetails": 2,
+        "gate0_verbatim:verbatim_mismatch:parties.deliveryAgent.contactDetails.websiteUrls": 1
+      }
+    }
+  },
+  "paired": {
+    "depth": {
+      "documents": 52,
+      "median": 99.0,
+      "more": 16,
+      "pages": 117,
+      "passed": 45
+    },
+    "first_common": {
+      "fates": {
+        "FF": 2,
+        "FP": 3,
+        "PF": 2,
+        "PP": 33
+      },
+      "matched": 40,
+      "paired_volume": [
+        98.0,
+        100.0
+      ],
+      "same": 0
+    },
+    "one-depth": {
+      "density_ocr": 45,
+      "density_printed": 52,
+      "slice": {
+        "dense": [
+          16,
+          4,
+          3,
+          3
+        ],
+        "medium": [
+          54,
+          41,
+          35,
+          35
+        ],
+        "sparse": [
+          15,
+          7,
+          7,
+          7
+        ]
+      }
+    },
+    "one-owner": {
+      "density_ocr": 47,
+      "density_printed": 60,
+      "slice": {
+        "dense": [
+          16,
+          8,
+          7,
+          7
+        ],
+        "medium": [
+          54,
+          43,
+          33,
+          33
+        ],
+        "sparse": [
+          15,
+          9,
+          7,
+          7
+        ]
+      }
+    },
+    "one-release": {
+      "density_ocr": 37,
+      "density_printed": 48,
+      "slice": {
+        "dense": [
+          16,
+          12,
+          11,
+          2
+        ],
+        "medium": [
+          54,
+          41,
+          33,
+          32
+        ],
+        "sparse": [
+          15,
+          11,
+          8,
+          3
+        ]
+      }
+    },
+    "owner": {
+      "documents": 60,
+      "median": 100.0,
+      "more": 24,
+      "pages": 148,
+      "passed": 47
+    },
+    "owner_common": {
+      "fates": {
+        "FF": 4,
+        "FP": 4,
+        "PF": 3,
+        "PP": 34
+      },
+      "matched": 45,
+      "paired_volume": [
+        98,
+        99
+      ],
+      "same": 0
+    },
+    "owner_joint": {
+      "FF": 29,
+      "FP": 19,
+      "PF": 9,
+      "PP": 28
+    },
+    "owner_pass": {
+      "FF": 20,
+      "FP": 13,
+      "PF": 18,
+      "PP": 34
+    },
+    "prior_accepted_but_no_replacement": 7,
+    "prior_paired_pass": 32,
+    "prior_to_recovered": {
+      "fates": {
+        "FF": 6,
+        "FP": 5,
+        "PF": 7,
+        "PP": 25
+      },
+      "matched": 43,
+      "paired_volume": [
+        99,
+        96
+      ],
+      "same": 0
+    },
+    "recovered": {
+      "documents": 43,
+      "median": 96,
+      "more": 8,
+      "pages": 94,
+      "passed": 30
+    },
+    "release": {
+      "documents": 64,
+      "median": 106.5,
+      "more": 19,
+      "pages": 146,
+      "passed": 52
+    },
+    "request_joint": {
+      "FF": 32,
+      "FP": 16,
+      "PF": 8,
+      "PP": 29
+    },
+    "request_pass": {
+      "FF": 21,
+      "FP": 12,
+      "PF": 19,
+      "PP": 33
+    }
+  },
+  "repeats": {
+    "count": {
+      "conserved": 529,
+      "duplicated_sob_text": 82,
+      "n": 765,
+      "other_ref_box": 96,
+      "other_route_box": 74,
+      "other_static_box": 195,
+      "same2": 136,
+      "same3": 43,
+      "same_no_added_text2": 108,
+      "same_no_added_text3": 35,
+      "sob_slots": 305
+    },
+    "depth": {
+      "conserved": 551,
+      "duplicated_sob_text": 86,
+      "n": 765,
+      "other_ref_box": 94,
+      "other_route_box": 62,
+      "other_static_box": 233,
+      "same2": 116,
+      "same3": 54,
+      "same_no_added_text2": 99,
+      "same_no_added_text3": 45,
+      "sob_slots": 354
+    },
+    "direct": {
+      "conserved": 570,
+      "duplicated_sob_text": 68,
+      "n": 765,
+      "other_ref_box": 74,
+      "other_route_box": 83,
+      "other_static_box": 80,
+      "same2": 119,
+      "same3": 43,
+      "same_no_added_text2": 96,
+      "same_no_added_text3": 35,
+      "sob_slots": 235
+    },
+    "owners": {
+      "conserved": 593,
+      "duplicated_sob_text": 86,
+      "n": 765,
+      "other_ref_box": 112,
+      "other_route_box": 52,
+      "other_static_box": 212,
+      "same2": 131,
+      "same3": 46,
+      "same_no_added_text2": 98,
+      "same_no_added_text3": 37,
+      "sob_slots": 358
+    },
+    "release": {
+      "conserved": 190,
+      "duplicated_sob_text": 35,
+      "n": 255,
+      "other_ref_box": 24,
+      "other_route_box": 20,
+      "other_static_box": 36,
+      "same2": 32,
+      "same3": 8,
+      "same_no_added_text2": 25,
+      "same_no_added_text3": 8,
+      "sob_slots": 100
+    },
+    "train": {
+      "n": 1564,
+      "other_ref_box": 232,
+      "other_route_box": 80,
+      "other_static_box": 286,
+      "page_number": 1,
+      "signature": 270,
+      "sob_stamp": 20,
+      "unknown": 1308
+    },
+    "val": {
+      "n": 94,
+      "other_ref_box": 32,
+      "other_route_box": 11,
+      "other_static_box": 25,
+      "signature": 4,
+      "unknown": 82
+    }
+  }
+}

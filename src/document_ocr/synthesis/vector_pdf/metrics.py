@@ -185,6 +185,21 @@ def _split_at_punctuation(
     return parts
 
 
+def fit_horizontal_scale_tz(available_width_pt: float, natural_width_pt: float) -> float:
+    """Largest non-stretching, fitting PDF Tz at the writer's tenth-percent precision.
+
+    Use the natural advance at the actual two-decimal Tf. A consumer that requires
+    a higher legibility floor must reflow or report overflow. One ULP guards a
+    mathematically exact tenth against floating-point division rounding it down.
+    """
+    if natural_width_pt <= available_width_pt:
+        return 100.0
+    if available_width_pt <= 0.0:
+        return 0.0
+    units = math.nextafter(1000.0 * available_width_pt / natural_width_pt, math.inf)
+    return math.floor(units) / 10.0
+
+
 def fit_text_into_box(
     text: str,
     usable_w_pt: float,
@@ -261,13 +276,11 @@ def fit_text_into_box(
                 atomic_tokens=atomic_tokens,
             )
             v_ov = max_lines < len(lines) or max_lines < 1
-            actual_tz = (
-                100.0
-                if widest <= usable_w_pt + 1e-6
-                else max(min_tz_pct, 100.0 * usable_w_pt / max(widest, 1e-6))
-            )
+            actual_tz = fit_horizontal_scale_tz(usable_w_pt, widest)
+            if actual_tz < 100.0:
+                actual_tz = max(math.ceil(10.0 * min_tz_pct) / 10.0, actual_tz)
             rendered_widest = widest * (actual_tz / 100.0)
-            h_ov_final = h_ov or (rendered_widest > usable_w_pt + 0.25)
+            h_ov_final = h_ov or (rendered_widest > usable_w_pt + 1e-6)
             fit_ok = (not v_ov) and (not h_ov_final) and (not unbrk_fail) and len(lines) > 0
 
             res = CellFitResult(
@@ -281,7 +294,7 @@ def fit_text_into_box(
                 widest_line_pt=rendered_widest,
                 available_width_pt=usable_w_pt,
                 used_font_size_pt=cand_fs,
-                recommended_tz_pct=round(actual_tz, 1),
+                recommended_tz_pct=actual_tz,
             )
             if fit_ok:
                 return res
@@ -307,5 +320,6 @@ __all__ = [
     "compute_single_pad_line_capacity",
     "estimate_cell_capacity",
     "estimate_text_width_pt",
+    "fit_horizontal_scale_tz",
     "fit_text_into_box",
 ]

@@ -1,0 +1,1961 @@
+{
+  "bank": {
+    "n_profiles": 500,
+    "other_ref_or_route_tell_count": 0,
+    "pairwise_prose_jaccard": {
+      "max": 0.2696,
+      "median": 0.1003,
+      "p90": 0.1393
+    },
+    "uniqueness": {
+      "cargo_footer_clauses_unique_pct": 96.5,
+      "cover_legal_clauses_unique_pct": 79.6,
+      "extra_cover_clauses_unique_pct": 90.1,
+      "unique_consignee_captions": 32,
+      "unique_shipper_captions": 27
+    },
+    "validation_violations_count": 0
+  },
+  "changes": {
+    "depth-local": {
+      "allthree": [
+        77,
+        80,
+        12,
+        9,
+        0.663624
+      ],
+      "clean": [
+        116,
+        115,
+        9,
+        10,
+        1.0
+      ],
+      "cues": [
+        98,
+        104,
+        8,
+        2,
+        0.109375
+      ],
+      "demand": [
+        115,
+        114,
+        9,
+        10,
+        1.0
+      ],
+      "density": [
+        149,
+        149,
+        0,
+        0,
+        1
+      ],
+      "duppage": [
+        7,
+        7,
+        0,
+        0,
+        1
+      ],
+      "one": [
+        24,
+        27,
+        7,
+        4,
+        0.548828
+      ],
+      "onetarget": [
+        56,
+        56,
+        0,
+        0,
+        1
+      ],
+      "planned": [
+        100,
+        103,
+        10,
+        7,
+        0.629059
+      ],
+      "sob": [
+        21,
+        20,
+        1,
+        2,
+        1.0
+      ],
+      "strict": [
+        53,
+        56,
+        10,
+        7,
+        0.629059
+      ],
+      "unchanged": [
+        30,
+        26,
+        3,
+        7,
+        0.34375
+      ]
+    },
+    "release-depth": {
+      "allthree": [
+        57,
+        77,
+        32,
+        12,
+        0.003658
+      ],
+      "clean": [
+        122,
+        116,
+        9,
+        15,
+        0.307456
+      ],
+      "cues": [
+        101,
+        98,
+        22,
+        25,
+        0.770867
+      ],
+      "demand": [
+        84,
+        115,
+        40,
+        9,
+        9e-06
+      ],
+      "density": [
+        108,
+        149,
+        41,
+        0,
+        0.0
+      ],
+      "duppage": [
+        8,
+        7,
+        7,
+        8,
+        1.0
+      ],
+      "one": [
+        26,
+        24,
+        6,
+        8,
+        0.790527
+      ],
+      "onetarget": [
+        56,
+        56,
+        0,
+        0,
+        1
+      ],
+      "planned": [
+        106,
+        100,
+        10,
+        16,
+        0.32694
+      ],
+      "sob": [
+        22,
+        21,
+        8,
+        9,
+        1.0
+      ],
+      "strict": [
+        46,
+        53,
+        23,
+        16,
+        0.336784
+      ],
+      "unchanged": [
+        30,
+        30,
+        16,
+        16,
+        1.0
+      ]
+    },
+    "release-local": {
+      "allthree": [
+        57,
+        80,
+        35,
+        12,
+        0.001089
+      ],
+      "clean": [
+        122,
+        115,
+        6,
+        13,
+        0.167068
+      ],
+      "cues": [
+        101,
+        104,
+        25,
+        22,
+        0.770867
+      ],
+      "demand": [
+        84,
+        114,
+        40,
+        10,
+        2.4e-05
+      ],
+      "density": [
+        108,
+        149,
+        41,
+        0,
+        0.0
+      ],
+      "duppage": [
+        8,
+        7,
+        7,
+        8,
+        1.0
+      ],
+      "one": [
+        26,
+        27,
+        8,
+        7,
+        1.0
+      ],
+      "onetarget": [
+        56,
+        56,
+        0,
+        0,
+        1
+      ],
+      "planned": [
+        106,
+        103,
+        13,
+        16,
+        0.711071
+      ],
+      "sob": [
+        22,
+        20,
+        9,
+        11,
+        0.823803
+      ],
+      "strict": [
+        46,
+        56,
+        27,
+        17,
+        0.174171
+      ],
+      "unchanged": [
+        30,
+        26,
+        13,
+        17,
+        0.584665
+      ]
+    }
+  },
+  "coverage": {
+    "depth-clean": [
+      37.43,
+      45.99,
+      40.29,
+      54.95,
+      24.53,
+      44.1,
+      40.81,
+      45.29,
+      42.19,
+      20.99
+    ],
+    "depth-raw": [
+      38.37,
+      43.66,
+      45.25,
+      53.25,
+      23.94,
+      43.55,
+      38.5,
+      45.13,
+      45.51,
+      20.67
+    ],
+    "depth-shared": [
+      38.26,
+      48.32,
+      39.6,
+      51.01,
+      24.83,
+      43.62,
+      41.61,
+      44.97,
+      42.28,
+      20.13
+    ],
+    "donor": [
+      56.38,
+      72.91,
+      47.89,
+      63.11,
+      58.21,
+      54.47,
+      67.08,
+      44.62,
+      54.36,
+      54.45
+    ],
+    "historical150": [
+      74.56,
+      80.72,
+      71.92,
+      74.26,
+      74.4,
+      68.05,
+      74.33,
+      66.28,
+      67.58,
+      66.3
+    ],
+    "historical600": [
+      75.9,
+      81.66,
+      71.84,
+      76.88,
+      80.8,
+      73.56,
+      74.67,
+      67.6,
+      72.97,
+      72.82
+    ],
+    "local-clean": [
+      43.31,
+      44.41,
+      42.05,
+      58.94,
+      27.3,
+      46.15,
+      35.65,
+      46.08,
+      50.7,
+      22.91
+    ],
+    "local-raw": [
+      42.15,
+      41.31,
+      42.37,
+      59.22,
+      25.0,
+      44.03,
+      33.96,
+      46.07,
+      51.51,
+      22.62
+    ],
+    "local-shared": [
+      42.28,
+      44.97,
+      42.28,
+      55.03,
+      28.19,
+      46.98,
+      34.9,
+      44.97,
+      48.32,
+      24.16
+    ],
+    "release-clean": [
+      41.18,
+      47.88,
+      46.23,
+      60.32,
+      31.81,
+      45.86,
+      39.33,
+      50.67,
+      50.71,
+      23.61
+    ],
+    "release-raw": [
+      45.46,
+      48.03,
+      51.05,
+      58.07,
+      32.59,
+      44.12,
+      37.53,
+      48.7,
+      49.36,
+      23.8
+    ],
+    "release-shared": [
+      40.27,
+      48.99,
+      46.31,
+      59.06,
+      30.2,
+      47.65,
+      40.94,
+      52.35,
+      49.66,
+      24.83
+    ]
+  },
+  "depth_draws_sha": "be89045e0886f25f1d7b63fd11fac05944fdc70830c189af5f50897da34cba64",
+  "geometry_noise": {
+    "native": {
+      "over_0.001": 90,
+      "quantiles": [
+        1.1920928955078125e-07,
+        0.1223096251487732,
+        0.38180739879608144,
+        0.6679773926734924
+      ]
+    },
+    "observations": 93,
+    "paired": {
+      "over_0.001": 0,
+      "quantiles": [
+        5.960464477539063e-08,
+        1.1920928955078125e-07,
+        2.384185791015625e-07,
+        2.980232238769531e-07
+      ]
+    },
+    "same_width_reproduction_max": 0,
+    "widths": [
+      74,
+      111
+    ]
+  },
+  "notes": {
+    "changes": "left count, right count, gains on right, losses on right, two-sided exact sign p rounded to six places. allthree equals demand plus planned page count. strict also excludes three illustrative repeats only.",
+    "coverage": "Five cover then five whole. Geometry, position, size, order, joint token type. Shared uses all 102 common IDs. Others draw 100.",
+    "evidence": "Challenges compare changed targets with OCR and intent independently.",
+    "extra": "packets with any extra rider",
+    "first": "selected in initial physical round",
+    "geometry_noise": "First 31 rows, three seeds. Diff is max abs node box coordinate. Percentiles 0 50 90 100.",
+    "symbols": "Histograms and totals use blank vector, filled vector, blank OCR, filled OCR in that order."
+  },
+  "panels": {
+    "depth": {
+      "bad_index": [
+        [
+          47,
+          0,
+          false
+        ]
+      ],
+      "bank": "30800c48464e789214d7c533b319b33938de1f386a4994b28c0060091aed44f4",
+      "base": {
+        "dataset_manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "flow_dit_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "topo_lm_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "blanks": {
+        "complete_name_and_address_pct": 0.0,
+        "cover_regions_median": 48.0,
+        "distinct_furniture_lines": 1383,
+        "distinct_furniture_vocab": 831,
+        "if_order_so_indicate_cnt": 0,
+        "leaks_and_hygiene": {},
+        "mid_40_79_alnum_mean": 98.7,
+        "mid_80p_alnum_mean": 202.9,
+        "mid_alnum_mean": 360.4,
+        "mid_alnum_median": 244.0,
+        "mid_lower_mean": 334.3,
+        "mid_regions_mean": 7.5,
+        "n_docs": 150,
+        "other_ref_or_route_count": 0,
+        "upper_booking_ref_pct": 4.0,
+        "upper_dot_colon_pct": 0.0,
+        "upper_exporter_pct": 8.7,
+        "upper_numbered_box_pct": 2.7,
+        "upper_quote_pct": 25.3,
+        "upper_star_pct": 23.3
+      },
+      "clean": {
+        "complete_name_and_address_pct": 0.0,
+        "cover_regions_median": 97.0,
+        "distinct_furniture_lines": 1683,
+        "distinct_furniture_vocab": 834,
+        "g3": 0.6835,
+        "g4": 0.9905,
+        "g4_captions": 0.9542,
+        "if_order_so_indicate_cnt": 0,
+        "leaks_and_hygiene": {},
+        "mid_40_79_alnum_mean": 115.1,
+        "mid_80p_alnum_mean": 197.9,
+        "mid_alnum_mean": 578.9,
+        "mid_alnum_median": 522.0,
+        "mid_lower_mean": 340.9,
+        "mid_regions_mean": 23.8,
+        "n_docs": 116,
+        "other_ref_or_route_count": 0,
+        "upper_booking_ref_pct": 4.3,
+        "upper_dot_colon_pct": 48.3,
+        "upper_exporter_pct": 20.7,
+        "upper_numbered_box_pct": 2.6,
+        "upper_quote_pct": 31.9,
+        "upper_star_pct": 21.6
+      },
+      "contact_pixels": 0,
+      "counts": {
+        "agent": 52,
+        "cargo": 680,
+        "density": 149,
+        "draws": 582,
+        "dup": 32,
+        "dup_page": 7,
+        "extra": 50,
+        "first": 109,
+        "grid": 65,
+        "planned": 288,
+        "signatures": 37,
+        "six": 26,
+        "slots": 4211,
+        "sob_dup": 21,
+        "sobs": 107,
+        "total": 340,
+        "trip": 8,
+        "unchanged": 30,
+        "waves": 205
+      },
+      "evidence": {
+        "families": {
+          "booking": {
+            "detected": 48,
+            "intent_detected": 48,
+            "proposed": 48,
+            "tested": 48,
+            "valid": 48
+          },
+          "cask": {
+            "detected": 114,
+            "intent_detected": 114,
+            "invalid_schema": 2,
+            "proposed": 116,
+            "tested": 114,
+            "valid": 114
+          },
+          "country": {
+            "detected": 74,
+            "intent_detected": 74,
+            "proposed": 74,
+            "tested": 74,
+            "valid": 74
+          },
+          "dates": {
+            "detected": 41,
+            "intent_detected": 41,
+            "proposed": 41,
+            "tested": 41,
+            "valid": 41
+          },
+          "material": {
+            "detected": 10,
+            "intent_detected": 20,
+            "observation_escape": 10,
+            "proposed": 20,
+            "tested": 20,
+            "valid": 20
+          },
+          "names": {
+            "detected": 36,
+            "intent_detected": 37,
+            "observation_escape": 1,
+            "proposed": 37,
+            "tested": 37,
+            "valid": 37
+          },
+          "nested": {
+            "detected": 22,
+            "intent_detected": 22,
+            "proposed": 22,
+            "tested": 22,
+            "valid": 22
+          },
+          "originals_drop": {
+            "detected": 98,
+            "intent_detected": 98,
+            "proposed": 98,
+            "tested": 98,
+            "valid": 98
+          },
+          "originals_flip": {
+            "detected": 98,
+            "intent_detected": 98,
+            "proposed": 98,
+            "tested": 98,
+            "valid": 98
+          },
+          "party_id": {
+            "detected": 87,
+            "intent_detected": 109,
+            "observation_escape": 22,
+            "proposed": 109,
+            "tested": 109,
+            "valid": 109
+          },
+          "scac": {
+            "detected": 72,
+            "intent_detected": 72,
+            "proposed": 72,
+            "tested": 72,
+            "valid": 72
+          },
+          "seal": {
+            "detected": 40,
+            "intent_detected": 97,
+            "observation_escape": 57,
+            "proposed": 97,
+            "tested": 97,
+            "valid": 97
+          },
+          "vessel": {
+            "detected": 81,
+            "intent_detected": 113,
+            "observation_escape": 32,
+            "proposed": 113,
+            "tested": 113,
+            "valid": 113
+          }
+        },
+        "total": {
+          "detected": 821,
+          "intent_detected": 943,
+          "invalid_schema": 2,
+          "observation_escape": 122,
+          "proposed": 945,
+          "tested": 943,
+          "valid": 943
+        },
+        "unchanged": 116
+      },
+      "groups": {
+        "A-extremes": {
+          "allthree": 31,
+          "clean": 44,
+          "cues": 33,
+          "demand": 44,
+          "density": 53,
+          "duppage": 3,
+          "n": 53,
+          "one": 9,
+          "onetarget": 19,
+          "planned": 37,
+          "sob": 6,
+          "strict": 19,
+          "unchanged": 14
+        },
+        "all": {
+          "allthree": 77,
+          "clean": 116,
+          "cues": 98,
+          "demand": 115,
+          "density": 149,
+          "duppage": 7,
+          "n": 150,
+          "one": 24,
+          "onetarget": 56,
+          "planned": 100,
+          "sob": 21,
+          "strict": 53,
+          "unchanged": 30
+        },
+        "dense": {
+          "allthree": 16,
+          "clean": 25,
+          "cues": 9,
+          "demand": 25,
+          "density": 30,
+          "duppage": 3,
+          "n": 30,
+          "one": 5,
+          "onetarget": 10,
+          "planned": 19,
+          "sob": 6,
+          "strict": 5,
+          "unchanged": 16
+        },
+        "grid": {
+          "allthree": 31,
+          "clean": 51,
+          "cues": 39,
+          "demand": 50,
+          "density": 64,
+          "duppage": 4,
+          "n": 65,
+          "one": 8,
+          "onetarget": 27,
+          "planned": 39,
+          "sob": 11,
+          "strict": 21,
+          "unchanged": 14
+        },
+        "medium": {
+          "allthree": 41,
+          "clean": 63,
+          "cues": 60,
+          "demand": 63,
+          "density": 87,
+          "duppage": 4,
+          "n": 87,
+          "one": 14,
+          "onetarget": 33,
+          "planned": 57,
+          "sob": 12,
+          "strict": 30,
+          "unchanged": 13
+        },
+        "mode_a_lm": {
+          "allthree": 66,
+          "clean": 99,
+          "cues": 85,
+          "demand": 99,
+          "density": 129,
+          "duppage": 7,
+          "n": 129,
+          "one": 21,
+          "onetarget": 47,
+          "planned": 86,
+          "sob": 17,
+          "strict": 44,
+          "unchanged": 25
+        },
+        "mode_b_compositional": {
+          "allthree": 11,
+          "clean": 17,
+          "cues": 13,
+          "demand": 16,
+          "density": 20,
+          "duppage": 0,
+          "n": 21,
+          "one": 3,
+          "onetarget": 9,
+          "planned": 14,
+          "sob": 4,
+          "strict": 9,
+          "unchanged": 5
+        },
+        "nogrid": {
+          "allthree": 46,
+          "clean": 65,
+          "cues": 59,
+          "demand": 65,
+          "density": 85,
+          "duppage": 3,
+          "n": 85,
+          "one": 16,
+          "onetarget": 29,
+          "planned": 61,
+          "sob": 10,
+          "strict": 32,
+          "unchanged": 16
+        },
+        "sparse": {
+          "allthree": 20,
+          "clean": 28,
+          "cues": 29,
+          "demand": 27,
+          "density": 32,
+          "duppage": 0,
+          "n": 33,
+          "one": 5,
+          "onetarget": 13,
+          "planned": 24,
+          "sob": 3,
+          "strict": 18,
+          "unchanged": 1
+        }
+      },
+      "n": 150,
+      "originals": 1,
+      "overrides": {
+        "arm": "depth",
+        "cover_flow": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "driver": "796459129f77e7ef52df3623211d2d4e515c692e98f7472e197359d2a18e27b6",
+        "topo": "aaf2c4abeb418248b30de1a5a445b9d6f98938cb287a5f189be54913cb7ef93a"
+      },
+      "page_count": 340,
+      "physical": {
+        "apparent good order and condition": 117,
+        "borderless_overlay_stacked": 2,
+        "borderless_overlay_step": 1,
+        "boxes": 4211,
+        "claims": 6204,
+        "conserved": 150,
+        "deck": 75,
+        "demurrage": 84,
+        "dynamic": 50,
+        "execution": 140,
+        "fewer": 0,
+        "full_ruled_stacked": 111,
+        "full_ruled_step": 3,
+        "headers": 0,
+        "in witness": 92,
+        "issued in the number": 0,
+        "more": 50,
+        "oneplan": 56,
+        "onerender": 24,
+        "onestay": 24,
+        "overlap": 0,
+        "placements_cover": 114,
+        "placements_not_requested": 36,
+        "planned": 288,
+        "receipt": 150,
+        "received by the carrier": 47,
+        "reserves the right": 22,
+        "semi_ruled_horiz_stacked": 33,
+        "semi_ruled_horiz_step": 5,
+        "shall indemnify": 0,
+        "sheets": 340,
+        "shipper warrants": 0,
+        "standard terms and conditions": 49,
+        "strict_overlap": 90,
+        "surrender": 0,
+        "tz": 7115,
+        "tz70": 4
+      },
+      "raw": {
+        "complete_name_and_address_pct": 0.0,
+        "cover_regions_median": 97.0,
+        "distinct_furniture_lines": 2098,
+        "distinct_furniture_vocab": 937,
+        "g3": 0.6733,
+        "g4": 0.9914,
+        "g4_captions": 0.9551,
+        "if_order_so_indicate_cnt": 0,
+        "leaks_and_hygiene": {},
+        "mid_40_79_alnum_mean": 119.2,
+        "mid_80p_alnum_mean": 202.9,
+        "mid_alnum_mean": 590.5,
+        "mid_alnum_median": 528.5,
+        "mid_lower_mean": 350.6,
+        "mid_regions_mean": 24.3,
+        "n_docs": 150,
+        "other_ref_or_route_count": 0,
+        "upper_booking_ref_pct": 4.7,
+        "upper_dot_colon_pct": 46.0,
+        "upper_exporter_pct": 20.0,
+        "upper_numbered_box_pct": 2.7,
+        "upper_quote_pct": 31.3,
+        "upper_star_pct": 23.3
+      },
+      "reject": {
+        "gate0_evidence:consignee_missing_on_cover": 1,
+        "gate0_evidence:container_id_missing": 2,
+        "gate0_evidence:container_sizeType_missing": 1,
+        "gate0_evidence:issueDate_swapped_into_sob_only": 2,
+        "gate0_evidence:marks_span_missing": 2,
+        "gate0_evidence:measure_unit_missing": 3,
+        "gate0_evidence:numberOfOriginals_unwitnessed": 1,
+        "gate0_evidence:party_id_role_swap": 1,
+        "gate0_evidence:party_id_type_mismatch": 1,
+        "gate0_evidence:portOfDischarge_missing_on_cover": 2,
+        "gate0_evidence:shippedOnBoardDate_cue_missing": 1,
+        "gate0_evidence:shipper_missing_on_cover": 1,
+        "gate0_evidence:vessel_missing_on_cover": 2,
+        "gate0_leaf:ctr": 3,
+        "gate0_leaf:issueDate": 1,
+        "gate0_verbatim:verbatim_mismatch:goodsItemDetails": 8,
+        "gate0_verbatim:verbatim_mismatch:parties.consignee.contactDetails.emailAddresses": 1,
+        "invalid_paddle:ValueError": 1
+      },
+      "sha_train": "99866b5e830a04bc38f5520392c902200b45a7b73327e66abc560f2dbac771ba",
+      "symbols": {
+        "accepted\"": {
+          "hist": {
+            "0000": 79,
+            "0101": 7,
+            "1111": 30
+          },
+          "totals": [
+            30,
+            37,
+            30,
+            37
+          ]
+        },
+        "accepted*": {
+          "hist": {
+            "0000": 91,
+            "1111": 25
+          },
+          "totals": [
+            25,
+            25,
+            25,
+            25
+          ]
+        },
+        "raw\"": {
+          "hist": {
+            "0000": 103,
+            "0101": 9,
+            "1111": 38
+          },
+          "totals": [
+            38,
+            47,
+            38,
+            47
+          ]
+        },
+        "raw*": {
+          "hist": {
+            "0000": 115,
+            "1111": 35
+          },
+          "totals": [
+            35,
+            35,
+            35,
+            35
+          ]
+        }
+      }
+    },
+    "local": {
+      "bad_index": [],
+      "bank": "30800c48464e789214d7c533b319b33938de1f386a4994b28c0060091aed44f4",
+      "base": {
+        "dataset_manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "flow_dit_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "topo_lm_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "blanks": {
+        "complete_name_and_address_pct": 0.0,
+        "cover_regions_median": 49.0,
+        "distinct_furniture_lines": 1374,
+        "distinct_furniture_vocab": 854,
+        "if_order_so_indicate_cnt": 0,
+        "leaks_and_hygiene": {},
+        "mid_40_79_alnum_mean": 105.7,
+        "mid_80p_alnum_mean": 206.4,
+        "mid_alnum_mean": 365.9,
+        "mid_alnum_median": 254.0,
+        "mid_lower_mean": 337.7,
+        "mid_regions_mean": 7.5,
+        "n_docs": 150,
+        "other_ref_or_route_count": 0,
+        "upper_booking_ref_pct": 4.0,
+        "upper_dot_colon_pct": 0.0,
+        "upper_exporter_pct": 10.0,
+        "upper_numbered_box_pct": 2.7,
+        "upper_quote_pct": 26.7,
+        "upper_star_pct": 20.7
+      },
+      "clean": {
+        "complete_name_and_address_pct": 0.0,
+        "cover_regions_median": 100.0,
+        "distinct_furniture_lines": 1681,
+        "distinct_furniture_vocab": 843,
+        "g3": 0.6557,
+        "g4": 0.9849,
+        "g4_captions": 0.9631,
+        "if_order_so_indicate_cnt": 0,
+        "leaks_and_hygiene": {},
+        "mid_40_79_alnum_mean": 108.1,
+        "mid_80p_alnum_mean": 195.2,
+        "mid_alnum_mean": 587.7,
+        "mid_alnum_median": 517.0,
+        "mid_lower_mean": 331.9,
+        "mid_regions_mean": 25.0,
+        "n_docs": 115,
+        "other_ref_or_route_count": 0,
+        "upper_booking_ref_pct": 5.2,
+        "upper_dot_colon_pct": 45.2,
+        "upper_exporter_pct": 20.0,
+        "upper_numbered_box_pct": 2.6,
+        "upper_quote_pct": 35.7,
+        "upper_star_pct": 20.9
+      },
+      "contact_pixels": 0,
+      "counts": {
+        "agent": 53,
+        "cargo": 689,
+        "density": 149,
+        "draws": 582,
+        "dup": 31,
+        "dup_page": 7,
+        "extra": 47,
+        "first": 112,
+        "grid": 65,
+        "planned": 288,
+        "signatures": 36,
+        "six": 26,
+        "slots": 4230,
+        "sob_dup": 20,
+        "sobs": 105,
+        "total": 337,
+        "trip": 10,
+        "unchanged": 26,
+        "waves": 206
+      },
+      "evidence": {
+        "families": {
+          "booking": {
+            "detected": 46,
+            "intent_detected": 48,
+            "observation_escape": 2,
+            "proposed": 48,
+            "tested": 48,
+            "valid": 48
+          },
+          "cask": {
+            "detected": 113,
+            "intent_detected": 113,
+            "invalid_schema": 2,
+            "proposed": 115,
+            "tested": 113,
+            "valid": 113
+          },
+          "country": {
+            "detected": 72,
+            "intent_detected": 72,
+            "proposed": 72,
+            "tested": 72,
+            "valid": 72
+          },
+          "dates": {
+            "detected": 45,
+            "intent_detected": 45,
+            "proposed": 45,
+            "tested": 45,
+            "valid": 45
+          },
+          "material": {
+            "detected": 10,
+            "intent_detected": 19,
+            "observation_escape": 9,
+            "proposed": 19,
+            "tested": 19,
+            "valid": 19
+          },
+          "names": {
+            "detected": 35,
+            "intent_detected": 36,
+            "observation_escape": 1,
+            "proposed": 36,
+            "tested": 36,
+            "valid": 36
+          },
+          "nested": {
+            "detected": 25,
+            "intent_detected": 25,
+            "proposed": 25,
+            "tested": 25,
+            "valid": 25
+          },
+          "originals_drop": {
+            "detected": 95,
+            "intent_detected": 95,
+            "proposed": 95,
+            "tested": 95,
+            "valid": 95
+          },
+          "originals_flip": {
+            "detected": 95,
+            "intent_detected": 95,
+            "proposed": 95,
+            "tested": 95,
+            "valid": 95
+          },
+          "party_id": {
+            "detected": 82,
+            "intent_detected": 109,
+            "observation_escape": 27,
+            "proposed": 109,
+            "tested": 109,
+            "valid": 109
+          },
+          "scac": {
+            "detected": 75,
+            "intent_detected": 75,
+            "proposed": 75,
+            "tested": 75,
+            "valid": 75
+          },
+          "seal": {
+            "detected": 37,
+            "intent_detected": 96,
+            "observation_escape": 59,
+            "proposed": 96,
+            "tested": 96,
+            "valid": 96
+          },
+          "vessel": {
+            "detected": 80,
+            "intent_detected": 112,
+            "observation_escape": 32,
+            "proposed": 112,
+            "tested": 112,
+            "valid": 112
+          }
+        },
+        "total": {
+          "detected": 810,
+          "intent_detected": 940,
+          "invalid_schema": 2,
+          "observation_escape": 130,
+          "proposed": 942,
+          "tested": 940,
+          "valid": 940
+        },
+        "unchanged": 115
+      },
+      "groups": {
+        "A-extremes": {
+          "allthree": 30,
+          "clean": 43,
+          "cues": 33,
+          "demand": 43,
+          "density": 53,
+          "duppage": 3,
+          "n": 53,
+          "one": 8,
+          "onetarget": 19,
+          "planned": 36,
+          "sob": 5,
+          "strict": 18,
+          "unchanged": 15
+        },
+        "all": {
+          "allthree": 80,
+          "clean": 115,
+          "cues": 104,
+          "demand": 114,
+          "density": 149,
+          "duppage": 7,
+          "n": 150,
+          "one": 27,
+          "onetarget": 56,
+          "planned": 103,
+          "sob": 20,
+          "strict": 56,
+          "unchanged": 26
+        },
+        "dense": {
+          "allthree": 19,
+          "clean": 27,
+          "cues": 9,
+          "demand": 27,
+          "density": 30,
+          "duppage": 3,
+          "n": 30,
+          "one": 5,
+          "onetarget": 10,
+          "planned": 20,
+          "sob": 5,
+          "strict": 7,
+          "unchanged": 17
+        },
+        "grid": {
+          "allthree": 31,
+          "clean": 50,
+          "cues": 41,
+          "demand": 49,
+          "density": 64,
+          "duppage": 4,
+          "n": 65,
+          "one": 10,
+          "onetarget": 27,
+          "planned": 40,
+          "sob": 11,
+          "strict": 21,
+          "unchanged": 13
+        },
+        "medium": {
+          "allthree": 42,
+          "clean": 62,
+          "cues": 66,
+          "demand": 62,
+          "density": 87,
+          "duppage": 4,
+          "n": 87,
+          "one": 16,
+          "onetarget": 33,
+          "planned": 59,
+          "sob": 12,
+          "strict": 33,
+          "unchanged": 8
+        },
+        "mode_a_lm": {
+          "allthree": 66,
+          "clean": 99,
+          "cues": 90,
+          "demand": 99,
+          "density": 129,
+          "duppage": 7,
+          "n": 129,
+          "one": 21,
+          "onetarget": 47,
+          "planned": 86,
+          "sob": 16,
+          "strict": 46,
+          "unchanged": 22
+        },
+        "mode_b_compositional": {
+          "allthree": 14,
+          "clean": 16,
+          "cues": 14,
+          "demand": 15,
+          "density": 20,
+          "duppage": 0,
+          "n": 21,
+          "one": 6,
+          "onetarget": 9,
+          "planned": 17,
+          "sob": 4,
+          "strict": 10,
+          "unchanged": 4
+        },
+        "nogrid": {
+          "allthree": 49,
+          "clean": 65,
+          "cues": 63,
+          "demand": 65,
+          "density": 85,
+          "duppage": 3,
+          "n": 85,
+          "one": 17,
+          "onetarget": 29,
+          "planned": 63,
+          "sob": 9,
+          "strict": 35,
+          "unchanged": 13
+        },
+        "sparse": {
+          "allthree": 19,
+          "clean": 26,
+          "cues": 29,
+          "demand": 25,
+          "density": 32,
+          "duppage": 0,
+          "n": 33,
+          "one": 6,
+          "onetarget": 13,
+          "planned": 24,
+          "sob": 3,
+          "strict": 16,
+          "unchanged": 1
+        }
+      },
+      "n": 150,
+      "originals": 3,
+      "overrides": {
+        "arm": "local",
+        "cover_flow": "99f0b0da803cfca47795cb6158054085b206d2ab39d138731cb43e33dc2d2ff6",
+        "driver": "796459129f77e7ef52df3623211d2d4e515c692e98f7472e197359d2a18e27b6",
+        "topo": "aaf2c4abeb418248b30de1a5a445b9d6f98938cb287a5f189be54913cb7ef93a"
+      },
+      "page_count": 337,
+      "physical": {
+        "apparent good order and condition": 113,
+        "borderless_overlay_stacked": 2,
+        "borderless_overlay_step": 1,
+        "boxes": 4230,
+        "claims": 6203,
+        "conserved": 150,
+        "deck": 74,
+        "demurrage": 84,
+        "dynamic": 47,
+        "execution": 139,
+        "fewer": 0,
+        "full_ruled_stacked": 112,
+        "full_ruled_step": 3,
+        "headers": 0,
+        "in witness": 90,
+        "issued in the number": 0,
+        "more": 47,
+        "oneplan": 56,
+        "onerender": 27,
+        "onestay": 27,
+        "overlap": 0,
+        "placements_cover": 111,
+        "placements_not_requested": 39,
+        "planned": 288,
+        "receipt": 150,
+        "received by the carrier": 46,
+        "reserves the right": 25,
+        "semi_ruled_horiz_stacked": 34,
+        "semi_ruled_horiz_step": 2,
+        "shall indemnify": 0,
+        "sheets": 337,
+        "shipper warrants": 0,
+        "standard terms and conditions": 53,
+        "strict_overlap": 122,
+        "surrender": 0,
+        "tz": 7181,
+        "tz70": 4
+      },
+      "raw": {
+        "complete_name_and_address_pct": 0.0,
+        "cover_regions_median": 100.0,
+        "distinct_furniture_lines": 2112,
+        "distinct_furniture_vocab": 975,
+        "g3": 0.6617,
+        "g4": 0.9921,
+        "g4_captions": 0.966,
+        "if_order_so_indicate_cnt": 0,
+        "leaks_and_hygiene": {},
+        "mid_40_79_alnum_mean": 122.3,
+        "mid_80p_alnum_mean": 206.3,
+        "mid_alnum_mean": 605.4,
+        "mid_alnum_median": 523.0,
+        "mid_lower_mean": 354.7,
+        "mid_regions_mean": 24.9,
+        "n_docs": 150,
+        "other_ref_or_route_count": 0,
+        "upper_booking_ref_pct": 4.7,
+        "upper_dot_colon_pct": 44.7,
+        "upper_exporter_pct": 20.7,
+        "upper_numbered_box_pct": 2.7,
+        "upper_quote_pct": 33.3,
+        "upper_star_pct": 20.7
+      },
+      "reject": {
+        "gate0_evidence:consignee_missing_on_cover": 1,
+        "gate0_evidence:container_id_missing": 2,
+        "gate0_evidence:issueDate_swapped_into_sob_only": 1,
+        "gate0_evidence:marks_span_missing": 2,
+        "gate0_evidence:measure_unit_missing": 3,
+        "gate0_evidence:numberOfOriginals_unwitnessed": 3,
+        "gate0_evidence:party_id_role_swap": 1,
+        "gate0_evidence:party_id_type_mismatch": 1,
+        "gate0_evidence:portOfLoading_missing_on_cover": 1,
+        "gate0_evidence:shippedOnBoardDate_cue_missing": 1,
+        "gate0_evidence:vessel_missing_on_cover": 2,
+        "gate0_leaf:ctr": 6,
+        "gate0_leaf:shippedOnBoardDate": 1,
+        "gate0_verbatim:verbatim_mismatch:goodsItemDetails": 7,
+        "gate0_verbatim:verbatim_mismatch:parties.consignee.contactDetails.emailAddresses": 1,
+        "gate0_verbatim:verbatim_mismatch:parties.deliveryAgent.contactDetails.emailAddresses": 1,
+        "gate0_verbatim:verbatim_mismatch:transport.voyageNumber": 1
+      },
+      "sha_train": "3c1dd68a7ee996de9ff6379c7b995265ed0b936f095c961a4ebaa15942f6710d",
+      "symbols": {
+        "accepted\"": {
+          "hist": {
+            "0000": 74,
+            "0101": 7,
+            "1111": 34
+          },
+          "totals": [
+            34,
+            41,
+            34,
+            41
+          ]
+        },
+        "accepted*": {
+          "hist": {
+            "0000": 91,
+            "1111": 24
+          },
+          "totals": [
+            24,
+            24,
+            24,
+            24
+          ]
+        },
+        "raw\"": {
+          "hist": {
+            "0000": 100,
+            "0101": 10,
+            "1111": 40
+          },
+          "totals": [
+            40,
+            50,
+            40,
+            50
+          ]
+        },
+        "raw*": {
+          "hist": {
+            "0000": 119,
+            "1111": 31
+          },
+          "totals": [
+            31,
+            31,
+            31,
+            31
+          ]
+        }
+      }
+    },
+    "release": {
+      "bad_index": [],
+      "bank": "30800c48464e789214d7c533b319b33938de1f386a4994b28c0060091aed44f4",
+      "base": {
+        "dataset_manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "flow_dit_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "topo_lm_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "blanks": {
+        "complete_name_and_address_pct": 0.0,
+        "cover_regions_median": 48.0,
+        "distinct_furniture_lines": 1183,
+        "distinct_furniture_vocab": 729,
+        "if_order_so_indicate_cnt": 0,
+        "leaks_and_hygiene": {},
+        "mid_40_79_alnum_mean": 63.7,
+        "mid_80p_alnum_mean": 146.7,
+        "mid_alnum_mean": 256.6,
+        "mid_alnum_median": 205.5,
+        "mid_lower_mean": 231.5,
+        "mid_regions_mean": 6.0,
+        "n_docs": 150,
+        "other_ref_or_route_count": 0,
+        "upper_booking_ref_pct": 4.7,
+        "upper_dot_colon_pct": 0.0,
+        "upper_exporter_pct": 7.3,
+        "upper_numbered_box_pct": 3.3,
+        "upper_quote_pct": 29.3,
+        "upper_star_pct": 22.7
+      },
+      "clean": {
+        "complete_name_and_address_pct": 0.0,
+        "cover_regions_median": 101.0,
+        "distinct_furniture_lines": 1662,
+        "distinct_furniture_vocab": 723,
+        "g3": 0.6676,
+        "g4": 0.989,
+        "g4_captions": 0.9686,
+        "if_order_so_indicate_cnt": 0,
+        "leaks_and_hygiene": {},
+        "mid_40_79_alnum_mean": 81.6,
+        "mid_80p_alnum_mean": 139.6,
+        "mid_alnum_mean": 507.8,
+        "mid_alnum_median": 495.0,
+        "mid_lower_mean": 229.2,
+        "mid_regions_mean": 26.4,
+        "n_docs": 122,
+        "other_ref_or_route_count": 0,
+        "upper_booking_ref_pct": 6.6,
+        "upper_dot_colon_pct": 45.9,
+        "upper_exporter_pct": 15.6,
+        "upper_numbered_box_pct": 4.1,
+        "upper_quote_pct": 32.0,
+        "upper_star_pct": 23.0
+      },
+      "contact_pixels": 0,
+      "counts": {
+        "agent": 45,
+        "cargo": 657,
+        "density": 108,
+        "draws": 572,
+        "dup": 37,
+        "dup_page": 8,
+        "extra": 43,
+        "first": 120,
+        "grid": 65,
+        "planned": 288,
+        "signatures": 28,
+        "six": 18,
+        "slots": 4137,
+        "sob_dup": 22,
+        "sobs": 79,
+        "total": 331,
+        "trip": 14,
+        "unchanged": 30,
+        "waves": 193
+      },
+      "evidence": {
+        "families": {
+          "booking": {
+            "detected": 47,
+            "intent_detected": 48,
+            "observation_escape": 1,
+            "proposed": 48,
+            "tested": 48,
+            "valid": 48
+          },
+          "cask": {
+            "detected": 120,
+            "intent_detected": 120,
+            "invalid_schema": 2,
+            "proposed": 122,
+            "tested": 120,
+            "valid": 120
+          },
+          "country": {
+            "detected": 75,
+            "intent_detected": 75,
+            "proposed": 75,
+            "tested": 75,
+            "valid": 75
+          },
+          "dates": {
+            "detected": 45,
+            "intent_detected": 45,
+            "proposed": 45,
+            "tested": 45,
+            "valid": 45
+          },
+          "material": {
+            "detected": 10,
+            "intent_detected": 20,
+            "observation_escape": 10,
+            "proposed": 20,
+            "tested": 20,
+            "valid": 20
+          },
+          "names": {
+            "detected": 40,
+            "intent_detected": 40,
+            "proposed": 40,
+            "tested": 40,
+            "valid": 40
+          },
+          "nested": {
+            "detected": 25,
+            "intent_detected": 25,
+            "proposed": 25,
+            "tested": 25,
+            "valid": 25
+          },
+          "originals_drop": {
+            "detected": 103,
+            "intent_detected": 103,
+            "proposed": 103,
+            "tested": 103,
+            "valid": 103
+          },
+          "originals_flip": {
+            "detected": 103,
+            "intent_detected": 103,
+            "proposed": 103,
+            "tested": 103,
+            "valid": 103
+          },
+          "party_id": {
+            "detected": 91,
+            "intent_detected": 116,
+            "observation_escape": 25,
+            "proposed": 116,
+            "tested": 116,
+            "valid": 116
+          },
+          "scac": {
+            "detected": 71,
+            "intent_detected": 71,
+            "proposed": 71,
+            "tested": 71,
+            "valid": 71
+          },
+          "seal": {
+            "detected": 40,
+            "intent_detected": 102,
+            "observation_escape": 62,
+            "proposed": 102,
+            "tested": 102,
+            "valid": 102
+          },
+          "vessel": {
+            "detected": 87,
+            "intent_detected": 119,
+            "observation_escape": 32,
+            "proposed": 119,
+            "tested": 119,
+            "valid": 119
+          }
+        },
+        "total": {
+          "detected": 857,
+          "intent_detected": 987,
+          "invalid_schema": 2,
+          "observation_escape": 130,
+          "proposed": 989,
+          "tested": 987,
+          "valid": 987
+        },
+        "unchanged": 122
+      },
+      "groups": {
+        "A-extremes": {
+          "allthree": 8,
+          "clean": 46,
+          "cues": 30,
+          "demand": 15,
+          "density": 19,
+          "duppage": 4,
+          "n": 53,
+          "one": 8,
+          "onetarget": 19,
+          "planned": 39,
+          "sob": 10,
+          "strict": 7,
+          "unchanged": 17
+        },
+        "all": {
+          "allthree": 57,
+          "clean": 122,
+          "cues": 101,
+          "demand": 84,
+          "density": 108,
+          "duppage": 8,
+          "n": 150,
+          "one": 26,
+          "onetarget": 56,
+          "planned": 106,
+          "sob": 22,
+          "strict": 46,
+          "unchanged": 30
+        },
+        "dense": {
+          "allthree": 2,
+          "clean": 25,
+          "cues": 9,
+          "demand": 11,
+          "density": 14,
+          "duppage": 3,
+          "n": 30,
+          "one": 2,
+          "onetarget": 10,
+          "planned": 18,
+          "sob": 8,
+          "strict": 0,
+          "unchanged": 19
+        },
+        "grid": {
+          "allthree": 20,
+          "clean": 57,
+          "cues": 40,
+          "demand": 37,
+          "density": 45,
+          "duppage": 2,
+          "n": 65,
+          "one": 10,
+          "onetarget": 27,
+          "planned": 42,
+          "sob": 13,
+          "strict": 17,
+          "unchanged": 14
+        },
+        "medium": {
+          "allthree": 44,
+          "clean": 67,
+          "cues": 66,
+          "demand": 61,
+          "density": 80,
+          "duppage": 4,
+          "n": 87,
+          "one": 17,
+          "onetarget": 33,
+          "planned": 61,
+          "sob": 9,
+          "strict": 36,
+          "unchanged": 10
+        },
+        "mode_a_lm": {
+          "allthree": 46,
+          "clean": 105,
+          "cues": 87,
+          "demand": 68,
+          "density": 88,
+          "duppage": 8,
+          "n": 129,
+          "one": 23,
+          "onetarget": 47,
+          "planned": 93,
+          "sob": 18,
+          "strict": 37,
+          "unchanged": 26
+        },
+        "mode_b_compositional": {
+          "allthree": 11,
+          "clean": 17,
+          "cues": 14,
+          "demand": 16,
+          "density": 20,
+          "duppage": 0,
+          "n": 21,
+          "one": 3,
+          "onetarget": 9,
+          "planned": 13,
+          "sob": 4,
+          "strict": 9,
+          "unchanged": 4
+        },
+        "nogrid": {
+          "allthree": 37,
+          "clean": 65,
+          "cues": 61,
+          "demand": 47,
+          "density": 63,
+          "duppage": 6,
+          "n": 85,
+          "one": 16,
+          "onetarget": 29,
+          "planned": 64,
+          "sob": 9,
+          "strict": 29,
+          "unchanged": 16
+        },
+        "sparse": {
+          "allthree": 11,
+          "clean": 30,
+          "cues": 26,
+          "demand": 12,
+          "density": 14,
+          "duppage": 1,
+          "n": 33,
+          "one": 7,
+          "onetarget": 13,
+          "planned": 27,
+          "sob": 5,
+          "strict": 10,
+          "unchanged": 1
+        }
+      },
+      "n": 150,
+      "originals": 0,
+      "page_count": 331,
+      "physical": {
+        "apparent good order and condition": 113,
+        "borderless_overlay_stacked": 2,
+        "boxes": 4137,
+        "claims": 6199,
+        "conserved": 150,
+        "deck": 60,
+        "demurrage": 81,
+        "dynamic": 43,
+        "execution": 143,
+        "fewer": 1,
+        "full_ruled_stacked": 111,
+        "full_ruled_step": 3,
+        "headers": 0,
+        "in witness": 90,
+        "issued in the number": 0,
+        "more": 43,
+        "oneplan": 56,
+        "onerender": 26,
+        "onestay": 26,
+        "overlap": 0,
+        "placements_cover": 106,
+        "placements_not_requested": 44,
+        "planned": 288,
+        "receipt": 150,
+        "received by the carrier": 50,
+        "reserves the right": 22,
+        "semi_ruled_horiz_stacked": 35,
+        "semi_ruled_horiz_step": 2,
+        "shall indemnify": 0,
+        "sheets": 331,
+        "shipper warrants": 0,
+        "standard terms and conditions": 52,
+        "strict_overlap": 102,
+        "surrender": 0,
+        "tz": 7045,
+        "tz70": 1
+      },
+      "raw": {
+        "complete_name_and_address_pct": 0.0,
+        "cover_regions_median": 99.0,
+        "distinct_furniture_lines": 1972,
+        "distinct_furniture_vocab": 845,
+        "g3": 0.6812,
+        "g4": 0.9905,
+        "g4_captions": 0.9727,
+        "if_order_so_indicate_cnt": 0,
+        "leaks_and_hygiene": {},
+        "mid_40_79_alnum_mean": 88.9,
+        "mid_80p_alnum_mean": 148.3,
+        "mid_alnum_mean": 517.8,
+        "mid_alnum_median": 489.0,
+        "mid_lower_mean": 247.4,
+        "mid_regions_mean": 25.5,
+        "n_docs": 150,
+        "other_ref_or_route_count": 0,
+        "upper_booking_ref_pct": 6.7,
+        "upper_dot_colon_pct": 44.7,
+        "upper_exporter_pct": 14.7,
+        "upper_numbered_box_pct": 3.3,
+        "upper_quote_pct": 34.0,
+        "upper_star_pct": 22.0
+      },
+      "reject": {
+        "gate0_evidence:consignee_missing_on_cover": 1,
+        "gate0_evidence:container_id_missing": 1,
+        "gate0_evidence:container_qty_row_mismatch": 1,
+        "gate0_evidence:marks_span_missing": 2,
+        "gate0_evidence:measure_unit_missing": 4,
+        "gate0_evidence:party_country_missing": 1,
+        "gate0_evidence:party_id_box_swap": 1,
+        "gate0_evidence:party_id_type_mismatch": 1,
+        "gate0_evidence:reefer_setpoint_unwitnessed": 1,
+        "gate0_evidence:shippedOnBoardDate_cue_missing": 1,
+        "gate0_evidence:vessel_missing_on_cover": 1,
+        "gate0_leaf:ctr": 5,
+        "gate0_verbatim:verbatim_mismatch:goodsItemDetails": 8
+      },
+      "sha_train": "3125e736fb42d08682d5467f38658804f7ad80a3828d6c54e82ad17a09aa714f",
+      "symbols": {
+        "accepted\"": {
+          "hist": {
+            "0000": 83,
+            "0001": 1,
+            "0101": 5,
+            "1111": 33
+          },
+          "totals": [
+            33,
+            38,
+            33,
+            39
+          ]
+        },
+        "accepted*": {
+          "hist": {
+            "0000": 93,
+            "1110": 1,
+            "1111": 28
+          },
+          "totals": [
+            29,
+            29,
+            29,
+            28
+          ]
+        },
+        "raw\"": {
+          "hist": {
+            "0000": 99,
+            "0001": 1,
+            "0101": 6,
+            "1111": 44
+          },
+          "totals": [
+            44,
+            50,
+            44,
+            51
+          ]
+        },
+        "raw*": {
+          "hist": {
+            "0000": 116,
+            "1110": 1,
+            "1111": 33
+          },
+          "totals": [
+            34,
+            34,
+            34,
+            33
+          ]
+        }
+      }
+    }
+  },
+  "ref": {
+    "complete_name_and_address_pct": 3.4,
+    "cover_regions_median": 110.0,
+    "distinct_furniture_lines": 3261,
+    "distinct_furniture_vocab": 2070,
+    "if_order_so_indicate_cnt": 0,
+    "leaks_and_hygiene": {
+      "banned_synthetic_cue": 11,
+      "forbidden_brand_pattern": 109,
+      "swb_surrender_contradiction": 13
+    },
+    "mid_40_79_alnum_mean": 178.7,
+    "mid_80p_alnum_mean": 180.8,
+    "mid_alnum_mean": 645.2,
+    "mid_alnum_median": 534.0,
+    "mid_lower_mean": 321.3,
+    "mid_regions_mean": 24.0,
+    "n_docs": 149,
+    "other_ref_or_route_count": 0,
+    "upper_booking_ref_pct": 7.4,
+    "upper_dot_colon_pct": 20.8,
+    "upper_exporter_pct": 18.1,
+    "upper_numbered_box_pct": 8.7,
+    "upper_quote_pct": 38.9,
+    "upper_star_pct": 37.6
+  },
+  "selection": {
+    "depth": {
+      "agent": 244,
+      "agent-any": 342,
+      "joint": 692,
+      "joint-any": 692,
+      "n": 765,
+      "once": 661,
+      "once-any": 679,
+      "once_noextra": 471,
+      "once_noextra-any": 503,
+      "planned": 494,
+      "planned-any": 517,
+      "single_sign": 534,
+      "single_sign-any": 600
+    },
+    "owners": {
+      "agent": 245,
+      "agent-any": 334,
+      "joint": 705,
+      "joint-any": 708,
+      "n": 765,
+      "once": 649,
+      "once-any": 688,
+      "once_noextra": 452,
+      "once_noextra-any": 509,
+      "planned": 494,
+      "planned-any": 529,
+      "single_sign": 505,
+      "single_sign-any": 585
+    },
+    "release": {
+      "agent": 52,
+      "agent-any": 85,
+      "joint": 171,
+      "joint-any": 188,
+      "n": 255,
+      "once": 167,
+      "once-any": 185,
+      "once_noextra": 127,
+      "once_noextra-any": 145,
+      "planned": 130,
+      "planned-any": 149,
+      "single_sign": 142,
+      "single_sign-any": 171
+    }
+  },
+  "sha_evaluator": "247df5f61e371fc900fd85f582650e6e45037329d8cbd6e7d94bd406b10deeb1",
+  "shared_n": 102,
+  "slope": {
+    "k": 500,
+    "marginal_new_words": 96,
+    "new_words_per_25_profiles": 16.0,
+    "unique_captions": 599,
+    "unique_cargo_footer_clauses": 1090,
+    "unique_trigrams": 18416,
+    "unique_vocab": 1319
+  }
+}

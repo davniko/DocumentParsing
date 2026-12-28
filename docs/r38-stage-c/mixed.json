@@ -1,0 +1,958 @@
+{
+  "files": {
+    "train_pages.jsonl": {
+      "rows": 3214,
+      "sha256": "2fa072bb64e0f308054b6392a5cb983dbe9821215b3b6f4c0bcdda5b0784f5cf"
+    },
+    "val_pages.jsonl": {
+      "rows": 175,
+      "sha256": "b0eadb218e3064550f90c6b6cbec3408274cf396b92a57604be389c5940b2616"
+    }
+  },
+  "rss_kib": 1041596,
+  "runs": [
+    {
+      "free": {
+        "grammar": {
+          "counts": {
+            "compartments": 9,
+            "density": 79,
+            "draws": 144,
+            "joint": 1,
+            "positive": 144,
+            "semantic": 21,
+            "syntax": 144,
+            "token_policy": 144
+          },
+          "eligible_rows": 1196,
+          "first_illegal_body_index": null,
+          "generated_tokens": 11223,
+          "invalid": {},
+          "inventories": 144,
+          "median_min_leaf_area": 3.624369338288356e-05,
+          "missing": {
+            "missing_required:bl_number": 34,
+            "missing_required:cargo_canvas": 32,
+            "missing_required:consignee": 22,
+            "missing_required:freight_charges": 10,
+            "missing_required:notify": 24,
+            "missing_required:port_discharge": 21,
+            "missing_required:port_loading": 25,
+            "missing_required:shipper": 24,
+            "too_many_legal_prose": 35
+          },
+          "reference_median_min_leaf_area": 0.0031522190062518596,
+          "semantic_errors": {
+            "detached_cargo_header": 82,
+            "missing_cover_core:cargo_canvas": 20,
+            "missing_cover_core:cargo_canvas,consignee": 6,
+            "missing_cover_core:cargo_canvas,consignee,shipper": 1,
+            "missing_cover_core:cargo_canvas,shipper": 5,
+            "missing_cover_core:consignee": 12,
+            "missing_cover_core:consignee,shipper": 3,
+            "missing_cover_core:shipper": 15,
+            "missing_freight_charges_owner_when_grid_true": 10
+          },
+          "signatures": 144,
+          "timing": {
+            "constrained": 4535,
+            "failed": 0,
+            "interventions": {
+              "leaf": 1308,
+              "length": 526,
+              "syntax": 2701
+            },
+            "seconds": 5.110800579888746
+          }
+        },
+        "parallel": {
+          "counts": {
+            "draws": 144
+          },
+          "eligible_rows": 1196,
+          "first_illegal_body_index": 5.0,
+          "generated_tokens": 11223,
+          "invalid": {
+            "extra_after_root": 13,
+            "illegal_close": 32,
+            "illegal_spacer": 24,
+            "illegal_split": 75
+          },
+          "inventories": 0,
+          "median_min_leaf_area": null,
+          "missing": {},
+          "reference_median_min_leaf_area": 0.0031522190062518596,
+          "semantic_errors": {},
+          "signatures": 0,
+          "timing": {
+            "constrained": 0,
+            "failed": 0,
+            "interventions": {},
+            "seconds": 4.399849762907252
+          }
+        },
+        "prefix": {
+          "counts": {
+            "draws": 144
+          },
+          "eligible_rows": 1196,
+          "first_illegal_body_index": 4.5,
+          "generated_tokens": 11223,
+          "invalid": {
+            "extra_after_root": 13,
+            "illegal_close": 33,
+            "illegal_spacer": 21,
+            "illegal_split": 77
+          },
+          "inventories": 0,
+          "median_min_leaf_area": null,
+          "missing": {},
+          "reference_median_min_leaf_area": 0.0031522190062518596,
+          "semantic_errors": {},
+          "signatures": 0,
+          "timing": {
+            "constrained": 0,
+            "failed": 0,
+            "interventions": {},
+            "seconds": 4.342404467985034
+          }
+        }
+      },
+      "infill": [
+        {
+          "correct": 2115,
+          "exact": 0,
+          "grouped_correct": 3182,
+          "hidden": 7880,
+          "named": 2641,
+          "named_correct": 19,
+          "step": 0,
+          "syntax": 0
+        },
+        {
+          "correct": 1640,
+          "exact": 0,
+          "grouped_correct": 2414,
+          "hidden": 5901,
+          "named": 1984,
+          "named_correct": 19,
+          "step": 6,
+          "syntax": 0
+        },
+        {
+          "correct": 1242,
+          "exact": 0,
+          "grouped_correct": 1717,
+          "hidden": 3962,
+          "named": 1357,
+          "named_correct": 42,
+          "step": 12,
+          "syntax": 0
+        },
+        {
+          "correct": 736,
+          "exact": 0,
+          "grouped_correct": 921,
+          "hidden": 1985,
+          "named": 683,
+          "named_correct": 29,
+          "step": 18,
+          "syntax": 0
+        },
+        {
+          "correct": 394,
+          "exact": 0,
+          "grouped_correct": 489,
+          "hidden": 969,
+          "named": 333,
+          "named_correct": 18,
+          "step": 21,
+          "syntax": 0
+        },
+        {
+          "correct": 141,
+          "exact": 14,
+          "grouped_correct": 174,
+          "hidden": 326,
+          "named": 115,
+          "named_correct": 10,
+          "step": 23,
+          "syntax": 15
+        }
+      ],
+      "oracle": {
+        "equal": 0.16907985279049317,
+        "iou": 0.11498651605721211,
+        "unnamed": 0.11369149514302834
+      },
+      "training": {
+        "arm": "mixed",
+        "draws": 38400,
+        "index_sha": "a54bf1a9a9c74a9dc59c86d34ecfb9410167c465fe50f7580f82a5af75b2aba8",
+        "pages": 1556,
+        "parameters": 138999,
+        "rss_kib": 938248,
+        "seconds": 86.16049351519905,
+        "seed": 41,
+        "steps": 2400
+      }
+    },
+    {
+      "oracle": {
+        "equal": 0.16907985279049317,
+        "iou": 0.11362969668497164,
+        "unnamed": 0.11276984435179851
+      },
+      "training": {
+        "arm": "geometry",
+        "draws": 38400,
+        "index_sha": "a54bf1a9a9c74a9dc59c86d34ecfb9410167c465fe50f7580f82a5af75b2aba8",
+        "pages": 1556,
+        "parameters": 138999,
+        "rss_kib": 939680,
+        "seconds": 86.44094003899954,
+        "seed": 41,
+        "steps": 2400
+      }
+    },
+    {
+      "free": {
+        "grammar": {
+          "counts": {
+            "compartments": 7,
+            "density": 67,
+            "draws": 144,
+            "joint": 2,
+            "positive": 144,
+            "semantic": 17,
+            "syntax": 144,
+            "token_policy": 144
+          },
+          "eligible_rows": 1196,
+          "first_illegal_body_index": null,
+          "generated_tokens": 11209,
+          "invalid": {},
+          "inventories": 144,
+          "median_min_leaf_area": 5.0005267229839975e-05,
+          "missing": {
+            "missing_required:bl_number": 8,
+            "missing_required:cargo_canvas": 19,
+            "missing_required:consignee": 31,
+            "missing_required:freight_charges": 11,
+            "missing_required:notify": 19,
+            "missing_required:port_discharge": 25,
+            "missing_required:port_loading": 27,
+            "missing_required:shipper": 25,
+            "too_many_legal_prose": 22
+          },
+          "reference_median_min_leaf_area": 0.002944654658655048,
+          "semantic_errors": {
+            "detached_cargo_header": 89,
+            "missing_cover_core:cargo_canvas": 14,
+            "missing_cover_core:cargo_canvas,consignee": 2,
+            "missing_cover_core:cargo_canvas,consignee,shipper": 1,
+            "missing_cover_core:cargo_canvas,shipper": 2,
+            "missing_cover_core:consignee": 21,
+            "missing_cover_core:consignee,shipper": 7,
+            "missing_cover_core:shipper": 15,
+            "missing_freight_charges_owner_when_grid_true": 11
+          },
+          "signatures": 144,
+          "timing": {
+            "constrained": 4532,
+            "failed": 0,
+            "interventions": {
+              "leaf": 1340,
+              "length": 605,
+              "syntax": 2587
+            },
+            "seconds": 4.594030144158751
+          }
+        },
+        "parallel": {
+          "counts": {
+            "draws": 144
+          },
+          "eligible_rows": 1196,
+          "first_illegal_body_index": 5.0,
+          "generated_tokens": 11209,
+          "invalid": {
+            "extra_after_root": 15,
+            "illegal_close": 35,
+            "illegal_spacer": 24,
+            "illegal_split": 70
+          },
+          "inventories": 0,
+          "median_min_leaf_area": null,
+          "missing": {},
+          "reference_median_min_leaf_area": 0.002944654658655048,
+          "semantic_errors": {},
+          "signatures": 0,
+          "timing": {
+            "constrained": 0,
+            "failed": 0,
+            "interventions": {},
+            "seconds": 3.8741440661251545
+          }
+        },
+        "prefix": {
+          "counts": {
+            "draws": 144
+          },
+          "eligible_rows": 1196,
+          "first_illegal_body_index": 5.0,
+          "generated_tokens": 11209,
+          "invalid": {
+            "extra_after_root": 18,
+            "illegal_close": 40,
+            "illegal_spacer": 20,
+            "illegal_split": 66
+          },
+          "inventories": 0,
+          "median_min_leaf_area": null,
+          "missing": {},
+          "reference_median_min_leaf_area": 0.002944654658655048,
+          "semantic_errors": {},
+          "signatures": 0,
+          "timing": {
+            "constrained": 0,
+            "failed": 0,
+            "interventions": {},
+            "seconds": 4.070069666020572
+          }
+        }
+      },
+      "infill": [
+        {
+          "correct": 2192,
+          "exact": 0,
+          "grouped_correct": 3207,
+          "hidden": 7880,
+          "named": 2641,
+          "named_correct": 28,
+          "step": 0,
+          "syntax": 0
+        },
+        {
+          "correct": 1687,
+          "exact": 0,
+          "grouped_correct": 2433,
+          "hidden": 5901,
+          "named": 1984,
+          "named_correct": 27,
+          "step": 6,
+          "syntax": 0
+        },
+        {
+          "correct": 1236,
+          "exact": 0,
+          "grouped_correct": 1734,
+          "hidden": 3962,
+          "named": 1357,
+          "named_correct": 33,
+          "step": 12,
+          "syntax": 0
+        },
+        {
+          "correct": 731,
+          "exact": 0,
+          "grouped_correct": 918,
+          "hidden": 1985,
+          "named": 683,
+          "named_correct": 23,
+          "step": 18,
+          "syntax": 0
+        },
+        {
+          "correct": 388,
+          "exact": 0,
+          "grouped_correct": 500,
+          "hidden": 969,
+          "named": 333,
+          "named_correct": 17,
+          "step": 21,
+          "syntax": 0
+        },
+        {
+          "correct": 138,
+          "exact": 14,
+          "grouped_correct": 175,
+          "hidden": 326,
+          "named": 115,
+          "named_correct": 6,
+          "step": 23,
+          "syntax": 15
+        }
+      ],
+      "oracle": {
+        "equal": 0.16907985279049317,
+        "iou": 0.113799899408963,
+        "unnamed": 0.10997637833434454
+      },
+      "training": {
+        "arm": "mixed",
+        "draws": 38400,
+        "index_sha": "4708d2c2e0b601922647562d50df00541559f2d99bd04b84f79c268ea9b8d8d4",
+        "pages": 1556,
+        "parameters": 138999,
+        "rss_kib": 939680,
+        "seconds": 89.28907904517837,
+        "seed": 42,
+        "steps": 2400
+      }
+    },
+    {
+      "oracle": {
+        "equal": 0.16907985279049317,
+        "iou": 0.11439568043020544,
+        "unnamed": 0.10994659337754326
+      },
+      "training": {
+        "arm": "geometry",
+        "draws": 38400,
+        "index_sha": "4708d2c2e0b601922647562d50df00541559f2d99bd04b84f79c268ea9b8d8d4",
+        "pages": 1556,
+        "parameters": 138999,
+        "rss_kib": 939680,
+        "seconds": 107.48488614615053,
+        "seed": 42,
+        "steps": 2400
+      }
+    },
+    {
+      "free": {
+        "grammar": {
+          "counts": {
+            "compartments": 13,
+            "density": 85,
+            "draws": 144,
+            "joint": 9,
+            "positive": 144,
+            "semantic": 19,
+            "syntax": 144,
+            "token_policy": 144
+          },
+          "eligible_rows": 1196,
+          "first_illegal_body_index": null,
+          "generated_tokens": 10958,
+          "invalid": {},
+          "inventories": 144,
+          "median_min_leaf_area": 6.0531258201589565e-05,
+          "missing": {
+            "missing_required:bl_number": 27,
+            "missing_required:cargo_canvas": 29,
+            "missing_required:consignee": 19,
+            "missing_required:freight_charges": 18,
+            "missing_required:notify": 21,
+            "missing_required:port_discharge": 19,
+            "missing_required:port_loading": 20,
+            "missing_required:shipper": 27,
+            "too_many_legal_prose": 29
+          },
+          "reference_median_min_leaf_area": 0.0031325803344900496,
+          "semantic_errors": {
+            "detached_cargo_header": 82,
+            "missing_cover_core:cargo_canvas": 21,
+            "missing_cover_core:cargo_canvas,consignee": 2,
+            "missing_cover_core:cargo_canvas,consignee,shipper": 1,
+            "missing_cover_core:cargo_canvas,shipper": 5,
+            "missing_cover_core:consignee": 13,
+            "missing_cover_core:consignee,shipper": 3,
+            "missing_cover_core:shipper": 18,
+            "missing_freight_charges_owner_when_grid_true": 18
+          },
+          "signatures": 144,
+          "timing": {
+            "constrained": 4373,
+            "failed": 0,
+            "interventions": {
+              "leaf": 1224,
+              "length": 510,
+              "syntax": 2639
+            },
+            "seconds": 4.142590752104297
+          }
+        },
+        "parallel": {
+          "counts": {
+            "draws": 144
+          },
+          "eligible_rows": 1196,
+          "first_illegal_body_index": 4.0,
+          "generated_tokens": 10958,
+          "invalid": {
+            "extra_after_root": 20,
+            "illegal_close": 37,
+            "illegal_spacer": 23,
+            "illegal_split": 64
+          },
+          "inventories": 0,
+          "median_min_leaf_area": null,
+          "missing": {},
+          "reference_median_min_leaf_area": 0.0031325803344900496,
+          "semantic_errors": {},
+          "signatures": 0,
+          "timing": {
+            "constrained": 0,
+            "failed": 0,
+            "interventions": {},
+            "seconds": 3.8872045611497015
+          }
+        },
+        "prefix": {
+          "counts": {
+            "draws": 144
+          },
+          "eligible_rows": 1196,
+          "first_illegal_body_index": 4.0,
+          "generated_tokens": 10958,
+          "invalid": {
+            "extra_after_root": 25,
+            "illegal_close": 36,
+            "illegal_spacer": 24,
+            "illegal_split": 59
+          },
+          "inventories": 0,
+          "median_min_leaf_area": null,
+          "missing": {},
+          "reference_median_min_leaf_area": 0.0031325803344900496,
+          "semantic_errors": {},
+          "signatures": 0,
+          "timing": {
+            "constrained": 0,
+            "failed": 0,
+            "interventions": {},
+            "seconds": 3.742524227127433
+          }
+        }
+      },
+      "infill": [
+        {
+          "correct": 2198,
+          "exact": 0,
+          "grouped_correct": 3203,
+          "hidden": 7880,
+          "named": 2641,
+          "named_correct": 30,
+          "step": 0,
+          "syntax": 0
+        },
+        {
+          "correct": 1680,
+          "exact": 0,
+          "grouped_correct": 2394,
+          "hidden": 5901,
+          "named": 1984,
+          "named_correct": 20,
+          "step": 6,
+          "syntax": 0
+        },
+        {
+          "correct": 1223,
+          "exact": 0,
+          "grouped_correct": 1690,
+          "hidden": 3962,
+          "named": 1357,
+          "named_correct": 25,
+          "step": 12,
+          "syntax": 0
+        },
+        {
+          "correct": 738,
+          "exact": 0,
+          "grouped_correct": 932,
+          "hidden": 1985,
+          "named": 683,
+          "named_correct": 26,
+          "step": 18,
+          "syntax": 0
+        },
+        {
+          "correct": 398,
+          "exact": 0,
+          "grouped_correct": 492,
+          "hidden": 969,
+          "named": 333,
+          "named_correct": 18,
+          "step": 21,
+          "syntax": 0
+        },
+        {
+          "correct": 138,
+          "exact": 13,
+          "grouped_correct": 167,
+          "hidden": 326,
+          "named": 115,
+          "named_correct": 7,
+          "step": 23,
+          "syntax": 15
+        }
+      ],
+      "oracle": {
+        "equal": 0.16907985279049317,
+        "iou": 0.11419083001695397,
+        "unnamed": 0.11148727769672566
+      },
+      "training": {
+        "arm": "mixed",
+        "draws": 38400,
+        "index_sha": "dccdfde4f831b550299e58cfaed70c192cb7604840a81dd451fb15470fc680a7",
+        "pages": 1560,
+        "parameters": 138999,
+        "rss_kib": 939680,
+        "seconds": 107.63937145913951,
+        "seed": 43,
+        "steps": 2400
+      }
+    },
+    {
+      "oracle": {
+        "equal": 0.16907985279049317,
+        "iou": 0.11476224463713948,
+        "unnamed": 0.1111230430250481
+      },
+      "training": {
+        "arm": "geometry",
+        "draws": 38400,
+        "index_sha": "dccdfde4f831b550299e58cfaed70c192cb7604840a81dd451fb15470fc680a7",
+        "pages": 1560,
+        "parameters": 138999,
+        "rss_kib": 939680,
+        "seconds": 101.99859029590152,
+        "seed": 43,
+        "steps": 2400
+      }
+    }
+  ],
+  "train": {
+    "max_error": 2.6619360493640443e-08,
+    "records": 1564,
+    "reordered": 1560
+  },
+  "untrained": [
+    {
+      "grammar": {
+        "counts": {
+          "compartments": 0,
+          "density": 29,
+          "draws": 144,
+          "joint": 0,
+          "positive": 142,
+          "semantic": 5,
+          "syntax": 142,
+          "token_policy": 142
+        },
+        "eligible_rows": 1196,
+        "first_illegal_body_index": null,
+        "generated_tokens": 11223,
+        "invalid": {},
+        "inventories": 139,
+        "median_min_leaf_area": 2.4952042224059987e-06,
+        "missing": {
+          "missing_required:bl_number": 27,
+          "missing_required:cargo_canvas": 29,
+          "missing_required:consignee": 8,
+          "missing_required:freight_charges": 18,
+          "missing_required:notify": 20,
+          "missing_required:port_discharge": 30,
+          "missing_required:port_loading": 3,
+          "missing_required:shipper": 15,
+          "too_many_legal_prose": 83
+        },
+        "reference_median_min_leaf_area": 0.0031522190062518596,
+        "semantic_errors": {
+          "detached_cargo_header": 104,
+          "missing_cover_core:cargo_canvas": 22,
+          "missing_cover_core:cargo_canvas,consignee": 4,
+          "missing_cover_core:cargo_canvas,shipper": 3,
+          "missing_cover_core:consignee": 4,
+          "missing_cover_core:shipper": 12,
+          "missing_freight_charges_owner_when_grid_true": 18
+        },
+        "signatures": 142,
+        "timing": {
+          "constrained": 6094,
+          "failed": 2,
+          "interventions": {
+            "leaf": 5504,
+            "length": 364,
+            "syntax": 226
+          },
+          "seconds": 6.557793925981969
+        }
+      },
+      "parallel": {
+        "counts": {
+          "draws": 144
+        },
+        "eligible_rows": 1196,
+        "first_illegal_body_index": 1.0,
+        "generated_tokens": 11223,
+        "invalid": {
+          "extra_after_root": 135,
+          "illegal_close": 3,
+          "illegal_leaf": 2,
+          "illegal_spacer": 4
+        },
+        "inventories": 0,
+        "median_min_leaf_area": null,
+        "missing": {},
+        "reference_median_min_leaf_area": 0.0031522190062518596,
+        "semantic_errors": {},
+        "signatures": 0,
+        "timing": {
+          "constrained": 0,
+          "failed": 0,
+          "interventions": {},
+          "seconds": 3.887578286929056
+        }
+      },
+      "prefix": {
+        "counts": {
+          "draws": 144
+        },
+        "eligible_rows": 1196,
+        "first_illegal_body_index": 1.0,
+        "generated_tokens": 11223,
+        "invalid": {
+          "extra_after_root": 135,
+          "illegal_close": 2,
+          "illegal_leaf": 2,
+          "illegal_spacer": 5
+        },
+        "inventories": 0,
+        "median_min_leaf_area": null,
+        "missing": {},
+        "reference_median_min_leaf_area": 0.0031522190062518596,
+        "semantic_errors": {},
+        "signatures": 0,
+        "timing": {
+          "constrained": 0,
+          "failed": 0,
+          "interventions": {},
+          "seconds": 4.3032503090798855
+        }
+      }
+    },
+    {
+      "grammar": {
+        "counts": {
+          "compartments": 0,
+          "density": 20,
+          "draws": 144,
+          "joint": 0,
+          "positive": 142,
+          "semantic": 2,
+          "syntax": 142,
+          "token_policy": 142
+        },
+        "eligible_rows": 1196,
+        "first_illegal_body_index": null,
+        "generated_tokens": 11209,
+        "invalid": {},
+        "inventories": 140,
+        "median_min_leaf_area": 8.272148710312694e-07,
+        "missing": {
+          "missing_required:bl_number": 30,
+          "missing_required:cargo_canvas": 44,
+          "missing_required:consignee": 14,
+          "missing_required:freight_charges": 11,
+          "missing_required:notify": 32,
+          "missing_required:port_discharge": 7,
+          "missing_required:port_loading": 10,
+          "missing_required:shipper": 37,
+          "too_many_legal_prose": 39
+        },
+        "reference_median_min_leaf_area": 0.002944654658655048,
+        "semantic_errors": {
+          "detached_cargo_header": 92,
+          "missing_cover_core:cargo_canvas": 21,
+          "missing_cover_core:cargo_canvas,consignee": 5,
+          "missing_cover_core:cargo_canvas,consignee,shipper": 3,
+          "missing_cover_core:cargo_canvas,shipper": 15,
+          "missing_cover_core:consignee": 4,
+          "missing_cover_core:consignee,shipper": 2,
+          "missing_cover_core:shipper": 17,
+          "missing_freight_charges_owner_when_grid_true": 11
+        },
+        "signatures": 142,
+        "timing": {
+          "constrained": 5303,
+          "failed": 2,
+          "interventions": {
+            "leaf": 4658,
+            "length": 313,
+            "syntax": 332
+          },
+          "seconds": 5.243530148174614
+        }
+      },
+      "parallel": {
+        "counts": {
+          "draws": 144
+        },
+        "eligible_rows": 1196,
+        "first_illegal_body_index": 1.0,
+        "generated_tokens": 11209,
+        "invalid": {
+          "extra_after_root": 126,
+          "illegal_close": 8,
+          "illegal_leaf": 3,
+          "illegal_spacer": 4,
+          "illegal_split": 3
+        },
+        "inventories": 0,
+        "median_min_leaf_area": null,
+        "missing": {},
+        "reference_median_min_leaf_area": 0.002944654658655048,
+        "semantic_errors": {},
+        "signatures": 0,
+        "timing": {
+          "constrained": 0,
+          "failed": 0,
+          "interventions": {},
+          "seconds": 4.21364506194368
+        }
+      },
+      "prefix": {
+        "counts": {
+          "draws": 144
+        },
+        "eligible_rows": 1196,
+        "first_illegal_body_index": 1.0,
+        "generated_tokens": 11209,
+        "invalid": {
+          "extra_after_root": 123,
+          "illegal_close": 12,
+          "illegal_leaf": 3,
+          "illegal_spacer": 4,
+          "illegal_split": 2
+        },
+        "inventories": 0,
+        "median_min_leaf_area": null,
+        "missing": {},
+        "reference_median_min_leaf_area": 0.002944654658655048,
+        "semantic_errors": {},
+        "signatures": 0,
+        "timing": {
+          "constrained": 0,
+          "failed": 0,
+          "interventions": {},
+          "seconds": 4.293383399955928
+        }
+      }
+    },
+    {
+      "grammar": {
+        "counts": {
+          "compartments": 4,
+          "density": 29,
+          "draws": 144,
+          "joint": 2,
+          "positive": 143,
+          "semantic": 13,
+          "syntax": 143,
+          "token_policy": 143
+        },
+        "eligible_rows": 1196,
+        "first_illegal_body_index": null,
+        "generated_tokens": 10958,
+        "invalid": {},
+        "inventories": 143,
+        "median_min_leaf_area": 5.803576962904562e-07,
+        "missing": {
+          "missing_required:bl_number": 24,
+          "missing_required:cargo_canvas": 21,
+          "missing_required:consignee": 5,
+          "missing_required:freight_charges": 4,
+          "missing_required:notify": 9,
+          "missing_required:port_discharge": 13,
+          "missing_required:port_loading": 18,
+          "missing_required:shipper": 67,
+          "too_many_legal_prose": 58
+        },
+        "reference_median_min_leaf_area": 0.0031325803344900496,
+        "semantic_errors": {
+          "detached_cargo_header": 85,
+          "missing_cover_core:cargo_canvas": 6,
+          "missing_cover_core:cargo_canvas,consignee,shipper": 1,
+          "missing_cover_core:cargo_canvas,shipper": 14,
+          "missing_cover_core:consignee": 1,
+          "missing_cover_core:consignee,shipper": 3,
+          "missing_cover_core:shipper": 49,
+          "missing_freight_charges_owner_when_grid_true": 4
+        },
+        "signatures": 143,
+        "timing": {
+          "constrained": 5332,
+          "failed": 1,
+          "interventions": {
+            "leaf": 4700,
+            "length": 282,
+            "syntax": 350
+          },
+          "seconds": 3.7922870309557766
+        }
+      },
+      "parallel": {
+        "counts": {
+          "draws": 144
+        },
+        "eligible_rows": 1196,
+        "first_illegal_body_index": 1.0,
+        "generated_tokens": 10958,
+        "invalid": {
+          "extra_after_root": 131,
+          "illegal_close": 2,
+          "illegal_leaf": 1,
+          "illegal_spacer": 5,
+          "illegal_split": 5
+        },
+        "inventories": 0,
+        "median_min_leaf_area": null,
+        "missing": {},
+        "reference_median_min_leaf_area": 0.0031325803344900496,
+        "semantic_errors": {},
+        "signatures": 0,
+        "timing": {
+          "constrained": 0,
+          "failed": 0,
+          "interventions": {},
+          "seconds": 3.580381909152493
+        }
+      },
+      "prefix": {
+        "counts": {
+          "draws": 144
+        },
+        "eligible_rows": 1196,
+        "first_illegal_body_index": 1.0,
+        "generated_tokens": 10958,
+        "invalid": {
+          "extra_after_root": 132,
+          "illegal_close": 2,
+          "illegal_spacer": 5,
+          "illegal_split": 4,
+          "unfinished": 1
+        },
+        "inventories": 0,
+        "median_min_leaf_area": null,
+        "missing": {},
+        "reference_median_min_leaf_area": 0.0031325803344900496,
+        "semantic_errors": {},
+        "signatures": 0,
+        "timing": {
+          "constrained": 0,
+          "failed": 0,
+          "interventions": {},
+          "seconds": 3.36205866583623
+        }
+      }
+    }
+  ],
+  "val": {
+    "max_error": 2.1637381275585454e-08,
+    "records": 94,
+    "reordered": 94
+  }
+}

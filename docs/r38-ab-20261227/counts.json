@@ -1,0 +1,303 @@
+{
+  "train": {
+    "data_sha256": "2fa072bb64e0f308054b6392a5cb983dbe9821215b3b6f4c0bcdda5b0784f5cf",
+    "groups": 309,
+    "results": {
+      "all/cargo": {
+        "censored": 480,
+        "control_absent": 105,
+        "corroborated": 819,
+        "grouped_and_censored": 443,
+        "lower_gt": 0,
+        "order": 1258,
+        "point": 1068,
+        "positive_point": 1023,
+        "proposal": 610,
+        "shape": 2113,
+        "skip": 1666,
+        "terminal": 249,
+        "unknown": 919,
+        "unsupported": 32,
+        "verified_absent": 45
+      },
+      "all/counts": {
+        "changed_shape": 119
+      },
+      "all/freight": {
+        "censored": 136,
+        "control_absent": 1555,
+        "corroborated": 576,
+        "grouped_and_censored": 128,
+        "lower_gt": 0,
+        "order": 694,
+        "point": 1412,
+        "positive_point": 716,
+        "proposal": 304,
+        "shape": 1156,
+        "skip": 1666,
+        "terminal": 331,
+        "unknown": 304,
+        "unsupported": 8,
+        "verified_absent": 696
+      },
+      "all/provenance": {
+        "conflicted": 4578,
+        "reader_agreed": 21793,
+        "unverified": 9302,
+        "v2_granted": 30256
+      },
+      "all/role": {
+        "continuation_rider": 643,
+        "cover_bl": 1636,
+        "hybrid_rider": 787,
+        "legal_terms": 148
+      },
+      "front/cargo": {
+        "censored": 383,
+        "corroborated": 662,
+        "grouped_and_censored": 358,
+        "lower_gt": 0,
+        "order": 990,
+        "point": 807,
+        "positive_point": 807,
+        "proposal": 196,
+        "shape": 1386,
+        "skip": 374,
+        "terminal": 145,
+        "unknown": 178,
+        "verified_absent": 0
+      },
+      "front/counts": {
+        "changed_shape": 68
+      },
+      "front/freight": {
+        "censored": 106,
+        "control_absent": 566,
+        "corroborated": 401,
+        "grouped_and_censored": 101,
+        "lower_gt": 0,
+        "order": 511,
+        "point": 901,
+        "positive_point": 491,
+        "proposal": 108,
+        "shape": 705,
+        "skip": 557,
+        "terminal": 168,
+        "unknown": 207,
+        "unsupported": 8,
+        "verified_absent": 410
+      },
+      "front/provenance": {
+        "conflicted": 3301,
+        "reader_agreed": 15662,
+        "unverified": 2506,
+        "v2_granted": 24616
+      },
+      "front/role": {
+        "cover_bl": 1564
+      },
+      "secondary/cargo": {
+        "censored": 97,
+        "control_absent": 105,
+        "corroborated": 157,
+        "grouped_and_censored": 85,
+        "lower_gt": 0,
+        "order": 268,
+        "point": 261,
+        "positive_point": 216,
+        "proposal": 414,
+        "shape": 727,
+        "skip": 1292,
+        "terminal": 104,
+        "unknown": 741,
+        "unsupported": 32,
+        "verified_absent": 45
+      },
+      "secondary/counts": {
+        "changed_shape": 51
+      },
+      "secondary/freight": {
+        "censored": 30,
+        "control_absent": 989,
+        "corroborated": 175,
+        "grouped_and_censored": 27,
+        "lower_gt": 0,
+        "order": 183,
+        "point": 511,
+        "positive_point": 225,
+        "proposal": 196,
+        "shape": 451,
+        "skip": 1109,
+        "terminal": 163,
+        "unknown": 97,
+        "verified_absent": 286
+      },
+      "secondary/provenance": {
+        "conflicted": 1277,
+        "reader_agreed": 6131,
+        "unverified": 6796,
+        "v2_granted": 5640
+      },
+      "secondary/role": {
+        "continuation_rider": 643,
+        "cover_bl": 72,
+        "hybrid_rider": 787,
+        "legal_terms": 148
+      }
+    },
+    "shape": [
+      3214,
+      157
+    ]
+  },
+  "val": {
+    "data_sha256": "b0eadb218e3064550f90c6b6cbec3408274cf396b92a57604be389c5940b2616",
+    "groups": 58,
+    "results": {
+      "all/cargo": {
+        "censored": 8,
+        "control_absent": 13,
+        "corroborated": 43,
+        "grouped_and_censored": 4,
+        "lower_gt": 0,
+        "order": 43,
+        "point": 67,
+        "positive_point": 60,
+        "proposal": 34,
+        "shape": 102,
+        "skip": 100,
+        "terminal": 24,
+        "unknown": 47,
+        "unsupported": 6,
+        "verified_absent": 7
+      },
+      "all/counts": {
+        "changed_shape": 3
+      },
+      "all/freight": {
+        "censored": 3,
+        "control_absent": 111,
+        "corroborated": 31,
+        "grouped_and_censored": 3,
+        "lower_gt": 0,
+        "order": 30,
+        "point": 77,
+        "positive_point": 34,
+        "proposal": 6,
+        "shape": 43,
+        "skip": 95,
+        "terminal": 16,
+        "unknown": 5,
+        "unsupported": 3,
+        "verified_absent": 43
+      },
+      "all/provenance": {
+        "conflicted": 310,
+        "reader_agreed": 1527,
+        "unverified": 368,
+        "v2_granted": 1462
+      },
+      "all/role": {
+        "continuation_rider": 31,
+        "cover_bl": 97,
+        "hybrid_rider": 27,
+        "legal_terms": 20
+      },
+      "front/cargo": {
+        "censored": 5,
+        "corroborated": 37,
+        "grouped_and_censored": 4,
+        "lower_gt": 0,
+        "order": 41,
+        "point": 51,
+        "positive_point": 51,
+        "proposal": 16,
+        "shape": 72,
+        "skip": 38,
+        "terminal": 14,
+        "unknown": 22,
+        "verified_absent": 0
+      },
+      "front/counts": {
+        "changed_shape": 2
+      },
+      "front/freight": {
+        "censored": 2,
+        "control_absent": 46,
+        "corroborated": 31,
+        "grouped_and_censored": 2,
+        "lower_gt": 0,
+        "order": 29,
+        "point": 57,
+        "positive_point": 34,
+        "proposal": 5,
+        "shape": 41,
+        "skip": 35,
+        "terminal": 4,
+        "unknown": 3,
+        "unsupported": 3,
+        "verified_absent": 23
+      },
+      "front/provenance": {
+        "conflicted": 251,
+        "reader_agreed": 1227,
+        "unverified": 161,
+        "v2_granted": 1279
+      },
+      "front/role": {
+        "cover_bl": 94
+      },
+      "secondary/cargo": {
+        "censored": 3,
+        "control_absent": 13,
+        "corroborated": 6,
+        "grouped_and_censored": 0,
+        "lower_gt": 0,
+        "order": 2,
+        "point": 16,
+        "positive_point": 9,
+        "proposal": 18,
+        "shape": 30,
+        "skip": 62,
+        "terminal": 10,
+        "unknown": 25,
+        "unsupported": 6,
+        "verified_absent": 7
+      },
+      "secondary/counts": {
+        "changed_shape": 1
+      },
+      "secondary/freight": {
+        "censored": 1,
+        "control_absent": 65,
+        "grouped_and_censored": 1,
+        "lower_gt": 0,
+        "order": 1,
+        "point": 20,
+        "positive_point": 0,
+        "proposal": 1,
+        "shape": 2,
+        "skip": 60,
+        "terminal": 12,
+        "unknown": 2,
+        "verified_absent": 20
+      },
+      "secondary/provenance": {
+        "conflicted": 59,
+        "reader_agreed": 300,
+        "unverified": 207,
+        "v2_granted": 183
+      },
+      "secondary/role": {
+        "continuation_rider": 31,
+        "cover_bl": 3,
+        "hybrid_rider": 27,
+        "legal_terms": 20
+      }
+    },
+    "shape": [
+      175,
+      138
+    ]
+  }
+}

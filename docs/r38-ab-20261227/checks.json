@@ -1,0 +1,527 @@
+{
+  "earlier_first": {
+    "accepted": 130,
+    "images_and_trace": "before",
+    "ocr_and_gate": "scorebefore",
+    "proof": {
+      "families": {
+        "booking": {
+          "detected": 53,
+          "intent_detected": 53,
+          "proposed": 53,
+          "tested": 53,
+          "valid": 53
+        },
+        "cask": {
+          "detected": 128,
+          "intent_detected": 128,
+          "invalid_schema": 2,
+          "proposed": 130,
+          "tested": 128,
+          "valid": 128
+        },
+        "country": {
+          "detected": 89,
+          "intent_detected": 89,
+          "proposed": 89,
+          "tested": 89,
+          "valid": 89
+        },
+        "dates": {
+          "detected": 53,
+          "intent_detected": 53,
+          "proposed": 53,
+          "tested": 53,
+          "valid": 53
+        },
+        "flash_point": {
+          "detected": 2,
+          "intent_detected": 2,
+          "proposed": 2,
+          "tested": 2,
+          "valid": 2
+        },
+        "material": {
+          "detected": 5,
+          "intent_detected": 12,
+          "observation_escape": 7,
+          "proposed": 12,
+          "tested": 12,
+          "valid": 12
+        },
+        "names": {
+          "detected": 41,
+          "intent_detected": 41,
+          "proposed": 41,
+          "tested": 41,
+          "valid": 41
+        },
+        "nested": {
+          "detected": 27,
+          "intent_detected": 27,
+          "proposed": 27,
+          "tested": 27,
+          "valid": 27
+        },
+        "originals_drop": {
+          "detected": 97,
+          "intent_detected": 97,
+          "proposed": 97,
+          "tested": 97,
+          "valid": 97
+        },
+        "originals_flip": {
+          "detected": 97,
+          "intent_detected": 97,
+          "proposed": 97,
+          "tested": 97,
+          "valid": 97
+        },
+        "party_id": {
+          "detected": 90,
+          "intent_detected": 126,
+          "observation_escape": 35,
+          "other_reason": 1,
+          "proposed": 126,
+          "tested": 126,
+          "valid": 126
+        },
+        "scac": {
+          "detected": 58,
+          "intent_detected": 58,
+          "proposed": 58,
+          "tested": 58,
+          "valid": 58
+        },
+        "seal": {
+          "detected": 49,
+          "intent_detected": 107,
+          "observation_escape": 58,
+          "proposed": 107,
+          "tested": 107,
+          "valid": 107
+        },
+        "vessel": {
+          "detected": 95,
+          "intent_detected": 129,
+          "observation_escape": 34,
+          "proposed": 129,
+          "tested": 129,
+          "valid": 129
+        }
+      },
+      "total": {
+        "detected": 884,
+        "intent_detected": 1019,
+        "invalid_schema": 2,
+        "observation_escape": 134,
+        "other_reason": 1,
+        "proposed": 1021,
+        "tested": 1019,
+        "valid": 1019
+      },
+      "unchanged": 130
+    },
+    "rendered": 149,
+    "sha256": {
+      "disposition_trace.jsonl": "df43bebc247f8bfd574dd322c3c5a7e3b343753fee5e9ad686b9f55b0fd416f8",
+      "flow_v8_r35_train.jsonl": "364d2976ce7e5fa304da34e404072b74515a3f734740424000e2fca6849c5d69",
+      "generated_manifest.jsonl": "32b9275a1decc208f5b589ce84fcd8fcd8c9b9bcff0be829c460a6fbe5a2ae88",
+      "raw_ocr_pages.jsonl": "1d536d06c52234ccadf77409c197199d51feacbd757ded2eecca3576487506c9"
+    }
+  },
+  "earlier_second": {
+    "accepted": 126,
+    "images_and_trace": "control2",
+    "ocr_and_gate": "scorecontrol2",
+    "proof": {
+      "families": {
+        "booking": {
+          "detected": 49,
+          "intent_detected": 49,
+          "proposed": 49,
+          "tested": 49,
+          "valid": 49
+        },
+        "cask": {
+          "detected": 125,
+          "intent_detected": 125,
+          "proposed": 125,
+          "tested": 125,
+          "valid": 125
+        },
+        "country": {
+          "detected": 87,
+          "intent_detected": 87,
+          "proposed": 87,
+          "tested": 87,
+          "valid": 87
+        },
+        "dates": {
+          "detected": 38,
+          "intent_detected": 38,
+          "proposed": 38,
+          "tested": 38,
+          "valid": 38
+        },
+        "flash_point": {
+          "detected": 3,
+          "intent_detected": 3,
+          "proposed": 3,
+          "tested": 3,
+          "valid": 3
+        },
+        "material": {
+          "detected": 7,
+          "intent_detected": 13,
+          "observation_escape": 6,
+          "proposed": 13,
+          "tested": 13,
+          "valid": 13
+        },
+        "names": {
+          "detected": 44,
+          "intent_detected": 44,
+          "proposed": 44,
+          "tested": 44,
+          "valid": 44
+        },
+        "nested": {
+          "detected": 21,
+          "intent_detected": 21,
+          "proposed": 21,
+          "tested": 21,
+          "valid": 21
+        },
+        "originals_drop": {
+          "detected": 102,
+          "intent_detected": 102,
+          "proposed": 102,
+          "tested": 102,
+          "valid": 102
+        },
+        "originals_flip": {
+          "detected": 102,
+          "intent_detected": 102,
+          "proposed": 102,
+          "tested": 102,
+          "valid": 102
+        },
+        "party_id": {
+          "detected": 87,
+          "intent_detected": 117,
+          "observation_escape": 28,
+          "other_reason": 2,
+          "proposed": 117,
+          "tested": 117,
+          "valid": 117
+        },
+        "scac": {
+          "detected": 70,
+          "intent_detected": 70,
+          "proposed": 70,
+          "tested": 70,
+          "valid": 70
+        },
+        "seal": {
+          "detected": 43,
+          "intent_detected": 105,
+          "observation_escape": 62,
+          "proposed": 105,
+          "tested": 105,
+          "valid": 105
+        },
+        "vessel": {
+          "detected": 91,
+          "intent_detected": 123,
+          "invalid_schema": 2,
+          "observation_escape": 32,
+          "proposed": 125,
+          "tested": 123,
+          "valid": 123
+        }
+      },
+      "total": {
+        "detected": 869,
+        "intent_detected": 999,
+        "invalid_schema": 2,
+        "observation_escape": 128,
+        "other_reason": 2,
+        "proposed": 1001,
+        "tested": 999,
+        "valid": 999
+      },
+      "unchanged": 126
+    },
+    "rendered": 150,
+    "sha256": {
+      "disposition_trace.jsonl": "49e9dc388dc63fa1152a6f84d8b11fd134793d08260f35c62ea8dad9754e5cff",
+      "flow_v8_r35_train.jsonl": "2aea9bf47f6be3b40173752c83798f981d1fdea7930773c2f939fd631adbd480",
+      "generated_manifest.jsonl": "558eff1cc2d5c6957a46f7cec63de96d7c3f48fa50ff2460ca5faaa5a4c821b2",
+      "raw_ocr_pages.jsonl": "c5acd7ad012cc04baff8d45c546b45afcd82887160283b9411bc199b2e24a538"
+    }
+  },
+  "new_first": {
+    "accepted": 126,
+    "images_and_trace": "replay",
+    "ocr_and_gate": "scorecombined",
+    "proof": {
+      "families": {
+        "booking": {
+          "detected": 52,
+          "intent_detected": 52,
+          "proposed": 52,
+          "tested": 52,
+          "valid": 52
+        },
+        "cask": {
+          "detected": 124,
+          "intent_detected": 124,
+          "invalid_schema": 2,
+          "proposed": 126,
+          "tested": 124,
+          "valid": 124
+        },
+        "country": {
+          "detected": 85,
+          "intent_detected": 85,
+          "proposed": 85,
+          "tested": 85,
+          "valid": 85
+        },
+        "dates": {
+          "detected": 53,
+          "intent_detected": 53,
+          "proposed": 53,
+          "tested": 53,
+          "valid": 53
+        },
+        "flash_point": {
+          "detected": 2,
+          "intent_detected": 2,
+          "proposed": 2,
+          "tested": 2,
+          "valid": 2
+        },
+        "material": {
+          "detected": 6,
+          "intent_detected": 13,
+          "observation_escape": 7,
+          "proposed": 13,
+          "tested": 13,
+          "valid": 13
+        },
+        "names": {
+          "detected": 43,
+          "intent_detected": 43,
+          "proposed": 43,
+          "tested": 43,
+          "valid": 43
+        },
+        "nested": {
+          "detected": 26,
+          "intent_detected": 26,
+          "proposed": 26,
+          "tested": 26,
+          "valid": 26
+        },
+        "originals_drop": {
+          "detected": 93,
+          "intent_detected": 93,
+          "proposed": 93,
+          "tested": 93,
+          "valid": 93
+        },
+        "originals_flip": {
+          "detected": 93,
+          "intent_detected": 93,
+          "proposed": 93,
+          "tested": 93,
+          "valid": 93
+        },
+        "party_id": {
+          "detected": 89,
+          "intent_detected": 122,
+          "observation_escape": 32,
+          "other_reason": 1,
+          "proposed": 122,
+          "tested": 122,
+          "valid": 122
+        },
+        "scac": {
+          "detected": 57,
+          "intent_detected": 57,
+          "proposed": 57,
+          "tested": 57,
+          "valid": 57
+        },
+        "seal": {
+          "detected": 47,
+          "intent_detected": 104,
+          "observation_escape": 57,
+          "proposed": 104,
+          "tested": 104,
+          "valid": 104
+        },
+        "vessel": {
+          "detected": 87,
+          "intent_detected": 125,
+          "observation_escape": 38,
+          "proposed": 125,
+          "tested": 125,
+          "valid": 125
+        }
+      },
+      "total": {
+        "detected": 857,
+        "intent_detected": 992,
+        "invalid_schema": 2,
+        "observation_escape": 134,
+        "other_reason": 1,
+        "proposed": 994,
+        "tested": 992,
+        "valid": 992
+      },
+      "unchanged": 126
+    },
+    "rendered": 150,
+    "sha256": {
+      "disposition_trace.jsonl": "700aa727c91dde5d879d5ca7b9a26e9acf1c3290bcc86a34c7cd2c66e769a437",
+      "flow_v8_r35_train.jsonl": "651341e60ea440515f6619ef5071396293b11f65fd6ea2c87c5519203b627739",
+      "generated_manifest.jsonl": "e98c5b66885f9541f93c0d9df06a2994684fc26ae5ed2ec3a549309530cf69ab",
+      "raw_ocr_pages.jsonl": "1119c143b49e50adf0e9852b4ceb7dece9e36a9029009c4459357f150d7e247e"
+    }
+  },
+  "new_second": {
+    "accepted": 125,
+    "images_and_trace": "shipped2",
+    "ocr_and_gate": "shipped2",
+    "proof": {
+      "families": {
+        "booking": {
+          "detected": 48,
+          "intent_detected": 49,
+          "observation_escape": 1,
+          "proposed": 49,
+          "tested": 49,
+          "valid": 49
+        },
+        "cask": {
+          "detected": 124,
+          "intent_detected": 124,
+          "proposed": 124,
+          "tested": 124,
+          "valid": 124
+        },
+        "country": {
+          "detected": 88,
+          "intent_detected": 88,
+          "proposed": 88,
+          "tested": 88,
+          "valid": 88
+        },
+        "dates": {
+          "detected": 40,
+          "intent_detected": 40,
+          "proposed": 40,
+          "tested": 40,
+          "valid": 40
+        },
+        "flash_point": {
+          "detected": 3,
+          "intent_detected": 3,
+          "proposed": 3,
+          "tested": 3,
+          "valid": 3
+        },
+        "material": {
+          "detected": 7,
+          "intent_detected": 14,
+          "observation_escape": 7,
+          "proposed": 14,
+          "tested": 14,
+          "valid": 14
+        },
+        "names": {
+          "detected": 45,
+          "intent_detected": 45,
+          "proposed": 45,
+          "tested": 45,
+          "valid": 45
+        },
+        "nested": {
+          "detected": 22,
+          "intent_detected": 22,
+          "proposed": 22,
+          "tested": 22,
+          "valid": 22
+        },
+        "originals_drop": {
+          "detected": 101,
+          "intent_detected": 101,
+          "proposed": 101,
+          "tested": 101,
+          "valid": 101
+        },
+        "originals_flip": {
+          "detected": 101,
+          "intent_detected": 101,
+          "proposed": 101,
+          "tested": 101,
+          "valid": 101
+        },
+        "party_id": {
+          "detected": 85,
+          "intent_detected": 116,
+          "observation_escape": 29,
+          "other_reason": 2,
+          "proposed": 116,
+          "tested": 116,
+          "valid": 116
+        },
+        "scac": {
+          "detected": 64,
+          "intent_detected": 64,
+          "proposed": 64,
+          "tested": 64,
+          "valid": 64
+        },
+        "seal": {
+          "detected": 39,
+          "intent_detected": 104,
+          "observation_escape": 65,
+          "proposed": 104,
+          "tested": 104,
+          "valid": 104
+        },
+        "vessel": {
+          "detected": 87,
+          "intent_detected": 122,
+          "invalid_schema": 1,
+          "observation_escape": 35,
+          "proposed": 123,
+          "tested": 122,
+          "valid": 122
+        }
+      },
+      "total": {
+        "detected": 854,
+        "intent_detected": 993,
+        "invalid_schema": 1,
+        "observation_escape": 137,
+        "other_reason": 2,
+        "proposed": 994,
+        "tested": 993,
+        "valid": 993
+      },
+      "unchanged": 125
+    },
+    "rendered": 150,
+    "sha256": {
+      "disposition_trace.jsonl": "15be7ff435ce1d1cd47e03ba5b4c10eb434f2da339b118d2f13d477c41e42952",
+      "flow_v8_r35_train.jsonl": "82062302dc6f04377dd83d8ae8c9c1b5b124635db5b1602c5930e06ccd3ae6d2",
+      "generated_manifest.jsonl": "76c4ceba00a2f44bf609de6914a385b8e1b2677610bf0dfacc387f21faa9285c",
+      "raw_ocr_pages.jsonl": "51e9e0d59f70e23fd52e5019584044b6aae5de43bf4091c245f9120010d1874f"
+    }
+  }
+}

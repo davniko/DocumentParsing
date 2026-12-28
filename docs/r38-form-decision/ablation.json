@@ -1,0 +1,550 @@
+{
+  "recent": {
+    "capmin": {
+      "affected": 2684,
+      "diff": 27,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 100,
+      "failures": 0,
+      "main": {}
+    },
+    "capmax": {
+      "affected": 2684,
+      "diff": 58,
+      "rules": 0,
+      "words": 1,
+      "rects": 0,
+      "nwords": 1,
+      "new": 0,
+      "tried": 100,
+      "failures": 0,
+      "main": {
+        "issue_place_date": 1
+      }
+    },
+    "style": {
+      "affected": 555,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 100,
+      "failures": 0,
+      "main": {}
+    },
+    "place": {
+      "affected": 548,
+      "diff": 65,
+      "rules": 0,
+      "words": 33,
+      "rects": 0,
+      "nwords": 39,
+      "new": -10,
+      "tried": 100,
+      "failures": 0,
+      "main": {
+        "other_ref_box": 5,
+        "issue_place_date": 3,
+        "page_number": 2,
+        "num_originals": 2,
+        "freight_charges": 4,
+        "declared_value": 2,
+        "total_pkgs_or_ctrs_words": 4,
+        "external": 3,
+        "sob_stamp": 3,
+        "bl_number": 3,
+        "signature": 3,
+        "place_delivery": 1,
+        "freight_totals": 1,
+        "delivery_agent": 1,
+        "booking_ref": 1,
+        "place_of_issue": 1
+      }
+    },
+    "ungate": {
+      "affected": 0,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 0,
+      "failures": 0,
+      "main": {}
+    },
+    "sidebar": {
+      "affected": 0,
+      "diff": 8,
+      "rules": 0,
+      "words": 8,
+      "rects": 0,
+      "nwords": 8,
+      "new": -8,
+      "tried": 8,
+      "failures": 0,
+      "main": {
+        "external": 8
+      }
+    },
+    "kind": {
+      "affected": 1202,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 100,
+      "failures": 0,
+      "main": {}
+    }
+  },
+  "release": {
+    "capmin": {
+      "affected": 4137,
+      "diff": 42,
+      "rules": 0,
+      "words": 1,
+      "rects": 0,
+      "nwords": 1,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {
+        "issue_place_date": 1
+      }
+    },
+    "capmax": {
+      "affected": 4137,
+      "diff": 73,
+      "rules": 0,
+      "words": 1,
+      "rects": 0,
+      "nwords": 1,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {
+        "issue_place_date": 1
+      }
+    },
+    "style": {
+      "affected": 842,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    },
+    "place": {
+      "affected": 861,
+      "diff": 102,
+      "rules": 0,
+      "words": 53,
+      "rects": 0,
+      "nwords": 71,
+      "new": -14,
+      "tried": 150,
+      "failures": 0,
+      "main": {
+        "bl_number": 10,
+        "place_receipt": 2,
+        "document_title": 2,
+        "other_ref_box": 10,
+        "booking_ref": 1,
+        "place_of_issue": 2,
+        "external": 9,
+        "sob_stamp": 3,
+        "page_number": 7,
+        "num_originals": 4,
+        "issue_place_date": 4,
+        "freight_charges": 7,
+        "delivery_agent": 1,
+        "date_of_issue": 3,
+        "place_delivery": 1,
+        "vessel_voyage": 1,
+        "total_pkgs_or_ctrs_words": 3,
+        "freight_totals": 1
+      }
+    },
+    "ungate": {
+      "affected": 0,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 0,
+      "failures": 0,
+      "main": {}
+    },
+    "sidebar": {
+      "affected": 0,
+      "diff": 7,
+      "rules": 0,
+      "words": 7,
+      "rects": 0,
+      "nwords": 7,
+      "new": -7,
+      "tried": 7,
+      "failures": 0,
+      "main": {
+        "external": 7
+      }
+    },
+    "kind": {
+      "affected": 1842,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    }
+  },
+  "depth": {
+    "capmin": {
+      "affected": 4211,
+      "diff": 37,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    },
+    "capmax": {
+      "affected": 4211,
+      "diff": 56,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    },
+    "style": {
+      "affected": 935,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    },
+    "place": {
+      "affected": 997,
+      "diff": 99,
+      "rules": 0,
+      "words": 54,
+      "rects": 0,
+      "nwords": 80,
+      "new": -12,
+      "tried": 150,
+      "failures": 0,
+      "main": {
+        "bl_number": 12,
+        "place_receipt": 2,
+        "other_ref_box": 14,
+        "freight_payable": 3,
+        "notify": 2,
+        "sob_stamp": 11,
+        "document_title": 4,
+        "external": 6,
+        "freight_charges": 10,
+        "page_number": 6,
+        "delivery_agent": 2,
+        "num_originals": 3,
+        "total_pkgs_or_ctrs_words": 1,
+        "carrier_receipt": 1,
+        "issue_place_date": 2,
+        "date_of_issue": 1
+      }
+    },
+    "ungate": {
+      "affected": 0,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 0,
+      "failures": 0,
+      "main": {}
+    },
+    "sidebar": {
+      "affected": 0,
+      "diff": 7,
+      "rules": 0,
+      "words": 7,
+      "rects": 0,
+      "nwords": 7,
+      "new": -7,
+      "tried": 7,
+      "failures": 0,
+      "main": {
+        "external": 7
+      }
+    },
+    "kind": {
+      "affected": 1845,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    }
+  },
+  "local": {
+    "capmin": {
+      "affected": 4230,
+      "diff": 44,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    },
+    "capmax": {
+      "affected": 4230,
+      "diff": 50,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    },
+    "style": {
+      "affected": 930,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    },
+    "place": {
+      "affected": 880,
+      "diff": 95,
+      "rules": 0,
+      "words": 47,
+      "rects": 0,
+      "nwords": 67,
+      "new": -6,
+      "tried": 150,
+      "failures": 0,
+      "main": {
+        "other_ref_box": 10,
+        "freight_totals": 2,
+        "document_title": 3,
+        "num_originals": 5,
+        "bl_number": 12,
+        "freight_charges": 13,
+        "external": 5,
+        "page_number": 3,
+        "sob_stamp": 7,
+        "issue_place_date": 3,
+        "notify": 1,
+        "total_pkgs_or_ctrs_words": 1,
+        "place_receipt": 1,
+        "delivery_agent": 1
+      }
+    },
+    "ungate": {
+      "affected": 2,
+      "diff": 2,
+      "rules": 0,
+      "words": 2,
+      "rects": 0,
+      "nwords": 3,
+      "new": 3,
+      "tried": 2,
+      "failures": 0,
+      "main": {
+        "freight_payable": 2,
+        "external": 1
+      }
+    },
+    "sidebar": {
+      "affected": 0,
+      "diff": 14,
+      "rules": 0,
+      "words": 14,
+      "rects": 0,
+      "nwords": 14,
+      "new": -14,
+      "tried": 14,
+      "failures": 0,
+      "main": {
+        "external": 14
+      }
+    },
+    "kind": {
+      "affected": 1879,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 150,
+      "failures": 0,
+      "main": {}
+    }
+  },
+  "all": {
+    "capmin": {
+      "affected": 15262,
+      "diff": 150,
+      "rules": 0,
+      "words": 1,
+      "rects": 0,
+      "nwords": 1,
+      "new": 0,
+      "tried": 550,
+      "failures": 0,
+      "main": {
+        "issue_place_date": 1
+      }
+    },
+    "capmax": {
+      "affected": 15262,
+      "diff": 237,
+      "rules": 0,
+      "words": 2,
+      "rects": 0,
+      "nwords": 2,
+      "new": 0,
+      "tried": 550,
+      "failures": 0,
+      "main": {
+        "issue_place_date": 2
+      }
+    },
+    "style": {
+      "affected": 3262,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 550,
+      "failures": 0,
+      "main": {}
+    },
+    "place": {
+      "affected": 3286,
+      "diff": 361,
+      "rules": 0,
+      "words": 187,
+      "rects": 0,
+      "nwords": 257,
+      "new": -42,
+      "tried": 550,
+      "failures": 0,
+      "main": {
+        "other_ref_box": 39,
+        "issue_place_date": 12,
+        "page_number": 18,
+        "num_originals": 14,
+        "freight_charges": 34,
+        "declared_value": 2,
+        "total_pkgs_or_ctrs_words": 9,
+        "external": 23,
+        "sob_stamp": 24,
+        "bl_number": 37,
+        "signature": 3,
+        "place_delivery": 2,
+        "freight_totals": 4,
+        "delivery_agent": 5,
+        "booking_ref": 2,
+        "place_of_issue": 3,
+        "place_receipt": 5,
+        "document_title": 9,
+        "date_of_issue": 4,
+        "vessel_voyage": 1,
+        "freight_payable": 3,
+        "notify": 3,
+        "carrier_receipt": 1
+      }
+    },
+    "ungate": {
+      "affected": 2,
+      "diff": 2,
+      "rules": 0,
+      "words": 2,
+      "rects": 0,
+      "nwords": 3,
+      "new": 3,
+      "tried": 2,
+      "failures": 0,
+      "main": {
+        "freight_payable": 2,
+        "external": 1
+      }
+    },
+    "sidebar": {
+      "affected": 0,
+      "diff": 36,
+      "rules": 0,
+      "words": 36,
+      "rects": 0,
+      "nwords": 36,
+      "new": -36,
+      "tried": 36,
+      "failures": 0,
+      "main": {
+        "external": 36
+      }
+    },
+    "kind": {
+      "affected": 6768,
+      "diff": 0,
+      "rules": 0,
+      "words": 0,
+      "rects": 0,
+      "nwords": 0,
+      "new": 0,
+      "tried": 550,
+      "failures": 0,
+      "main": {}
+    }
+  }
+}

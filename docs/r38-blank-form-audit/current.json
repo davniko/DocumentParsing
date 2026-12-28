@@ -1,0 +1,206 @@
+{
+  "recent": {
+    "pages": {
+      "cover_bl": 100,
+      "legal_terms": 24,
+      "continuation_rider": 72,
+      "hybrid_rider": 11
+    },
+    "counts": {
+      "hard_pass": 100,
+      "density": 69,
+      "learned": 85,
+      "density_lm": 54,
+      "rare": 11,
+      "rare_lm": 7,
+      "A4": 9,
+      "letter": 1,
+      "freight": 47,
+      "plan_change": 17,
+      "extra": 29,
+      "tested_bl": 202,
+      "tested_booking": 125,
+      "tested_vessel": 166,
+      "tested_shipper": 207,
+      "tested_address": 197,
+      "normal_bad": 21,
+      "normal_lost": 19,
+      "masked_bad": 1,
+      "masked_lost": 0
+    },
+    "cover_bl": {
+      "unique": 100,
+      "modal": 1,
+      "empty": 0,
+      "letters": 147289
+    },
+    "legal_terms": {
+      "unique": 24,
+      "modal": 1,
+      "empty": 0,
+      "letters": 192618
+    },
+    "continuation_rider": {
+      "unique": 72,
+      "modal": 1,
+      "empty": 0,
+      "letters": 11353
+    },
+    "hybrid_rider": {
+      "unique": 11,
+      "modal": 1,
+      "empty": 0,
+      "letters": 1822
+    }
+  },
+  "release": {
+    "pages": {
+      "cover_bl": 150,
+      "continuation_rider": 99,
+      "legal_terms": 61,
+      "hybrid_rider": 21
+    },
+    "counts": {
+      "hard_pass": 150,
+      "density": 108,
+      "learned": 129,
+      "density_lm": 88,
+      "rare": 16,
+      "rare_lm": 14,
+      "A4": 17,
+      "letter": 0,
+      "freight": 65,
+      "plan_change": 16,
+      "extra": 43,
+      "tested_bl": 311,
+      "tested_vessel": 271,
+      "tested_shipper": 328,
+      "tested_address": 319,
+      "tested_booking": 181
+    },
+    "cover_bl": {
+      "unique": 150,
+      "modal": 1,
+      "empty": 0,
+      "letters": 230441
+    },
+    "continuation_rider": {
+      "unique": 99,
+      "modal": 1,
+      "empty": 0,
+      "letters": 15981
+    },
+    "legal_terms": {
+      "unique": 61,
+      "modal": 1,
+      "empty": 0,
+      "letters": 464443
+    },
+    "hybrid_rider": {
+      "unique": 21,
+      "modal": 1,
+      "empty": 0,
+      "letters": 3178
+    }
+  },
+  "depth": {
+    "pages": {
+      "cover_bl": 150,
+      "continuation_rider": 108,
+      "legal_terms": 61,
+      "hybrid_rider": 21
+    },
+    "counts": {
+      "hard_pass": 150,
+      "density": 149,
+      "learned": 129,
+      "density_lm": 129,
+      "rare": 30,
+      "rare_lm": 28,
+      "A4": 14,
+      "letter": 0,
+      "freight": 65,
+      "plan_change": 22,
+      "extra": 50,
+      "tested_bl": 321,
+      "tested_vessel": 277,
+      "tested_shipper": 337,
+      "tested_address": 327,
+      "tested_booking": 188
+    },
+    "cover_bl": {
+      "unique": 150,
+      "modal": 1,
+      "empty": 0,
+      "letters": 237557
+    },
+    "continuation_rider": {
+      "unique": 107,
+      "modal": 2,
+      "empty": 0,
+      "letters": 18110
+    },
+    "legal_terms": {
+      "unique": 61,
+      "modal": 1,
+      "empty": 0,
+      "letters": 471666
+    },
+    "hybrid_rider": {
+      "unique": 21,
+      "modal": 1,
+      "empty": 0,
+      "letters": 3050
+    }
+  },
+  "local": {
+    "pages": {
+      "cover_bl": 150,
+      "continuation_rider": 105,
+      "legal_terms": 61,
+      "hybrid_rider": 21
+    },
+    "counts": {
+      "hard_pass": 150,
+      "density": 149,
+      "learned": 129,
+      "density_lm": 129,
+      "rare": 33,
+      "rare_lm": 31,
+      "A4": 13,
+      "letter": 0,
+      "freight": 65,
+      "plan_change": 17,
+      "extra": 47,
+      "tested_bl": 318,
+      "tested_vessel": 271,
+      "tested_shipper": 334,
+      "tested_address": 325,
+      "tested_booking": 185
+    },
+    "cover_bl": {
+      "unique": 150,
+      "modal": 1,
+      "empty": 0,
+      "letters": 237190
+    },
+    "continuation_rider": {
+      "unique": 104,
+      "modal": 2,
+      "empty": 0,
+      "letters": 16976
+    },
+    "legal_terms": {
+      "unique": 61,
+      "modal": 1,
+      "empty": 0,
+      "letters": 479243
+    },
+    "hybrid_rider": {
+      "unique": 21,
+      "modal": 1,
+      "empty": 0,
+      "letters": 3159
+    }
+  }
+}

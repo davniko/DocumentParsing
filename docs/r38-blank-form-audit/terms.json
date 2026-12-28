@@ -1,0 +1,182 @@
+{
+  "recent": {
+    "payment": {
+      "tested": 42,
+      "failed": {},
+      "diff": 0,
+      "words": 0,
+      "rules": 0,
+      "roles": {}
+    },
+    "unit": {
+      "tested": 99,
+      "failed": {},
+      "diff": 34,
+      "words": 34,
+      "rules": 0,
+      "roles": {
+        "cargo_header": 34
+      }
+    },
+    "legal": {
+      "pages": 24,
+      "full": 21,
+      "planned": 288,
+      "found": 263,
+      "absent": 0,
+      "old": 2,
+      "dup": 0,
+      "gap": 0,
+      "residue": 2,
+      "pairs": 4,
+      "same": 3,
+      "clash": 4,
+      "overlap": 40,
+      "conflict": 40
+    }
+  },
+  "all": {
+    "payment": {
+      "tested": 174,
+      "failed": {},
+      "diff": 0,
+      "words": 0,
+      "rules": 0,
+      "roles": {}
+    },
+    "unit": {
+      "tested": 432,
+      "failed": {},
+      "diff": 120,
+      "words": 120,
+      "rules": 0,
+      "roles": {
+        "cargo_header": 120
+      }
+    },
+    "legal": {
+      "pages": 183,
+      "full": 174,
+      "planned": 2139,
+      "found": 2047,
+      "absent": 3,
+      "old": 3,
+      "dup": 3,
+      "gap": 3,
+      "residue": 6,
+      "pairs": 24,
+      "same": 24,
+      "clash": 24,
+      "overlap": 256,
+      "conflict": 245
+    }
+  },
+  "release": {
+    "payment": {
+      "tested": 58,
+      "failed": {},
+      "diff": 0,
+      "words": 0,
+      "rules": 0,
+      "roles": {}
+    },
+    "unit": {
+      "tested": 144,
+      "failed": {},
+      "diff": 38,
+      "words": 38,
+      "rules": 0,
+      "roles": {
+        "cargo_header": 38
+      }
+    },
+    "legal": {
+      "pages": 61,
+      "full": 58,
+      "planned": 711,
+      "found": 677,
+      "absent": 1,
+      "old": 1,
+      "dup": 1,
+      "gap": 1,
+      "residue": 2,
+      "pairs": 8,
+      "same": 8,
+      "clash": 8,
+      "overlap": 86,
+      "conflict": 83
+    }
+  },
+  "depth": {
+    "payment": {
+      "tested": 58,
+      "failed": {},
+      "diff": 0,
+      "words": 0,
+      "rules": 0,
+      "roles": {}
+    },
+    "unit": {
+      "tested": 144,
+      "failed": {},
+      "diff": 41,
+      "words": 41,
+      "rules": 0,
+      "roles": {
+        "cargo_header": 41
+      }
+    },
+    "legal": {
+      "pages": 61,
+      "full": 58,
+      "planned": 709,
+      "found": 681,
+      "absent": 1,
+      "old": 1,
+      "dup": 1,
+      "gap": 1,
+      "residue": 2,
+      "pairs": 8,
+      "same": 8,
+      "clash": 8,
+      "overlap": 85,
+      "conflict": 81
+    }
+  },
+  "local": {
+    "payment": {
+      "tested": 58,
+      "failed": {},
+      "diff": 0,
+      "words": 0,
+      "rules": 0,
+      "roles": {}
+    },
+    "unit": {
+      "tested": 144,
+      "failed": {},
+      "diff": 41,
+      "words": 41,
+      "rules": 0,
+      "roles": {
+        "cargo_header": 41
+      }
+    },
+    "legal": {
+      "pages": 61,
+      "full": 58,
+      "planned": 719,
+      "found": 689,
+      "absent": 1,
+      "old": 1,
+      "dup": 1,
+      "gap": 1,
+      "residue": 2,
+      "pairs": 8,
+      "same": 8,
+      "clash": 8,
+      "overlap": 85,
+      "conflict": 81
+    }
+  }
+}

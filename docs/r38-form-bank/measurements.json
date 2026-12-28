@@ -1,0 +1,1669 @@
+{
+  "catalog": {
+    "counts": {
+      "all": {
+        "n": 3361,
+        "unique_sources": 1723,
+        "ship_groups": 1649,
+        "iso": 367,
+        "top_group": 2184,
+        "inv_simpson": 2.356,
+        "unblocked": 726,
+        "paired": 2764,
+        "candidates": [
+          2037,
+          305,
+          78175
+        ],
+        "unblocked_with_candidate": 491,
+        "candidate_pages_with_opposition": 235,
+        "agreement_lines": 158006,
+        "native_lines": 337393,
+        "static_initial": 197494,
+        "static_with_second": 162318,
+        "entry_conflict": [
+          354,
+          2614
+        ],
+        "reverse_conflict": [
+          1334,
+          6716
+        ],
+        "mixed": [
+          2504,
+          5324
+        ],
+        "mixed_or_unassigned": 2876,
+        "paired_none_of_five": 166,
+        "paired_plain_lines_only": 66,
+        "unseen_flag": 0
+      },
+      "fronts": {
+        "n": 1658,
+        "unique_sources": 1564,
+        "ship_groups": 1505,
+        "iso": 350,
+        "top_group": 902,
+        "inv_simpson": 3.326,
+        "unblocked": 478,
+        "paired": 1559,
+        "candidates": [
+          1398,
+          279,
+          39576
+        ],
+        "unblocked_with_candidate": 397,
+        "candidate_pages_with_opposition": 175,
+        "agreement_lines": 88422,
+        "native_lines": 194068,
+        "static_initial": 96776,
+        "static_with_second": 90727,
+        "entry_conflict": [
+          202,
+          1121
+        ],
+        "reverse_conflict": [
+          764,
+          3166
+        ],
+        "mixed": [
+          1164,
+          1878
+        ],
+        "mixed_or_unassigned": 1393,
+        "paired_none_of_five": 73,
+        "paired_plain_lines_only": 12,
+        "unseen_flag": 0
+      },
+      "train/cover_bl": {
+        "n": 1564,
+        "unique_sources": 1470,
+        "ship_groups": 1413,
+        "iso": 296,
+        "top_group": 902,
+        "inv_simpson": 2.961,
+        "unblocked": 433,
+        "paired": 1470,
+        "candidates": [
+          1324,
+          238,
+          37679
+        ],
+        "unblocked_with_candidate": 361,
+        "candidate_pages_with_opposition": 164,
+        "agreement_lines": 83585,
+        "native_lines": 183257,
+        "static_initial": 91484,
+        "static_with_second": 85740,
+        "entry_conflict": [
+          188,
+          1083
+        ],
+        "reverse_conflict": [
+          713,
+          3025
+        ],
+        "mixed": [
+          1120,
+          1807
+        ],
+        "mixed_or_unassigned": 1332,
+        "paired_none_of_five": 66,
+        "paired_plain_lines_only": 11,
+        "unseen_flag": 0
+      },
+      "train/continuation_rider": {
+        "n": 661,
+        "unique_sources": 523,
+        "ship_groups": 494,
+        "iso": 74,
+        "top_group": 535,
+        "inv_simpson": 1.524,
+        "unblocked": 85,
+        "paired": 564,
+        "candidates": [
+          211,
+          36,
+          1534
+        ],
+        "unblocked_with_candidate": 30,
+        "candidate_pages_with_opposition": 23,
+        "agreement_lines": 7539,
+        "native_lines": 27437,
+        "static_initial": 10199,
+        "static_with_second": 8646,
+        "entry_conflict": [
+          79,
+          919
+        ],
+        "reverse_conflict": [
+          292,
+          2084
+        ],
+        "mixed": [
+          582,
+          1695
+        ],
+        "mixed_or_unassigned": 622,
+        "paired_none_of_five": 6,
+        "paired_plain_lines_only": 1,
+        "unseen_flag": 0
+      },
+      "train/hybrid_rider": {
+        "n": 815,
+        "unique_sources": 608,
+        "ship_groups": 591,
+        "iso": 54,
+        "top_group": 682,
+        "inv_simpson": 1.422,
+        "unblocked": 98,
+        "paired": 491,
+        "candidates": [
+          326,
+          26,
+          9148
+        ],
+        "unblocked_with_candidate": 23,
+        "candidate_pages_with_opposition": 32,
+        "agreement_lines": 17116,
+        "native_lines": 50229,
+        "static_initial": 27581,
+        "static_with_second": 17860,
+        "entry_conflict": [
+          66,
+          520
+        ],
+        "reverse_conflict": [
+          256,
+          1337
+        ],
+        "mixed": [
+          678,
+          1509
+        ],
+        "mixed_or_unassigned": 735,
+        "paired_none_of_five": 14,
+        "paired_plain_lines_only": 0,
+        "unseen_flag": 0
+      },
+      "train/legal_terms": {
+        "n": 148,
+        "unique_sources": 130,
+        "ship_groups": 129,
+        "iso": 60,
+        "top_group": 65,
+        "inv_simpson": 4.971,
+        "unblocked": 48,
+        "paired": 94,
+        "candidates": [
+          75,
+          43,
+          23062
+        ],
+        "unblocked_with_candidate": 35,
+        "candidate_pages_with_opposition": 4,
+        "agreement_lines": 37241,
+        "native_lines": 53920,
+        "static_initial": 53474,
+        "static_with_second": 37315,
+        "entry_conflict": [
+          4,
+          4
+        ],
+        "reverse_conflict": [
+          4,
+          5
+        ],
+        "mixed": [
+          22,
+          43
+        ],
+        "mixed_or_unassigned": 64,
+        "paired_none_of_five": 59,
+        "paired_plain_lines_only": 42,
+        "unseen_flag": 0
+      },
+      "val/cover_bl": {
+        "n": 94,
+        "unique_sources": 94,
+        "ship_groups": 92,
+        "iso": 54,
+        "top_group": 18,
+        "inv_simpson": 17.672,
+        "unblocked": 45,
+        "paired": 89,
+        "candidates": [
+          74,
+          41,
+          1897
+        ],
+        "unblocked_with_candidate": 36,
+        "candidate_pages_with_opposition": 11,
+        "agreement_lines": 4837,
+        "native_lines": 10811,
+        "static_initial": 5292,
+        "static_with_second": 4987,
+        "entry_conflict": [
+          14,
+          38
+        ],
+        "reverse_conflict": [
+          51,
+          141
+        ],
+        "mixed": [
+          44,
+          71
+        ],
+        "mixed_or_unassigned": 61,
+        "paired_none_of_five": 7,
+        "paired_plain_lines_only": 1,
+        "unseen_flag": 0
+      },
+      "val/continuation_rider": {
+        "n": 32,
+        "unique_sources": 26,
+        "ship_groups": 26,
+        "iso": 18,
+        "top_group": 5,
+        "inv_simpson": 11.907,
+        "unblocked": 9,
+        "paired": 24,
+        "candidates": [
+          8,
+          7,
+          26
+        ],
+        "unblocked_with_candidate": 1,
+        "candidate_pages_with_opposition": 1,
+        "agreement_lines": 137,
+        "native_lines": 1305,
+        "static_initial": 195,
+        "static_with_second": 153,
+        "entry_conflict": [
+          2,
+          3
+        ],
+        "reverse_conflict": [
+          10,
+          82
+        ],
+        "mixed": [
+          29,
+          92
+        ],
+        "mixed_or_unassigned": 31,
+        "paired_none_of_five": 1,
+        "paired_plain_lines_only": 1,
+        "unseen_flag": 0
+      },
+      "val/hybrid_rider": {
+        "n": 27,
+        "unique_sources": 23,
+        "ship_groups": 23,
+        "iso": 11,
+        "top_group": 12,
+        "inv_simpson": 4.214,
+        "unblocked": 2,
+        "paired": 15,
+        "candidates": [
+          7,
+          5,
+          64
+        ],
+        "unblocked_with_candidate": 0,
+        "candidate_pages_with_opposition": 0,
+        "agreement_lines": 285,
+        "native_lines": 1636,
+        "static_initial": 496,
+        "static_with_second": 342,
+        "entry_conflict": [
+          1,
+          47
+        ],
+        "reverse_conflict": [
+          7,
+          39
+        ],
+        "mixed": [
+          26,
+          97
+        ],
+        "mixed_or_unassigned": 27,
+        "paired_none_of_five": 0,
+        "paired_plain_lines_only": 0,
+        "unseen_flag": 0
+      },
+      "val/legal_terms": {
+        "n": 20,
+        "unique_sources": 20,
+        "ship_groups": 20,
+        "iso": 14,
+        "top_group": 4,
+        "inv_simpson": 10.0,
+        "unblocked": 6,
+        "paired": 17,
+        "candidates": [
+          12,
+          9,
+          4765
+        ],
+        "unblocked_with_candidate": 5,
+        "candidate_pages_with_opposition": 0,
+        "agreement_lines": 7266,
+        "native_lines": 8798,
+        "static_initial": 8773,
+        "static_with_second": 7275,
+        "entry_conflict": [
+          0,
+          0
+        ],
+        "reverse_conflict": [
+          1,
+          3
+        ],
+        "mixed": [
+          3,
+          10
+        ],
+        "mixed_or_unassigned": 4,
+        "paired_none_of_five": 13,
+        "paired_plain_lines_only": 10,
+        "unseen_flag": 0
+      },
+      "unblocked_fronts": {
+        "n": 478,
+        "unique_sources": 478,
+        "ship_groups": 469,
+        "iso": 248,
+        "top_group": 51,
+        "inv_simpson": 50.617,
+        "unblocked": 478,
+        "paired": 447,
+        "candidates": [
+          397,
+          202,
+          11019
+        ],
+        "unblocked_with_candidate": 397,
+        "candidate_pages_with_opposition": 51,
+        "agreement_lines": 25835,
+        "native_lines": 54325,
+        "static_initial": 28220,
+        "static_with_second": 26515,
+        "entry_conflict": [
+          61,
+          384
+        ],
+        "reverse_conflict": [
+          227,
+          883
+        ],
+        "mixed": [
+          264,
+          471
+        ],
+        "mixed_or_unassigned": 365,
+        "paired_none_of_five": 42,
+        "paired_plain_lines_only": 7,
+        "unseen_flag": 0
+      },
+      "unblocked_dev_train_fronts": {
+        "n": 177,
+        "unique_sources": 177,
+        "ship_groups": 176,
+        "iso": 141,
+        "top_group": 16,
+        "inv_simpson": 64.863,
+        "unblocked": 177,
+        "paired": 166,
+        "candidates": [
+          134,
+          112,
+          3470
+        ],
+        "unblocked_with_candidate": 134,
+        "candidate_pages_with_opposition": 12,
+        "agreement_lines": 8752,
+        "native_lines": 19500,
+        "static_initial": 9561,
+        "static_with_second": 8974,
+        "entry_conflict": [
+          17,
+          113
+        ],
+        "reverse_conflict": [
+          84,
+          324
+        ],
+        "mixed": [
+          80,
+          130
+        ],
+        "mixed_or_unassigned": 132,
+        "paired_none_of_five": 18,
+        "paired_plain_lines_only": 3,
+        "unseen_flag": 0
+      }
+    },
+    "overlap": {
+      "source": [
+        1615,
+        108,
+        0
+      ],
+      "raster": [
+        3188,
+        173,
+        0
+      ],
+      "isolation": [
+        309,
+        58,
+        0
+      ],
+      "group": [
+        1543,
+        106,
+        0
+      ],
+      "family": [
+        320,
+        59,
+        0
+      ],
+      "visual": [
+        828,
+        1,
+        0
+      ]
+    },
+    "raw_manifest_true": {
+      "prior_reader_block": 434,
+      "benchmark24_block": 2286,
+      "training_approved": 0,
+      "unseen_evaluation_approved": 0,
+      "caption_reuse_approved": 0,
+      "clerk_approved": 0,
+      "transfer_approved": 0
+    },
+    "dispositions": {
+      "train": {
+        "cover_bl": 485,
+        "cover_bl+hybrid_rider": 457,
+        "continuation_rider+cover_bl": 350,
+        "cover_bl+legal_terms": 62,
+        "cover_bl+hybrid_rider+legal_terms": 14,
+        "continuation_rider": 63,
+        "legal_terms": 7,
+        "continuation_rider+cover_bl+legal_terms": 38,
+        "hybrid_rider": 62,
+        "continuation_rider+cover_bl+hybrid_rider": 62,
+        "continuation_rider+hybrid_rider": 6,
+        "hybrid_rider+legal_terms": 5,
+        "continuation_rider+legal_terms": 2,
+        "continuation_rider+cover_bl+hybrid_rider+legal_terms": 2
+      },
+      "val": {
+        "cover_bl": 47,
+        "cover_bl+hybrid_rider": 13,
+        "continuation_rider+cover_bl": 16,
+        "hybrid_rider": 5,
+        "legal_terms": 2,
+        "cover_bl+legal_terms": 11,
+        "continuation_rider": 6,
+        "continuation_rider+cover_bl+legal_terms": 2,
+        "cover_bl+hybrid_rider+legal_terms": 4,
+        "continuation_rider+cover_bl+hybrid_rider": 1,
+        "continuation_rider+legal_terms": 1
+      }
+    },
+    "lot_sampling": {
+      "100": {
+        "bad": 1,
+        "inspect": 95,
+        "at": 0.04999999999999999,
+        "previous": 0.060000000000000005
+      },
+      "148": {
+        "bad": 2,
+        "inspect": 115,
+        "at": 0.048538334252619955,
+        "previous": 0.05157198014340872
+      },
+      "300": {
+        "bad": 3,
+        "inspect": 189,
+        "at": 0.049789005858454354,
+        "previous": 0.05115934546923751
+      },
+      "500": {
+        "bad": 5,
+        "inspect": 225,
+        "at": 0.04950466667420663,
+        "previous": 0.050418036908048074
+      },
+      "1488": {
+        "bad": 15,
+        "inspect": 269,
+        "at": 0.04945380918919422,
+        "previous": 0.050069416772462204
+      },
+      "1500": {
+        "bad": 15,
+        "inspect": 271,
+        "at": 0.0495629939349401,
+        "previous": 0.05017488274895173
+      },
+      "2000": {
+        "bad": 20,
+        "inspect": 277,
+        "at": 0.049937385474787155,
+        "previous": 0.0505235050226133
+      }
+    },
+    "reader": {
+      "100-0.05": {
+        "accept": [],
+        "chance": 0
+      },
+      "100-0.1": {
+        "accept": [
+          49,
+          51
+        ],
+        "chance": 0.23564656559733319
+      },
+      "150-0.05": {
+        "accept": [],
+        "chance": 0
+      },
+      "150-0.1": {
+        "accept": [
+          71,
+          79
+        ],
+        "chance": 0.5374504821331694
+      },
+      "300-0.05": {
+        "accept": [
+          150,
+          150
+        ],
+        "chance": 0.046027514419034396
+      },
+      "300-0.1": {
+        "accept": [
+          135,
+          165
+        ],
+        "chance": 0.9266880474011527
+      },
+      "400-0.05": {
+        "accept": [
+          197,
+          203
+        ],
+        "chance": 0.2736130848168788
+      },
+      "400-0.1": {
+        "accept": [
+          177,
+          223
+        ],
+        "chance": 0.9813384796826401
+      },
+      "900-0.05": {
+        "accept": [
+          431,
+          469
+        ],
+        "chance": 0.8064274589653775
+      },
+      "900-0.1": {
+        "accept": [
+          385,
+          515
+        ],
+        "chance": 0.9999878025471729
+      }
+    },
+    "paired_runs": {
+      "0.5": 0.048126220703125,
+      "0.8": 0.8670836657571759
+    },
+    "index_digest": "0f962063f1fdfbcf5bf56d78c6acc9322232ddb6cb4e137a8f9534aefa94d546"
+  },
+  "parts": {
+    "all": {
+      "0_parties": 1013,
+      "0_route": 965,
+      "0_paired": 676,
+      "0_cargo_header": 687,
+      "0_receipt": 476,
+      "0_legal": 886,
+      "0_signature": 905,
+      "0_brand": 1159,
+      "0_title": 1228,
+      "0_any": 2037,
+      "1_parties": 988,
+      "1_route": 962,
+      "1_paired": 663,
+      "1_cargo_header": 632,
+      "1_receipt": 445,
+      "1_legal": 821,
+      "1_signature": 747,
+      "1_brand": 1048,
+      "1_title": 1143,
+      "1_any": 2006,
+      "2_parties": 875,
+      "2_route": 895,
+      "2_paired": 546,
+      "2_cargo_header": 527,
+      "2_receipt": 429,
+      "2_legal": 803,
+      "2_signature": 666,
+      "2_brand": 1023,
+      "2_title": 1023,
+      "2_any": 1999,
+      "lines": 78175,
+      "regions": 27321,
+      "whole": 26134,
+      "edge": 25724,
+      "partial": 1536,
+      "allocation": 61,
+      "isolations": 303
+    },
+    "fronts": {
+      "0_parties": 999,
+      "0_route": 801,
+      "0_paired": 669,
+      "0_cargo_header": 520,
+      "0_receipt": 475,
+      "0_legal": 669,
+      "0_signature": 738,
+      "0_brand": 823,
+      "0_title": 926,
+      "0_any": 1398,
+      "1_parties": 974,
+      "1_route": 801,
+      "1_paired": 656,
+      "1_cargo_header": 487,
+      "1_receipt": 444,
+      "1_legal": 611,
+      "1_signature": 596,
+      "1_brand": 728,
+      "1_title": 873,
+      "1_any": 1397,
+      "2_parties": 862,
+      "2_route": 742,
+      "2_paired": 540,
+      "2_cargo_header": 405,
+      "2_receipt": 429,
+      "2_legal": 601,
+      "2_signature": 518,
+      "2_brand": 706,
+      "2_title": 771,
+      "2_any": 1393,
+      "lines": 39576,
+      "regions": 22969,
+      "whole": 22174,
+      "edge": 21560,
+      "partial": 1348,
+      "allocation": 61,
+      "isolations": 278
+    },
+    "fronts_train": {
+      "0_parties": 951,
+      "0_route": 754,
+      "0_paired": 633,
+      "0_cargo_header": 496,
+      "0_receipt": 461,
+      "0_legal": 633,
+      "0_signature": 699,
+      "0_brand": 776,
+      "0_title": 875,
+      "0_any": 1324,
+      "1_parties": 929,
+      "1_route": 754,
+      "1_paired": 623,
+      "1_cargo_header": 464,
+      "1_receipt": 430,
+      "1_legal": 578,
+      "1_signature": 568,
+      "1_brand": 684,
+      "1_title": 832,
+      "1_any": 1323,
+      "2_parties": 821,
+      "2_route": 698,
+      "2_paired": 512,
+      "2_cargo_header": 384,
+      "2_receipt": 416,
+      "2_legal": 568,
+      "2_signature": 490,
+      "2_brand": 665,
+      "2_title": 734,
+      "2_any": 1319,
+      "lines": 37679,
+      "regions": 21837,
+      "whole": 21082,
+      "edge": 20503,
+      "partial": 1291,
+      "allocation": 43,
+      "isolations": 237
+    },
+    "fronts_val": {
+      "lines": 1897,
+      "regions": 1132,
+      "whole": 1092,
+      "edge": 1057,
+      "partial": 57,
+      "0_parties": 48,
+      "0_route": 47,
+      "0_paired": 36,
+      "0_cargo_header": 24,
+      "0_receipt": 14,
+      "0_legal": 36,
+      "0_signature": 39,
+      "0_brand": 47,
+      "0_title": 51,
+      "0_any": 74,
+      "1_parties": 45,
+      "1_route": 47,
+      "1_paired": 33,
+      "1_cargo_header": 23,
+      "1_receipt": 14,
+      "1_legal": 33,
+      "1_signature": 28,
+      "1_brand": 44,
+      "1_title": 41,
+      "1_any": 74,
+      "2_parties": 41,
+      "2_route": 44,
+      "2_paired": 28,
+      "2_cargo_header": 21,
+      "2_receipt": 13,
+      "2_legal": 33,
+      "2_signature": 28,
+      "2_brand": 41,
+      "2_title": 37,
+      "2_any": 74,
+      "allocation": 18,
+      "isolations": 41
+    },
+    "fronts_open": {
+      "lines": 11019,
+      "regions": 6227,
+      "whole": 5986,
+      "edge": 5865,
+      "0_parties": 268,
+      "0_route": 276,
+      "0_paired": 221,
+      "0_cargo_header": 132,
+      "0_receipt": 90,
+      "0_legal": 160,
+      "0_signature": 230,
+      "0_brand": 224,
+      "0_title": 268,
+      "0_any": 397,
+      "1_parties": 260,
+      "1_route": 276,
+      "1_paired": 219,
+      "1_cargo_header": 120,
+      "1_receipt": 84,
+      "1_legal": 145,
+      "1_signature": 203,
+      "1_brand": 161,
+      "1_title": 257,
+      "1_any": 397,
+      "2_parties": 235,
+      "2_route": 254,
+      "2_paired": 180,
+      "2_cargo_header": 91,
+      "2_receipt": 76,
+      "2_legal": 138,
+      "2_signature": 189,
+      "2_brand": 152,
+      "2_title": 241,
+      "2_any": 396,
+      "partial": 339,
+      "allocation": 23,
+      "isolations": 201
+    },
+    "fronts_open_dev_train": {
+      "lines": 3470,
+      "regions": 2075,
+      "whole": 2007,
+      "edge": 1969,
+      "0_parties": 87,
+      "0_route": 89,
+      "0_paired": 69,
+      "0_cargo_header": 42,
+      "0_receipt": 27,
+      "0_legal": 56,
+      "0_signature": 79,
+      "0_brand": 73,
+      "0_title": 92,
+      "0_any": 134,
+      "1_parties": 87,
+      "1_route": 89,
+      "1_paired": 69,
+      "1_cargo_header": 39,
+      "1_receipt": 24,
+      "1_legal": 51,
+      "1_signature": 65,
+      "1_brand": 65,
+      "1_title": 87,
+      "1_any": 134,
+      "2_parties": 81,
+      "2_route": 81,
+      "2_paired": 56,
+      "2_cargo_header": 35,
+      "2_receipt": 21,
+      "2_legal": 47,
+      "2_signature": 62,
+      "2_brand": 64,
+      "2_title": 83,
+      "2_any": 133,
+      "partial": 93,
+      "allocation": 13,
+      "isolations": 111
+    },
+    "continuation_rider": {
+      "0_parties": 0,
+      "0_route": 6,
+      "0_paired": 0,
+      "0_cargo_header": 38,
+      "0_receipt": 0,
+      "0_legal": 55,
+      "0_signature": 15,
+      "0_brand": 62,
+      "0_title": 50,
+      "0_any": 219,
+      "1_parties": 0,
+      "1_route": 4,
+      "1_paired": 0,
+      "1_cargo_header": 30,
+      "1_receipt": 0,
+      "1_legal": 54,
+      "1_signature": 11,
+      "1_brand": 58,
+      "1_title": 50,
+      "1_any": 199,
+      "2_parties": 0,
+      "2_route": 3,
+      "2_paired": 0,
+      "2_cargo_header": 27,
+      "2_receipt": 0,
+      "2_legal": 54,
+      "2_signature": 10,
+      "2_brand": 58,
+      "2_title": 50,
+      "2_any": 198,
+      "lines": 1560,
+      "regions": 475,
+      "whole": 408,
+      "edge": 465,
+      "partial": 10,
+      "isolations": 42
+    },
+    "hybrid_rider": {
+      "lines": 9212,
+      "regions": 3565,
+      "whole": 3353,
+      "edge": 3397,
+      "0_parties": 14,
+      "0_route": 158,
+      "0_paired": 7,
+      "0_cargo_header": 129,
+      "0_receipt": 1,
+      "0_legal": 148,
+      "0_signature": 152,
+      "0_brand": 264,
+      "0_title": 200,
+      "0_any": 333,
+      "1_parties": 14,
+      "1_route": 157,
+      "1_paired": 7,
+      "1_cargo_header": 115,
+      "1_receipt": 1,
+      "1_legal": 147,
+      "1_signature": 140,
+      "1_brand": 253,
+      "1_title": 172,
+      "1_any": 330,
+      "2_parties": 13,
+      "2_route": 150,
+      "2_paired": 6,
+      "2_cargo_header": 95,
+      "2_receipt": 0,
+      "2_legal": 139,
+      "2_signature": 138,
+      "2_brand": 251,
+      "2_title": 154,
+      "2_any": 329,
+      "partial": 168,
+      "isolations": 31
+    },
+    "legal_terms": {
+      "lines": 27827,
+      "regions": 312,
+      "whole": 199,
+      "edge": 302,
+      "0_parties": 0,
+      "0_route": 0,
+      "0_paired": 0,
+      "0_cargo_header": 0,
+      "0_receipt": 0,
+      "0_legal": 14,
+      "0_signature": 0,
+      "0_brand": 10,
+      "0_title": 52,
+      "0_any": 87,
+      "1_parties": 0,
+      "1_route": 0,
+      "1_paired": 0,
+      "1_cargo_header": 0,
+      "1_receipt": 0,
+      "1_legal": 9,
+      "1_signature": 0,
+      "1_brand": 9,
+      "1_title": 48,
+      "1_any": 80,
+      "2_parties": 0,
+      "2_route": 0,
+      "2_paired": 0,
+      "2_cargo_header": 0,
+      "2_receipt": 0,
+      "2_legal": 9,
+      "2_signature": 0,
+      "2_brand": 8,
+      "2_title": 48,
+      "2_any": 79,
+      "partial": 10,
+      "isolations": 48
+    },
+    "parts_digest": "cfd07f9a6b6b1ff0adfc7e1239511ba41f0ac6d134267e338cbba10aeec1759d"
+  },
+  "panel": {
+    "train": {
+      "fronts": [
+        1564,
+        296,
+        902
+      ],
+      "any": [
+        1319,
+        237,
+        770
+      ],
+      "five_no_entry_dispute": [
+        440,
+        99,
+        266
+      ],
+      "party": [
+        821,
+        152,
+        470
+      ],
+      "ports": [
+        698,
+        153,
+        416
+      ],
+      "print": [
+        233,
+        34,
+        187
+      ],
+      "cargo": [
+        384,
+        82,
+        224
+      ],
+      "title": [
+        734,
+        159,
+        379
+      ],
+      "logo": [
+        665,
+        120,
+        488
+      ],
+      "five": [
+        512,
+        112,
+        307
+      ],
+      "six": [
+        236,
+        55,
+        157
+      ],
+      "eight": [
+        134,
+        29,
+        104
+      ],
+      "True": {
+        "full": [
+          860,
+          141,
+          613
+        ],
+        "printed": [
+          432,
+          52,
+          357
+        ],
+        "granted_controls": [
+          253,
+          16,
+          237
+        ]
+      },
+      "False": {
+        "full": [
+          456,
+          81,
+          197
+        ],
+        "printed": [
+          221,
+          39,
+          93
+        ],
+        "granted_controls": [
+          145,
+          23,
+          57
+        ]
+      }
+    },
+    "val": {
+      "fronts": [
+        94,
+        54,
+        18
+      ],
+      "any": [
+        74,
+        41,
+        15
+      ],
+      "five_no_entry_dispute": [
+        24,
+        14,
+        7
+      ],
+      "party": [
+        41,
+        25,
+        10
+      ],
+      "ports": [
+        44,
+        22,
+        14
+      ],
+      "print": [
+        9,
+        4,
+        6
+      ],
+      "cargo": [
+        21,
+        13,
+        9
+      ],
+      "title": [
+        37,
+        27,
+        4
+      ],
+      "logo": [
+        41,
+        21,
+        9
+      ],
+      "five": [
+        28,
+        15,
+        10
+      ],
+      "six": [
+        13,
+        6,
+        8
+      ],
+      "eight": [
+        9,
+        6,
+        4
+      ],
+      "True": {
+        "full": [
+          33,
+          21,
+          7
+        ],
+        "printed": [
+          11,
+          11,
+          1
+        ],
+        "granted_controls": [
+          6,
+          6,
+          1
+        ]
+      },
+      "False": {
+        "full": [
+          14,
+          12,
+          2
+        ],
+        "printed": [
+          5,
+          4,
+          2
+        ],
+        "granted_controls": [
+          2,
+          1,
+          2
+        ]
+      }
+    },
+    "unblocked_train_dev": {
+      "fronts": [
+        177,
+        141,
+        16
+      ],
+      "any": [
+        133,
+        111,
+        11
+      ],
+      "five_no_entry_dispute": [
+        49,
+        37,
+        10
+      ],
+      "party": [
+        81,
+        62,
+        11
+      ],
+      "ports": [
+        81,
+        65,
+        10
+      ],
+      "print": [
+        10,
+        10,
+        1
+      ],
+      "cargo": [
+        35,
+        29,
+        6
+      ],
+      "title": [
+        83,
+        73,
+        9
+      ],
+      "logo": [
+        64,
+        55,
+        8
+      ],
+      "five": [
+        56,
+        41,
+        10
+      ],
+      "six": [
+        23,
+        19,
+        5
+      ],
+      "eight": [
+        9,
+        9,
+        1
+      ],
+      "True": {
+        "full": [
+          79,
+          71,
+          3
+        ],
+        "printed": [
+          18,
+          18,
+          1
+        ],
+        "granted_controls": [
+          8,
+          8,
+          1
+        ]
+      },
+      "False": {
+        "full": [
+          45,
+          32,
+          6
+        ],
+        "printed": [
+          18,
+          12,
+          5
+        ],
+        "granted_controls": [
+          10,
+          6,
+          5
+        ]
+      }
+    },
+    "definitions": {
+      "rows": "[fronts, distinct isolation groups, maximum fronts from one group]",
+      "True": "full ruled with freight grid",
+      "False": "full ruled without freight grid",
+      "printed": "at least one supported legal_prose or carrier_receipt owner anywhere on cover",
+      "granted_controls": "printed plus both controls from v2",
+      "five": "3 party plus both ports",
+      "six": "five plus cargo_header",
+      "eight": "six plus title and brand",
+      "print": "both legal prose and carrier receipt"
+    }
+  },
+  "queue": {
+    "queries": {
+      "eight_fields": [
+        9,
+        9,
+        8,
+        5
+      ],
+      "five_fields": [
+        56,
+        41,
+        37,
+        16
+      ],
+      "receipt_or_legal_with_grid": [
+        18,
+        18,
+        17,
+        8
+      ],
+      "receipt_or_legal_no_grid": [
+        18,
+        12,
+        12,
+        6
+      ]
+    },
+    "n": 57,
+    "groups": 56,
+    "with_entry_objection": 5,
+    "sha256": "80986563e828141c1c397424fa173c7e0fbba75a5e51a178847c5cff0cc5b499"
+  },
+  "oracle": {
+    "160thr_0px": {
+      "n": 57,
+      "all": [
+        4643691,
+        5906430,
+        104967,
+        13069,
+        118036,
+        31
+      ],
+      "affected": [
+        57,
+        57,
+        57,
+        21,
+        57,
+        21
+      ],
+      "median": [
+        81771.0,
+        101501.0,
+        1655.0,
+        0.0,
+        1766.0,
+        0.0
+      ],
+      "percent_of_added": [
+        0.09601,
+        1.26256,
+        2.40562,
+        3.28743,
+        7.0697
+      ]
+    },
+    "160thr_2px": {
+      "n": 57,
+      "all": [
+        4643691,
+        5906430,
+        95508,
+        19429,
+        114937,
+        97
+      ],
+      "affected": [
+        57,
+        57,
+        51,
+        36,
+        53,
+        36
+      ],
+      "median": [
+        81771.0,
+        101501.0,
+        1494.0,
+        107.0,
+        1773.0,
+        1.0
+      ],
+      "percent_of_added": [
+        0.0,
+        1.24387,
+        2.27831,
+        3.22978,
+        7.00733
+      ]
+    },
+    "160thr_5px": {
+      "n": 57,
+      "all": [
+        4643691,
+        5906430,
+        83781,
+        81866,
+        165647,
+        1234
+      ],
+      "affected": [
+        57,
+        57,
+        46,
+        56,
+        56,
+        56
+      ],
+      "median": [
+        81771.0,
+        101501.0,
+        1303.0,
+        1307.0,
+        2838.0,
+        21.0
+      ],
+      "percent_of_added": [
+        0.0,
+        2.68926,
+        3.52766,
+        4.68058,
+        7.61265
+      ]
+    },
+    "100thr_0px": {
+      "n": 57,
+      "all": [
+        3563077,
+        3851228,
+        66975,
+        9252,
+        76227,
+        28
+      ],
+      "affected": [
+        57,
+        57,
+        57,
+        20,
+        57,
+        20
+      ],
+      "median": [
+        60935.0,
+        65682.0,
+        1097.0,
+        0.0,
+        1198.0,
+        0.0
+      ],
+      "percent_of_added": [
+        0.0585,
+        1.00402,
+        2.07431,
+        3.02388,
+        6.49405
+      ]
+    },
+    "210thr_0px": {
+      "n": 57,
+      "all": [
+        5656621,
+        7753299,
+        144011,
+        16260,
+        160271,
+        36
+      ],
+      "affected": [
+        57,
+        57,
+        57,
+        23,
+        57,
+        23
+      ],
+      "median": [
+        98586.0,
+        132132.0,
+        2518.0,
+        0.0,
+        2547.0,
+        0.0
+      ],
+      "percent_of_added": [
+        0.13345,
+        1.3834,
+        2.73293,
+        3.84709,
+        7.65433
+      ]
+    }
+  },
+  "fixtures": {
+    "qualification": {
+      "covers": 450,
+      "sheets": 1008,
+      "target": {
+        "unique": 150,
+        "slots": 150,
+        "different_within_slot": 0
+      },
+      "used_target": {
+        "unique": 150,
+        "slots": 150,
+        "different_within_slot": 0
+      },
+      "edition": {
+        "unique": 450,
+        "slots": 150,
+        "different_within_slot": 150
+      },
+      "packet": {
+        "unique": 450,
+        "slots": 150,
+        "different_within_slot": 150
+      },
+      "seed": {
+        "unique": 150,
+        "slots": 150,
+        "different_within_slot": 0
+      }
+    },
+    "earlier100": {
+      "covers": 299,
+      "sheets": 622,
+      "target": {
+        "unique": 100,
+        "slots": 100,
+        "different_within_slot": 0
+      },
+      "used_target": {
+        "unique": 100,
+        "slots": 100,
+        "different_within_slot": 0
+      },
+      "edition": {
+        "unique": 296,
+        "slots": 100,
+        "different_within_slot": 100
+      },
+      "packet": {
+        "unique": 296,
+        "slots": 100,
+        "different_within_slot": 100
+      },
+      "seed": {
+        "unique": 100,
+        "slots": 100,
+        "different_within_slot": 0
+      }
+    },
+    "step48": {
+      "covers": 48,
+      "sheets": 109,
+      "target": {
+        "unique": 48,
+        "slots": 48,
+        "different_within_slot": 0
+      },
+      "used_target": {
+        "unique": 48,
+        "slots": 48,
+        "different_within_slot": 0
+      },
+      "edition": {
+        "unique": 48,
+        "slots": 48,
+        "different_within_slot": 0
+      },
+      "packet": {
+        "unique": 48,
+        "slots": 48,
+        "different_within_slot": 0
+      },
+      "seed": {
+        "unique": 48,
+        "slots": 48,
+        "different_within_slot": 0
+      }
+    },
+    "all": {
+      "covers": 797,
+      "sheets": 1739,
+      "target": {
+        "unique": 298,
+        "slots": 298,
+        "different_within_slot": 0
+      },
+      "used_target": {
+        "unique": 298,
+        "slots": 298,
+        "different_within_slot": 0
+      },
+      "edition": {
+        "unique": 794,
+        "slots": 298,
+        "different_within_slot": 250
+      },
+      "packet": {
+        "unique": 794,
+        "slots": 298,
+        "different_within_slot": 250
+      },
+      "seed": {
+        "unique": 298,
+        "slots": 298,
+        "different_within_slot": 0
+      }
+    },
+    "digest": "3cdbed41b2e795a41987f0eb4577a6380f395512710a34c5a41072b1be3a666f"
+  },
+  "fingerprints": {
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/executor.py": "6439d5009130996c60ba7efe66b6510b6a18e0538db58ce9206c837f01e053d2",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/auditor.py": "29cef03bfc48bfced441435455b4aec70cd79518d683001809595409d13faae2",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/real_projector.py": "6d8092931b7705655db9d2563702afa70990c5423e6239f68c88d09101abc83b",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/synthetic_adapter.py": "cda01c0d5fc6589ac752a7b07c42ca3115f40417899756e326cab94873b95325",
+    "scripts/clerk_v2_stage23_certify.py": "5390b82c77637e3f05dc9d9b7a5eaa1ec96bc0ad1ae768cf37f9407237cd9dc9",
+    "scripts/compile_flow_v8_stage_c.py": "0c99b85e8f367da6489d54fe485767bb1ef09f70431228f74a722267280c1cce",
+    "artifacts/flow_v8/dataset_r38_stage_c/manifest.json": "d64d9932b1b8ec94093a7122ec278f073f24bc38564a3919507b0d19c4e4a033",
+    "data/corpora/r38-flow-v7-20261223/dataset-12823/manifest.jsonl": "b4199c93bb0e42662ef665963443a79957f697c4fdd89e2c363a14549e7fbf48"
+  },
+  "probe_hashes": {
+    "allwords.py": "94bc66edfed5f7b60abbfa80775c697277316104ad762f6c97620311641d9bee",
+    "cap.py": "97e01b1be3b09577159338bb455c1c0799217e1ce843c49438f6cee8740d9e91",
+    "catalog.py": "edb2658eb7ad1ab283df185ad6da8a6791a68885ecc58a13e5350c3a5fedef3f",
+    "checkcells.py": "4c596251e375772ee462548fb394c0cd16874fb5c61a85d5d9213f34149109e2",
+    "choose_panel.py": "bd4eefcc8ab70f6d9fcd301821074775680873186eb7883a8af432fa0aa983ab",
+    "fixtures.py": "6e2ddbac5540bc01c1286c687456cfed882baeb51af3b2cbe0ae666072fb9288",
+    "index.py": "c2ae10443f14af16d8447c9b16b6c5d1c6404ed49d291f7dfa31a5b522601c1e",
+    "oracle.py": "baa7f11d25659d6d70bba0ae90e18973c182d2375adcca00fde42bb5f366da5a",
+    "panels.py": "3dc5e69211d726efbeae2c660ec57c706d2184d2b45e54b8180f29372898ed24",
+    "parts.py": "b51a971f33a5cc6557ec8f35138aa00081734d818f6b7f35ef6b2edfca7df2db",
+    "structured.py": "ea060172bf732e46dd8790d7d85c0effadd740c12322fc342a2c8569a11a4e7b"
+  },
+  "checked_executor": "85056086eac60f6bf1e9c526d45123497bd00711614fa3f829bc51346e8a0784",
+  "legends": {
+    "catalog": "candidates = pages, isolation groups, lines. conflicts and mixed = pages, lines. overlap = train, validation, intersection of non-null keys. Raw manifest flags are from dataset-12823. The visual cluster attribute is train-defined and unusable as a split check.",
+    "parts": "0 at least one screened line per required role. 1 requires each retained region to have all proposed static lines screened and no mixed/unresolved proposals. 2 adds complete edge or allocation masks. open refers only to the 2 source block flags. paired means five roles.",
+    "queue": "Each query gives raw count, group representatives, representatives without entry objection, representatives with granted controls, respectively. All selected rows are review only.",
+    "oracle": "all, affected and median ordered by added dark pixels, blank dark pixels, uncovered added pixels, unavoidable single-box errors, lower bound total, count of mixed-exclusive boxes. percent_of_added = minimum/p25/median/p75/maximum."
+  },
+  "live_replay_hashes": {
+    "second_suite": {
+      "src/document_ocr/synthesis/flow_v8/clerk_v2/executor.py": "9ddd3a0756880af8e697596ff5e582bc0c47de00691a7b27f101b87f189ce3ce",
+      "src/document_ocr/synthesis/flow_v8/clerk_v2/auditor.py": "39154275cde059fa1e917b6df0bfeaec14ddfa0567a7f3f6d2002aefb6dc4d07",
+      "src/document_ocr/synthesis/flow_v8/clerk_v2/synthetic_adapter.py": "cda01c0d5fc6589ac752a7b07c42ca3115f40417899756e326cab94873b95325"
+    },
+    "boundary_recheck": {
+      "src/document_ocr/synthesis/flow_v8/clerk_v2/executor.py": "6439d5009130996c60ba7efe66b6510b6a18e0538db58ce9206c837f01e053d2",
+      "src/document_ocr/synthesis/flow_v8/clerk_v2/auditor.py": "39154275cde059fa1e917b6df0bfeaec14ddfa0567a7f3f6d2002aefb6dc4d07",
+      "src/document_ocr/synthesis/flow_v8/clerk_v2/synthetic_adapter.py": "cda01c0d5fc6589ac752a7b07c42ca3115f40417899756e326cab94873b95325"
+    }
+  },
+  "structured_first_row_stress": {
+    "sheets": 83,
+    "passing_seal_counts": [
+      1,
+      3,
+      5,
+      10,
+      20
+    ],
+    "challenged_count": 40,
+    "affected_sheets": 17,
+    "missing_markers": 156,
+    "max_lost": 20,
+    "scope": "Page builder only, synthetic stress. No incidence estimate."
+  }
+}

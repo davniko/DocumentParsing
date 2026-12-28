@@ -1,0 +1,325 @@
+{
+  "v83-train-front": {
+    "n": 1564,
+    "first": {
+      "floating": 101,
+      "left": 125,
+      "top": 46,
+      "bottom": 11,
+      "right": 5
+    },
+    "packed": {
+      "none": 1276,
+      "left": 283,
+      "right": 5
+    },
+    "checks": {
+      "explicit_other_overlays": 5,
+      "multi": 66,
+      "positive": 288,
+      "coerced": 158,
+      "coerced_granted_role": 45,
+      "coerced_horizontal": 78,
+      "another_vertical": 6,
+      "consistent": 130,
+      "groups_with_coercion": 50
+    },
+    "orientation": {
+      "rotated_ccw_90": 205,
+      "horizontal": 83
+    },
+    "all": {
+      "floating": 143,
+      "left": 127,
+      "top": 46,
+      "bottom": 45,
+      "right": 10
+    },
+    "proven": {
+      "False": 162,
+      "True": 126
+    },
+    "layers": {
+      "cover_bl": 288
+    }
+  },
+  "v83-train-later": {
+    "n": 1650,
+    "first": {
+      "left": 19,
+      "floating": 70,
+      "bottom": 11,
+      "right": 1,
+      "top": 17
+    },
+    "packed": {
+      "none": 1532,
+      "left": 117,
+      "right": 1
+    },
+    "checks": {
+      "explicit_other_overlays": 4,
+      "multi": 15,
+      "positive": 118,
+      "consistent": 20,
+      "coerced": 98,
+      "coerced_granted_role": 3,
+      "coerced_horizontal": 52,
+      "another_vertical": 1,
+      "groups_with_coercion": 22
+    },
+    "orientation": {
+      "rotated_ccw_90": 53,
+      "horizontal": 65
+    },
+    "all": {
+      "left": 21,
+      "floating": 84,
+      "bottom": 14,
+      "right": 2,
+      "top": 17
+    },
+    "proven": {
+      "False": 115,
+      "True": 3
+    },
+    "layers": {
+      "hybrid_rider": 69,
+      "legal_terms": 19,
+      "continuation_rider": 24,
+      "cover_bl": 6
+    }
+  },
+  "v83-val-front": {
+    "n": 94,
+    "first": {
+      "floating": 10,
+      "left": 3,
+      "bottom": 2
+    },
+    "packed": {
+      "none": 79,
+      "left": 15
+    },
+    "checks": {
+      "explicit_other_overlays": 0,
+      "multi": 2,
+      "positive": 15,
+      "coerced": 12,
+      "coerced_granted_role": 4,
+      "coerced_horizontal": 5,
+      "another_vertical": 0,
+      "consistent": 3,
+      "groups_with_coercion": 11
+    },
+    "orientation": {
+      "horizontal": 5,
+      "rotated_ccw_90": 10
+    },
+    "all": {
+      "floating": 14,
+      "left": 3,
+      "bottom": 2
+    },
+    "proven": {
+      "True": 4,
+      "False": 11
+    },
+    "layers": {
+      "cover_bl": 15
+    }
+  },
+  "v83-val-later": {
+    "n": 81,
+    "first": {
+      "floating": 2
+    },
+    "packed": {
+      "none": 79,
+      "left": 2
+    },
+    "checks": {
+      "explicit_other_overlays": 0,
+      "multi": 0,
+      "positive": 2,
+      "coerced": 2,
+      "coerced_granted_role": 0,
+      "coerced_horizontal": 2,
+      "another_vertical": 0,
+      "groups_with_coercion": 2
+    },
+    "orientation": {
+      "horizontal": 2
+    },
+    "all": {
+      "floating": 2
+    },
+    "proven": {
+      "False": 2
+    },
+    "layers": {
+      "continuation_rider": 2
+    }
+  },
+  "c-train-front": {
+    "n": 1564,
+    "first": {
+      "floating": 101,
+      "left": 125,
+      "top": 46,
+      "bottom": 11,
+      "right": 5
+    },
+    "packed": {
+      "none": 1276,
+      "left": 283,
+      "right": 5
+    },
+    "checks": {
+      "explicit_other_overlays": 5,
+      "multi": 66,
+      "positive": 288,
+      "coerced": 158,
+      "coerced_granted_role": 45,
+      "coerced_horizontal": 78,
+      "another_vertical": 6,
+      "consistent": 130,
+      "groups_with_coercion": 50
+    },
+    "orientation": {
+      "rotated_ccw_90": 205,
+      "horizontal": 83
+    },
+    "all": {
+      "floating": 143,
+      "left": 127,
+      "top": 46,
+      "bottom": 45,
+      "right": 10
+    },
+    "proven": {
+      "False": 162,
+      "True": 126
+    },
+    "layers": {
+      "cover_bl": 288
+    }
+  },
+  "c-train-later": {
+    "n": 1624,
+    "first": {
+      "left": 18,
+      "floating": 67,
+      "bottom": 11,
+      "right": 1,
+      "top": 17
+    },
+    "packed": {
+      "none": 1510,
+      "left": 113,
+      "right": 1
+    },
+    "checks": {
+      "explicit_other_overlays": 3,
+      "multi": 14,
+      "positive": 114,
+      "consistent": 19,
+      "coerced": 95,
+      "coerced_granted_role": 3,
+      "coerced_horizontal": 52,
+      "another_vertical": 1,
+      "groups_with_coercion": 21
+    },
+    "orientation": {
+      "rotated_ccw_90": 50,
+      "horizontal": 64
+    },
+    "all": {
+      "left": 20,
+      "floating": 80,
+      "bottom": 14,
+      "right": 2,
+      "top": 17
+    },
+    "proven": {
+      "False": 111,
+      "True": 3
+    },
+    "layers": {
+      "hybrid_rider": 71,
+      "legal_terms": 19,
+      "continuation_rider": 24
+    }
+  },
+  "c-val-front": {
+    "n": 94,
+    "first": {
+      "floating": 10,
+      "left": 3,
+      "bottom": 2
+    },
+    "packed": {
+      "none": 79,
+      "left": 15
+    },
+    "checks": {
+      "explicit_other_overlays": 0,
+      "multi": 2,
+      "positive": 15,
+      "coerced": 12,
+      "coerced_granted_role": 4,
+      "coerced_horizontal": 5,
+      "another_vertical": 0,
+      "consistent": 3,
+      "groups_with_coercion": 11
+    },
+    "orientation": {
+      "horizontal": 5,
+      "rotated_ccw_90": 10
+    },
+    "all": {
+      "floating": 14,
+      "left": 3,
+      "bottom": 2
+    },
+    "proven": {
+      "True": 4,
+      "False": 11
+    },
+    "layers": {
+      "cover_bl": 15
+    }
+  },
+  "c-val-later": {
+    "n": 79,
+    "first": {
+      "floating": 2
+    },
+    "packed": {
+      "none": 77,
+      "left": 2
+    },
+    "checks": {
+      "explicit_other_overlays": 0,
+      "multi": 0,
+      "positive": 2,
+      "coerced": 2,
+      "coerced_granted_role": 0,
+      "coerced_horizontal": 2,
+      "another_vertical": 0,
+      "groups_with_coercion": 2
+    },
+    "orientation": {
+      "horizontal": 2
+    },
+    "all": {
+      "floating": 2
+    },
+    "proven": {
+      "False": 2
+    },
+    "layers": {
+      "continuation_rider": 2
+    }
+  }
+}

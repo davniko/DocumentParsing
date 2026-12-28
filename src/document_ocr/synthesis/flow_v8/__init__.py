@@ -59,6 +59,45 @@ _EXPORTS: dict[str, tuple[str, str]] = {
     "TableColumnSpec": ("document_ocr.synthesis.flow_v8.schema", "TableColumnSpec"),
     "TableGapInterval": ("document_ocr.synthesis.flow_v8.schema", "TableGapInterval"),
     "TableTrackEvidence": ("document_ocr.synthesis.flow_v8.schema", "TableTrackEvidence"),
+    "PhysicalFormPrior": ("document_ocr.synthesis.flow_v8.physical_form", "PhysicalFormPrior"),
+    "fit_physical_form_prior": (
+        "document_ocr.synthesis.flow_v8.physical_form",
+        "fit_physical_form_prior",
+    ),
+    "resolve_page_border_segments": (
+        "document_ocr.synthesis.flow_v8.physical_form",
+        "resolve_page_border_segments",
+    ),
+    "solve_shared_x_boundaries": (
+        "document_ocr.synthesis.flow_v8.physical_form",
+        "solve_shared_x_boundaries",
+    ),
+    "PinnedFlowBundle": ("document_ocr.synthesis.flow_v8.repro", "PinnedFlowBundle"),
+    "derive_sub_rng": ("document_ocr.synthesis.flow_v8.repro", "derive_sub_rng"),
+    "resolve_pinned_flow_bundle": (
+        "document_ocr.synthesis.flow_v8.repro",
+        "resolve_pinned_flow_bundle",
+    ),
+    "CarrierStationeryProfile": (
+        "document_ocr.synthesis.flow_v8.stationery",
+        "CarrierStationeryProfile",
+    ),
+    "load_stationery_bank": (
+        "document_ocr.synthesis.flow_v8.stationery",
+        "load_stationery_bank",
+    ),
+    "sample_default_stationery_profile": (
+        "document_ocr.synthesis.flow_v8.stationery",
+        "sample_default_stationery_profile",
+    ),
+    "sample_from_stationery_bank": (
+        "document_ocr.synthesis.flow_v8.stationery",
+        "sample_from_stationery_bank",
+    ),
+    "build_arm2plus_stationery_bank": (
+        "document_ocr.synthesis.flow_v8.stationery_bank",
+        "build_arm2plus_stationery_bank",
+    ),
 }
 
 __all__ = sorted(_EXPORTS)

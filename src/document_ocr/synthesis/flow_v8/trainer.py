@@ -23,6 +23,10 @@ from typing import Any
 import numpy as np
 import torch
 
+from document_ocr.synthesis.flow_v8.caption_anchor import (
+    CONFIRMED_ANCHOR_SOURCES,
+    INFERRED_ANCHOR_SOURCES,
+)
 from document_ocr.synthesis.flow_v8.evaluate import compute_directed_contact_f1
 from document_ocr.synthesis.flow_v8.flow_model import (
     GLOBAL_FLOW_DIM,
@@ -33,11 +37,23 @@ from document_ocr.synthesis.flow_v8.flow_model import (
     compute_flow_v8_losses,
     sample_flow_v8_heun,
 )
-from document_ocr.synthesis.flow_v8.grammar import DecodedTopology
+from document_ocr.synthesis.flow_v8.grammar import (
+    CountCondition,
+    DecodedTopology,
+    resolve_record_conditions,
+)
+from document_ocr.synthesis.flow_v8.physical_form import (
+    PhysicalFormPrior,
+    build_freight_table_plan_v2,
+    primary_cargo_region,
+    repair_starved_vertical_bands,
+    solve_shared_x_boundaries,
+)
 from document_ocr.synthesis.flow_v8.renderer import (
     RenderPageBlueprint,
     RenderRegionSpec,
     build_unified_table_column_plan,
+    freight_grid_owner,
 )
 from document_ocr.synthesis.flow_v8.schema import (
     CAPTION_PLACEMENTS,
@@ -55,12 +71,15 @@ from document_ocr.synthesis.flow_v8.schema import (
     CompiledPageRecord,
     OverlayItem,
     RegionEvidence,
+    TableTrackEvidence,
     encode_aspect_ratio,
 )
 from document_ocr.synthesis.flow_v8.table_codec import (
     encode_column_widths_clr,
     interior_cuts_rel_to_widths,
+    table_path_bounds,
 )
+from document_ocr.synthesis.flow_v8.table_delivery import fit_cargo_columns
 from document_ocr.synthesis.flow_v8.tree_codec import (
     NODE_KIND_H,
     NODE_KIND_LEAF,
@@ -166,12 +185,18 @@ def compute_subtree_descriptors(
     return feats
 
 
-def _pack_table_supervision(
-    track: Any,
-    has_grid_ctrl: bool | None,
-    *,
-    is_freight: bool,
-) -> dict[str, Any]:
+def _column_control(count: int | None, col_mask: np.ndarray) -> int:
+    """Encode the same nullable count in training and sampling. Only K >= 2 has cuts."""
+    if count is None:
+        return 0
+    if type(count) is not int or not 0 <= count <= TABLE_SLOTS:
+        raise ValueError(f"Unsupported column count {count!r}")
+    if count >= 2:
+        col_mask[:count] = True
+    return count + 1
+
+
+def _pack_table_supervision(track: TableTrackEvidence, condition: CountCondition) -> dict[str, Any]:
     """Pack reversible table column CLR, individual cuts, attr_agreed gaps, dividers, & counts."""
     col_mask = np.zeros((TABLE_SLOTS,), dtype=bool)
     track_target = np.zeros((TABLE_SLOTS + 1,), dtype=np.float32)
@@ -184,48 +209,38 @@ def _pack_table_supervision(
     div_target = np.zeros((TABLE_SLOTS - 1, 2), dtype=np.float32)
     div_mask = np.zeros((TABLE_SLOTS - 1, 2), dtype=bool)
 
-    exact_cnt = -1 if track.exact_count is None else max(0, min(7, int(track.exact_count)))
-    lb_cnt = -1 if track.lower_bound_count is None else max(0, min(7, int(track.lower_bound_count)))
-
-    # Determine active column count K for flow track geometry (0 if verified absent!)
-    active_k = 0
-    if is_freight and has_grid_ctrl is False:
-        active_k = 0
-    elif exact_cnt >= 2:
-        active_k = exact_cnt
-    elif exact_cnt == 0:
-        active_k = 0
-    elif lb_cnt >= 2:
-        active_k = lb_cnt
-    elif 2 <= track.proposal_col_count <= TABLE_SLOTS:
-        active_k = int(track.proposal_col_count)
-
-    if active_k >= 2:
-        col_mask[:active_k] = True
+    ctrl_id = _column_control(condition.count, col_mask)
+    active_k = condition.count or 0
+    exact_cnt = active_k if condition.constraint == 0 else -1
+    lb_cnt = condition.lower_bound or -1
 
     # Individually observed own-page V2 interior cuts (even on partial tables!)
-    for i in range(min(TABLE_SLOTS - 1, max(0, active_k - 1))):
-        if track.interior_cut_mask[i] and track.interior_cuts_rel[i] is not None:
-            val = float(track.interior_cuts_rel[i])
-            if 0.002 < val < 0.998:
-                cut_target[i] = val
-                cut_mask[i] = True
+    for i in range(active_k - 1):
+        if track.interior_cut_mask[i]:
+            val = track.interior_cuts_rel[i]
+            if val is None or not 0.0 < val < 1.0:
+                raise ValueError(f"Invalid measured {track.name} cut {i + 1}: {val}")
+            cut_target[i] = val
+            cut_mask[i] = True
 
-    # Complete observed tables also supervise exact reversible CLR velocity!
-    if active_k >= 2 and all(cut_mask[i] for i in range(active_k - 1)):
+    # A complete prefix alone does not establish the final column width.
+    if (
+        active_k >= 2
+        and active_k == track.supported_count
+        and all(cut_mask[i] for i in range(active_k - 1))
+    ):
         cuts = [float(cut_target[i]) for i in range(active_k - 1)]
-        if all(cuts[i] < cuts[i + 1] for i in range(len(cuts) - 1)):
-            widths = interior_cuts_rel_to_widths(cuts)
-            clr = encode_column_widths_clr(widths)
-            track_target[:active_k] = clr.astype(np.float32)
-            clr_sup_mask[:active_k] = True
+        widths = interior_cuts_rel_to_widths(cuts)
+        clr = encode_column_widths_clr(widths)
+        track_target[:active_k] = clr.astype(np.float32)
+        clr_sup_mask[:active_k] = True
 
     # First-column text inset (strictly separate from interior cuts!)
-    inset_mask = bool(
-        track.first_col_inset_mask and track.first_col_inset_rel is not None and active_k >= 2
-    )
+    inset_mask = track.first_col_inset_mask and active_k >= 2
     if inset_mask:
-        track_target[TABLE_SLOTS] = float(np.clip(track.first_col_inset_rel, 0.0, 0.25))
+        if track.first_col_inset_rel is None or not 0.0 <= track.first_col_inset_rel < 1.0:
+            raise ValueError(f"Invalid {track.name} text inset {track.first_col_inset_rel}")
+        track_target[TABLE_SLOTS] = track.first_col_inset_rel
 
     # Verified `attr_agreed` heading gap intervals on unobserved cuts!
     for g in track.gap_intervals:
@@ -236,14 +251,15 @@ def _pack_table_supervision(
             and not cut_mask[idx]
             and g.owner_rel_lo is not None
             and g.owner_rel_hi is not None
-            and g.owner_rel_hi > g.owner_rel_lo + 1e-4
         ):
+            if gap_mask[idx]:
+                raise ValueError(f"Duplicate {track.name} gap at cut {g.k}")
             gap_lo[idx] = float(g.owner_rel_lo)
             gap_hi[idx] = float(g.owner_rel_hi)
             gap_mask[idx] = True
 
     # Own-page certified V2 header & body divider flags (slots k=1..6 -> index 0..5)
-    for k in range(1, TABLE_SLOTS):
+    for k in range(1, active_k):
         if track.header_divider_mask[k] and track.header_dividers[k] is not None:
             div_target[k - 1, 0] = 1.0 if track.header_dividers[k] else 0.0
             div_mask[k - 1, 0] = True
@@ -251,7 +267,6 @@ def _pack_table_supervision(
             div_target[k - 1, 1] = 1.0 if track.body_dividers[k] else 0.0
             div_mask[k - 1, 1] = True
 
-    ctrl_id = 0 if active_k == 0 and exact_cnt != 0 else (active_k + 1)
     return {
         "col_mask": col_mask,
         "track_target": track_target,
@@ -307,9 +322,12 @@ def pack_records_to_gpu_dataset(
 
     # Determine actual max nodes across records (never truncating a real tree silently!)
     flats: list[FlattenedTreeArrays] = []
+    resolved_by_page: list[dict[int, BoxTuple]] = []
     req_max = 0
     for rec in records:
-        fl = flatten_tree_unbounded(canonicalize_tree(rec.tree))
+        tree = canonicalize_tree(rec.tree)
+        fl = flatten_tree_unbounded(tree)
+        resolved_by_page.append(resolve_tree_boxes(tree, rec.frame))
         flats.append(fl)
         req_max = max(req_max, len(fl.node_kind))
     n_slots = max(max_nodes, req_max)
@@ -343,6 +361,14 @@ def pack_records_to_gpu_dataset(
     v2_chrome_mask = np.zeros((n_rec, n_slots), dtype=bool)
     v2_caph_target = np.zeros((n_rec, n_slots), dtype=np.float32)
     v2_caph_mask = np.zeros((n_rec, n_slots), dtype=bool)
+
+    # Independent horizontal alignment evidence for future objectives.
+    # True is center, false is left only under the matching provenance mask.
+    confirmed_anchor_mask = np.zeros((n_rec, n_slots), dtype=bool)
+    confirmed_anchor_target = np.zeros_like(confirmed_anchor_mask)
+    inferred_anchor_mask = np.zeros_like(confirmed_anchor_mask)
+    inferred_anchor_target = np.zeros_like(confirmed_anchor_mask)
+    inferred_anchor_dissent = np.zeros_like(confirmed_anchor_mask)
 
     # Table targets (cargo + freight)
     cargo_col_mask = np.zeros((n_rec, TABLE_SLOTS), dtype=bool)
@@ -380,10 +406,10 @@ def pack_records_to_gpu_dataset(
 
     weights = np.zeros((n_rec,), dtype=np.float64)
 
-    for b, (rec, fl) in enumerate(zip(records, flats, strict=True)):
+    for b, (rec, fl, resolved) in enumerate(zip(records, flats, resolved_by_page, strict=True)):
         n = len(fl.node_kind)
         leaf_roles = [leaf.structural_role for leaf in rec.leaves]
-        resolved = resolve_tree_boxes(canonicalize_tree(rec.tree), rec.frame)
+        controls = resolve_record_conditions(rec)
 
         node_kind[b, :n] = fl.node_kind
         node_parent[b, :n] = fl.node_parent
@@ -397,12 +423,12 @@ def pack_records_to_gpu_dataset(
         global_target[b, 0] = encode_aspect_ratio(rec.aspect_ratio)
         global_target[b, 1:5] = rec.frame
 
-        page_role_id[b] = PAGE_ROLE_TO_ID.get(rec.effective_page_role, 1)
-        # Prefer own-page V2 certified form_style & has_freight_table; else 0=[NULL] so
-        # style/freight control heads learn ONLY from certified or clean controls!
-        st_val = rec.form_style_v2
-        form_style_id[b] = FORM_STYLE_TO_ID.get(st_val, 0) if st_val is not None else 0
-        fr_val = rec.has_freight_table_v2
+        page_role_id[b] = PAGE_ROLE_TO_ID[rec.effective_page_role]
+        # Match Stage 1's structural context. A proposal can condition the
+        # geometry without being promoted to a certified target.
+        st_val = controls.form_style
+        form_style_id[b] = FORM_STYLE_TO_ID[st_val] if st_val is not None else 0
+        fr_val = controls.has_freight_grid
         freight_ctrl_id[b] = 0 if fr_val is None else (2 if fr_val else 1)
 
         for i in range(n):
@@ -430,9 +456,24 @@ def pack_records_to_gpu_dataset(
                 if leaf.v2_caption_h_granted and leaf.caption_h_norm is not None:
                     v2_caph_target[b, i] = float(np.clip(leaf.caption_h_norm, 0.0, 0.10))
                     v2_caph_mask[b, i] = True
+                source = leaf.caption_anchor_source
+                anchor = leaf.caption_anchor
+                if source in CONFIRMED_ANCHOR_SOURCES:
+                    if anchor != CONFIRMED_ANCHOR_SOURCES[source]:
+                        raise ValueError(f"Horizontal anchor {anchor!r} disagrees with {source}")
+                    confirmed_anchor_mask[b, i] = True
+                    confirmed_anchor_target[b, i] = anchor == "center"
+                elif source in INFERRED_ANCHOR_SOURCES:
+                    if anchor not in ("center", "left"):
+                        raise ValueError(f"Missing or invalid inferred anchor for {source}")
+                    inferred_anchor_mask[b, i] = True
+                    inferred_anchor_target[b, i] = anchor == "center"
+                    inferred_anchor_dissent[b, i] = source == "paired_geometry_dissent"
+                elif anchor is not None:
+                    raise ValueError(f"Unexpected anchor for unsupported source {source!r}")
 
         # Cargo & freight tracks
-        c_sup = _pack_table_supervision(rec.cargo_table, fr_val, is_freight=False)
+        c_sup = _pack_table_supervision(rec.cargo_table, controls.cargo)
         cargo_col_mask[b] = c_sup["col_mask"]
         cargo_track_target[b] = c_sup["track_target"]
         cargo_clr_sup[b] = c_sup["clr_sup_mask"]
@@ -448,7 +489,7 @@ def pack_records_to_gpu_dataset(
         cargo_div_mask[b] = c_sup["div_mask"]
         cargo_col_ctrl[b] = c_sup["ctrl_id"]
 
-        f_sup = _pack_table_supervision(rec.freight_table, fr_val, is_freight=True)
+        f_sup = _pack_table_supervision(rec.freight_table, controls.freight)
         freight_col_mask[b] = f_sup["col_mask"]
         freight_track_target[b] = f_sup["track_target"]
         freight_clr_sup[b] = f_sup["clr_sup_mask"]
@@ -472,6 +513,27 @@ def pack_records_to_gpu_dataset(
 
         weights[b] = float(rec.cluster_sampling_weight)
 
+    # Check feasibility once on CPU, before a batch can reach a training step.
+    cargo_bounds = table_path_bounds(
+        col_mask=cargo_col_mask,
+        cut_target=cargo_cut_target,
+        cut_mask=cargo_cut_mask,
+        gap_lo=cargo_gap_lo,
+        gap_hi=cargo_gap_hi,
+        gap_mask=cargo_gap_mask,
+        inset=cargo_track_target[:, TABLE_SLOTS],
+        inset_mask=cargo_inset_mask,
+    )
+    freight_bounds = table_path_bounds(
+        col_mask=freight_col_mask,
+        cut_target=freight_cut_target,
+        cut_mask=freight_cut_mask,
+        gap_lo=freight_gap_lo,
+        gap_hi=freight_gap_hi,
+        gap_mask=freight_gap_mask,
+        inset=freight_track_target[:, TABLE_SLOTS],
+        inset_mask=freight_inset_mask,
+    )
     dev = torch.device(device)
     t_parent = torch.from_numpy(node_parent).to(dev)
     t_sib = torch.from_numpy(node_sib_pos).to(dev)
@@ -506,7 +568,13 @@ def pack_records_to_gpu_dataset(
         "v2_chrome_mask": torch.from_numpy(v2_chrome_mask).to(dev),
         "v2_caption_h_target": torch.from_numpy(v2_caph_target).to(dev),
         "v2_caption_h_mask": torch.from_numpy(v2_caph_mask).to(dev),
+        "confirmed_anchor_mask": torch.from_numpy(confirmed_anchor_mask).to(dev),
+        "confirmed_anchor_target": torch.from_numpy(confirmed_anchor_target).to(dev),
+        "inferred_anchor_mask": torch.from_numpy(inferred_anchor_mask).to(dev),
+        "inferred_anchor_target": torch.from_numpy(inferred_anchor_target).to(dev),
+        "inferred_anchor_dissent": torch.from_numpy(inferred_anchor_dissent).to(dev),
         "cargo_col_mask": torch.from_numpy(cargo_col_mask).to(dev),
+        "cargo_path_bounds": torch.from_numpy(cargo_bounds).to(dev),
         "cargo_track_target": torch.from_numpy(cargo_track_target).to(dev),
         "cargo_clr_supervise_mask": torch.from_numpy(cargo_clr_sup).to(dev),
         "cargo_cut_target": torch.from_numpy(cargo_cut_target).to(dev),
@@ -521,6 +589,7 @@ def pack_records_to_gpu_dataset(
         "cargo_div_mask": torch.from_numpy(cargo_div_mask).to(dev),
         "cargo_col_ctrl_id": torch.from_numpy(cargo_col_ctrl).to(dev),
         "freight_col_mask": torch.from_numpy(freight_col_mask).to(dev),
+        "freight_path_bounds": torch.from_numpy(freight_bounds).to(dev),
         "freight_track_target": torch.from_numpy(freight_track_target).to(dev),
         "freight_clr_supervise_mask": torch.from_numpy(freight_clr_sup).to(dev),
         "freight_cut_target": torch.from_numpy(freight_cut_target).to(dev),
@@ -582,23 +651,15 @@ def pack_topologies_to_inference_batch(
                 li = int(fl.node_leaf_idx[i])
                 node_role[b, i] = ROLE_TO_ID.get(topo.leaf_roles[li], 0)
 
-        page_role_id[b] = PAGE_ROLE_TO_ID.get(topo.page_role, 1)
-        form_style_id[b] = FORM_STYLE_TO_ID.get(topo.form_style or "", 0)
+        page_role_id[b] = PAGE_ROLE_TO_ID[topo.page_role]
+        form_style_id[b] = FORM_STYLE_TO_ID[topo.form_style] if topo.form_style is not None else 0
         freight_ctrl_id[b] = (
             0 if topo.has_freight_grid is None else (2 if topo.has_freight_grid else 1)
         )
-        cc = topo.cargo_cols or 0
-        fc = topo.freight_cols or 0
-        if cc >= 2:
-            cargo_col_mask[b, : min(TABLE_SLOTS, cc)] = True
-            cargo_col_ctrl[b] = min(TABLE_SLOTS, cc) + 1
-        elif topo.page_role == "legal_terms":
-            cargo_col_ctrl[b] = 1
-        if fc >= 2 and topo.has_freight_grid is not False:
-            freight_col_mask[b, : min(TABLE_SLOTS, fc)] = True
-            freight_col_ctrl[b] = min(TABLE_SLOTS, fc) + 1
-        else:
-            freight_col_ctrl[b] = 1
+        if topo.has_freight_grid is False and topo.freight_cols:
+            raise ValueError("Positive freight count conflicts with explicit grid absence")
+        cargo_col_ctrl[b] = _column_control(topo.cargo_cols, cargo_col_mask[b])
+        freight_col_ctrl[b] = _column_control(topo.freight_cols, freight_col_mask[b])
 
     dev = torch.device(device)
     t_parent = torch.from_numpy(node_parent).to(dev)
@@ -929,13 +990,20 @@ def train_subtree_flow_dit(
     patience_evals: int = 6,
     seed: int = 20261224,
     checkpoint_path: Path | None = None,
+    initial_state: dict[str, torch.Tensor] | None = None,
 ) -> tuple[SubtreeGuillotineFlowDiT, dict[str, Any]]:
-    """Train `SubtreeGuillotineFlowDiT` with EMA & unseen-val Heun ODE early stopping."""
+    """Train with EMA and held-out Heun stopping, optionally from pretrained weights.
+
+    Construct the model under the same seed in every arm. Loading weights does
+    not advance the dropout stream. Both optimizer and EMA start at this boundary.
+    """
     torch.manual_seed(seed)
     np.random.seed(seed)
     device = train_ds.tensors["node_kind"].device
 
     model = SubtreeGuillotineFlowDiT(cfg).to(device)
+    if initial_state is not None:
+        model.load_state_dict(initial_state, strict=True)
     ema_model = copy.deepcopy(model).eval()
     for p in ema_model.parameters():
         p.requires_grad_(False)
@@ -1065,13 +1133,14 @@ def blueprint_from_flow_sample(
     total_pages: int = 1,
     snap_spines: bool = True,
     spine_tol_x: float = 0.028,
+    use_physical_contract: bool = True,
+    physical_prior: PhysicalFormPrior | None = None,
+    freight_schema_variant: int = 0,
 ) -> RenderPageBlueprint:
     """Convert one `sample_flow_v8_heun` prediction into a renderer-ready `RenderPageBlueprint`."""
     aspect = float(sample_out["aspect_ratio"][batch_idx].item())
     frame = tuple(float(v) for v in sample_out["frame"][batch_idx].detach().cpu().tolist())
     boxes = sample_out["boxes"][batch_idx].detach().cpu().numpy()
-    if snap_spines and spine_tol_x > 0.0:
-        boxes = snap_guillotine_spines(flat, boxes, tol_x=spine_tol_x, tol_y=0.0)
     b_probs = sample_out["border_probs"][batch_idx].detach().cpu().numpy()
     k_logits = sample_out["kind_logits"][batch_idx].detach().cpu().numpy()
     p_logits = sample_out["placement_logits"][batch_idx].detach().cpu().numpy()
@@ -1080,6 +1149,26 @@ def blueprint_from_flow_sample(
 
     form_style = topo.form_style or "full_ruled"
     has_fr = bool(topo.has_freight_grid)
+
+    if use_physical_contract:
+        boxes = solve_shared_x_boundaries(
+            flat,
+            boxes,
+            topo.leaf_roles,
+            b_probs,
+            form_style=form_style,
+            prior=physical_prior,
+        )
+        boxes = repair_starved_vertical_bands(
+            flat,
+            boxes,
+            topo.leaf_roles,
+            page_role=topo.page_role,
+            has_freight_grid=has_fr,
+            prior=physical_prior,
+        )
+    elif snap_spines and spine_tol_x > 0.0:
+        boxes = snap_guillotine_spines(flat, boxes, tol_x=spine_tol_x, tol_y=0.0)
 
     regions: list[RenderRegionSpec] = []
     for i in range(len(flat.node_kind)):
@@ -1124,9 +1213,14 @@ def blueprint_from_flow_sample(
         )
 
     # Build unified TableColumnPlans from predicted reversible CLR interior cuts & dividers!
+    order_prior = (
+        physical_prior.table_orders
+        if use_physical_contract and physical_prior is not None
+        else None
+    )
     cargo_plan = None
     c_cols = topo.cargo_cols or 0
-    c_owner = next((r for r in regions if r.role == "cargo_canvas"), None) or next(
+    c_owner = primary_cargo_region(regions) or next(
         (r for r in regions if r.role == "cargo_header"), None
     )
     if c_owner is not None and c_cols >= 2:
@@ -1140,30 +1234,43 @@ def blueprint_from_flow_sample(
             c_owner.box[2],
             cuts,
             first_col_inset_rel=inset,
+            order_prior=order_prior,
             header_dividers=[bool(c_divs[j, 0] >= 0.5) for j in range(k_use - 1)],
             body_dividers=[bool(c_divs[j, 1] >= 0.5) for j in range(k_use - 1)],
         )
 
+        if use_physical_contract:
+            cargo_plan = fit_cargo_columns(cargo_plan)
+
     freight_plan = None
     f_cols = topo.freight_cols or 0
-    f_owner = next(
-        (r for r in regions if r.role == "freight_charges" and r.region_kind == "freight_table"),
-        None,
-    ) or next((r for r in regions if r.role == "freight_charges"), None)
+    f_owner = freight_grid_owner(regions, physical_contract=use_physical_contract)
     if has_fr and f_owner is not None and f_cols >= 2:
         k_use = min(TABLE_SLOTS, f_cols)
         cuts = sample_out["freight_cuts_rel"][batch_idx, : k_use - 1].detach().cpu().tolist()
         inset = float(sample_out["freight_inset_rel"][batch_idx].item())
         f_divs = sample_out["freight_div_probs"][batch_idx, : k_use - 1].detach().cpu().numpy()
-        freight_plan = build_unified_table_column_plan(
-            "freight",
-            f_owner.box[0],
-            f_owner.box[2],
-            cuts,
-            first_col_inset_rel=inset,
-            header_dividers=[bool(f_divs[j, 0] >= 0.5) for j in range(k_use - 1)],
-            body_dividers=[bool(f_divs[j, 1] >= 0.5) for j in range(k_use - 1)],
-        )
+        if use_physical_contract:
+            freight_plan = build_freight_table_plan_v2(
+                f_owner.box[0],
+                f_owner.box[2],
+                cuts,
+                first_col_inset_rel=inset,
+                header_dividers=[bool(f_divs[j, 0] >= 0.5) for j in range(k_use - 1)],
+                body_dividers=[bool(f_divs[j, 1] >= 0.5) for j in range(k_use - 1)],
+                schema_variant=freight_schema_variant,
+                order_prior=order_prior,
+            )
+        else:
+            freight_plan = build_unified_table_column_plan(
+                "freight",
+                f_owner.box[0],
+                f_owner.box[2],
+                cuts,
+                first_col_inset_rel=inset,
+                header_dividers=[bool(f_divs[j, 0] >= 0.5) for j in range(k_use - 1)],
+                body_dividers=[bool(f_divs[j, 1] >= 0.5) for j in range(k_use - 1)],
+            )
 
     # Optional predicted margin sidebar overlay strictly outside base partition!
     overlays: list[OverlayItem] = []

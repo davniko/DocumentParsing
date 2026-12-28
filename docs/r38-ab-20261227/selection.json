@@ -1,0 +1,310 @@
+{
+  "before disposition": {
+    "admitted": 256,
+    "gate0_evidence:container_sizeType_missing": 5,
+    "gate0_leaf:issueDate": 1,
+    "gate0_verbatim:verbatim_mismatch:parties.shipper.contactDetails.emailAddresses": 1,
+    "gate0_verbatim:verbatim_mismatch:parties.deliveryAgent.contactDetails.websiteUrls": 1,
+    "gate0_leaf:ctr": 1,
+    "gate0_evidence:vessel_missing_on_cover": 4,
+    "gate0_evidence:numberOfOriginals_unwitnessed": 2,
+    "gate0_evidence:bl_number_missing_on_cover": 1,
+    "gate0_evidence:shippedOnBoardDate_cue_missing": 3,
+    "physical": 1,
+    "gate0_evidence:party_id_missing": 1,
+    "gate0_evidence:consignee_missing_on_cover": 1,
+    "gate0_miss:unsupported_no_marks": 1,
+    "gate0_verbatim:verbatim_mismatch:goodsItemDetails": 8,
+    "gate0_evidence:measure_unit_missing": 3,
+    "gate0_evidence:booking_cue_missing": 1,
+    "gate0_verbatim:verbatim_mismatch:transport.vesselName": 1,
+    "gate0_leaf:shippedOnBoardDate": 1,
+    "gate0_evidence:party_id_role_swap": 2,
+    "gate0_evidence:party_country_missing": 1,
+    "gate0_evidence:shipper_missing_on_cover": 1,
+    "gate0_evidence:issueDate_swapped_into_sob_only": 1,
+    "gate0_evidence:portOfDischarge_missing_on_cover": 1,
+    "gate0_evidence:container_id_missing": 1
+  },
+  "before mode_b density medium": {
+    "medium": 25
+  },
+  "before mode_b": {
+    "asked": 45,
+    "admitted": 39,
+    "attempts": 49,
+    "selected_first": 41
+  },
+  "before all": {
+    "cargo5": 138,
+    "freight": 151,
+    "one_page": 45,
+    "cargo2": 8,
+    "cargo3": 94,
+    "cargo4": 45,
+    "cargo6": 14
+  },
+  "before admitted": {
+    "cargo5": 117,
+    "freight": 126,
+    "one_page": 43,
+    "cargo2": 8,
+    "cargo3": 83,
+    "cargo4": 36,
+    "cargo6": 12
+  },
+  "combined disposition": {
+    "admitted": 251,
+    "gate0_evidence:container_sizeType_missing": 4,
+    "gate0_leaf:issueDate": 2,
+    "gate0_evidence:party_role_swap": 1,
+    "gate0_verbatim:verbatim_mismatch:route.portOfDischarge.name": 1,
+    "gate0_verbatim:verbatim_mismatch:parties.shipper.contactDetails.emailAddresses": 3,
+    "gate0_verbatim:verbatim_mismatch:parties.deliveryAgent.contactDetails.websiteUrls": 1,
+    "gate0_leaf:ctr": 2,
+    "gate0_evidence:vessel_missing_on_cover": 4,
+    "gate0_evidence:numberOfOriginals_unwitnessed": 4,
+    "gate0_evidence:portOfDischarge_missing_on_cover": 3,
+    "gate0_verbatim:verbatim_mismatch:parties.deliveryAgent.contactDetails.emailAddresses": 1,
+    "gate0_evidence:party_id_missing": 1,
+    "gate0_evidence:consignee_missing_on_cover": 1,
+    "gate0_miss:unsupported_no_marks": 1,
+    "gate0_evidence:issueDate_swapped_into_sob_only": 3,
+    "gate0_verbatim:verbatim_mismatch:goodsItemDetails": 8,
+    "gate0_leaf:shippedOnBoardDate": 1,
+    "gate0_evidence:measure_unit_missing": 2,
+    "gate0_evidence:shippedOnBoardDate_cue_missing": 1,
+    "gate0_evidence:party_id_role_swap": 1,
+    "gate0_evidence:freight_paymentPlace_missing": 1,
+    "gate0_evidence:shipper_missing_on_cover": 1,
+    "gate0_evidence:container_sizeType_row_mismatch": 1,
+    "gate0_evidence:container_id_missing": 1
+  },
+  "combined mode_b density medium": {
+    "medium": 25
+  },
+  "combined mode_b": {
+    "asked": 45,
+    "admitted": 39,
+    "attempts": 53,
+    "selected_first": 40,
+    "draws": 837,
+    "density_first": 45,
+    "density_returned": 44,
+    "density_ever_valid": 44,
+    "density_ever": 45,
+    "request_first": 42,
+    "grid_matches_first_including_preassembly_failures": 8
+  },
+  "combined all": {
+    "cargo5": 117,
+    "freight": 157,
+    "one_page": 41,
+    "cargo2": 7,
+    "cargo3": 90,
+    "cargo4": 40,
+    "cargo6": 46
+  },
+  "combined admitted": {
+    "cargo5": 96,
+    "freight": 132,
+    "one_page": 37,
+    "cargo2": 5,
+    "cargo3": 79,
+    "cargo4": 36,
+    "cargo6": 35
+  },
+  "before mode_a density sparse": {
+    "sparse": 18,
+    "medium": 33
+  },
+  "before mode_a": {
+    "asked": 255,
+    "admitted": 217,
+    "attempts": 415,
+    "selected_first": 161
+  },
+  "combined mode_a density sparse": {
+    "sparse": 14,
+    "medium": 37
+  },
+  "combined mode_a": {
+    "asked": 255,
+    "admitted": 212,
+    "attempts": 371,
+    "selected_first": 177,
+    "draws": 443,
+    "density_first": 185,
+    "density_returned": 181,
+    "density_ever_valid": 187,
+    "density_ever": 198,
+    "request_first": 248,
+    "grid_matches_first_including_preassembly_failures": 255
+  },
+  "before mode_a density dense": {
+    "medium": 28,
+    "dense": 23
+  },
+  "combined mode_a density dense": {
+    "medium": 30,
+    "dense": 21
+  },
+  "before mode_a density medium": {
+    "medium": 145,
+    "dense": 2,
+    "missing": 1,
+    "sparse": 5
+  },
+  "combined mode_a density medium": {
+    "medium": 146,
+    "dense": 2,
+    "sparse": 5
+  },
+  "lost": {
+    "gate0_evidence:party_role_swap": 1,
+    "gate0_verbatim:verbatim_mismatch:route.portOfDischarge.name": 1,
+    "gate0_evidence:vessel_missing_on_cover": 1,
+    "gate0_evidence:issueDate_swapped_into_sob_only": 2,
+    "gate0_leaf:shippedOnBoardDate": 1,
+    "gate0_verbatim:verbatim_mismatch:parties.shipper.contactDetails.emailAddresses": 2,
+    "gate0_evidence:numberOfOriginals_unwitnessed": 2,
+    "gate0_evidence:shippedOnBoardDate_cue_missing": 1,
+    "gate0_leaf:issueDate": 1,
+    "gate0_evidence:freight_paymentPlace_missing": 1,
+    "gate0_evidence:container_sizeType_missing": 1,
+    "gate0_evidence:container_sizeType_row_mismatch": 1,
+    "gate0_evidence:portOfDischarge_missing_on_cover": 1
+  },
+  "loss by form": {
+    "mode_a": 14,
+    "route": 1,
+    "new_page_count": 2,
+    "same_ocr_after_cover": 2,
+    "mode_b": 2
+  },
+  "gained": {
+    "gate0_evidence:vessel_missing_on_cover": 1,
+    "gate0_evidence:bl_number_missing_on_cover": 1,
+    "gate0_evidence:booking_cue_missing": 1,
+    "gate0_verbatim:verbatim_mismatch:transport.vesselName": 1,
+    "gate0_evidence:container_sizeType_missing": 2,
+    "gate0_evidence:measure_unit_missing": 1,
+    "gate0_evidence:shippedOnBoardDate_cue_missing": 2,
+    "gate0_leaf:shippedOnBoardDate": 1,
+    "gate0_evidence:party_id_role_swap": 1
+  },
+  "before mode_b density dense": {
+    "dense": 6
+  },
+  "combined mode_b density dense": {
+    "dense": 6
+  },
+  "before mode_b density sparse": {
+    "sparse": 9,
+    "medium": 5
+  },
+  "combined mode_b density sparse": {
+    "sparse": 13,
+    "medium": 1
+  },
+  "before draw": {
+    "asked": 150,
+    "accepted": 149,
+    "mode_b": 17,
+    "attempts": 239,
+    "first_ok": 100,
+    "wanted_density": 107,
+    "style_ok": 149,
+    "mode_a": 133,
+    "rejected_coherence": 1,
+    "paid": 71,
+    "cargo5": 72,
+    "pages": 358,
+    "overflow": 42,
+    "cargo2": 4,
+    "cargo3": 49,
+    "cargo4": 18,
+    "cargo6": 6
+  },
+  "control2 draw": {
+    "asked": 150,
+    "accepted": 150,
+    "mode_a": 122,
+    "attempts": 225,
+    "first_ok": 102,
+    "wanted_density": 119,
+    "style_ok": 150,
+    "mode_b": 28,
+    "paid": 80,
+    "cargo5": 66,
+    "pages": 326,
+    "overflow": 42,
+    "cargo3": 45,
+    "cargo4": 27,
+    "cargo6": 8,
+    "cargo2": 4
+  },
+  "combined draw": {
+    "asked": 150,
+    "accepted": 150,
+    "mode_b": 17,
+    "attempts": 215,
+    "first_ok": 110,
+    "wanted_density": 105,
+    "style_ok": 150,
+    "route_exception": 14,
+    "draws": 546,
+    "first_draw_six": 19,
+    "first_accepted_six": 23,
+    "selected_six": 24,
+    "grid_retries": 10,
+    "grid_request": 74,
+    "mode_a": 133,
+    "paid": 74,
+    "cargo5": 62,
+    "pages": 361,
+    "overflow": 41,
+    "cargo/train_heading_clr": 148,
+    "cargo/print": 150,
+    "freight/train_heading_clr": 74,
+    "freight/print": 74,
+    "reallocated": 18,
+    "cargo2": 2,
+    "cargo/authored_no_supported_order": 2,
+    "cargo3": 47,
+    "cargo4": 15,
+    "cargo6": 24
+  },
+  "shipped2 draw": {
+    "asked": 150,
+    "accepted": 150,
+    "mode_a": 122,
+    "attempts": 209,
+    "first_ok": 107,
+    "wanted_density": 120,
+    "style_ok": 150,
+    "route_exception": 12,
+    "draws": 734,
+    "first_draw_six": 19,
+    "first_accepted_six": 17,
+    "selected_six": 22,
+    "grid_retries": 7,
+    "grid_request": 83,
+    "mode_b": 28,
+    "paid": 83,
+    "cargo5": 55,
+    "pages": 331,
+    "overflow": 47,
+    "cargo/train_heading_clr": 145,
+    "cargo/print": 150,
+    "freight/train_heading_clr": 82,
+    "freight/print": 83,
+    "reallocated": 26,
+    "cargo3": 43,
+    "cargo4": 25,
+    "cargo6": 22,
+    "cargo2": 5,
+    "cargo/authored_no_supported_order": 5,
+    "freight/authored_no_supported_order": 1
+  }
+}

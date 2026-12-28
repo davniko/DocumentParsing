@@ -9,11 +9,10 @@ Replaces Chromium HTML/CSS rendering for exact-coordinate Bill of Lading synthes
 
 from __future__ import annotations
 
+import unicodedata
 from pathlib import Path
 
 from document_ocr.synthesis.vector_pdf.metrics import (
-    calibrate_font_size_pt,
-    compute_horizontal_scale_tz,
     estimate_text_width_pt,
 )
 from document_ocr.synthesis.vector_pdf.schema import (
@@ -21,6 +20,7 @@ from document_ocr.synthesis.vector_pdf.schema import (
     PdfFontFamily,
     VectorDocumentSpec,
     VectorPageSpec,
+    _position_text_line,
     validate_page_geometry,
 )
 
@@ -51,28 +51,149 @@ _BORDER_STROKE_SPEC: dict[BorderWeight, tuple[float, bytes]] = {
 }
 
 
-def encode_pdf_winansi_literal(text: str) -> bytes:
-    """Encode Unicode text into a safe WinAnsi PDF literal string body (without outer parens)."""
-    normalized = (
-        text.replace("\u2013", "-")
-        .replace("\u2014", "-")
-        .replace("\u2018", "'")
-        .replace("\u2019", "'")
-        .replace("\u201c", '"')
-        .replace("\u201d", '"')
-        .replace("\u00a0", " ")
+_PUNCTUATION: dict[int, str] = str.maketrans(
+    {
+        "\u2013": "-",
+        "\u2014": "-",
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u00a0": " ",
+    }
+)
+
+# Explicit lossless transliteration for Latin letters outside WinAnsi (cp1252) so Turkish/Polish/
+# Central-European/Nordic diacritics NEVER silently collapse into '?' inside PDF streams.
+_NON_WINANSI_LATIN_MAP: dict[int, str] = (
+    str.maketrans(
+        {
+            "\u0130": "I",  # Latin capital I with dot above
+            "\u0131": "i",  # Latin small dotless i
+            "\u015e": "S",  # Ş
+            "\u015f": "s",  # ş
+            "\u011e": "G",  # Ğ
+            "\u011f": "g",  # ğ
+            "\u017b": "Z",  # Ż
+            "\u017c": "z",  # ż
+            "\u0179": "Z",  # Ź
+            "\u017a": "z",  # ź
+            "\u0141": "L",  # Ł
+            "\u0142": "l",  # ł
+            "\u0104": "A",  # Ą
+            "\u0105": "a",  # ą
+            "\u0106": "C",  # Ć
+            "\u0107": "c",  # ć
+            "\u010c": "C",  # Č
+            "\u010d": "c",  # č
+            "\u0118": "E",  # Ę
+            "\u0119": "e",  # ę
+            "\u0143": "N",  # Ń
+            "\u0144": "n",  # ń
+            "\u015a": "S",  # Ś
+            "\u015b": "s",  # ś
+            "\u0102": "A",  # Ă
+            "\u0103": "a",  # ă
+            "\u0218": "S",  # Ș
+            "\u0219": "s",  # ș
+            "\u021a": "T",  # Ț
+            "\u021b": "t",  # ț
+            "\u0110": "D",  # Đ
+            "\u0111": "d",  # đ
+            "\u0150": "O",  # Ő
+            "\u0151": "o",  # ő
+            "\u0170": "U",  # Ű
+            "\u0171": "u",  # ű
+            "\u016e": "U",  # Ů
+            "\u016f": "u",  # ů
+            "\u0158": "R",  # Ř
+            "\u0159": "r",  # ř
+            "\u0164": "T",  # Ť
+            "\u0165": "t",  # ť
+            "\u010e": "D",  # Ď
+            "\u010f": "d",  # ď
+            "\u0147": "N",  # Ň
+            "\u0148": "n",  # ň
+            "\u011a": "E",  # Ě
+            "\u011b": "e",  # ě
+        }
     )
-    out = bytearray()
-    for ch in normalized:
+    | _PUNCTUATION
+)
+
+
+def normalize_winansi_text(text: str) -> str:
+    """Losslessly map Latin characters outside WinAnsi (cp1252) to clean ASCII base letters.
+
+    Preserves all native cp1252 characters (e.g., é, ü, ö, ä, ç, ñ, á, ó, °, €, £) intact.
+    Must be called BEFORE locking R35 targets and rendering PDFs so printed ink and targets
+    agree 100% without silent '?' corruption.
+    """
+    mapped = text.translate(_NON_WINANSI_LATIN_MAP)
+    out_chars: list[str] = []
+    for ch in mapped:
         try:
-            raw = ch.encode("cp1252")
+            ch.encode("cp1252")
+            out_chars.append(ch)
         except UnicodeEncodeError:
-            raw = b"?"
-        for byte in raw:
-            if byte in (40, 41, 92):  # '(', ')', '\'
-                out.append(92)
-            out.append(byte)
-    return bytes(out)
+            decomposed = unicodedata.normalize("NFKD", ch)
+            base = "".join(c for c in decomposed if unicodedata.category(c) != "Mn")
+            if base:
+                try:
+                    base.encode("cp1252")
+                    out_chars.append(base)
+                    continue
+                except UnicodeEncodeError:
+                    pass
+            raise ValueError(
+                f"Character {ch!r} (U+{ord(ch):04X}) in {text!r} cannot be losslessly encoded "
+                "into Standard-14 WinAnsi (cp1252); embed a TrueType font or sanitize upstream."
+            ) from None
+    return "".join(out_chars)
+
+
+def is_winansi_encodable(text: str) -> bool:
+    """Return True iff every character in `text` encodes natively into WinAnsi (cp1252)."""
+    try:
+        text.translate(_PUNCTUATION).encode("cp1252")
+        return True
+    except UnicodeEncodeError:
+        return False
+
+
+def normalize_target_winansi(obj: object) -> object:
+    """Recursively apply `normalize_winansi_text` to all strings in a nested target structure."""
+    if isinstance(obj, str):
+        return normalize_winansi_text(obj)
+    if isinstance(obj, list):
+        return [normalize_target_winansi(v) for v in obj]
+    if isinstance(obj, tuple):
+        return tuple(normalize_target_winansi(v) for v in obj)
+    if isinstance(obj, dict):
+        return {k: normalize_target_winansi(v) for k, v in obj.items()}
+    return obj
+
+
+def encode_pdf_winansi_literal(text: str) -> bytes:
+    """Encode text into a WinAnsi PDF literal body (without outer parens).
+
+    Fails loudly with `ValueError` on any unencodable character — NEVER substitutes '?'.
+    """
+    try:
+        # Encode once per line. Escape the PDF literal delimiters only after
+        # WinAnsi conversion so byte validation and glyph measurement agree.
+        raw = (
+            text.encode("ascii")
+            if text.isascii()
+            else text.translate(_PUNCTUATION).encode("cp1252")
+        )
+    except UnicodeEncodeError as exc:
+        ch = text[exc.start]
+        raise ValueError(
+            f"Unencodable non-WinAnsi glyph {ch!r} (U+{ord(ch):04X}) in PDF text {text!r}. "
+            "Normalize both target and display text via `normalize_winansi_text` upstream."
+        ) from exc
+    return raw.replace(b"\\", b"\\\\").replace(b"(", b"\\(").replace(b")", b"\\)")
 
 
 def _stroke_segment(
@@ -180,59 +301,15 @@ def build_vector_page_stream(
         txt = line.text.strip()
         if not txt:
             continue
-        bw_pt = max(2.0, (line.x2 - line.x1) * w_pt)
-        bh_pt = max(2.0, (line.y2 - line.y1) * h_pt)
         fref = _FONT_RESOURCE_REFS[line.font_family]
         tr, tg, tb = line.color_rgb
         esc = encode_pdf_winansi_literal(txt)
-
-        if line.rotated_ccw_90:
-            fs = (
-                line.font_size_pt
-                if line.font_size_pt is not None
-                else calibrate_font_size_pt(bw_pt, line.font_family, max_pt=14.0)
-            )
-            if line.explicit_tz_pct is not None:
-                tz = float(line.explicit_tz_pct)
-            elif line.match_box_width_tz:
-                tz = compute_horizontal_scale_tz(txt, bh_pt, line.font_family, fs)
-            else:
-                tz = 100.0
-            px = line.x1 * w_pt + bw_pt * 0.78
-            py = h_pt * (1.0 - line.y2)
-            cmds.append(
-                f"{tr:.3f} {tg:.3f} {tb:.3f} rg BT ".encode("ascii")
-                + fref
-                + f" {fs:.2f} Tf {tz:.1f} Tz 0 1 -1 0 {px:.2f} {py:.2f} Tm (".encode("ascii")
-                + esc
-                + b") Tj ET\n"
-            )
-            continue
-
-        fs = (
-            line.font_size_pt
-            if line.font_size_pt is not None
-            else calibrate_font_size_pt(bh_pt, line.font_family)
-        )
-        if line.explicit_tz_pct is not None:
-            tz = float(line.explicit_tz_pct)
-        elif line.match_box_width_tz:
-            tz = compute_horizontal_scale_tz(txt, bw_pt, line.font_family, fs)
-        else:
-            tz = 100.0
-        drawn_w = estimate_text_width_pt(txt, line.font_family, fs) * (tz / 100.0)
-        if line.align == "right":
-            px = line.x2 * w_pt - drawn_w
-        elif line.align == "center":
-            px = line.x1 * w_pt + max(0.0, (bw_pt - drawn_w) * 0.5)
-        else:
-            px = line.x1 * w_pt
-        ymid_pt = h_pt * (1.0 - 0.5 * (line.y1 + line.y2))
-        py = ymid_pt - 0.34 * fs
+        fs, tz, px, py, _, _, _ = _position_text_line(line, txt, w_pt, h_pt)
+        axes = "0 1 -1 0" if line.rotated_ccw_90 else "1 0 0 1"
         cmds.append(
             f"{tr:.3f} {tg:.3f} {tb:.3f} rg BT ".encode("ascii")
             + fref
-            + f" {fs:.2f} Tf {tz:.1f} Tz 1 0 0 1 {px:.2f} {py:.2f} Tm (".encode("ascii")
+            + f" {fs:.2f} Tf {tz:.1f} Tz {axes} {px:.2f} {py:.2f} Tm (".encode("ascii")
             + esc
             + b") Tj ET\n"
         )

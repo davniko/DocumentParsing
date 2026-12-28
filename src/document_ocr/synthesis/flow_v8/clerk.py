@@ -46,6 +46,16 @@ from document_ocr.synthesis.direct_layout.html_realizer import (
 )
 from document_ocr.synthesis.direct_layout.seal_ownership import owned_caption
 from document_ocr.synthesis.flow_v8.packets import MultiPagePacketBlueprint
+from document_ocr.synthesis.flow_v8.physical_form import (
+    DEFAULT_ROLE_MIN_HEIGHTS_COVER,
+    primary_cargo_region,
+    resolve_page_border_segments,
+)
+from document_ocr.synthesis.flow_v8.printed_type import (
+    COVER_CAPTION_ROLES,
+    PRINT_PROTOCOL,
+    cover_print_for_edition,
+)
 from document_ocr.synthesis.flow_v8.renderer import (
     _LEGAL_TERMS_PARAS,
     _ROLE_CAPTIONS,
@@ -55,19 +65,44 @@ from document_ocr.synthesis.flow_v8.renderer import (
     _emit_static_centered,
     _emit_table_header_row,
     _select_safe_sidebar_box,
+    align_rider_table_header,
     build_unified_table_column_plan,
+    cargo_header_covers_plan,
+    freight_grid_owner,
 )
+from document_ocr.synthesis.flow_v8.repro import derive_sub_rng
 from document_ocr.synthesis.flow_v8.schema import (
     ATOMIC_IDENTIFIER_ROLES,
     BoxTuple,
     CarrierIdentity,
     TableColumnPlan,
 )
+from document_ocr.synthesis.flow_v8.stationery import (
+    CarrierStationeryProfile,
+    format_non_formulaic_admin_lines,
+    sample_default_stationery_profile,
+    stationery_for_document,
+)
+from document_ocr.synthesis.flow_v8.table_delivery import (
+    CARGO_FLAG_MIN_FONT_PT,
+    CARGO_FLAG_MIN_TZ,
+    CARGO_SIDE_PADDING_PT,
+    FreightRow,
+    cargo_titles_with_units,
+    confirmed_header_units,
+    freight_entry_lines,
+    freight_rows,
+    inline_unit_headings,
+    plan_freight_layout,
+)
 from document_ocr.synthesis.vector_pdf.metrics import (
+    OPTICAL_CLEARANCE_PT,
     calibrate_font_size_pt,
     estimate_text_width_pt,
+    fit_horizontal_scale_tz,
     fit_text_into_box,
 )
+from document_ocr.synthesis.vector_pdf.renderer import normalize_target_winansi
 from document_ocr.synthesis.vector_pdf.schema import (
     BorderWeight,
     RegionBorders,
@@ -212,6 +247,16 @@ _LOWER_TITLE_WORDS: frozenset[str] = frozenset(
 )
 
 
+def _join_lbl_val(label: str, value: str, rng: random.Random) -> str:
+    """Join an inline label and value without doubling terminal punctuation."""
+    lbl = label.rstrip()
+    if lbl.endswith(":"):
+        return f"{lbl} {value}"
+    if lbl.endswith("."):
+        return f"{lbl} {value}" if rng.random() < 0.86 else f"{lbl}: {value}"
+    return f"{lbl}: {value}" if rng.random() < 0.68 else f"{lbl} {value}"
+
+
 def _apply_doc_casing(text: str, casing: str) -> str:
     """Apply realistic form casing (`upper`/`title`/`sentence`) while keeping acronyms intact."""
     if not text or casing == "upper":
@@ -340,7 +385,7 @@ _COVER_SINGLE_CTR_POINTERS: tuple[str, ...] = (
 _RIDER_SIGN_OFF_BLOCKS: tuple[str, ...] = (
     (
         "CONTINUATION ENDORSEMENT:\n"
-        "All equipment and cargo details above form an integral part of the transport document.\n"
+        "The particulars set out above form an integral part of the transport document.\n"
         "Authorized Signatory / Stamp: ____________________________"
     ),
     (
@@ -355,7 +400,7 @@ _RIDER_SIGN_OFF_BLOCKS: tuple[str, ...] = (
     ),
     (
         "CARGO SPECIFICATION ATTESTATION:\n"
-        "This continuation sheet is valid only when attached to the matching Bill of Lading.\n"
+        "This sheet is valid only when attached to the matching transport document.\n"
         "Countersigned by Issuing Agent: ____________________________"
     ),
     (
@@ -365,12 +410,12 @@ _RIDER_SIGN_OFF_BLOCKS: tuple[str, ...] = (
     ),
     (
         "SUPPLEMENTAL SCHEDULE NOTICE:\n"
-        "No separate contract of carriage is created by this attached equipment listing.\n"
+        "No separate contract of carriage is created by the attached schedule.\n"
         "Carrier / Agent Stamp: ____________________________"
     ),
     (
         "SCHEDULE CONFIRMATION:\n"
-        "Particulars declared by Merchant and recorded without Carrier inspection of sealed units."
+        "Particulars declared by Merchant and recorded without Carrier inspection of contents."
         "\nSigned at Place of Issue: ____________________________"
     ),
     (
@@ -393,186 +438,10 @@ _NUMBERED_BOX_PREFIXES: dict[str, str] = {
     "port_loading": "10. ",
     "port_discharge": "11. ",
     "place_delivery": "12. ",
-    "freight_payable": "15. ",
-    "issue_place_date": "16. ",
-    "num_originals": "17. ",
+    "freight_payable": "13. ",
+    "num_originals": "14. ",
+    "issue_place_date": "15. ",
 }
-
-_MICRO_LEGAL_NOTICES: tuple[str, ...] = (
-    "Subject to terms and conditions printed on reverse.",
-    "Shipper's load, stow, weight, and count.",
-    "Received in apparent good order and condition.",
-    "Not negotiable unless consigned to order.",
-    "Carrier's applicable tariff incorporated by reference.",
-    "Particulars declared by Merchant and unknown to Carrier.",
-    "Weight, measure, quality, and value unknown.",
-    "One original duly endorsed must be surrendered for delivery.",
-    "All terminal handling and demurrage for Merchant's account.",
-    "Cargo stowed on or under deck at Carrier's option.",
-    "Subject to Hague-Visby Rules where compulsorily applicable.",
-    "Merchant responsible for customs and import clearance.",
-    "Empty containers to be returned clean and undamaged.",
-    "Jurisdiction and governing law per clause on reverse.",
-    "Carrier reserves right of transshipment and substitution.",
-    "Freight deemed earned upon receipt of cargo by Carrier.",
-    "General average adjusted under York-Antwerp Rules.",
-    "No liability for delay or consequential commercial loss.",
-    "Temperature readings recorded by Carrier are indicative only.",
-    "Dangerous goods declared in compliance with IMDG Code.",
-    "Claims must be notified in writing within statutory limits.",
-    "Lien retained over goods for all unpaid freight and charges.",
-    "Port storage after free time accrues strictly to Consignee.",
-    "Electronic release subject to carrier security verification.",
-)
-
-# Neutral maritime clauses safe on BOTH Bill of Lading and Sea Waybill covers
-# (zero serviceMode / negotiability / original-surrender contradictions!).
-_SAFE_COVER_CLAUSES: tuple[str, ...] = (
-    (
-        "Tariff Incorporation: Provisions of the Carrier's published tariff in force on receipt "
-        "date are incorporated herein and available upon request."
-    ),
-    (
-        "Merchant Warranty: Merchant warrants full title or lawful authority to bind every owner "
-        "and holder to the stipulations of this contract."
-    ),
-    (
-        "Sub-Contracting: Carrier may sub-contract any stage of carriage, stevedoring, or custody, "
-        "extending all contractual defences to servants and agents."
-    ),
-    (
-        "Shipper-Packed Equipment: Marks, numbers, quantity, weight, measurement, and contents of "
-        "sealed units are furnished by Merchant and unknown to Carrier."
-    ),
-    (
-        "Package Limitation: Unless higher value is declared prior to shipment and ad valorem "
-        "freight paid, statutory weight and package limits govern."
-    ),
-    (
-        "Freight and Lien: Freight is earned upon receipt of the Goods and payable without "
-        "deduction; Carrier holds a general lien for all sums due."
-    ),
-    (
-        "General Average: General Average shall be adjusted and settled at any port elected by "
-        "Carrier in accordance with York-Antwerp Rules."
-    ),
-    (
-        "Equipment Return: Merchant must redeliver empty units clean, dry, odor-free, and free of "
-        "residues within tariff free time."
-    ),
-    (
-        "Liberty and Routing: Vessel may sail with or without pilots, call at any port in any "
-        "order, dry-dock, or transship cargo by any conveyance."
-    ),
-    (
-        "Deck Stowage: Containerized goods may be carried on or under deck without prior notice "
-        "and shall contribute in General Average."
-    ),
-    (
-        "Inspection Right: Carrier and public authorities may open and inspect any container or "
-        "package at Merchant's risk and expense."
-    ),
-    (
-        "Customs Compliance: Merchant guarantees accuracy of HS classifications, advance manifest "
-        "filings, and export/import permits."
-    ),
-    (
-        "Delay Exclusion: Carrier does not undertake that cargo will arrive at any port at any "
-        "particular time or meet any specific market."
-    ),
-    (
-        "Both-to-Blame Collision: Standard Both-to-Blame Collision clause is incorporated herein "
-        "with full legal effect."
-    ),
-    (
-        "New Jason Clause: Standard New Jason Clause applies in the event of accident, danger, "
-        "damage, or disaster before or after voyage start."
-    ),
-    (
-        "Notification and Delivery: Failure to notify arrival creates no Carrier liability; "
-        "Consignee must take prompt delivery upon discharge."
-    ),
-    (
-        "Port Congestion: If discharge is hindered by strike, ice, war, or congestion, Carrier "
-        "may discharge at any safe convenient port."
-    ),
-    (
-        "Demurrage and Detention: Container detention, quay rent, and port storage after tariff "
-        "free days remain solely for Merchant's account."
-    ),
-    (
-        "Fire and Perils of Sea: Carrier shall not be liable for loss arising from fire unless "
-        "caused by actual fault or privity of Carrier."
-    ),
-    (
-        "Verified Gross Mass: Merchant warrants that declared container weights comply with SOLAS "
-        "Chapter VI Regulation 2."
-    ),
-    (
-        "Time Bar: Carrier is discharged from all liability unless suit is brought within one "
-        "year after delivery or scheduled delivery date."
-    ),
-    (
-        "Severability: Should any provision hereof be held unenforceable under compulsory law, "
-        "remaining stipulations stay fully effective."
-    ),
-    (
-        "Currency and Payment: Charges are payable in the invoiced currency at the prevailing "
-        "commercial exchange rate on settlement date."
-    ),
-    (
-        "Hazardous Cargo Indemnity: Merchant indemnifies Carrier against all losses caused by "
-        "undisclosed hazardous or contaminating goods."
-    ),
-    (
-        "Terminal Handling: Quay dues, port storage, customs scanning, and container lift-off "
-        "fees beyond free days rest with the Consignee."
-    ),
-    (
-        "Electronic Release: Release against electronic delivery order or PIN code follows "
-        "local port authority procedures and settlement of all due charges."
-    ),
-    (
-        "Hague Rules Regime: International sea carriage is governed by compulsory Hague or "
-        "Hague-Visby Rules or equivalent national maritime statute at loading port."
-    ),
-    (
-        "Transshipment Option: The shipping line may forward cargo by feeder vessel, rail, "
-        "barge, or road vehicle via any intermediate hub without prior notice."
-    ),
-    (
-        "Container Condition: Shipper confirms empty equipment inspected prior to stuffing is "
-        "clean, wind- and water-tight, and fit for intended cargo."
-    ),
-    (
-        "Advance Manifest Data: Complete commodity codes, weights, and party tax numbers must "
-        "reach the line before vessel cut-off; customs fines rest with Shipper."
-    ),
-    (
-        "Refrigerated Units: Reefer setpoint, humidity, and vent settings are maintained within "
-        "machinery tolerance; pre-cooling before stuffing is Shipper's duty."
-    ),
-    (
-        "Heavy Lift & OOG: Special lashing, craneage, and port shifting expenses for out-of-"
-        "gauge or overweight pieces are billed strictly to cargo account."
-    ),
-    (
-        "Detention Free Days: Empty boxes must return swept and stripped of placards to the "
-        "nominated depot before standard detention schedules begin."
-    ),
-    (
-        "Limitation of Claims: Written notice of apparent shortage or external damage must be "
-        "lodged at gate-out delivery; concealed loss within three days."
-    ),
-    (
-        "Sanctions & Trade Controls: Shipper and Consignee confirm cargo and named parties "
-        "comply with all applicable export controls and port sanctions."
-    ),
-    (
-        "Weight Verification: Verified Gross Mass submitted before vessel stowage is final and "
-        "relied upon by terminal operators and Master."
-    ),
-)
 
 # Authentic continuation-sheet remarks (strictly neutral w.r.t. serviceMode/negotiability/freight)
 _RIDER_CONTINUATION_REMARKS: tuple[str, ...] = (
@@ -582,7 +451,7 @@ _RIDER_CONTINUATION_REMARKS: tuple[str, ...] = (
     ),
     (
         "Incorporation: This attached schedule forms an integral part of the referenced transport "
-        "document and shares all face and reverse clauses."
+        "document and is governed by the same terms."
     ),
     (
         "Manifest Accuracy: Merchant warrants correctness of tariff codes, seal numbers, package "
@@ -645,18 +514,10 @@ _RIDER_CONTINUATION_REMARKS: tuple[str, ...] = (
         "container return to Carrier's depot."
     ),
     (
-        "Documentation Continuity: Page numbering and B/L reference above uniquely bind this "
-        "attachment to the principal transport contract."
+        "Documentation Continuity: The transport document number identifies this "
+        "attachment and the principal carriage contract."
     ),
 )
-
-_HDR_UNIT_TAG_MAP: dict[str, str] = {
-    "kilogram": "KGS",
-    "metric_tonne": "MT",
-    "pound": "LBS",
-    "cubic_metre": "CBM",
-    "cubic_foot": "CFT",
-}
 
 _FREIGHT_ARR_HUMAN: dict[str, str] = {
     "prepaid": "PREPAID",
@@ -909,16 +770,17 @@ def _sample_clerk_typo_profile(
     # Real-149 covers span a broad continuous per-document print scale (~0.82x to ~1.22x)
     doc_scale = max(0.82, min(1.22, rng.gauss(1.00, 0.11)))
     roll = rng.random()
-    use_num = rng.random() < 0.34
+    # Real B/Ls number boxes on ~7% of forms (overridden directly by Layer 1C stationery profile!)
+    use_num = rng.random() < 0.07
     bold_caps = rng.random() < 0.36
     beside_p = rng.uniform(0.26, 0.44)
-    # Calibrated to Real-149 cover casing (49.5% ALL-CAPS / 44.7% mixed-case across bands)
-    doc_casing = rng.choices(["upper", "title", "sentence"], weights=[0.25, 0.50, 0.25], k=1)[0]
+    # Calibrated to Real-149 cover casing (overridden directly by Layer 1C stationery profile!)
+    doc_casing = rng.choices(["upper", "title", "sentence"], weights=[0.52, 0.34, 0.14], k=1)[0]
     if roll < 0.38:
         entry_fs = rng.uniform(8.6, 9.9) * doc_scale + font_bump
         return _ClerkTypoProfile(
             name="standard_liner",
-            caption_nom_fs=rng.uniform(5.4, 6.3) * doc_scale,
+            caption_nom_fs=rng.uniform(5.6, 6.4) * doc_scale,
             caption_max_fs=7.4 * doc_scale,
             table_hdr_fs=rng.uniform(6.0, 7.0) * doc_scale,
             party_nom_fs=rng.uniform(8.5, 9.7) * doc_scale + font_bump,
@@ -926,7 +788,7 @@ def _sample_clerk_typo_profile(
             bl_nom_fs=entry_fs + rng.uniform(3.2, 5.2),
             cargo_nom_fs=rng.uniform(8.3, 9.5) * doc_scale + font_bump,
             freight_nom_fs=rng.uniform(7.4, 8.5) * doc_scale + font_bump,
-            legal_nom_fs=rng.uniform(4.5, 5.2) * doc_scale,
+            legal_nom_fs=max(5.9, rng.uniform(6.0, 6.7) * doc_scale),
             title_max_fs=rng.uniform(19.0, 24.5) * doc_scale,
             brand_max_fs=rng.uniform(22.0, 28.5) * doc_scale,
             line_pitch_mult=rng.uniform(1.19, 1.29),
@@ -941,7 +803,7 @@ def _sample_clerk_typo_profile(
         entry_fs = rng.uniform(9.2, 10.7) * doc_scale + font_bump
         return _ClerkTypoProfile(
             name="spacious_forwarder",
-            caption_nom_fs=rng.uniform(5.6, 6.6) * doc_scale,
+            caption_nom_fs=rng.uniform(5.7, 6.6) * doc_scale,
             caption_max_fs=7.7 * doc_scale,
             table_hdr_fs=rng.uniform(6.3, 7.4) * doc_scale,
             party_nom_fs=rng.uniform(8.9, 10.2) * doc_scale + font_bump,
@@ -949,7 +811,7 @@ def _sample_clerk_typo_profile(
             bl_nom_fs=entry_fs + rng.uniform(3.4, 5.4),
             cargo_nom_fs=rng.uniform(8.7, 10.0) * doc_scale + font_bump,
             freight_nom_fs=rng.uniform(7.7, 8.8) * doc_scale + font_bump,
-            legal_nom_fs=rng.uniform(4.6, 5.3) * doc_scale,
+            legal_nom_fs=max(6.0, rng.uniform(6.1, 6.8) * doc_scale),
             title_max_fs=rng.uniform(20.0, 26.0) * doc_scale,
             brand_max_fs=rng.uniform(23.0, 29.5) * doc_scale,
             line_pitch_mult=rng.uniform(1.22, 1.33),
@@ -964,7 +826,7 @@ def _sample_clerk_typo_profile(
         entry_fs = rng.uniform(8.8, 10.2) * doc_scale + font_bump
         return _ClerkTypoProfile(
             name="typewriter_erp",
-            caption_nom_fs=rng.uniform(5.2, 6.1) * doc_scale,
+            caption_nom_fs=rng.uniform(5.5, 6.2) * doc_scale,
             caption_max_fs=7.1 * doc_scale,
             table_hdr_fs=rng.uniform(5.9, 6.8) * doc_scale,
             party_nom_fs=rng.uniform(8.6, 9.9) * doc_scale + font_bump,
@@ -972,7 +834,7 @@ def _sample_clerk_typo_profile(
             bl_nom_fs=entry_fs + rng.uniform(3.0, 4.8),
             cargo_nom_fs=rng.uniform(8.5, 9.8) * doc_scale + font_bump,
             freight_nom_fs=rng.uniform(7.5, 8.6) * doc_scale + font_bump,
-            legal_nom_fs=rng.uniform(4.4, 5.1) * doc_scale,
+            legal_nom_fs=max(5.9, rng.uniform(6.0, 6.6) * doc_scale),
             title_max_fs=rng.uniform(18.5, 23.5) * doc_scale,
             brand_max_fs=rng.uniform(21.0, 27.5) * doc_scale,
             line_pitch_mult=rng.uniform(1.20, 1.31),
@@ -986,7 +848,7 @@ def _sample_clerk_typo_profile(
     entry_fs = rng.uniform(7.9, 9.1) * doc_scale + font_bump
     return _ClerkTypoProfile(
         name="compact_dense",
-        caption_nom_fs=rng.uniform(5.0, 5.8) * doc_scale,
+        caption_nom_fs=rng.uniform(5.4, 6.0) * doc_scale,
         caption_max_fs=6.8 * doc_scale,
         table_hdr_fs=rng.uniform(5.6, 6.5) * doc_scale,
         party_nom_fs=rng.uniform(7.8, 8.9) * doc_scale + font_bump,
@@ -994,7 +856,7 @@ def _sample_clerk_typo_profile(
         bl_nom_fs=entry_fs + rng.uniform(2.8, 4.4),
         cargo_nom_fs=rng.uniform(7.8, 8.9) * doc_scale + font_bump,
         freight_nom_fs=rng.uniform(6.9, 7.9) * doc_scale + font_bump,
-        legal_nom_fs=rng.uniform(4.4, 5.0) * doc_scale,
+        legal_nom_fs=max(5.8, rng.uniform(5.9, 6.4) * doc_scale),
         title_max_fs=rng.uniform(17.5, 22.0) * doc_scale,
         brand_max_fs=rng.uniform(20.0, 26.0) * doc_scale,
         line_pitch_mult=rng.uniform(1.17, 1.26),
@@ -1025,142 +887,6 @@ _STATIC_ONLY_ROLES: frozenset[str] = frozenset(
         "margin_sidebar",
         "other_static_box",
     }
-)
-
-_LEGAL_BL_CLAUSES: tuple[str, ...] = (
-    (
-        "Received by the Carrier from the Shipper in apparent good order and condition unless "
-        "otherwise noted, the Goods or containers said to contain the cargo above, for carriage "
-        "to the named destination upon surrender of one duly endorsed original Bill of Lading."
-    ),
-    (
-        "Shipped on board in apparent good order and condition, weight, measure, marks, numbers, "
-        "quality, contents and value unknown, to be delivered at the port of discharge upon "
-        "surrender of a properly endorsed original Bill of Lading."
-    ),
-    (
-        "Taken in charge by Carrier at Place of Receipt or Port of Loading for ocean or combined "
-        "transport to the Place of Delivery stated herein, subject to all stipulations on the face "
-        "and reverse; surrender of an endorsed original is required for cargo release."
-    ),
-    (
-        "Accepted for carriage from the named loading port to the discharge port subject to "
-        "Carrier's published tariff and reverse conditions. Delivery of the consignment requires "
-        "surrender of a signed original document."
-    ),
-    (
-        "In witness whereof the Master or authorized Agent has signed the originals stated "
-        "herein; once an original is accomplished all others shall stand void. All clauses on "
-        "the reverse form part of this contract."
-    ),
-    (
-        "Goods described above are received in apparent good external order for transport under "
-        "this Bill of Lading. Surrender of an endorsed original document entitles the lawful "
-        "holder to delivery of the Goods."
-    ),
-    (
-        "Received for shipment or shipped on board as indicated, containers and packages said to "
-        "contain the declared merchandise. Contract of carriage incorporates all clauses on the "
-        "back hereof and the Carrier's current tariff."
-    ),
-    (
-        "By accepting this Bill of Lading the Merchant expressly agrees to all terms, exemptions, "
-        "and liability limits printed on both sides hereof. An endorsed original B/L must be "
-        "presented in exchange for delivery."
-    ),
-    (
-        "Carrier acknowledges receipt of the above-mentioned packages or containers in apparent "
-        "good order for carriage to the named discharge port; particulars furnished by Shipper "
-        "are unverified by Carrier."
-    ),
-    (
-        "This transport contract evidences receipt of the described cargo in apparent external "
-        "good order for carriage under maritime law and the Carrier's standard conditions; "
-        "accomplishment of an original voids all others."
-    ),
-    (
-        "Received from the Shipper in external apparent good order the containers or packages "
-        "listed herein, subject to freight payment and surrender of an endorsed original Bill of "
-        "Lading at the destination office."
-    ),
-    (
-        "The Goods or equipment declared by Shipper are accepted for ocean carriage subject to "
-        "all provisions on face and reverse. Upon surrender of an endorsed original Bill of "
-        "Lading at destination, any other originals become void."
-    ),
-    (
-        "Shipped in apparent good external order and condition unless otherwise stated herein; "
-        "marks, weight, volume, and contents declared by Shipper. Delivery at destination port "
-        "against surrender of a properly endorsed original transport document."
-    ),
-    (
-        "Consignment accepted for sea or combined transit under the line's standard conditions "
-        "printed overleaf and compulsory Hague-Visby Rules. Presentation of one signed original "
-        "voids remaining sets."
-    ),
-    (
-        "Vessel operator acknowledges receipt of the declared units in external apparent good "
-        "order for carriage to port of discharge. Release of cargo requires surrender of one "
-        "duly endorsed original."
-    ),
-    (
-        "In witness whereof the Master or authorized agent has executed this Bill of Lading in "
-        "the stated set; upon accomplishment of one duly endorsed original for delivery, all "
-        "other copies stand null and void."
-    ),
-)
-
-_LEGAL_SWB_CLAUSES: tuple[str, ...] = (
-    (
-        "Received by the Carrier from the Shipper in apparent good order and condition unless "
-        "otherwise indicated, for carriage under this non-negotiable Sea Waybill. Delivery shall "
-        "be made to the named Consignee upon proof of identity without document surrender."
-    ),
-    (
-        "Taken in charge for transport under this Non-Negotiable Sea Waybill subject to all "
-        "tariff terms and conditions printed on reverse. Cargo shall be released directly to the "
-        "named Consignee upon proper identification."
-    ),
-    (
-        "Shipped or received for carriage under non-negotiable Sea Waybill conditions; "
-        "particulars declared by Shipper are unknown to Carrier. No original document surrender "
-        "is required for delivery to the nominated Consignee."
-    ),
-    (
-        "This Non-Negotiable Sea Waybill is not a document of title. Upon arrival and settlement "
-        "of all due charges, the Goods will be delivered to the Consignee named herein upon "
-        "satisfactory proof of identity."
-    ),
-    (
-        "Accepted for ocean or combined carriage as a non-negotiable waybill governed by "
-        "Carrier's standard terms and applicable maritime conventions. Delivery proceeds directly "
-        "to the named Consignee."
-    ),
-    (
-        "Goods or containers listed above are received in apparent good order under this Waybill. "
-        "Subject to reverse terms and applicable tariff rules, cargo release requires Consignee "
-        "identification only."
-    ),
-    (
-        "In accepting this Non-Negotiable Sea Waybill the Shipper binds itself and the Consignee "
-        "to the Carrier's conditions of carriage. Surrender of a paper original is not a "
-        "prerequisite for cargo release."
-    ),
-    (
-        "Receipt is acknowledged of the packages or sealed containers stated herein for carriage "
-        "to destination under Sea Waybill terms; Consignee shall establish identity at "
-        "destination for release."
-    ),
-    (
-        "Non-negotiable sea waybill evidencing receipt of described units in apparent external "
-        "good order. Cargo releases at discharge port directly to the named consignee upon "
-        "satisfactory proof of identity without paper surrender."
-    ),
-    (
-        "Transport operator acknowledges receipt of cargo for carriage under non-negotiable "
-        "waybill conditions printed overleaf; no original bill surrender applies for delivery "
-        "to the designated receiver."
-    ),
 )
 
 _ALNUM_RE = re.compile(r"[^a-z0-9]+")
@@ -1297,6 +1023,8 @@ def _document_title_for_r35(
         candidates = (*candidates, "NON-NEGOTIABLE BILL OF LADING")
     elif doc_type == "HOUSE_BILL_OF_LADING" and neg == "negotiable":
         candidates = ("HOUSE BILL OF LADING", "ORIGINAL HOUSE BILL OF LADING")
+    if target.get("numberOfOriginals") in (0, "0"):
+        candidates = tuple(t for t in candidates if not re.search(r"\bORIGINAL\b", t, re.I))
     chosen_t = rng.choice(candidates)
     return _apply_doc_casing(chosen_t, "title") if rng.random() < 0.36 else chosen_t
 
@@ -1606,6 +1334,15 @@ def _format_party_lines_r35(
     return lines
 
 
+def _format_flash_point(temperature: Mapping[str, Any]) -> str:
+    """Preserve the printed sign, magnitude and scale without converting or rounding."""
+    value = temperature["value"]
+    if isinstance(value, bool) or not isinstance(value, (float, int)) or not math.isfinite(value):
+        raise ValueError(f"Invalid flash point temperature {value!r}")
+    unit = {"celsius": "C", "fahrenheit": "F"}[temperature["unit"]]
+    return f"FLASH POINT: {value} DEG {unit}"
+
+
 def _collect_required_r35_facts(target: Mapping[str, Any]) -> list[tuple[str, str]]:
     """Enumerate every non-null leaf fact in `target` that MUST appear in rendered OCR."""
     facts: list[tuple[str, str]] = []
@@ -1731,7 +1468,12 @@ def _collect_required_r35_facts(target: Mapping[str, Any]) -> list[tuple[str, st
             add(f"goodsItemDetails[{gi}].origin.name", g_orig.get("name"))
             add(f"goodsItemDetails[{gi}].origin.identifier", g_orig.get("identifier"))
         for di, dg in enumerate(g_obj.get("dangerousGoods") or []):
-            add(f"goodsItemDetails[{gi}].dangerousGoods[{di}].unNumber", dg.get("unNumber"))
+            dg_path = f"goodsItemDetails[{gi}].dangerousGoods[{di}]"
+            add(f"{dg_path}.unNumber", dg.get("unNumber"))
+            if dg.get("flashPoint") is not None:
+                temperature = dg["flashPoint"]["temperature"]
+                add(f"{dg_path}.flashPoint.temperature.value", temperature["value"])
+                add(f"{dg_path}.flashPoint.temperature.unit", temperature["unit"])
 
     frt = target.get("freight")
     if isinstance(frt, Mapping):
@@ -1765,11 +1507,39 @@ def _prepare_container_rows(
     per_ctr_measures: Mapping[str, Any] = render_options.get("per_ctr_measures") or {}
     pkg_rows = list(goods0.get("numberAndTypeOfPackages") or [])
     alloc_idx = int(render_options.get("alloc_pkg_index") or 0)
-    alloc_pkg_template = (
-        pkg_rows[alloc_idx]
-        if 0 <= alloc_idx < len(pkg_rows)
-        else (pkg_rows[0] if pkg_rows else {"packageFamily": "PACKAGE"})
+    # D5b FIX: Detect mixed-family additive package splits (e.g. `120 CARTONS + 40 DRUMS = 160`
+    # summed into per-container totals). NEVER slap line-0's specific family noun (`CARTONS`)
+    # onto combined multi-family totals — use neutral generic `PKGS` / `PACKAGES` instead!
+    distinct_pkg_fams = {
+        str(p.get("packageFamily") or p.get("typeOfPackages") or "").strip().upper()
+        for p in pkg_rows
+        if isinstance(p, Mapping) and (p.get("packageFamily") or p.get("typeOfPackages"))
+    }
+    pkg_qty_list = [
+        int(p["packageQuantity"])
+        for p in pkg_rows
+        if isinstance(p, Mapping) and p.get("packageQuantity") is not None
+    ]
+    split_qty_sum = sum(
+        int(p["packageQuantity"])
+        for p in placements.values()
+        if isinstance(p, Mapping) and p.get("packageQuantity") is not None
     )
+    is_mixed_additive_pkgs = bool(
+        len(distinct_pkg_fams) >= 2
+        and len(pkg_qty_list) >= 2
+        and split_qty_sum > 0
+        and split_qty_sum == sum(pkg_qty_list)
+        and split_qty_sum not in pkg_qty_list
+    )
+    if is_mixed_additive_pkgs:
+        alloc_pkg_template: dict[str, Any] = {"packageFamily": "PACKAGE", "typeOfPackages": "PKGS"}
+    else:
+        alloc_pkg_template = (
+            dict(pkg_rows[alloc_idx])
+            if 0 <= alloc_idx < len(pkg_rows)
+            else (dict(pkg_rows[0]) if pkg_rows else {"packageFamily": "PACKAGE"})
+        )
     eq_style = str(render_options.get("ctr_id_surface_style") or "plain")
     raw_meas_style = str(render_options.get("measure_surface_style") or "space")
     eff_wt_style = wt_style_override or (
@@ -2159,7 +1929,33 @@ def _select_caption(
     use_numbered: bool = False,
     doc_casing: str = "upper",
     used_captions: set[str] | None = None,
+    stationery: CarrierStationeryProfile | None = None,
+    region_id: str | None = None,
+    compact: bool = False,
 ) -> str | None:
+    if stationery is not None:
+        # A repeated reference is still this issuer's field. A generic synonym
+        # can turn a sea waybill number into a bill number on the same form.
+        st_cap = stationery.caption_for_role(role, region_id=region_id, compact=compact)
+        if st_cap is not None:
+            if role_seen_count or not use_numbered:
+                st_cap = re.sub(r"^\(?\d{1,2}[.)]\s+", "", st_cap)
+            if used_captions is not None:
+                used_captions.add(st_cap.upper())
+            styled_st = (
+                st_cap
+                if stationery.preserve_exact_casing
+                else _apply_doc_casing(st_cap, doc_casing)
+            )
+            if (
+                use_numbered
+                and not role_seen_count
+                and not stationery.preserve_exact_casing
+                and role in _NUMBERED_BOX_PREFIXES
+                and not re.match(r"^\(?\d{1,2}[.)]\s+", styled_st)
+            ):
+                return f"{_NUMBERED_BOX_PREFIXES[role]}{styled_st}"
+            return styled_st
     variants = _CAPTION_VARIANTS.get(role)
     if variants:
         start_idx = (role_seen_count + rng.randrange(len(variants))) % len(variants)
@@ -2185,61 +1981,17 @@ def _select_caption(
 def _build_r35_freight_rows(
     target: Mapping[str, Any],
     rng: random.Random,
-) -> list[tuple[str, str, str, str, str, str, str]]:
-    """Build synthetic freight rows strictly consistent with `freight.paymentArrangement`.
-
-    NEVER fabricates PREPAID amounts when `paymentArrangement` is absent, `payable_elsewhere`,
-    or `third_party` (leaves PREPAID/COLLECT columns empty and prints AS ARRANGED instead).
-    """
-    frt = target.get("freight") or {}
-    arr = str(frt.get("paymentArrangement") or "").strip().lower()
-    curr = rng.choice(("USD", "EUR"))
-    ctrs_frt = list(target.get("containerInformation") or [])
-    n_c = max(1, len(ctrs_frt))
-    if ctrs_frt:
-        # Authentic freight basis diversity (avoids 100% literal "CNTR" boilerplate fingerprint!)
-        basis = rng.choices(
-            ["PER BOX", "PER UNIT", "UNIT", "40'HC", "20'GP", "BL", "LUMP SUM", "CNTR"],
-            weights=[0.20, 0.18, 0.14, 0.12, 0.10, 0.10, 0.08, 0.08],
-            k=1,
-        )[0]
-    else:
-        basis = rng.choice(("W/M", "CBM", "MT", "R/T", "LUMP SUM"))
-    oft = rng.randint(950, 3200)
-    baf = rng.randint(120, 460)
-    thc = rng.randint(145, 320)
-    isps = rng.choice((18, 22, 25, 30))
-    seal_fee = rng.choice((12, 15, 18, 20))
-    doc_fee = rng.choice((55, 65, 75, 85))
-
-    def _pc(amt: float) -> tuple[str, str]:
-        s = f"{amt:,.2f}"
-        if arr == "prepaid":
-            return (s, "")
-        if arr == "collect":
-            return ("", s)
-        return ("", "")
-
-    candidates: list[tuple[str, str, str, float, float]] = [
-        ("OFT", "OCEAN FREIGHT", basis, float(oft), float(oft * n_c)),
-        ("BAF", "BUNKER ADJUSTMENT FACTOR", basis, float(baf), float(baf * n_c)),
-        ("THC", "TERMINAL HANDLING CHARGE", basis, float(thc), float(thc * n_c)),
-        ("ISPS", "PORT SECURITY SURCHARGE", basis, float(isps), float(isps * n_c)),
-        ("SEAL", "CONTAINER SEAL FEE", basis, float(seal_fee), float(seal_fee * n_c)),
-        ("DOC", "DOCUMENTATION FEE", "B/L", float(doc_fee), float(doc_fee)),
+    *,
+    reserve_only: bool = False,
+) -> list[FreightRow]:
+    """Only assert a specific basis when every equipment record supports it."""
+    labels = [
+        _COMPACT_SIZE_TYPE_MAP.get(
+            (ctr.get("sizeCategory"), ctr.get("typeCategory")), "PER CNTR"
+        )
+        for ctr in target.get("containerInformation") or ()
     ]
-    n_rows = rng.randint(4, 6)
-    selected = [candidates[0], *candidates[1 : n_rows - 1], candidates[-1]]
-    rows_out: list[tuple[str, str, str, str, str, str, str]] = []
-    tot_amt = 0.0
-    for code, desc, b_lbl, rate_v, ext_v in selected:
-        p_s, c_s = _pc(ext_v)
-        tot_amt += ext_v
-        rows_out.append((code, desc, b_lbl, f"{rate_v:,.2f}", curr, p_s, c_s))
-    if arr in ("prepaid", "collect"):
-        tp_s, tc_s = _pc(tot_amt)
-        rows_out.append(("TOT", "TOTAL FREIGHT & CHARGES", "", "", curr, tp_s, tc_s))
-    return rows_out
+    return freight_rows(target, rng, labels, reserve_only=reserve_only)
 
 
 def _render_box_text_lines(
@@ -2292,8 +2044,8 @@ def _render_box_text_lines(
         if ff != font_family:
             bw = estimate_text_width_pt(ln, ff, fit.used_font_size_pt)
             if bw * (tz / 100.0) > uw:
-                tz = max(70.0, round(100.0 * uw / max(bw, 1.0), 1))
-                if bw * (tz / 100.0) > uw + 0.1:
+                tz = fit_horizontal_scale_tz(uw, bw)
+                if tz < 70.0:
                     ff = font_family
                     tz = fit.recommended_tz_pct
         out.append(
@@ -2314,6 +2066,123 @@ def _render_box_text_lines(
         )
         y_cur += r_pitch
     return True, out, y_cur
+
+
+def _page_notices(
+    profile: CarrierStationeryProfile, rng: random.Random, *, cover: bool
+) -> list[tuple[str, ...]]:
+    """One inventory per face. A compact notice replaces its long version."""
+    clauses = profile.cover_legal_clauses
+    micro = profile.micro_legal_notices
+    pending = []
+    used: set[str] = set()
+    # The stationery writer assigns priority to receipt and execution on a cover.
+    # A continuation is a separate form with supporting notices, not a second issue.
+    first = 0 if cover else 2
+    for i, clause in enumerate(clauses[first:2], first):
+        variants = (clause, *micro[i : i + 1])
+        pending.append(variants)
+        used.update(map(_norm_alnum, variants))
+    extras = [*clauses[2:], *profile.extra_cover_clauses, *micro[2:]]
+    rng.shuffle(extras)
+    for extra in extras:
+        key = _norm_alnum(extra)
+        if key and key not in used:
+            pending.append((extra,))
+            used.add(key)
+    return pending
+
+
+def _fill_notice_box(
+    pending: list[tuple[str, ...]],
+    region: RenderRegionSpec,
+    page_width_pt: float,
+    page_h_pt: float,
+    font: Any,
+    size: float,
+    *,
+    dense: bool,
+    columns: int,
+) -> list[VectorTextLine]:
+    """Place only measured, complete paragraphs and consume each once on this page."""
+    x1, y1, x2, y2 = region.box
+    gutter = 9.0 / page_width_pt
+    width = (x2 - x1 - (columns - 1) * gutter) / columns
+    pad_x, pad_y = 2.8 / page_width_pt, 1.6 / page_h_pt
+    bottom = y2 - pad_y
+    out: list[VectorTextLine] = []
+    min_size = max(5.8, size - 0.4)
+    for col in range(columns):
+        left = x1 + col * (width + gutter)
+        top = y1 + pad_y
+        for group in tuple(pending):
+            if (bottom - top) * page_h_pt < min_size or width <= 2 * pad_x:
+                break
+            for text in group:
+                fits, lines, _ = _render_box_text_lines(
+                    text,
+                    (left + pad_x, top, left + width - pad_x, bottom),
+                    page_width_pt,
+                    page_h_pt,
+                    font,
+                    nom_fs=size,
+                    min_fs=min_size,
+                    min_tz_pct=78,
+                    line_pitch_mult=1.20,
+                    color_rgb=(0.22, 0.22, 0.22),
+                    region_id=region.region_id,
+                )
+                if fits:
+                    out.extend(lines)
+                    pending.remove(group)
+                    top = lines[-1].y2 + (0.25 if dense else 0.65) * size / page_h_pt
+                    break
+    return out
+
+
+def _reserve_cargo_legend(
+    region: RenderRegionSpec,
+    options: Sequence[str],
+    page_width_pt: float,
+    page_h_pt: float,
+    font: Any,
+) -> tuple[RenderRegionSpec, list[VectorTextLine]]:
+    """Commit a complete static strip before any rows are packed.
+
+    Keep the cover's physical minimum usable. The strip takes at most three lines
+    (about 19pt, the observed median cumulative particulars height) plus rule clearance.
+    There is no information about entered rows or pagination in this decision.
+    """
+    x1, y1, x2, y2 = region.box
+    pad_x = 3.0 / page_width_pt
+    pad_y = 2.0 / page_h_pt
+    top = max(
+        y1 + DEFAULT_ROLE_MIN_HEIGHTS_COVER["cargo_canvas"] + pad_y,
+        y2 - pad_y - 3 * 5.6 * 1.16 / page_h_pt,
+    )
+    box = (x1 + pad_x, top, x2 - pad_x, y2 - pad_y)
+    if box[0] >= box[2] or box[1] >= box[3]:
+        return region, []
+    for text in dict.fromkeys(options):
+        if not text:
+            continue
+        ok, lines, _ = _render_box_text_lines(
+            text,
+            box,
+            page_width_pt,
+            page_h_pt,
+            font,
+            nom_fs=5.6,
+            min_fs=5.2,
+            line_pitch_mult=1.16,
+            color_rgb=(0.24, 0.24, 0.24),
+            region_id=region.region_id,
+        )
+        if ok and lines and len(lines) <= 3:
+            shift = box[3] - lines[-1].y2
+            lines = [replace(ln, y1=ln.y1 + shift, y2=ln.y2 + shift) for ln in lines]
+            return replace(region, box=(x1, y1, x2, lines[0].y1 - pad_y)), lines
+    return region, []
 
 
 def _pack_cargo_items_into_canvas(
@@ -2353,7 +2222,7 @@ def _pack_cargo_items_into_canvas(
 ]:
     """Pack queued `_CargoLineItem`s vertically into `reg.box`, returning overflow items."""
     x1, y1, x2, y2 = reg.box
-    pad_x = 2.4 / page_w_pt
+    pad_x = CARGO_SIDE_PADDING_PT / page_w_pt
     pad_y = 1.8 / page_h_pt
     reserve_cont_h = (9.5 / page_h_pt) if has_more_pages_hint else 0.0
     reserve_ftr_h = (15.0 / page_h_pt) if (rider_footer_line and not has_more_pages_hint) else 0.0
@@ -2509,9 +2378,16 @@ def _pack_cargo_items_into_canvas(
                 cand_lines: list[VectorTextLine] = []
                 cand_y_end = y_cur
                 for col, val in matched_cols:
-                    cx1 = col.x_left + (plan.first_col_inset_norm if col.col_id == 0 else pad_x)
+                    # The learned inset can be zero. Preserve larger indents while
+                    # giving the first column the same minimum clearance as its peers.
+                    cx1 = col.x_left + (
+                        max(pad_x, plan.first_col_inset_norm) if col.col_id == 0 else pad_x
+                    )
                     cx2 = col.x_right - pad_x
-                    if cx2 - cx1 < 12.0 / page_w_pt:
+                    # An HM mark is an atomic one- or two-letter symbol. Test
+                    # its actual width instead of the narrative text minimum.
+                    is_flag = col.semantic_function == "hm_flag"
+                    if not is_flag and cx2 - cx1 < 12.0 / page_w_pt:
                         all_col_ok = False
                         break
                     # Small independent per-column vertical offset mimics real ERP/typewriter prints
@@ -2552,12 +2428,12 @@ def _pack_cargo_items_into_canvas(
                         page_h_pt,
                         carrier.entry_font,
                         nom_fs=fs_nom,
-                        min_fs=col_min_fs,
-                        min_tz_pct=col_min_tz,
+                        min_fs=CARGO_FLAG_MIN_FONT_PT if is_flag else col_min_fs,
+                        min_tz_pct=CARGO_FLAG_MIN_TZ if is_flag else col_min_tz,
                         line_pitch_mult=line_pitch_mult,
                         align=col.align,
                         color_rgb=entry_rgb,
-                        atomic_tokens=is_col_atomic,
+                        atomic_tokens=is_flag or is_col_atomic,
                         region_id=reg.region_id,
                     )
                     # Keep owned seal phrases (`CARRIER SEAL:XXXX`) intact on 1 line per seal so
@@ -2693,6 +2569,13 @@ def _pack_cargo_items_into_canvas(
     will_draw_rider_footer = bool(
         not remaining and rider_footer_line and (y_cur + (14.0 / page_h_pt)) <= (y2 - pad_y)
     )
+    # Reserve continuation-banner y-band BEFORE emitting vertical dividers so zero vertical rule
+    # EVER cuts through `"-- CONTINUED ON ATTACHED SHEET --"` (fixes 11/33 admitted covers!).
+    will_draw_cont_banner = bool(remaining and y_cur + (5.5 / page_h_pt) <= y2 - pad_y)
+    cont_banner_y1 = max(y_cur, y2 - pad_y - 8.5 / page_h_pt) if will_draw_cont_banner else y2
+    divider_y_ceiling = (
+        min(y2, cont_banner_y1 - (1.8 / page_h_pt)) if will_draw_cont_banner else y2
+    )
     if border_weight != "none" and col_spans:
         for sp_idx, (sp_y1, sp_y2) in enumerate(col_spans):
             is_only_full_col = (
@@ -2702,8 +2585,17 @@ def _pack_cargo_items_into_canvas(
                 and not used_full_width
                 and not will_draw_rider_remarks
                 and not will_draw_rider_footer
+                and not will_draw_cont_banner
             )
-            seg_bottom = y2 if is_only_full_col else min(y2, sp_y2 + 1.5 / page_h_pt)
+            # A full-width row can start just 1.5 pt after the column block.
+            # Keep its first glyphs clear of the divider without moving the row.
+            extension_pt = 1.5
+            if sp_idx + 1 < len(col_spans) or used_full_width:
+                extension_pt = min(extension_pt, row_gap_pt - OPTICAL_CLEARANCE_PT)
+            seg_bottom = min(
+                divider_y_ceiling,
+                y2 if is_only_full_col else min(y2, sp_y2 + extension_pt / page_h_pt),
+            )
             if seg_bottom > sp_y1 + 4.0 / page_h_pt:
                 for col in plan.columns[1:]:
                     if col.body_divider_left:
@@ -2840,10 +2732,10 @@ def _pack_cargo_items_into_canvas(
             if ok_ft:
                 lines_out.extend(ft_ls)
 
-    if remaining and y_cur + (5.5 / page_h_pt) <= y2 - pad_y:
+    if will_draw_cont_banner:
         ok_cont, cont_lines, _ = _render_box_text_lines(
             "-- CONTINUED ON ATTACHED SHEET --",
-            (x1 + pad_x, max(y_cur, y2 - pad_y - 8.5 / page_h_pt), x2 - pad_x, y2 - pad_y),
+            (x1 + pad_x, cont_banner_y1, x2 - pad_x, y2 - pad_y),
             page_w_pt,
             page_h_pt,
             carrier.caption_bold_font,
@@ -2859,6 +2751,24 @@ def _pack_cargo_items_into_canvas(
     return lines_out, rules_out, mentions_out, remaining
 
 
+_REFERENCE_CAPTION = re.compile(r"\bREF(?:ERENCE)?S?\b", re.I)
+_CONTRACT_CAPTION = re.compile(r"\b(?:CONTRACT|TARIFF|RATE AGREEMENT)\b", re.I)
+
+
+def _accepts_reference_entry(
+    stationery: CarrierStationeryProfile, region: RenderRegionSpec
+) -> bool:
+    """Both the full and fitted heading for this occurrence must invite the entry."""
+    pattern = _CONTRACT_CAPTION if region.role == "service_contract" else _REFERENCE_CAPTION
+    for compact in (False, True):
+        caption = stationery.caption_for_role(
+            region.role, region_id=region.region_id, compact=compact
+        )
+        if not caption or not pattern.search(caption) or re.search(r"\bORIGIN\b", caption, re.I):
+            return False
+    return True
+
+
 def clerk_fill_r35_packet(
     packet: MultiPagePacketBlueprint,
     target: Mapping[str, Any],
@@ -2871,12 +2781,51 @@ def clerk_fill_r35_packet(
     page_width_pt: float = 595.28,
     max_extra_riders: int = 4,
     validate: bool = True,
+    use_single_owner_strokes: bool = True,
+    stationery_profile: CarrierStationeryProfile | None = None,
+    measured_print: bool = False,
 ) -> ClerkedPacketBundle:
     """Fill a multi-page Flow V8 packet with an R35 scenario using overflow-aware Clerking."""
-    rng = random.Random(seed ^ 0xC1E4C8)
+    # Isolated per-component RNG substreams (eliminates `case219` layout->cargo phase shifts!)
+    rng = derive_sub_rng(seed, "clerk_core")
+    rng_typo = derive_sub_rng(seed, "clerk_typo")
+    rng_style = derive_sub_rng(seed, "clerk_doc_style")
+    rng_refs = derive_sub_rng(seed, "clerk_refs")
+    rng_route = derive_sub_rng(seed, "clerk_route")
+    rng_pagination = derive_sub_rng(seed, "clerk_pagination")
+
+    # Optional disclosures need a planned continuation. An emergency rider factory
+    # may absorb real overflow after packing, but cannot influence the initial plan.
+    has_planned_riders = bool(packet.riders)
+
+    # Normalize non-WinAnsi Latin characters in sync between target and PDF (zero `?` corruption!)
+    target = normalize_target_winansi(dict(target))
     carrier = packet.carrier
     scan_profile_meta = str(render_meta.get("scan_profile") or "digital")
-    typo = _sample_clerk_typo_profile(rng, carrier.entry_font, scan_profile=scan_profile_meta)
+    is_sea_waybill = str(target.get("documentType") or "") == "SEA_WAYBILL"
+    if measured_print and stationery_profile is None:
+        raise ValueError("Measured print requires an explicit stationery profile")
+    stationery = stationery_profile or sample_default_stationery_profile(
+        seed,
+        carrier=carrier,
+        form_style=packet.form_style,
+        is_sea_waybill=is_sea_waybill,
+    )
+    stationery = stationery_for_document(stationery, target)
+    paper = (
+        cover_print_for_edition(stationery.profile_id, stationery.caption_casing)
+        if measured_print
+        else None
+    )
+    print_decisions: dict[str, dict[str, Any]] = {}
+    typo_base = _sample_clerk_typo_profile(
+        rng_typo, carrier.entry_font, scan_profile=scan_profile_meta
+    )
+    typo = replace(
+        typo_base,
+        use_numbered_captions=stationery.use_numbered_boxes,
+        doc_caption_casing=stationery.caption_casing,
+    )
     target_copy: dict[str, Any] = dict(target)
     disjoint_out: dict[str, list[str]] = {}
     mentions: list[FactMention] = []
@@ -2885,7 +2834,7 @@ def clerk_fill_r35_packet(
     hs_style = str(render_options.get("hs_surface_style") or "plain")
     meas_style = str(render_options.get("measure_surface_style") or "space")
     inline_meas_style = "space" if meas_style == "bare_under_hdr" else meas_style
-    doc_style = _sample_doc_formatting_style(rng, meas_style)
+    doc_style = _sample_doc_formatting_style(rng_style, meas_style)
     neg = str(target.get("negotiability") or "non_negotiable")
     is_negotiable = neg == "negotiable"
     bare_to_order = bool(render_options.get("bare_to_order_consignee"))
@@ -2991,7 +2940,7 @@ def clerk_fill_r35_packet(
                         loc in ("CARGO_BODY", "BOTH")
                         and bool(render_options.get("party_id_on_rider"))
                     )
-                ) and (len(packet.riders) > 0 or extra_rider_factory is not None)
+                ) and has_planned_riders
                 dest_map = rider_pid_by_role if use_rider_pid else cargo_pid_by_role
                 dest_lines = dest_map.setdefault(r_key, [])
                 pid_t = str(pid.get("identifierType") or "")
@@ -3080,6 +3029,12 @@ def clerk_fill_r35_packet(
     ] = []  # (text, fact_paths, prefer_rider)
 
     bl_num = str(target.get("billOfLadingNumber") or "").strip()
+    # Inline references need a short, unnumbered heading even when the form's
+    # primary caption is numbered, absent, or too large to fit its compartment.
+    is_multimodal_document = target.get("documentType") == "MULTIMODAL_TRANSPORT_DOCUMENT"
+    document_number_label = (
+        "WAYBILL NO." if is_sea_waybill else "DOCUMENT NO." if is_multimodal_document else "B/L NO."
+    )
     booking_num = str(target.get("bookingNumber") or "").strip()
     orig_bl = str(target.get("originalBillOfLadingNumber") or "").strip()
     master_bl = str(target.get("masterBillOfLadingNumber") or "").strip()
@@ -3159,19 +3114,35 @@ def clerk_fill_r35_packet(
     # Extra reference lines that must land (booking, original/master B/L, SCAC, distractors).
     ref_extra_lines: list[tuple[str, str]] = []
     if orig_bl:
-        ref_extra_lines.append(("originalBillOfLadingNumber", f"ORIGINAL B/L NO.: {orig_bl}"))
+        ref_extra_lines.append(
+            ("originalBillOfLadingNumber", _join_lbl_val("ORIGINAL B/L NO.", orig_bl, rng_refs))
+        )
     if master_bl:
-        ref_extra_lines.append(("masterBillOfLadingNumber", f"MASTER B/L NO.: {master_bl}"))
+        ref_extra_lines.append(
+            ("masterBillOfLadingNumber", _join_lbl_val("MASTER B/L NO.", master_bl, rng_refs))
+        )
     if render_options.get("bl_bare_numeric_ref"):
-        ref_extra_lines.append(("", f"REF NO.: {render_options['bl_bare_numeric_ref']}"))
+        ref_extra_lines.append(
+            ("", _join_lbl_val("REF NO.", str(render_options["bl_bare_numeric_ref"]), rng_refs))
+        )
     if render_options.get("c0_iso_ref_distractor"):
         iso_dist_lbl = _apply_doc_casing(
             rng.choice(_C0_ISO_DISTRACTOR_LABELS), typo.doc_caption_casing
         )
-        ref_extra_lines.append(("", f"{iso_dist_lbl}: {render_options['c0_iso_ref_distractor']}"))
+        ref_extra_lines.append(
+            (
+                "",
+                _join_lbl_val(iso_dist_lbl, str(render_options["c0_iso_ref_distractor"]), rng_refs),
+            )
+        )
     if render_options.get("invoice_date_distractor"):
-        inv_d = _format_date_surface(str(render_options["invoice_date_distractor"]), date_fmt)
-        ref_extra_lines.append(("", f"INVOICE DATE: {inv_d}"))
+        raw_inv = str(render_options["invoice_date_distractor"]).strip()
+        # Sampler already emits full `"INV NO. EX-1234 DT. 12/04/2025"` string; only format if ISO!
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw_inv):
+            inv_d = _format_date_surface(raw_inv, date_fmt)
+            ref_extra_lines.append(("", f"INVOICE DATE: {inv_d}"))
+        elif raw_inv:
+            ref_extra_lines.append(("", raw_inv))
 
     # Party payloads (with tracking of which facts each party block carries)
     def _party_fact_paths(
@@ -3199,6 +3170,8 @@ def clerk_fill_r35_packet(
         return fps
 
     cover_slot_payloads: dict[str, tuple[str, list[tuple[str, str]]]] = {}
+    cover_slot_payloads_by_id: dict[str, tuple[str, list[tuple[str, str]]]] = {}
+    cover_caption_override_by_id: dict[str, str] = {}
 
     # Parties -> Cover slots (or explicit labeled overflow block when cover lacks that slot!)
     notify_list = list(parties.get("notifyParties") or [])
@@ -3266,7 +3239,7 @@ def clerk_fill_r35_packet(
         prefer_rider = bool(
             slot_role == "delivery_agent"
             and render_options.get("delivery_agent_on_rider")
-            and len(packet.riders) > 0
+            and has_planned_riders
             and rng.random() < 0.72
         )
         if slot_role in cover_roles and not prefer_rider:
@@ -3331,7 +3304,9 @@ def clerk_fill_r35_packet(
         if "bl_number" in cover_roles:
             cover_slot_payloads["bl_number"] = (bl_num, [("billOfLadingNumber", bl_num)])
         else:
-            overflow_notes.append((f"B/L NO.: {bl_num}", [("billOfLadingNumber", bl_num)], False))
+            overflow_notes.append(
+                (f"{document_number_label}: {bl_num}", [("billOfLadingNumber", bl_num)], False)
+            )
 
     bk_is_distinct = bool(
         booking_num
@@ -3339,9 +3314,11 @@ def clerk_fill_r35_packet(
         and _ALNUM_RE.sub("", booking_num.lower()) != _ALNUM_RE.sub("", bl_num.lower())
         and not _ALNUM_RE.sub("", bl_num.lower()).endswith(_ALNUM_RE.sub("", booking_num.lower()))
     )
-    left_ref_slot = next(
+    # Occurrence-keyed left-half reference slot (`region_id` preserved so left bookings NEVER
+    # get hijacked by an earlier upper-right `export_refs`/`other_ref_box` occurrence!).
+    left_ref_reg = next(
         (
-            rg_c.role
+            rg_c
             for rg_c in packet.cover.regions
             if rg_c.role in ("other_ref_box", "export_refs", "other_route_box")
             and 0.5 * (rg_c.box[0] + rg_c.box[2]) < 0.50
@@ -3350,15 +3327,30 @@ def clerk_fill_r35_packet(
         None,
     )
     if booking_num:
-        if bk_is_distinct and left_ref_slot is not None and rng.random() < 0.35:
-            cover_slot_payloads[left_ref_slot] = (
-                f"BOOKING NO.\n{booking_num}",
+        if bk_is_distinct and left_ref_reg is not None and rng_refs.random() < 0.35:
+            bk_cap_lbl = (
+                stationery.caption_for_role("booking_ref", "BOOKING NO.", compact=True)
+                or "BOOKING NO."
+            )
+            bk_cap_lbl = re.sub(r"^\(?\d{1,2}[\.\)]\s*", "", bk_cap_lbl).strip() or "BOOKING NO."
+            cover_slot_payloads_by_id[left_ref_reg.region_id] = (
+                booking_num,
                 [("bookingNumber", booking_num)],
             )
+            cover_caption_override_by_id[left_ref_reg.region_id] = bk_cap_lbl
         elif "booking_ref" in cover_roles:
             cover_slot_payloads["booking_ref"] = (booking_num, [("bookingNumber", booking_num)])
         else:
-            ref_extra_lines.insert(0, ("bookingNumber", f"BOOKING NO.: {booking_num}"))
+            bk_inline_lbl = (
+                stationery.caption_for_role("booking_ref", "BOOKING NO.", compact=True)
+                or "BOOKING NO."
+            )
+            bk_inline_lbl = (
+                re.sub(r"^\(?\d{1,2}[\.\)]\s*", "", bk_inline_lbl).strip() or "BOOKING NO."
+            )
+            ref_extra_lines.insert(
+                0, ("bookingNumber", _join_lbl_val(bk_inline_lbl, booking_num, rng_refs))
+            )
 
     if carrier_code:
         if "scac_code" in cover_roles:
@@ -3372,60 +3364,65 @@ def clerk_fill_r35_packet(
     if ref_extra_lines:
         ref_txt = "\n".join(ln for _, ln in ref_extra_lines)
         ref_fps = [(fp, ln) for fp, ln in ref_extra_lines if fp]
-        if "export_refs" in cover_roles and "export_refs" not in cover_slot_payloads:
-            cover_slot_payloads["export_refs"] = (ref_txt, ref_fps)
-        elif "other_ref_box" in cover_roles and "other_ref_box" not in cover_slot_payloads:
-            cover_slot_payloads["other_ref_box"] = (ref_txt, ref_fps)
+        # Target an upper-right/unoccupied reference region by exact `region_id`
+        free_exp_reg = next(
+            (
+                rg_c
+                for rg_c in packet.cover.regions
+                if rg_c.role == "export_refs"
+                and rg_c.region_id not in cover_slot_payloads_by_id
+                and _accepts_reference_entry(stationery, rg_c)
+            ),
+            None,
+        )
+        free_oth_reg = next(
+            (
+                rg_c
+                for rg_c in packet.cover.regions
+                if rg_c.role == "other_ref_box"
+                and rg_c.region_id not in cover_slot_payloads_by_id
+                and _accepts_reference_entry(stationery, rg_c)
+            ),
+            None,
+        )
+        if free_exp_reg is not None and "export_refs" not in cover_slot_payloads:
+            cover_slot_payloads_by_id[free_exp_reg.region_id] = (ref_txt, ref_fps)
+        elif free_oth_reg is not None and "other_ref_box" not in cover_slot_payloads:
+            cover_slot_payloads_by_id[free_oth_reg.region_id] = (ref_txt, ref_fps)
         else:
             overflow_notes.append((ref_txt, ref_fps, False))
 
-    # Populate empty upper-right administrative/reference boxes with realistic non-target digits,
-    # FMC/tariff notices, office contact lines, and rider links (closes UR_digits 23 -> ~50+!).
-    ur_ref_roles = {
-        rg_c.role
-        for rg_c in packet.cover.regions
-        if 0.5 * (rg_c.box[0] + rg_c.box[2]) >= 0.48 and 0.5 * (rg_c.box[1] + rg_c.box[3]) < 0.50
-    }
-    if (
-        "service_contract" in ur_ref_roles
-        and "service_contract" not in cover_slot_payloads
-        and rng.random() < 0.72
+    # Populate empty upper-right administrative/reference boxes with authentic, non-formulaic
+    # maritime admin references from Layer 1C stationery (ZERO `FILE NO.:` / `DOC REF:` / `SC-`
+    # regex giveaways and ZERO premature `ATTACHED SHEETS: N RIDER(S)` before pagination!).
+    for adm_role, prob in (
+        ("service_contract", 0.58),
+        ("export_refs", 0.62),
+        ("other_ref_box", 0.58),
+        ("consignee_ref", 0.52),
     ):
-        sc_pfx = rng.choice(("SC", "TARIFF", "FMC", "SVC"))
-        sc_code = f"{sc_pfx}-{rng.randint(240000, 999999)}/{rng.randint(10, 99)}"
-        cover_slot_payloads["service_contract"] = (sc_code, [])
-    if (
-        "export_refs" in ur_ref_roles
-        and "export_refs" not in cover_slot_payloads
-        and rng.random() < 0.78
-    ):
-        ur_lines = [f"FILE NO.: {rng.randint(1000000, 9999999)}-{rng.randint(10, 99)}"]
-        if rng.random() < 0.65:
-            ur_lines.append(
-                f"PO REF.: {rng.randint(400000, 999999)} / INV-{rng.randint(10000, 99999)}"
+        cand_reg = next(
+            (
+                rg_c
+                for rg_c in packet.cover.regions
+                if rg_c.role == adm_role
+                and 0.5 * (rg_c.box[0] + rg_c.box[2]) >= 0.48
+                and 0.5 * (rg_c.box[1] + rg_c.box[3]) < 0.50
+                and rg_c.region_id not in cover_slot_payloads_by_id
+                and _accepts_reference_entry(stationery, rg_c)
+            ),
+            None,
+        )
+        if (
+            cand_reg is not None
+            and adm_role not in cover_slot_payloads
+            and rng_refs.random() < prob
+        ):
+            adm_lns = format_non_formulaic_admin_lines(
+                stationery, carrier=carrier, rng=rng_refs, slot_role=adm_role
             )
-        if len(packet.riders) >= 1 and rng.random() < 0.65:
-            ur_lines.append(f"ATTACHED SHEETS: {len(packet.riders)} RIDER(S)")
-        cover_slot_payloads["export_refs"] = ("\n".join(ur_lines), [])
-    if (
-        "other_ref_box" in ur_ref_roles
-        and "other_ref_box" not in cover_slot_payloads
-        and rng.random() < 0.75
-    ):
-        ur2_lines = [f"DOC REF: {rng.randint(100000, 999999)}/{rng.randint(2023, 2026)}"]
-        if not carrier.is_unbranded and carrier.hq_line2:
-            ur2_lines.append(carrier.hq_line2)
-        elif rng.random() < 0.65:
-            fmc_no = f"0{rng.randint(14000, 39999)}NF"
-            tel_s = f"+{rng.randint(31, 86)} {rng.randint(200, 899)} {rng.randint(1000, 9999)}"
-            ur2_lines.append(f"FMC LIC. NO.: {fmc_no}  TEL: {tel_s}")
-        cover_slot_payloads["other_ref_box"] = ("\n".join(ur2_lines), [])
-    if (
-        "consignee_ref" in ur_ref_roles
-        and "consignee_ref" not in cover_slot_payloads
-        and rng.random() < 0.65
-    ):
-        cover_slot_payloads["consignee_ref"] = (f"ORD-{rng.randint(1000000, 9999999)}", [])
+            if adm_lns:
+                cover_slot_payloads_by_id[cand_reg.region_id] = ("\n".join(adm_lns), [])
 
     # Vessel / Voyage / IMO
     v_pref = str(render_options.get("vessel_prefix") or "")
@@ -3499,9 +3496,26 @@ def clerk_fill_r35_packet(
         loc_obj = route.get(r_field)
         if not isinstance(loc_obj, Mapping) or not loc_obj.get("name"):
             continue
-        loc_txt = _format_location(loc_obj, rng)
+        loc_txt = _format_location(loc_obj, rng_route)
         r_fp = [(f"route.{r_field}.name", str(loc_obj["name"]))]
-        if r_slot in cover_roles and r_slot not in cover_slot_payloads:
+        if r_field == "transshipmentPort":
+            # Never place transshipmentPort under an unrelated `POINT AND COUNTRY OF ORIGIN`
+            # or `CONTRACT / TARIFF NO.` heading — bind by `region_id` with explicit caption!
+            tp_reg = next(
+                (
+                    rg_c
+                    for rg_c in packet.cover.regions
+                    if rg_c.role == "other_route_box"
+                    and rg_c.region_id not in cover_slot_payloads_by_id
+                ),
+                None,
+            )
+            if tp_reg is not None and "other_route_box" not in cover_slot_payloads:
+                cover_slot_payloads_by_id[tp_reg.region_id] = (loc_txt, r_fp)
+                cover_caption_override_by_id[tp_reg.region_id] = "TRANSSHIPMENT PORT"
+            else:
+                overflow_notes.append((f"{r_lbl}: {loc_txt}", r_fp, False))
+        elif r_slot in cover_roles and r_slot not in cover_slot_payloads:
             cover_slot_payloads[r_slot] = (loc_txt, r_fp)
         else:
             overflow_notes.append((f"{r_lbl}: {loc_txt}", r_fp, False))
@@ -3550,7 +3564,13 @@ def clerk_fill_r35_packet(
             cover_slot_payloads["num_originals"] = (num_orig_s, orig_fps)
         else:
             orig_lbl = rng.choice(
-                ("NO. OF ORIGINAL B/LS", "NUMBER OF ORIGINALS", "ORIGINALS ISSUED")
+                (
+                    "NO. OF ORIGINALS"
+                    if is_sea_waybill or is_multimodal_document
+                    else "NO. OF ORIGINAL B/LS",
+                    "NUMBER OF ORIGINALS",
+                    "ORIGINALS ISSUED",
+                )
             )
             overflow_notes.append((f"{orig_lbl}: {num_orig_s}", orig_fps, False))
 
@@ -3814,8 +3834,6 @@ def clerk_fill_r35_packet(
         (f"goodsItemDetails[0].marksAndNumbers[{mi}]", mk) for mi, mk in enumerate(marks_lines)
     ]
 
-    has_rider_capacity = len(packet.riders) > 0 or extra_rider_factory is not None
-
     # 3b-early. Container schedule rows (computed before totals/description placement decisions!)
     prepared_ctrs = _prepare_container_rows(target, render_options, rng, doc_style=doc_style)
 
@@ -3879,13 +3897,13 @@ def clerk_fill_r35_packet(
         else ""
     )
     eff_desc_on_rider_only = bool(
-        render_options.get("desc_on_rider_only") and has_rider_capacity and raw_desc_txt
+        render_options.get("desc_on_rider_only") and has_planned_riders and raw_desc_txt
     )
     split_desc_pair = (
         _split_description_across_pages(raw_desc_txt)
         if (
             render_options.get("desc_split_p0_rider")
-            and has_rider_capacity
+            and has_planned_riders
             and (not eff_desc_on_rider_only)
             and raw_desc_txt
         )
@@ -3895,13 +3913,12 @@ def clerk_fill_r35_packet(
 
     # Honor `marks_on_rider` & `marks_in_desc_col` (matches Real-149's ~20-24% rider-only marks!)
     eff_marks_on_rider = bool(
-        has_rider_capacity
+        has_planned_riders
         and marks_lines
         and (
             bool(render_options.get("marks_on_rider"))
             or (
                 packet.populate_planned_riders
-                and len(packet.riders) >= 1
                 and len(marks_lines) >= 2
                 and rng.random() < 0.16
             )
@@ -3930,32 +3947,54 @@ def clerk_fill_r35_packet(
             )
         )
 
-    # Authentic cargo boilerplate header (suppress if description already starts with a lead-in!)
-    desc_starts_with_leadin = bool(
-        raw_desc_txt
-        and raw_desc_txt.lstrip()
-        .upper()
-        .startswith(("PARTICULARS", "SAID TO", "SHIPPER'S LOAD", "SHIPPERS LOAD", "STC"))
-    )
-    if render_options.get("cargo_boilerplate_hdr") and not desc_starts_with_leadin:
-        bp_hdr_txt = rng.choices(
-            [
+    # Particulars are part of the carrier's form, never a line of goods or a rider.
+    particulars = stationery.middle_particulars_clause
+    if not particulars and render_options.get("cargo_boilerplate_hdr"):
+        particulars = derive_sub_rng(seed, "particulars").choice(
+            (
                 "PARTICULARS FURNISHED BY SHIPPER",
-                "ABOVE PARTICULARS AS DECLARED BY SHIPPER",
                 "PARTICULARS DECLARED BY SHIPPER - NOT VERIFIED",
                 "SHIPPER'S LOAD, STOW AND COUNT",
-                "DETAILS BELOW AS FURNISHED BY SHIPPER",
                 "SAID TO BE - PARTICULARS FURNISHED BY SHIPPER",
-            ],
-            weights=[0.42, 0.16, 0.12, 0.12, 0.09, 0.09],
-            k=1,
-        )[0]
-        desc_parts.append(_apply_doc_casing(bp_hdr_txt, typo.doc_caption_casing))
+            )
+        )
+    if particulars and not stationery.preserve_exact_casing:
+        particulars = _apply_doc_casing(particulars, typo.doc_caption_casing)
 
     hs_already_emitted = False
     origin_already_emitted = False
     g_orig = goods0.get("origin") if isinstance(goods0.get("origin"), Mapping) else None
     hs_codes_all = list(goods0.get("hsCodes") or [])
+
+    def _chunk_hs_note_items(
+        codes: Sequence[Any], *, prefer_rider_flag: bool
+    ) -> list[_CargoLineItem]:
+        """Chunk long HS code lists cleanly (4/line, <=3 lines per item) so 68+ HS codes fit."""
+        items_hs: list[_CargoLineItem] = []
+        hs_lbl = _apply_doc_casing("HS CODE(S)", typo.doc_caption_casing)
+        per_chunk = 12
+        for start in range(0, len(codes), per_chunk):
+            chunk_codes = codes[start : start + per_chunk]
+            lines_c: list[str] = []
+            fps_c: list[tuple[str, str]] = []
+            for row_off in range(0, len(chunk_codes), 4):
+                sub = chunk_codes[row_off : row_off + 4]
+                surfs = [_format_hs_surface(str(h), style=hs_style) for h in sub]
+                prefix = f"{hs_lbl}: " if (start == 0 and row_off == 0) else "HS: "
+                lines_c.append(prefix + ", ".join(surfs))
+                for j, hs_s in enumerate(surfs):
+                    fps_c.append((f"goodsItemDetails[0].hsCodes[{start + row_off + j}]", hs_s))
+            items_hs.append(
+                _CargoLineItem(
+                    kind="note_block",
+                    col_values={},
+                    full_lines=tuple(lines_c),
+                    fact_paths=tuple(fps_c),
+                    prefer_rider=prefer_rider_flag,
+                    is_overflow=False,
+                )
+            )
+        return items_hs
 
     if raw_desc_txt:
         if eff_desc_on_rider_only:
@@ -3979,12 +4018,12 @@ def clerk_fill_r35_packet(
             rider_desc_fps: list[tuple[str, str]] = [
                 ("goodsItemDetails[0].description", raw_desc_txt)
             ]
-            for hi, hs in enumerate(hs_codes_all):
-                hs_s = _format_hs_surface(str(hs), style=hs_style)
-                hs_lbl = _apply_doc_casing("HS CODE", typo.doc_caption_casing)
-                rider_desc_lines.append(f"{hs_lbl}: {hs_s}")
-                rider_desc_fps.append((f"goodsItemDetails[0].hsCodes[{hi}]", hs_s))
-            hs_already_emitted = True
+            if len(hs_codes_all) <= 6:
+                for hi, hs in enumerate(hs_codes_all):
+                    hs_s = _format_hs_surface(str(hs), style=hs_style)
+                    hs_lbl = _apply_doc_casing("HS CODE", typo.doc_caption_casing)
+                    rider_desc_lines.append(f"{hs_lbl}: {hs_s}")
+                    rider_desc_fps.append((f"goodsItemDetails[0].hsCodes[{hi}]", hs_s))
             rider_desc_items.append(
                 _CargoLineItem(
                     kind="note_block",
@@ -3995,6 +4034,9 @@ def clerk_fill_r35_packet(
                     is_overflow=False,
                 )
             )
+            if len(hs_codes_all) > 6:
+                rider_desc_items.extend(_chunk_hs_note_items(hs_codes_all, prefer_rider_flag=True))
+            hs_already_emitted = True
         elif eff_desc_split_p0_rider and split_desc_pair is not None:
             part_p0, part_rider = split_desc_pair
             disjoint_out["goodsItemDetails[0].description"] = [part_p0, part_rider]
@@ -4090,10 +4132,15 @@ def clerk_fill_r35_packet(
         desc_fps.extend(marks_fps)
 
     if not hs_already_emitted:
-        for hi, hs in enumerate(hs_codes_all):
-            hs_s = _format_hs_surface(str(hs), style=hs_style)
-            desc_parts.append(f"HS CODE: {hs_s}")
-            desc_fps.append((f"goodsItemDetails[0].hsCodes[{hi}]", hs_s))
+        if len(hs_codes_all) <= 6:
+            for hi, hs in enumerate(hs_codes_all):
+                hs_s = _format_hs_surface(str(hs), style=hs_style)
+                desc_parts.append(f"HS CODE: {hs_s}")
+                desc_fps.append((f"goodsItemDetails[0].hsCodes[{hi}]", hs_s))
+        else:
+            # Split long HS schedules cleanly into bounded note items so 68-HS bills never stall!
+            for hs_it in _chunk_hs_note_items(hs_codes_all, prefer_rider_flag=False):
+                overflow_notes.append(("\n".join(hs_it.full_lines), list(hs_it.fact_paths), False))
 
     if g_orig is not None:
         if g_orig.get("name") and not origin_already_emitted:
@@ -4104,7 +4151,8 @@ def clerk_fill_r35_packet(
             desc_fps.append(("goodsItemDetails[0].origin.identifier", str(g_orig["identifier"])))
 
     for di, dg in enumerate(goods0.get("dangerousGoods") or []):
-        dg_bits = [f"UN {dg.get('unNumber')}"]
+        dg_path = f"goodsItemDetails[0].dangerousGoods[{di}]"
+        dg_bits = [f"UN {dg['unNumber']}"] if dg.get("unNumber") else []
         hc_raw = str(dg.get("hazardCategory") or "").strip()
         if hc_raw:
             hc_disp = V30_DG_HC_MAP.get(hc_raw, hc_raw.replace("_", " "))
@@ -4121,9 +4169,16 @@ def clerk_fill_r35_packet(
             dg_bits.append(f"PG {pg_disp}")
         if dg.get("properShippingName"):
             dg_bits.append(str(dg["properShippingName"]))
-        dg_ln = " ".join(dg_bits)
-        desc_parts.append(dg_ln)
-        desc_fps.append((f"goodsItemDetails[0].dangerousGoods[{di}].unNumber", dg_ln))
+        if dg_bits:
+            dg_ln = " ".join(dg_bits)
+            desc_parts.append(dg_ln)
+            if dg.get("unNumber"):
+                desc_fps.append((f"{dg_path}.unNumber", dg_ln))
+        if dg.get("flashPoint") is not None:
+            flash_line = _format_flash_point(dg["flashPoint"]["temperature"])
+            desc_parts.append(flash_line)
+            desc_fps.append((f"{dg_path}.flashPoint.temperature.value", flash_line))
+            desc_fps.append((f"{dg_path}.flashPoint.temperature.unit", flash_line))
 
     # Clerk-v4: Break 100% literal same-region `NET WEIGHT:` shortcut (Real-149: 27.9%!) while
     # preserving inline units & explicit net-weight cues across 4 authentic maritime styles!
@@ -4132,7 +4187,7 @@ def clerk_fill_r35_packet(
     if goods0.get("netWeight"):
         nw_s = _format_measure_consistent(goods0["netWeight"], doc_style, style=inline_meas_style)
         if nw_s:
-            want_nw_rider = bool(render_options.get("net_wt_on_rider") and has_rider_capacity)
+            want_nw_rider = bool(render_options.get("net_wt_on_rider") and has_planned_riders)
             if want_nw_rider:
                 net_wt_style = "rider"
                 nw_lbl = rng.choice(("TOTAL NET WEIGHT:", "NET WT:", "N.W.:", "NET WEIGHT:"))
@@ -4238,41 +4293,37 @@ def clerk_fill_r35_packet(
         desc_parts.append(id_ln)
         desc_fps.append((fp, id_ln))
 
-    # Infer header unit tags from goods0 or per-container measures for cargo_header overrides.
-    hdr_wt_unit = gw_unit0 or next((c.gross_unit for c in prepared_ctrs if c.gross_unit), "")
-    hdr_vol_unit = vol_unit0 or next((c.vol_unit for c in prepared_ctrs if c.vol_unit), "")
-    # Diversify cargo column headers across authentic maritime wording (reduces static text AUC!)
-    cargo_hdr_unit_overrides: dict[str, str] = {
-        "marks_and_container": rng.choice(
+    # The shipment declaration sets the default unit. Per-equipment exceptions
+    # keep their own inline units. Without a declaration, use a unanimous unit.
+    wt_units = {c.gross_unit for c in prepared_ctrs if c.gross_unit}
+    vol_units = {c.vol_unit for c in prepared_ctrs if c.vol_unit}
+    hdr_wt_unit = gw_unit0 or (next(iter(wt_units)) if len(wt_units) == 1 else "")
+    hdr_vol_unit = vol_unit0 or (next(iter(vol_units)) if len(vol_units) == 1 else "")
+    # Start from the carrier's Layer 1C `stationery.cargo_column_titles` (NEVER clobber them
+    # with hardcoded fallbacks!), using an isolated sub-RNG so fallback pools never perturb `rng`.
+    hdr_fb_rng = derive_sub_rng(seed, "cargo_hdr_fallback")
+    fallback_cargo_titles: dict[str, str] = {
+        "marks_and_container": hdr_fb_rng.choice(
             ("MARKS & NOS. / CONTAINER", "CONTAINER / SEAL", "MARKS & NUMBERS", "CNTR / SEAL NO.")
         ),
-        "packages": rng.choice(("NO. OF PKGS", "PACKAGES", "QTY / PKGS", "NO. OF PACKAGES")),
-        "description": rng.choice(
+        "packages": hdr_fb_rng.choice(("NO. OF PKGS", "PACKAGES", "QTY / PKGS", "NO. OF PACKAGES")),
+        "description": hdr_fb_rng.choice(
             ("DESCRIPTION OF GOODS", "PARTICULARS OF GOODS", "DESCRIPTION OF PACKAGES AND GOODS")
         ),
-        "gross_weight": rng.choice(("GROSS WEIGHT", "GROSS WT.", "WEIGHT")),
-        "tare_weight": rng.choice(("TARE WEIGHT", "TARE WT.", "TARE")),
-        "measurement": rng.choice(("MEASUREMENT", "VOLUME", "CUBIC METER")),
+        "gross_weight": hdr_fb_rng.choice(("GROSS WEIGHT", "GROSS WT.", "WEIGHT")),
+        "tare_weight": hdr_fb_rng.choice(("TARE WEIGHT", "TARE WT.", "TARE")),
+        "measurement": hdr_fb_rng.choice(("MEASUREMENT", "GROSS MEASUREMENT")),
+        "weight_and_measurement": hdr_fb_rng.choice(
+            ("GROSS WT / MEAS", "WEIGHT & MEASUREMENT", "WT/MEAS")
+        ),
     }
-    want_hdr_units = (meas_style == "bare_under_hdr") or (rng.random() < 0.30)
-    cargo_hdr_has_wt_unit = False
-    cargo_hdr_has_vol_unit = False
-    if want_hdr_units:
-        wt_tag = _HDR_UNIT_TAG_MAP.get(hdr_wt_unit, "")
-        vol_tag = _HDR_UNIT_TAG_MAP.get(hdr_vol_unit, "")
-        if wt_tag:
-            cargo_hdr_unit_overrides["gross_weight"] = (
-                f"{cargo_hdr_unit_overrides['gross_weight']} ({wt_tag})"
-            )
-            cargo_hdr_has_wt_unit = True
-        if vol_tag:
-            cargo_hdr_unit_overrides["measurement"] = (
-                f"{cargo_hdr_unit_overrides['measurement']} ({vol_tag})"
-            )
-            cargo_hdr_has_vol_unit = True
-        if wt_tag or vol_tag:
-            comb = "/".join(t for t in (wt_tag, vol_tag) if t)
-            cargo_hdr_unit_overrides["weight_and_measurement"] = f"WT/MEAS ({comb})"
+    cargo_hdr_unit_overrides = cargo_titles_with_units(
+        {**fallback_cargo_titles, **stationery.cargo_column_titles},
+        hdr_wt_unit,
+        hdr_vol_unit,
+        need_units=meas_style == "bare_under_hdr",
+        inline_preferences=inline_unit_headings(stationery.profile_id),
+    )
 
     # Populate secondary total summary / schedule band slots once containers are prepared
     if (
@@ -4539,7 +4590,7 @@ def clerk_fill_r35_packet(
             prefer_rider=pref_r,
             is_overflow=True,
         )
-        if pref_r and len(packet.riders) > 0:
+        if pref_r and has_planned_riders:
             rider_queue.append(item_n)
         else:
             cargo_queue.append(item_n)
@@ -4557,6 +4608,10 @@ def clerk_fill_r35_packet(
         )
 
     # 4. Helper to render ONE page cleanly (pure w.r.t. mentions & deferred `PAGE k OF N` slots!).
+    # Cover retries replace their own receipts. Unused rider attempts are excluded at export.
+    table_receipts: dict[str, dict[str, Any]] = {}
+    delivered_freight_plan = packet.cover.freight_plan
+
     def _render_single_page(
         bp: RenderPageBlueprint,
         page_index: int,
@@ -4573,7 +4628,18 @@ def clerk_fill_r35_packet(
         list[FactMention],
         list[tuple[str, BoxTuple, float, bool]],
     ]:
-        p_rng = random.Random(seed ^ 0x51A7F3 ^ (page_index * 1009) ^ page_rng_salt)
+        nonlocal delivered_freight_plan
+        receipt: dict[str, Any] = {}
+        table_receipts[bp.page_id] = receipt
+        if is_cover and paper is not None:
+            print_decisions.clear()
+        # A retry changes the overlay. It cannot change the preprinted form.
+        form_salt = 0 if is_cover else page_rng_salt
+        p_rng = derive_sub_rng(seed, "page_chrome", page_index, form_salt)
+        p_rng_legal = derive_sub_rng(seed, "page_legal", page_index, form_salt)
+        entry_rng = derive_sub_rng(seed, "page_entry", page_index, page_rng_salt)
+        p_rng_freight = derive_sub_rng(seed, "page_freight", page_index, 0)
+        p_rng_cargo = derive_sub_rng(seed, "page_cargo", page_index, page_rng_salt)
         aspect = max(0.50, min(1.50, bp.aspect_ratio))
         page_h_pt = page_width_pt / aspect
         border_weight: BorderWeight = "none" if bp.form_style == "borderless_overlay" else "thin"
@@ -4583,10 +4649,31 @@ def clerk_fill_r35_packet(
 
         rects: list[VectorRect] = []
         rules: list[VectorRule] = []
+        row_rules: list[VectorRule] = []
+        printed_particulars = False
+        notices = _page_notices(
+            stationery,
+            derive_sub_rng(seed, "page_notices", page_index, form_salt),
+            cover=is_cover,
+        )
         blank_lines: list[VectorTextLine] = []
         clerk_lines: list[VectorTextLine] = []
         page_mentions: list[FactMention] = []
         page_num_slots: list[tuple[str, BoxTuple, float, bool]] = []
+        deferred_spill_ptrs: list[tuple[str, BoxTuple, set[str]]] = []
+
+        if use_single_owner_strokes:
+            rules.extend(
+                resolve_page_border_segments(
+                    bp.regions,
+                    frame=bp.frame,
+                    form_style=bp.form_style,
+                    has_freight_grid=bp.has_freight_grid,
+                    border_weight=border_weight,
+                    stroke_rgb=stroke_rgb,
+                    page_role=bp.page_role,
+                )
+            )
 
         pad_x_pt = 2.4
         pad_y_pt = 1.6
@@ -4594,46 +4681,36 @@ def clerk_fill_r35_packet(
         pad_x = pad_x_pt / page_width_pt
         pad_y = pad_y_pt / page_h_pt
 
-        # Identify primary cargo_canvas (widest/largest) so multi-box covers pack cleanly
-        cargo_regs = [r for r in bp.regions if r.role == "cargo_canvas"]
-        primary_cargo_id = (
-            max(
-                cargo_regs,
-                key=lambda r: (r.box[2] - r.box[0]) * (r.box[3] - r.box[1]),
-            ).region_id
-            if cargo_regs
-            else None
-        )
-
-        # Identify unique freight grid owner on cover
+        primary = primary_cargo_region(bp.regions)
+        primary_cargo_id = primary.region_id if primary is not None else None
         freight_grid_id: str | None = None
-        if is_cover and bp.has_freight_grid and bp.freight_plan is not None:
-            fr_owner = next(
-                (
-                    r
-                    for r in bp.regions
-                    if r.role == "freight_charges" and r.region_kind == "freight_table"
-                ),
-                None,
-            ) or next((r for r in bp.regions if r.role == "freight_charges"), None)
-            if fr_owner is not None:
-                freight_grid_id = fr_owner.region_id
+        if is_cover and bp.has_freight_grid:
+            if bp.freight_plan is None:
+                raise ValueError(f"{bp.page_id}: freight grid lacks a plan")
+            fr_owner = freight_grid_owner(
+                bp.regions, plan=bp.freight_plan, physical_contract=use_single_owner_strokes
+            )
+            if fr_owner is None:
+                raise ValueError(f"{bp.page_id}: no matching freight grid owner")
+            freight_grid_id = fr_owner.region_id
 
         consumed_cover_roles: set[str] = set()
         used_page_captions: set[str] = set()
         role_seen_counts: dict[str, int] = {}
         cargo_overflow: list[_CargoLineItem] = list(page_cargo_items)
-        emitted_cargo_hdr_fns: set[str] = set()
+        printed_cargo_titles: dict[str, str] = {}
         deferred_cargo_reg: RenderRegionSpec | None = None
 
         # Pre-generate shuffled dense/medium T&C articles once for `legal_terms` pages
-        tc_is_dense = bool(bp.page_role == "legal_terms" and p_rng.random() < 0.58)
+        tc_is_dense = bool(bp.page_role == "legal_terms" and p_rng_legal.random() < 0.58)
         tc_articles_page = (
-            _build_dense_tc_paragraphs(p_rng, dense=tc_is_dense)
+            _build_dense_tc_paragraphs(p_rng_legal, dense=tc_is_dense)
             if bp.page_role == "legal_terms"
             else []
         )
-        tc_fs_page = p_rng.uniform(4.95, 5.45) if tc_is_dense else p_rng.uniform(5.55, 6.20)
+        tc_fs_page = (
+            p_rng_legal.uniform(4.95, 5.45) if tc_is_dense else p_rng_legal.uniform(5.55, 6.20)
+        )
 
         # First pass: draw rects, static headers/titles, and all non-cargo compartments
         for reg in bp.regions:
@@ -4646,30 +4723,43 @@ def clerk_fill_r35_packet(
             seen_n = role_seen_counts.get(reg.role, 0)
             role_seen_counts[reg.role] = seen_n + 1
 
-            b_left, b_top, b_right, b_bot = reg.borders
-            if (
-                reg.role in ("legal_prose", "other_static_box")
-                and y1 > 0.88
-                and bh < 0.025
-                and (int(b_left) + int(b_top) + int(b_right) + int(b_bot)) < 4
-            ):
-                b_left = b_top = b_right = b_bot = False
-            rects.append(
-                VectorRect(
-                    x1=x1,
-                    y1=y1,
-                    x2=x2,
-                    y2=y2,
-                    borders=RegionBorders(
-                        top=border_weight if b_top else "none",
-                        right=border_weight if b_right else "none",
-                        bottom=border_weight if b_bot else "none",
-                        left=border_weight if b_left else "none",
-                    ),
-                    stroke_rgb=stroke_rgb,
-                    region_id=reg.region_id,
+            if use_single_owner_strokes:
+                rects.append(
+                    VectorRect(
+                        x1=x1,
+                        y1=y1,
+                        x2=x2,
+                        y2=y2,
+                        borders=RegionBorders(top="none", right="none", bottom="none", left="none"),
+                        stroke_rgb=stroke_rgb,
+                        region_id=reg.region_id,
+                    )
                 )
-            )
+            else:
+                b_left, b_top, b_right, b_bot = reg.borders
+                if (
+                    reg.role in ("legal_prose", "other_static_box")
+                    and y1 > 0.88
+                    and bh < 0.025
+                    and (int(b_left) + int(b_top) + int(b_right) + int(b_bot)) < 4
+                ):
+                    b_left = b_top = b_right = b_bot = False
+                rects.append(
+                    VectorRect(
+                        x1=x1,
+                        y1=y1,
+                        x2=x2,
+                        y2=y2,
+                        borders=RegionBorders(
+                            top=border_weight if b_top else "none",
+                            right=border_weight if b_right else "none",
+                            bottom=border_weight if b_bot else "none",
+                            left=border_weight if b_left else "none",
+                        ),
+                        stroke_rgb=stroke_rgb,
+                        region_id=reg.region_id,
+                    )
+                )
 
             # Static brand / title / legal / headers
             if reg.role == "brand_logo":
@@ -4709,17 +4799,44 @@ def clerk_fill_r35_packet(
                 title_txt = _document_title_for_r35(
                     target, bp.page_role, p_rng, wide_box=(bw >= 0.36)
                 )
-                _emit_static_centered(
-                    blank_lines,
-                    title_txt,
-                    reg.box,
-                    page_width_pt,
-                    page_h_pt,
-                    carrier.caption_bold_font,
-                    max_fs=typo.title_max_fs,
-                    color_rgb=caption_rgb,
-                    region_id=reg.region_id,
-                )
+                sub_txt = (stationery.title_subtitle or "").strip() if is_cover else ""
+                if sub_txt and (bh * page_h_pt) >= 25.0:
+                    split_y = y1 + bh * 0.62
+                    sub_max_fs = min(6.4, max(4.8, (bh * 0.36 * page_h_pt) * 0.72))
+                    _emit_static_centered(
+                        blank_lines,
+                        title_txt,
+                        (x1, y1, x2, split_y),
+                        page_width_pt,
+                        page_h_pt,
+                        carrier.caption_bold_font,
+                        max_fs=typo.title_max_fs,
+                        color_rgb=caption_rgb,
+                        region_id=reg.region_id,
+                    )
+                    _emit_static_centered(
+                        blank_lines,
+                        sub_txt,
+                        (x1, split_y, x2, y2),
+                        page_width_pt,
+                        page_h_pt,
+                        carrier.caption_font,
+                        max_fs=sub_max_fs,
+                        color_rgb=(0.24, 0.24, 0.24),
+                        region_id=reg.region_id,
+                    )
+                else:
+                    _emit_static_centered(
+                        blank_lines,
+                        title_txt,
+                        reg.box,
+                        page_width_pt,
+                        page_h_pt,
+                        carrier.caption_bold_font,
+                        max_fs=typo.title_max_fs,
+                        color_rgb=caption_rgb,
+                        region_id=reg.region_id,
+                    )
                 continue
 
             if reg.role == "carrier_header_info":
@@ -4863,36 +4980,7 @@ def clerk_fill_r35_packet(
                             region_id=reg.region_id,
                         )
                     continue
-                if reg.role.startswith("legal_col_"):
-                    col_idx = int(reg.role[-1]) - 1
-                    n_lcols = max(
-                        1,
-                        sum(
-                            1
-                            for c in ("legal_col_1", "legal_col_2", "legal_col_3")
-                            if c in page_roles_set
-                        ),
-                    )
-                    per_col = max(1, len(_SAFE_COVER_CLAUSES) // n_lcols)
-                    sub_cl = _SAFE_COVER_CLAUSES[col_idx * per_col : (col_idx + 1) * per_col]
-                    leg_fs = typo.legal_nom_fs
-                    _emit_static_block(
-                        blank_lines,
-                        "\n".join(sub_cl or _MICRO_LEGAL_NOTICES[:2]),
-                        reg.box,
-                        page_width_pt,
-                        page_h_pt,
-                        carrier.caption_font,
-                        nom_fs=leg_fs,
-                        min_fs=max(5.6, leg_fs - 0.6),
-                        color_rgb=(0.22, 0.22, 0.22),
-                        region_id=reg.region_id,
-                    )
-                    continue
-
-                # Cover legal prose: varied authentic maritime clauses (crushing 5-gram spam!)
-                # Honor `dense_p0_legal` & `carrier_office_distractor_lines` for cover density!
-                is_dense_p0_leg = bool(is_cover and render_options.get("dense_p0_legal", True))
+                # Named columns and independent cells spend the same notice inventory.
                 co_office_lines = [
                     str(x).strip()
                     for x in (render_options.get("carrier_office_distractor_lines") or [])
@@ -4927,105 +5015,111 @@ def clerk_fill_r35_packet(
                     )
                     continue
 
-                base_clause = p_rng.choice(
-                    _LEGAL_SWB_CLAUSES
-                    if str(target.get("documentType")) == "SEA_WAYBILL"
-                    else _LEGAL_BL_CLAUSES
-                )
-                leg_fs = typo.legal_nom_fs
-                leg_min_fs = max(4.4, leg_fs - 0.5)
-                if bw >= 0.54 and bh >= 0.068 and p_rng.random() < 0.48:
-                    # 2-column cover witness/clause block: raises same_line_rate & x1_column_bins!
-                    gap_x = 9.0 / page_width_pt
-                    cw_c = 0.5 * (bw - gap_x)
-                    k_extra_2c = 5 if is_dense_p0_leg else 4
-                    extra_c = p_rng.sample(
-                        _SAFE_COVER_CLAUSES, k=min(k_extra_2c, len(_SAFE_COVER_CLAUSES))
+                columns = 2 if bw >= 0.54 and bh >= 0.068 and p_rng_legal.random() < 0.48 else 1
+                blank_lines.extend(
+                    _fill_notice_box(
+                        notices,
+                        reg,
+                        page_width_pt,
+                        page_h_pt,
+                        carrier.caption_font,
+                        max(5.9, typo.legal_nom_fs),
+                        dense=bool(is_cover and render_options.get("dense_p0_legal", True)),
+                        columns=columns,
                     )
-                    mid_c = max(2, len(extra_c) // 2)
-                    col1_txt = "\n".join((base_clause, *extra_c[:mid_c]))
-                    col2_txt = "\n".join(extra_c[mid_c:])
-                    for ci_c, c_str in enumerate((col1_txt, col2_txt)):
-                        cx1_c = x1 + ci_c * (cw_c + gap_x)
-                        _emit_static_block(
-                            blank_lines,
-                            c_str,
-                            (cx1_c, y1, cx1_c + cw_c, y2),
-                            page_width_pt,
-                            page_h_pt,
-                            carrier.caption_font,
-                            nom_fs=leg_fs,
-                            min_fs=leg_min_fs,
-                            color_rgb=(0.22, 0.22, 0.22),
-                            region_id=reg.region_id,
-                        )
-                    continue
-
-                if box_area_pt2 < 3200.0:
-                    k_micro = 1 if box_area_pt2 < 1400.0 else 2
-                    chunk = " ".join(
-                        p_rng.sample(
-                            _MICRO_LEGAL_NOTICES, k=min(k_micro, len(_MICRO_LEGAL_NOTICES))
-                        )
-                    )
-                elif box_area_pt2 < 11000.0:
-                    extra = p_rng.sample(
-                        _SAFE_COVER_CLAUSES,
-                        k=min(len(_SAFE_COVER_CLAUSES), 3 if is_dense_p0_leg else 2),
-                    )
-                    chunk = "\n".join((base_clause, *extra))
-                else:
-                    n_extra = min(
-                        len(_SAFE_COVER_CLAUSES),
-                        (4 if is_dense_p0_leg else 3) + int(box_area_pt2 // 9000.0),
-                    )
-                    extra = p_rng.sample(_SAFE_COVER_CLAUSES, k=n_extra)
-                    chunk = "\n".join((base_clause, *extra))
-                _emit_static_block(
-                    blank_lines,
-                    chunk,
-                    reg.box,
-                    page_width_pt,
-                    page_h_pt,
-                    carrier.caption_font,
-                    nom_fs=leg_fs,
-                    min_fs=leg_min_fs,
-                    color_rgb=(0.22, 0.22, 0.22),
-                    region_id=reg.region_id,
                 )
                 continue
 
             if reg.role == "cargo_header":
-                if (
-                    bp.cargo_plan is not None
-                    and abs(bp.cargo_plan.owner_x1 - x1) <= 0.03
-                    and abs(bp.cargo_plan.owner_x2 - x2) <= 0.03
-                ):
-                    emitted_fns = _emit_table_header_row(
-                        blank_lines,
-                        rules,
-                        bp.cargo_plan,
-                        y1,
-                        y2,
-                        page_width_pt,
-                        page_h_pt,
-                        carrier.caption_bold_font,
-                        caption_rgb,
-                        border_weight,
-                        stroke_rgb,
-                        reg.region_id,
-                        title_overrides=cargo_hdr_unit_overrides or None,
-                        nom_fs=typo.table_hdr_fs,
-                        title_transform=lambda s: _apply_doc_casing(s, typo.doc_caption_casing),
-                        clip_x=(x1, x2),
-                    )
-                    emitted_cargo_hdr_fns.update(emitted_fns)
+                if bp.cargo_plan is not None:
+                    if cargo_header_covers_plan(bp.cargo_plan, reg.box, page_width_pt):
+                        hdr_y1 = y1
+                        # Only reserve a title band when the actual words fit in it.
+                        if (bh * page_h_pt) >= 30.0 and is_cover and particulars:
+                            banner_h = 9.5 / page_h_pt
+                            printed_particulars = _emit_static_centered(
+                                blank_lines,
+                                particulars,
+                                (x1, y1, x2, y1 + banner_h),
+                                page_width_pt,
+                                page_h_pt,
+                                carrier.caption_bold_font,
+                                max_fs=min(6.4, typo.table_hdr_fs),
+                                color_rgb=caption_rgb,
+                                region_id=reg.region_id,
+                            )
+                            if printed_particulars:
+                                hdr_y1 = y1 + banner_h
+                                if border_weight != "none":
+                                    rules.append(
+                                        VectorRule(
+                                            x1=x1,
+                                            y1=hdr_y1,
+                                            x2=x2,
+                                            y2=hdr_y1,
+                                            weight="hairline",
+                                            color_rgb=stroke_rgb,
+                                        )
+                                    )
+                        hdr_tf = (
+                            None
+                            if stationery.preserve_exact_casing
+                            else (lambda s: _apply_doc_casing(s, typo.doc_caption_casing))
+                        )
+                        emitted_titles = _emit_table_header_row(
+                            blank_lines,
+                            rules,
+                            bp.cargo_plan,
+                            hdr_y1,
+                            y2,
+                            page_width_pt,
+                            page_h_pt,
+                            carrier.caption_bold_font,
+                            caption_rgb,
+                            border_weight,
+                            stroke_rgb,
+                            reg.region_id,
+                            title_overrides=cargo_hdr_unit_overrides,
+                            # Real cover cargo headers commonly share the ordinary
+                            # heading em. The table fitter retains its own limits.
+                            nom_fs=(
+                                paper.size_pt
+                                if paper is not None and is_cover
+                                else typo.table_hdr_fs
+                            ),
+                            title_transform=hdr_tf,
+                            clip_x=(x1, x2),
+                        )
+                        missing = [
+                            c.semantic_function for c in bp.cargo_plan.columns
+                            if c.semantic_function not in emitted_titles
+                        ]
+                        if missing:
+                            raise ValueError(f"{bp.page_id}: unprintable cargo headers {missing}")
+                        printed_cargo_titles = emitted_titles
+                        receipt["cargo_header_id"] = reg.region_id
+                        receipt["cargo_titles"] = printed_cargo_titles
+                    else:
+                        receipt.setdefault("unbound_cargo_headers", []).append(reg.region_id)
                 continue
 
             if reg.role == "container_header":
+                ctr_hdr_txt = stationery.caption_for_role("container_header", None)
+                if not ctr_hdr_txt:
+                    cc_map = stationery.cargo_column_titles
+                    ctr_parts = [
+                        cc_map.get("container_id") or "CONTAINER NO.",
+                        cc_map.get("seal_number") or "SEAL NO.",
+                        "SIZE / TYPE" if typo.doc_caption_casing == "upper" else "Size / Type",
+                        cc_map.get("gross_weight") or "GROSS WEIGHT",
+                        cc_map.get("measurement") or "MEASUREMENT",
+                    ]
+                    ctr_hdr_txt = " / ".join(ctr_parts)
+                if not stationery.preserve_exact_casing:
+                    ctr_hdr_txt = _apply_doc_casing(ctr_hdr_txt, typo.doc_caption_casing)
                 _emit_static_centered(
                     blank_lines,
-                    _ROLE_CAPTIONS["container_header"],
+                    ctr_hdr_txt,
                     reg.box,
                     page_width_pt,
                     page_h_pt,
@@ -5043,104 +5137,112 @@ def clerk_fill_r35_packet(
 
             # Freight monetary grid on cover
             if reg.region_id == freight_grid_id and bp.freight_plan is not None:
-                fplan = bp.freight_plan
-                hdr_h = min(bh * 0.26, 0.022)
-                if hdr_h >= 0.008 and bh >= 0.026:
-                    _emit_table_header_row(
-                        blank_lines,
-                        rules,
-                        fplan,
-                        y1,
-                        y1 + hdr_h,
-                        page_width_pt,
-                        page_h_pt,
-                        carrier.caption_bold_font,
-                        caption_rgb,
-                        border_weight,
-                        stroke_rgb,
-                        reg.region_id,
-                        nom_fs=typo.table_hdr_fs,
-                        title_transform=lambda s: _apply_doc_casing(s, typo.doc_caption_casing),
-                        clip_x=(x1, x2),
+                ledger = _build_r35_freight_rows(target, p_rng_freight)
+                reservation = (
+                    () if ledger else _build_r35_freight_rows(
+                        target, p_rng_freight, reserve_only=True
                     )
-                    if border_weight != "none":
-                        rules.append(
-                            VectorRule(
-                                x1=x1,
-                                y1=y1 + hdr_h,
-                                x2=x2,
-                                y2=y1 + hdr_h,
-                                weight=border_weight,
-                                color_rgb=stroke_rgb,
-                            )
+                )
+                layout = plan_freight_layout(
+                    bp.freight_plan,
+                    ledger,
+                    reservation=reservation,
+                    page_width_pt=page_width_pt,
+                    page_height_pt=page_h_pt,
+                    height_pt=bh * page_h_pt,
+                    nominal_font_pt=typo.freight_nom_fs,
+                    entry_font=carrier.entry_font,
+                    caption_font=carrier.caption_bold_font,
+                )
+                fplan = delivered_freight_plan = layout.plan
+                hdr_h = layout.header_height_pt / page_h_pt
+                freight_titles = _emit_table_header_row(
+                    blank_lines,
+                    rules,
+                    fplan,
+                    y1,
+                    y1 + hdr_h,
+                    page_width_pt,
+                    page_h_pt,
+                    carrier.caption_bold_font,
+                    caption_rgb,
+                    border_weight,
+                    stroke_rgb,
+                    reg.region_id,
+                    title_overrides=stationery.freight_column_titles,
+                    nom_fs=typo.table_hdr_fs,
+                    title_transform=(
+                        None
+                        if stationery.preserve_exact_casing
+                        else (lambda s: _apply_doc_casing(s, typo.doc_caption_casing))
+                    ),
+                    clip_x=(x1, x2),
+                )
+                if border_weight != "none":
+                    rules.append(
+                        VectorRule(
+                            x1=x1,
+                            y1=y1 + hdr_h,
+                            x2=x2,
+                            y2=y1 + hdr_h,
+                            weight=border_weight,
+                            color_rgb=stroke_rgb,
                         )
-                        for col in fplan.columns[1:]:
-                            if col.body_divider_left:
-                                rules.append(
-                                    VectorRule(
-                                        x1=col.x_left,
-                                        y1=y1 + hdr_h,
-                                        x2=col.x_left,
-                                        y2=y2,
-                                        weight=border_weight,
-                                        color_rgb=stroke_rgb,
-                                    )
+                    )
+                    for col in fplan.columns[1:]:
+                        if col.body_divider_left:
+                            rules.append(
+                                VectorRule(
+                                    x1=col.x_left,
+                                    y1=y1 + hdr_h,
+                                    x2=col.x_left,
+                                    y2=y2,
+                                    weight=border_weight,
+                                    color_rgb=stroke_rgb,
                                 )
-                    fy_cur = y1 + hdr_h + pad_y
-                    fs_fe = typo.freight_nom_fs
-                    row_lh = (fs_fe * 1.24) / page_h_pt
-                    for frow in _build_r35_freight_rows(target, p_rng):
-                        if fy_cur + (fs_fe * 0.85) / page_h_pt > y2 - pad_y:
-                            break
-                        row_map = {
-                            "charge_code": frow[0],
-                            "charge_description": frow[1],
-                            "basis_or_rate": f"{frow[3]}/{frow[2]}",
-                            "basis": frow[2],
-                            "rate": frow[3],
-                            "currency": frow[4],
-                            "prepaid": frow[5],
-                            "collect": frow[6],
-                            "amount": frow[5] or frow[6],
-                        }
-                        for col in fplan.columns:
-                            fval = row_map.get(col.semantic_function, "")
-                            if not fval:
-                                continue
-                            cx1 = col.x_left + (
-                                fplan.first_col_inset_norm if col.col_id == 0 else pad_x
                             )
-                            cx2 = col.x_right - pad_x
-                            ok_f, fls, _ = _render_box_text_lines(
-                                fval,
-                                (cx1, fy_cur, cx2, min(y2 - pad_y, fy_cur + row_lh)),
-                                page_width_pt,
-                                page_h_pt,
-                                carrier.entry_font,
-                                nom_fs=fs_fe,
-                                min_fs=4.6,
-                                align=col.align,
-                                color_rgb=entry_rgb,
-                                atomic_tokens=(
-                                    col.semantic_function
-                                    in ("charge_code", "currency", "prepaid", "collect", "rate")
-                                ),
-                                region_id=reg.region_id,
-                            )
-                            if ok_f and len(fls) == 1:
-                                clerk_lines.extend(fls)
-                        fy_cur += row_lh
+                if any(c.semantic_function not in freight_titles for c in fplan.columns):
+                    raise ValueError(f"{bp.page_id}: freight grid heading missing")
+                entry_lines = freight_entry_lines(
+                    layout,
+                    box=reg.box,
+                    region_id=reg.region_id,
+                    page_width_pt=page_width_pt,
+                    page_height_pt=page_h_pt,
+                    entry_font=carrier.entry_font,
+                    color_rgb=entry_rgb,
+                )
+                clerk_lines.extend(entry_lines)
+                receipt["freight"] = {
+                    "region_id": reg.region_id,
+                    "titles": freight_titles,
+                    "reallocated": bp.freight_plan != fplan,
+                    "side_padding_pt": layout.side_padding_pt,
+                    "disclosure": layout.disclosure,
+                    "source_codes": [row.code for row in ledger],
+                    "printed_codes": [row.code for row in layout.rows],
+                    "cells": len(entry_lines),
+                }
                 continue
 
-            # Standard compartment caption (with per-role cycling, document-level casing,
-            # empty delivery_agent negative hygiene, and inline signature principal override!)
+            # Standard compartment caption (occurrence-id override > signature > stationery)
             is_empty_da_slot = (
                 is_cover
                 and reg.role == "delivery_agent"
                 and "delivery_agent" not in cover_slot_payloads
+                and reg.region_id not in cover_slot_payloads_by_id
             )
-            if is_empty_da_slot and p_rng.random() < 0.86:
-                # Match Real-149 (~13.6% empty delivery-agent headings vs Phase 4's 44.4%!)
+            # The compact check also applies to signature and role overrides.
+            want_compact_cap = (
+                (bw * page_width_pt) < 118.0
+                or (bh * page_h_pt) < 24.0
+                or reg.caption_placement == "beside"
+            )
+            if is_cover and reg.region_id in cover_caption_override_by_id:
+                caption_txt = _apply_doc_casing(
+                    cover_caption_override_by_id[reg.region_id], typo.doc_caption_casing
+                )
+            elif is_empty_da_slot and p_rng.random() < 0.86:
                 caption_txt = None
             elif is_cover and reg.role == "signature" and signature_caption_override is not None:
                 caption_txt = signature_caption_override
@@ -5152,6 +5254,9 @@ def clerk_fill_r35_packet(
                     use_numbered=(is_cover and typo.use_numbered_captions),
                     doc_casing=typo.doc_caption_casing,
                     used_captions=used_page_captions,
+                    stationery=stationery,
+                    region_id=reg.region_id if is_cover else None,
+                    compact=want_compact_cap,
                 )
             has_caption = (
                 caption_txt is not None
@@ -5162,6 +5267,7 @@ def clerk_fill_r35_packet(
             entry_y1 = y1 + pad_y
             entry_x2 = x2 - pad_x
             entry_y2 = y2 - pad_y
+            drew_caption_text = ""
             drew_caption_has_page_word = False
             drew_sig_override_ok = False
 
@@ -5169,9 +5275,16 @@ def clerk_fill_r35_packet(
                 box_h_pt = bh * page_h_pt
                 box_w_pt = bw * page_width_pt
                 cap_font = carrier.caption_bold_font if typo.bold_captions else carrier.caption_font
-                # Subtle per-box vertical caption top inset eliminates artificial 0.000% lockstep!
+                # Keep the existing draw in both arms to isolate typography from
+                # subsequent stationery wording and presentation choices.
                 max_cap_inset = min(3.2, max(1.4, (box_h_pt - 16.0) * 0.14))
                 cap_top_pt = p_rng.uniform(1.3, max_cap_inset) if max_cap_inset > 1.4 else pad_y_pt
+                caption_print = (
+                    paper
+                    if is_cover and paper is not None and reg.role in COVER_CAPTION_ROLES
+                    else None
+                )
+                centered = caption_print is not None and reg.role in caption_print.centered
                 cap_top_y = y1 + cap_top_pt / page_h_pt
 
                 # Authentic `beside` inline caption-value placement on wide shallow single-line
@@ -5191,32 +5304,69 @@ def clerk_fill_r35_packet(
                     )
                 )
                 drew_beside = False
+                # An explicit inline cell retains its own geometry. A random
+                # above-to-inline conversion must not replace a centered heading.
+                if centered and reg.caption_placement == "above":
+                    want_beside = False
                 if want_beside and box_w_pt >= 90.0:
-                    fs_c = calibrate_font_size_pt(
-                        min(
-                            box_h_pt * 0.56,
-                            max(typo.caption_nom_fs, reg.caption_h_norm * page_h_pt),
-                        ),
-                        cap_font,
-                        min_pt=max(5.4, typo.caption_nom_fs - 0.8),
-                        max_pt=typo.caption_max_fs,
-                    )
+                    if caption_print is not None:
+                        # Keep a beside label in the same edition type as the above
+                        # headings, subject to the existing single-line height limit.
+                        fs_c = max(4.6, min(caption_print.size_pt, box_h_pt * 0.56))
+                    else:
+                        fs_c = calibrate_font_size_pt(
+                            min(
+                                box_h_pt * 0.56,
+                                max(typo.caption_nom_fs, reg.caption_h_norm * page_h_pt),
+                            ),
+                            cap_font,
+                            min_pt=max(5.4, typo.caption_nom_fs - 0.8),
+                            max_pt=typo.caption_max_fs,
+                        )
+                    fs_c = round(fs_c, 2)
                     cap_draw_b = caption_txt
                     cap_nat_w = estimate_text_width_pt(cap_draw_b, cap_font, fs_c)
                     cap_w_pt = min(box_w_pt * 0.42, cap_nat_w + 3.0)
-                    tz_c = min(100.0, 100.0 * (cap_w_pt - 2.0) / max(cap_nat_w, 1.0))
-                    if tz_c < 72.0 and "/" in cap_draw_b:
-                        cap_draw_b = cap_draw_b.split("/")[0].strip()
+                    tz_c = fit_horizontal_scale_tz(cap_w_pt - 2.0, cap_nat_w)
+                    if tz_c < 78.0 and not want_compact_cap:
+                        short_cand = _select_caption(
+                            reg.role,
+                            p_rng,
+                            role_seen_count=seen_n,
+                            use_numbered=(is_cover and typo.use_numbered_captions),
+                            doc_casing=typo.doc_caption_casing,
+                            used_captions=None,
+                            stationery=stationery,
+                            region_id=reg.region_id if is_cover else None,
+                            compact=True,
+                        )
+                        if short_cand and short_cand != cap_draw_b:
+                            sc_nat_w = estimate_text_width_pt(short_cand, cap_font, fs_c)
+                            sc_w_pt = min(box_w_pt * 0.42, sc_nat_w + 3.0)
+                            sc_tz = fit_horizontal_scale_tz(sc_w_pt - 2.0, sc_nat_w)
+                            if sc_tz > tz_c:
+                                cap_draw_b = short_cand
+                                cap_nat_w = sc_nat_w
+                                cap_w_pt = sc_w_pt
+                                tz_c = sc_tz
+                    if tz_c < 72.0 and " / " in cap_draw_b:
+                        cap_draw_b = cap_draw_b.split(" / ", 1)[0].strip()
                         cap_nat_w = estimate_text_width_pt(cap_draw_b, cap_font, fs_c)
                         cap_w_pt = min(box_w_pt * 0.42, cap_nat_w + 3.0)
-                        tz_c = min(100.0, 100.0 * (cap_w_pt - 2.0) / max(cap_nat_w, 1.0))
+                        tz_c = fit_horizontal_scale_tz(cap_w_pt - 2.0, cap_nat_w)
                     cap_h_pt = fs_c * 1.05
                     cand_entry_x1 = x1 + pad_x + (cap_w_pt + 3.5) / page_width_pt
                     rem_w_pt = (entry_x2 - cand_entry_x1) * page_width_pt
                     # Check prospective cover payload fits inside reduced width when atomic/short
                     beside_fits = True
-                    if is_cover and reg.role in cover_slot_payloads:
-                        p_txt_chk = cover_slot_payloads[reg.role][0]
+                    _beside_pl = (
+                        cover_slot_payloads_by_id.get(reg.region_id)
+                        or cover_slot_payloads.get(reg.role)
+                        if is_cover
+                        else None
+                    )
+                    if is_cover and _beside_pl is not None:
+                        p_txt_chk = _beside_pl[0]
                         if "\n" in p_txt_chk:
                             beside_fits = False
                         else:
@@ -5261,25 +5411,39 @@ def clerk_fill_r35_packet(
                                 font_size_pt=fs_c,
                                 color_rgb=caption_rgb,
                                 match_box_width_tz=False,
-                                explicit_tz_pct=round(tz_c, 1),
+                                explicit_tz_pct=tz_c,
                                 region_id=reg.region_id,
                             )
                         )
                         entry_x1 = cand_entry_x1
                         drew_beside = True
+                        drew_caption_text = cap_draw_b
                         drew_caption_has_page_word = "PAGE" in cap_draw_b.upper()
 
                 if not drew_beside:
-                    # Calibrated caption height: target `typo.caption_nom_fs` while gracefully
-                    # scaling down to 4.6pt on shallow boxes so captions like `NO. OF ORIGINAL B/L`
-                    # never vanish!
-                    fs_c = min(
-                        typo.caption_max_fs, max(4.6, min(typo.caption_nom_fs, box_h_pt * 0.34))
-                    )
+                    cap_align: TextAlign = "left"
+                    cap_x1 = entry_x1
+                    cap_size = typo.caption_nom_fs
+                    if caption_print is not None:
+                        # Keep the value origin independent of horizontal heading
+                        # registration. Leave the established minimum clearances.
+                        cap_size = caption_print.size_pt
+                        cap_top_pt = min(max_cap_inset, max(1.3, caption_print.top_pt))
+                        cap_top_y = y1 + cap_top_pt / page_h_pt
+                        if centered:
+                            cap_align = "center"
+                        else:
+                            cap_x1 = x1 + max(pad_x_pt, caption_print.left_pt) / page_width_pt
+                    fs_c = max(4.6, min(cap_size, box_h_pt * 0.34))
+                    fs_c = round(fs_c, 2)
                     cap_h_pt = fs_c * 0.95
                     if box_h_pt >= cap_h_pt + cap_top_pt + pad_y_pt + 4.4 and box_w_pt >= 18.0:
-                        cap_avail_w = max(1.0, (entry_x2 - entry_x1) * page_width_pt)
+                        cap_avail_w = max(1.0, (entry_x2 - cap_x1) * page_width_pt)
                         cap_nat_w = estimate_text_width_pt(caption_txt, cap_font, fs_c)
+                        if caption_print is not None and cap_nat_w > cap_avail_w:
+                            # Spend excess indentation before compressing the heading.
+                            cap_x1 = max(entry_x1, entry_x2 - cap_nat_w / page_width_pt)
+                            cap_avail_w = (entry_x2 - cap_x1) * page_width_pt
                         # Scale inline principal signature caption gracefully down to 4.2pt so
                         # `"Signed for the Carrier <LegalName>"` stays on ONE unbroken line!
                         is_inline_sig_cap = (
@@ -5289,53 +5453,153 @@ def clerk_fill_r35_packet(
                         )
                         if is_inline_sig_cap and cap_nat_w > cap_avail_w * 0.96:
                             target_fs = fs_c * (cap_avail_w / max(cap_nat_w * 0.88, 1.0))
-                            fs_c = max(4.2, min(fs_c, target_fs))
+                            fs_c = round(max(4.2, min(fs_c, target_fs)), 2)
                             cap_h_pt = fs_c * 0.95
                             cap_nat_w = estimate_text_width_pt(caption_txt, cap_font, fs_c)
-                        tz_c = min(100.0, 100.0 * cap_avail_w / max(cap_nat_w, 1.0))
+                        tz_c = fit_horizontal_scale_tz(cap_avail_w, cap_nat_w)
                         cap_draw = caption_txt
-                        if tz_c < 72.0 and "/" in cap_draw:
-                            cap_draw = cap_draw.split("/")[0].strip()
-                            cap_nat_w = estimate_text_width_pt(cap_draw, cap_font, fs_c)
-                            tz_c = min(100.0, 100.0 * cap_avail_w / max(cap_nat_w, 1.0))
-                        min_tz_cap = 60.0 if is_inline_sig_cap else 65.0
-                        if tz_c >= min_tz_cap:
-                            cap_y2 = cap_top_y + cap_h_pt / page_h_pt
-                            blank_lines.append(
-                                VectorTextLine(
-                                    text=cap_draw,
-                                    x1=entry_x1,
-                                    y1=cap_top_y,
-                                    x2=entry_x2,
-                                    y2=cap_y2,
-                                    font_family=cap_font,
-                                    font_size_pt=fs_c,
-                                    color_rgb=caption_rgb,
-                                    match_box_width_tz=False,
-                                    explicit_tz_pct=round(tz_c, 1),
-                                    region_id=reg.region_id,
-                                )
+                        drew_wrapped_cap = False
+                        # Tall boxes can wrap long authentic parenthetical captions cleanly onto
+                        # 2 lines at full 100% width instead of squishing — while reserving ample
+                        # body height (38pt on party boxes) so multi-line addresses never clip!
+                        min_body_after_wrap_pt = (
+                            38.0
+                            if reg.role
+                            in {
+                                "shipper",
+                                "consignee",
+                                "notify",
+                                "also_notify",
+                                "forwarding_agent",
+                                "delivery_agent",
+                            }
+                            else 24.0
+                        )
+                        if (
+                            tz_c < 76.0
+                            and not is_inline_sig_cap
+                            and box_h_pt
+                            >= (2.0 * fs_c * 1.15 + cap_top_pt + pad_y_pt + min_body_after_wrap_pt)
+                            and " " in cap_draw
+                        ):
+                            ok_wc, wc_ls, wc_y_end = _render_box_text_lines(
+                                cap_draw,
+                                (
+                                    cap_x1,
+                                    cap_top_y,
+                                    entry_x2,
+                                    min(entry_y2, cap_top_y + (2.35 * fs_c) / page_h_pt),
+                                ),
+                                page_width_pt,
+                                page_h_pt,
+                                cap_font,
+                                nom_fs=fs_c,
+                                min_fs=max(4.6, fs_c - 0.6),
+                                align=cap_align,
+                                min_tz_pct=78.0,
+                                line_pitch_mult=1.12,
+                                color_rgb=caption_rgb,
+                                region_id=reg.region_id,
                             )
-                            entry_y1 = cap_y2 + (optical_cap_gap_pt / page_h_pt)
-                            drew_caption_has_page_word = "PAGE" in cap_draw.upper()
-                            if (
-                                is_cover
-                                and reg.role == "signature"
-                                and signature_caption_carries_carrier
-                                and carrier_name
-                                and carrier_name.upper() in cap_draw.upper()
-                            ):
-                                drew_sig_override_ok = True
-                                page_mentions.append(
-                                    FactMention(
-                                        "transport.carrierName",
-                                        carrier_name,
-                                        page_index,
-                                        reg.region_id,
-                                        reg.role,
-                                        overflowed=False,
+                            if ok_wc and 1 <= len(wc_ls) <= 2:
+                                blank_lines.extend(wc_ls)
+                                entry_y1 = wc_y_end + (optical_cap_gap_pt / page_h_pt)
+                                drew_caption_text = cap_draw
+                                drew_caption_has_page_word = "PAGE" in cap_draw.upper()
+                                drew_wrapped_cap = True
+                        if not drew_wrapped_cap:
+                            if tz_c < 76.0 and not is_inline_sig_cap:
+                                short_cand = _select_caption(
+                                    reg.role,
+                                    p_rng,
+                                    role_seen_count=seen_n,
+                                    use_numbered=(is_cover and typo.use_numbered_captions),
+                                    doc_casing=typo.doc_caption_casing,
+                                    used_captions=None,
+                                    stationery=stationery,
+                                    region_id=reg.region_id if is_cover else None,
+                                    compact=True,
+                                )
+                                if short_cand and short_cand != cap_draw:
+                                    sc_nat_w = estimate_text_width_pt(short_cand, cap_font, fs_c)
+                                    sc_tz = fit_horizontal_scale_tz(cap_avail_w, sc_nat_w)
+                                    if sc_tz > tz_c:
+                                        cap_draw = short_cand
+                                        cap_nat_w = sc_nat_w
+                                        tz_c = sc_tz
+                            if tz_c < 72.0 and " / " in cap_draw:
+                                cap_draw = cap_draw.split(" / ", 1)[0].strip()
+                                cap_nat_w = estimate_text_width_pt(cap_draw, cap_font, fs_c)
+                                tz_c = fit_horizontal_scale_tz(cap_avail_w, cap_nat_w)
+                            min_tz_cap = 60.0 if is_inline_sig_cap else 65.0
+                            if caption_print is not None and tz_c < min_tz_cap:
+                                # Keep tight reference cells printable. At the horizontal
+                                # floor, choose the largest legal two-decimal Tf before
+                                # declaring the heading unprintable.
+                                fit_fs = cap_avail_w * fs_c * 100.0 / (cap_nat_w * min_tz_cap)
+                                fs_c = max(
+                                    4.2 if is_inline_sig_cap else 4.6,
+                                    math.floor(100 * fit_fs) / 100,
+                                )
+                                cap_h_pt = fs_c * 0.95
+                                cap_nat_w = estimate_text_width_pt(cap_draw, cap_font, fs_c)
+                                tz_c = fit_horizontal_scale_tz(cap_avail_w, cap_nat_w)
+                            if tz_c >= min_tz_cap:
+                                cap_y2 = cap_top_y + cap_h_pt / page_h_pt
+                                blank_lines.append(
+                                    VectorTextLine(
+                                        text=cap_draw,
+                                        x1=cap_x1,
+                                        align=cap_align,
+                                        y1=cap_top_y,
+                                        x2=entry_x2,
+                                        y2=cap_y2,
+                                        font_family=cap_font,
+                                        font_size_pt=fs_c,
+                                        color_rgb=caption_rgb,
+                                        match_box_width_tz=False,
+                                        explicit_tz_pct=tz_c,
+                                        region_id=reg.region_id,
                                     )
                                 )
+                                entry_y1 = cap_y2 + (optical_cap_gap_pt / page_h_pt)
+                                drew_caption_text = cap_draw
+                                drew_caption_has_page_word = "PAGE" in cap_draw.upper()
+                                if (
+                                    is_cover
+                                    and reg.role == "signature"
+                                    and signature_caption_carries_carrier
+                                    and carrier_name
+                                    and carrier_name.upper() in cap_draw.upper()
+                                ):
+                                    drew_sig_override_ok = True
+                                    page_mentions.append(
+                                        FactMention(
+                                            "transport.carrierName",
+                                            carrier_name,
+                                            page_index,
+                                            reg.region_id,
+                                            reg.role,
+                                            overflowed=False,
+                                        )
+                                    )
+
+                if paper is not None and is_cover:
+                    line = blank_lines[-1] if drew_caption_text else None
+                    print_decisions[reg.region_id] = {
+                        "role": reg.role,
+                        "scope": (
+                            "outside_study"
+                            if caption_print is None
+                            else "inline"
+                            if drew_beside
+                            else "above"
+                        ),
+                        "align": line.align if line is not None else None,
+                        "font_pt": line.font_size_pt if line is not None else None,
+                        "slot_left_pt": round((line.x1 - x1) * page_width_pt, 2) if line else None,
+                        "slot_top_pt": round(cap_top_pt, 2) if line else None,
+                    }
 
             if reg.role in _STATIC_ONLY_ROLES:
                 continue
@@ -5393,14 +5657,36 @@ def clerk_fill_r35_packet(
                         clerk_lines.extend(r_ls)
                 continue
 
-            # Cover fillable slot
-            if reg.role in consumed_cover_roles:
-                continue
-            payload = cover_slot_payloads.get(reg.role)
+            # Cover fillable slot (region_id binding takes strict precedence over role binding!)
+            payload: tuple[str, list[tuple[str, str]]] | None = None
+            if reg.region_id in cover_slot_payloads_by_id:
+                payload = cover_slot_payloads_by_id[reg.region_id]
+            elif reg.role not in consumed_cover_roles:
+                payload = cover_slot_payloads.get(reg.role)
+                if payload is not None:
+                    consumed_cover_roles.add(reg.role)
             if payload is None:
                 continue
-            consumed_cover_roles.add(reg.role)
             slot_txt, slot_fps = payload
+            # Guarantee explicit caption/prefix for policy-critical slots when a tight box dropped
+            # its caption (`scac_code` `2/44`, `transshipmentPort` `7/10`, left `bookingNumber`!).
+            cap_up_drawn = drew_caption_text.upper()
+            if is_cover and reg.role == "scac_code" and not re.search(r"\bSCAC\b", cap_up_drawn):
+                slot_txt = f"SCAC: {slot_txt}"
+            elif (
+                is_cover
+                and reg.region_id in cover_caption_override_by_id
+                and cover_caption_override_by_id[reg.region_id].upper() == "TRANSSHIPMENT PORT"
+                and "TRANSSHIP" not in cap_up_drawn
+            ):
+                slot_txt = f"TRANSSHIPMENT PORT: {slot_txt}"
+            elif (
+                is_cover
+                and any(fp == "bookingNumber" for fp, _ in slot_fps)
+                and not any(k in cap_up_drawn for k in ("BOOKING", "BKG", "B/N"))
+                and not any(k in slot_txt.upper() for k in ("BOOKING", "BKG", "B/N"))
+            ):
+                slot_txt = _join_lbl_val("BOOKING NO.", slot_txt, p_rng)
             # If an inline principal signature caption (`Signed for the Carrier <X>`) was too wide
             # for the single-line caption bar, prepend it into the box body so carrierName stays!
             if (
@@ -5434,7 +5720,7 @@ def clerk_fill_r35_packet(
                 )
             )
             # Independent per-box line pitch introduces authentic left/right vertical stagger!
-            box_pitch = typo.line_pitch_mult * p_rng.uniform(0.94, 1.09)
+            box_pitch = typo.line_pitch_mult * entry_rng.uniform(0.94, 1.09)
             ok_s = False
             s_ls: list[VectorTextLine] = []
             if is_inline_sig_body:
@@ -5451,18 +5737,19 @@ def clerk_fill_r35_packet(
                     sig_fs = max(
                         4.6, min(sig_fs, sig_fs * (sig_avail_w / max(max_ln_w * 0.86, 1.0)))
                     )
+                sig_fs = round(sig_fs, 2)
                 req_h = (len(raw_sig_lns) - 1) * sig_fs * box_pitch + sig_fs * 0.96
                 max_w_at_fs = max(
                     estimate_text_width_pt(ln, carrier.entry_font, sig_fs) for ln in raw_sig_lns
                 )
-                worst_tz = min(100.0, 100.0 * sig_avail_w / max(max_w_at_fs, 1.0))
+                worst_tz = fit_horizontal_scale_tz(sig_avail_w, max_w_at_fs)
                 if req_h <= sig_avail_h and worst_tz >= 68.0:
                     y_cur_s = entry_y1
                     r_pitch_s = (sig_fs * box_pitch) / page_h_pt
                     r_glyph_s = (sig_fs * 0.94) / page_h_pt
                     for ln_s in raw_sig_lns:
                         w_s = estimate_text_width_pt(ln_s, carrier.entry_font, sig_fs)
-                        tz_s = min(100.0, 100.0 * sig_avail_w / max(w_s, 1.0))
+                        tz_s = fit_horizontal_scale_tz(sig_avail_w, w_s)
                         s_ls.append(
                             VectorTextLine(
                                 text=ln_s,
@@ -5474,7 +5761,7 @@ def clerk_fill_r35_packet(
                                 font_size_pt=sig_fs,
                                 color_rgb=entry_rgb,
                                 match_box_width_tz=False,
-                                explicit_tz_pct=round(tz_s, 1),
+                                explicit_tz_pct=tz_s,
                                 region_id=reg.region_id,
                             )
                         )
@@ -5529,12 +5816,12 @@ def clerk_fill_r35_packet(
                 free_x = max(0.0, entry_x2 - max_ink_x2 - (0.8 / page_width_pt))
                 free_y = max(0.0, entry_y2 - max_ink_y2 - (0.6 / page_h_pt))
                 dx = (
-                    p_rng.uniform(0.0, min(typo.jitter_x_max_pt / page_width_pt, free_x * 0.52))
+                    entry_rng.uniform(0.0, min(typo.jitter_x_max_pt / page_width_pt, free_x * 0.52))
                     if free_x > 1e-4
                     else 0.0
                 )
                 dy = (
-                    p_rng.uniform(0.0, min(typo.jitter_y_max_pt / page_h_pt, free_y * 0.65))
+                    entry_rng.uniform(0.0, min(typo.jitter_y_max_pt / page_h_pt, free_y * 0.65))
                     if free_y > 1e-4
                     else 0.0
                 )
@@ -5564,10 +5851,23 @@ def clerk_fill_r35_packet(
                     )
             else:
                 # Zero silent drops: spill intact compartment text to cargo / continuation.
+                # Defer pointer text (`SEE BELOW` vs `SEE ATTACHED`) until after Page 0 cargo
+                # packing finishes so we NEVER print false `"SEE ATTACHED"` on a 1-page bill!
                 lbl_up = (
                     da_overflow_heading
                     if reg.role == "delivery_agent"
-                    else (_ROLE_CAPTIONS.get(reg.role) or reg.role.upper()).upper()
+                    else (
+                        cover_caption_override_by_id.get(reg.region_id)
+                        or (document_number_label if reg.role == "bl_number" else None)
+                        or (
+                            "NUMBER OF ORIGINALS"
+                            if reg.role == "num_originals"
+                            and (is_sea_waybill or is_multimodal_document)
+                            else None
+                        )
+                        or _ROLE_CAPTIONS.get(reg.role)
+                        or reg.role.upper()
+                    ).upper()
                 )
                 allow_cover_overflow_out.append(
                     _CargoLineItem(
@@ -5578,20 +5878,13 @@ def clerk_fill_r35_packet(
                         is_overflow=True,
                     )
                 )
-                # Leave a neat pointer inside the tight cover box when space allows
-                ok_ptr, ptr_ls, _ = _render_box_text_lines(
-                    "SEE ATTACHED",
-                    (entry_x1, entry_y1, entry_x2, entry_y2),
-                    page_width_pt,
-                    page_h_pt,
-                    carrier.entry_font,
-                    nom_fs=5.6,
-                    min_fs=4.6,
-                    color_rgb=entry_rgb,
-                    region_id=reg.region_id,
+                deferred_spill_ptrs.append(
+                    (
+                        reg.region_id,
+                        (entry_x1, entry_y1, entry_x2, entry_y2),
+                        {fp for fp, _ in slot_fps},
+                    )
                 )
-                if ok_ptr:
-                    clerk_lines.extend(ptr_ls)
 
         # Guarantee `transport.carrierName` lands on Page 0 if brand/header/signature missed.
         if (
@@ -5655,44 +5948,30 @@ def clerk_fill_r35_packet(
                     else build_unified_table_column_plan("cargo", cx1, cx2, [])
                 )
 
-            # C7 FIX: Only permit bare weight/volume cells when THIS page's `cargo_header`
-            # physically emitted the matching unit tag (`GROSS WEIGHT (MT)` / `MEASUREMENT (CBM)`).
-            page_bare_wt_unit = (
-                hdr_wt_unit
-                if (
-                    meas_style == "bare_under_hdr"
-                    and hdr_wt_unit
-                    and cargo_hdr_has_wt_unit
-                    and (
-                        "gross_weight" in emitted_cargo_hdr_fns
-                        or "weight_and_measurement" in emitted_cargo_hdr_fns
-                    )
+            if (
+                is_cover
+                and bp.cargo_plan is not None
+                and receipt.get("unbound_cargo_headers")
+                and not printed_cargo_titles
+            ):
+                raise ValueError(f"{bp.page_id}: cargo header does not cover the planned tracks")
+            page_bare_wt_unit = page_bare_vol_unit = ""
+            if meas_style == "bare_under_hdr" and c_plan == bp.cargo_plan:
+                page_bare_wt_unit, page_bare_vol_unit = confirmed_header_units(
+                    printed_cargo_titles, hdr_wt_unit, hdr_vol_unit
                 )
-                else ""
-            )
-            page_bare_vol_unit = (
-                hdr_vol_unit
-                if (
-                    meas_style == "bare_under_hdr"
-                    and hdr_vol_unit
-                    and cargo_hdr_has_vol_unit
-                    and (
-                        "measurement" in emitted_cargo_hdr_fns
-                        or "weight_and_measurement" in emitted_cargo_hdr_fns
-                    )
-                )
-                else ""
-            )
+            receipt["bare_weight_unit"] = page_bare_wt_unit
+            receipt["bare_volume_unit"] = page_bare_vol_unit
 
-            # Calibrated continuation-rider row pitch (~2.5-3.0% of page height vs old 5.2%!),
-            # mixing authentic compact inline schedules crossing column rules (~40%) with aligned
-            # grids, and keeping `END OF` markers rare (~10% vs old 30-58%)!
+            # Isolated `p_rng_cargo` ensures layout/caption changes NEVER shift cargo row spacing!
             n_rider_ctrs = sum(1 for it in combined_items if it.kind == "container_row")
             want_compact_inline_rider = bool(
-                (not is_cover) and n_rider_ctrs >= 2 and p_rng.random() < 0.40
+                (not is_cover) and n_rider_ctrs >= 2 and p_rng_cargo.random() < 0.40
             )
             cargo_fs = typo.cargo_nom_fs * (0.94 if (not is_cover and n_rider_ctrs >= 4) else 1.0)
-            row_gap_pt = p_rng.uniform(1.5, 3.2) if not is_cover else p_rng.uniform(3.2, 5.2)
+            row_gap_pt = (
+                p_rng_cargo.uniform(1.5, 3.2) if not is_cover else p_rng_cargo.uniform(3.2, 5.2)
+            )
             rider_desc_sub = ""
             if (
                 not is_cover
@@ -5700,7 +5979,7 @@ def clerk_fill_r35_packet(
                 and goods0.get("description")
                 and len(str(goods0["description"]).strip()) <= 95
                 and n_rider_ctrs <= 4
-                and p_rng.random() < 0.25
+                and p_rng_cargo.random() < 0.25
             ):
                 rider_desc_sub = str(goods0["description"]).strip()
 
@@ -5709,25 +5988,27 @@ def clerk_fill_r35_packet(
             if not is_cover and not has_more_pages_hint and (cy2 - cy1) >= 0.45:
                 n_rem_cl = 3 if len(combined_items) <= 4 else 2
                 rider_remarks_list = list(
-                    p_rng.sample(
+                    p_rng_cargo.sample(
                         _RIDER_CONTINUATION_REMARKS,
                         k=min(n_rem_cl, len(_RIDER_CONTINUATION_REMARKS)),
                     )
                 )
-                if p_rng.random() < 0.10:
+                if p_rng_cargo.random() < 0.10:
                     end_tag = _apply_doc_casing(
-                        p_rng.choice(
+                        p_rng_cargo.choice(
                             (
                                 "--- END OF SEA WAYBILL SCHEDULE ---",
                                 "END OF ATTACHED SEA WAYBILL SHEET",
                                 "*** END OF WAYBILL CONTINUATION ***",
                             )
-                            if str(target.get("documentType")) == "SEA_WAYBILL"
+                            if is_sea_waybill
                             else (
-                                "--- END OF CONTAINER SCHEDULE ---",
+                                "--- END OF CARGO SCHEDULE ---",
                                 "END OF ATTACHED SPECIFICATION",
                                 "*** END OF CONTINUATION SHEET ***",
-                                "END OF BILL OF LADING RIDER",
+                                "END OF TRANSPORT DOCUMENT RIDER"
+                                if is_multimodal_document
+                                else "END OF BILL OF LADING RIDER",
                             )
                         ),
                         typo.doc_caption_casing,
@@ -5739,18 +6020,22 @@ def clerk_fill_r35_packet(
                 if not has_bottom_sig:
                     ftr_bits = [
                         (
-                            f"{_apply_doc_casing('B/L NO.', typo.doc_caption_casing)}: {bl_num}"
+                            _join_lbl_val(
+                                _apply_doc_casing(document_number_label, typo.doc_caption_casing),
+                                bl_num,
+                                p_rng_cargo,
+                            )
                             if bl_num
                             else _apply_doc_casing(
                                 "ATTACHED CONTINUATION SHEET", typo.doc_caption_casing
                             )
                         ),
-                        p_rng.choice(
+                        p_rng_cargo.choice(
                             (
                                 "All clauses and tariff terms on Page 1 apply.",
                                 "Incorporated into principal transport document.",
-                                "Subject to Carrier's standard terms on reverse.",
-                                "Forms part of matching Bill of Lading.",
+                                "Subject to Carrier's standard terms of carriage.",
+                                "Forms part of the matching transport document.",
                             )
                         ),
                     ]
@@ -5758,6 +6043,39 @@ def clerk_fill_r35_packet(
                         ftr_bits.append(carrier.form_rev_code)
                     rider_ftr_str = "   |   ".join(ftr_bits)
 
+            if is_cover:
+                # The first cover statement can instead occupy the strip on forms
+                # without a legal cell. A failed fit never becomes a truncated clause.
+                primary = particulars if particulars and not printed_particulars else ""
+                options = []
+                for group in notices:
+                    if group[0] not in stationery.cover_legal_clauses[:2]:
+                        continue
+                    if primary:
+                        options.extend(f"{variant}  {primary}" for variant in group)
+                    else:
+                        options.extend(group)
+                    break
+                if primary:
+                    options.append(primary)
+                options.extend(stationery.cargo_footer_clauses)
+                deferred_cargo_reg, legend = _reserve_cargo_legend(
+                    deferred_cargo_reg, options, page_width_pt, page_h_pt, carrier.caption_font
+                )
+                if legend:
+                    blank_lines.extend(legend)
+                    if border_weight != "none":
+                        rule_y = deferred_cargo_reg.box[3]
+                        rules.append(
+                            VectorRule(
+                                x1=cx1,
+                                y1=rule_y,
+                                x2=cx2,
+                                y2=rule_y,
+                                weight="hairline",
+                                color_rgb=stroke_rgb,
+                            )
+                        )
             c_lines, c_rules, c_mentions, cargo_overflow = _pack_cargo_items_into_canvas(
                 combined_items,
                 deferred_cargo_reg,
@@ -5772,7 +6090,7 @@ def clerk_fill_r35_packet(
                 fs_nom=cargo_fs,
                 line_pitch_mult=typo.line_pitch_mult,
                 row_gap_pt=row_gap_pt,
-                rng=p_rng,
+                rng=p_rng_cargo,
                 jitter_y_max_pt=typo.jitter_y_max_pt,
                 bare_wt_unit=page_bare_wt_unit,
                 bare_vol_unit=page_bare_vol_unit,
@@ -5793,10 +6111,48 @@ def clerk_fill_r35_packet(
                 compact_inline_rider=want_compact_inline_rider,
             )
             clerk_lines.extend(c_lines)
-            rules.extend(c_rules)
+            # These strokes stop and restart around entered full-width lines.
+            row_rules.extend(c_rules)
             page_mentions.extend(c_mentions)
 
-        # Optional authentic bottom-margin form-revision / corporate footer line on cover
+        # Resolve deferred cover spill pointers accurately: print `SEE BELOW` if the spilled
+        # facts actually landed in Page 0's cargo canvas, and `SEE ATTACHED` ONLY if they
+        # actually spilled beyond Page 0 (`127`/`183` pagination truth fix!).
+        if is_cover and deferred_spill_ptrs:
+            landed_on_p0_fps = {m.fact_path for m in page_mentions}
+            for sp_rid, sp_box, sp_fps in deferred_spill_ptrs:
+                went_to_rider = bool(
+                    cargo_overflow
+                    and (not sp_fps or any(fp not in landed_on_p0_fps for fp in sp_fps))
+                )
+                ptr_lbl = "SEE ATTACHED" if went_to_rider else "SEE BELOW"
+                ok_ptr, ptr_ls, _ = _render_box_text_lines(
+                    ptr_lbl,
+                    sp_box,
+                    page_width_pt,
+                    page_h_pt,
+                    carrier.entry_font,
+                    nom_fs=5.6,
+                    min_fs=4.6,
+                    color_rgb=entry_rgb,
+                    region_id=sp_rid,
+                )
+                if ok_ptr:
+                    clerk_lines.extend(ptr_ls)
+
+        # Optional authentic bottom-margin form-revision / multimodal footnote / corporate footer
+        route_ids = {
+            r.region_id for r in bp.regions
+            if r.role in ("pre_carriage", "place_receipt", "place_delivery", "final_dest")
+        }
+        starred = {
+            i for i, ln in enumerate(blank_lines) if ln.region_id in route_ids and "*" in ln.text
+        }
+        bound_star = False
+        has_star_caption = is_cover and bool(starred)
+        star_fn_txt = (
+            (stationery.multimodal_asterisk_footnote or "").strip() if has_star_caption else ""
+        )
         opt_ftr_corp = [
             str(x).strip()
             for x in (render_options.get("footer_corporate_lines") or [])
@@ -5805,9 +6161,10 @@ def clerk_fill_r35_packet(
         opt_ftr_contact = str(render_options.get("footer_carrier_contact") or "").strip()
         want_cover_ftr = bool(
             is_cover
-            and bp.frame[3] <= 0.968
+            and (bool(star_fn_txt) or bp.frame[3] <= 0.968)
             and (
-                (
+                bool(star_fn_txt)
+                or (
                     not carrier.is_unbranded
                     and (opt_ftr_corp or opt_ftr_contact)
                     and p_rng.random() < 0.85
@@ -5821,6 +6178,8 @@ def clerk_fill_r35_packet(
             ftr_y2 = min(0.994, ftr_y1 + (13.0 / page_h_pt))
             if ftr_y2 - ftr_y1 >= (6.0 / page_h_pt):
                 cov_ftr_parts: list[str] = []
+                if star_fn_txt:
+                    cov_ftr_parts.append(star_fn_txt)
                 if not carrier.is_unbranded:
                     if opt_ftr_corp:
                         cov_ftr_parts.extend(opt_ftr_corp[:2])
@@ -5842,8 +6201,27 @@ def clerk_fill_r35_packet(
                     color_rgb=(0.28, 0.28, 0.28),
                     region_id="FTR_FORM_REV",
                 )
+                if not ok_cf and star_fn_txt and len(cov_ftr_parts) > 1:
+                    # An optional office footer must not displace a linked qualification.
+                    ok_cf, cf_ls, _ = _render_box_text_lines(
+                        star_fn_txt, (fx1, ftr_y1, fx2, ftr_y2),
+                        page_width_pt, page_h_pt, carrier.caption_font,
+                        nom_fs=5.4, min_fs=4.5, align="left",
+                        color_rgb=(0.28, 0.28, 0.28), region_id="FTR_FORM_REV",
+                    )
                 if ok_cf:
                     blank_lines.extend(cf_ls)
+                    bound_star = bool(star_fn_txt and cf_ls)
+        if starred and not bound_star:
+            # In a short margin use the unqualified edition. Only route
+            # captions belong to this note, never shipment or reference text.
+            for line_index in sorted(starred, reverse=True):
+                ln = blank_lines[line_index]
+                label = ln.text.replace("*", "").strip()
+                if label:
+                    blank_lines[line_index] = replace(ln, text=label)
+                else:
+                    blank_lines.pop(line_index)
 
         # Safe outer margin sidebar overlay (strictly suppressed when carrier.is_unbranded!)
         used_sidebar_sides: set[str] = set()
@@ -5903,7 +6281,7 @@ def clerk_fill_r35_packet(
             aspect_ratio=aspect,
             page_width_pt=page_width_pt,
             rects=tuple(rects),
-            rules=tuple(rules),
+            rules=tuple((*rules, *row_rules)),
             text_lines=tuple((*blank_lines, *clerk_lines)),
             page_role=bp.page_role,
         )
@@ -5929,7 +6307,7 @@ def clerk_fill_r35_packet(
         cargo_queue,
         is_cover=True,
         allow_cover_overflow_out=cover_spill_notes,
-        has_more_pages_hint=(len(cur_packet.riders) > 0 or len(prepared_ctrs) >= 3),
+        has_more_pages_hint=(has_planned_riders or len(prepared_ctrs) >= 3),
     )
 
     # Build optional Grand Total summary item for the final container rider (zero new target facts!)
@@ -5972,14 +6350,13 @@ def clerk_fill_r35_packet(
     cover_fit_ctrs = len(prepared_ctrs) - spilled_ctrs
     keep_3_5_on_p0 = bool(render_options.get("keep_3_5_ctrs_on_p0"))
     want_cross_page_repeat = bool(
-        render_options.get("cross_page_ctr_repeat") and has_rider_capacity and prepared_ctrs
+        render_options.get("cross_page_ctr_repeat") and has_planned_riders and prepared_ctrs
     )
     want_single_ctr_transfer = bool(
-        has_rider_capacity
+        has_planned_riders
         and len(prepared_ctrs) == 1
         and cur_packet.populate_planned_riders
-        and len(cur_packet.riders) >= 1
-        and rng.random() < 0.55
+        and rng_pagination.random() < 0.55
     )
 
     equipment_disclosure_mode = "none"
@@ -5989,26 +6366,30 @@ def clerk_fill_r35_packet(
         equipment_disclosure_mode = "preview_plus_full_rider"
     elif want_single_ctr_transfer:
         equipment_disclosure_mode = "rider_only"
-    elif len(prepared_ctrs) >= 2 and has_rider_capacity:
+    elif spilled_ctrs and (not has_planned_riders or len(prepared_ctrs) == 1):
+        # A physical spill is a split only if some rows actually fit on the cover.
+        equipment_disclosure_mode = "genuine_split" if cover_fit_ctrs else "rider_only"
+    elif len(prepared_ctrs) >= 2 and has_planned_riders:
         if spilled_ctrs > 0 and cover_fit_ctrs >= 1:
             # Genuine physical spill: KEEP the genuine cover+rider partition ~78% of the time!
-            equipment_disclosure_mode = "genuine_split" if rng.random() < 0.78 else "rider_only"
+            equipment_disclosure_mode = (
+                "genuine_split" if rng_pagination.random() < 0.78 else "rider_only"
+            )
         elif spilled_ctrs == len(prepared_ctrs):
             equipment_disclosure_mode = "rider_only"
         elif (
             cur_packet.populate_planned_riders
-            and len(cur_packet.riders) >= 1
             and not (keep_3_5_on_p0 and len(prepared_ctrs) <= 5)
         ):
             # Planned rider with all rows fitting on cover: mix genuine_split + rider_only!
             if len(prepared_ctrs) >= 4:
-                equipment_disclosure_mode = rng.choices(
+                equipment_disclosure_mode = rng_pagination.choices(
                     ["genuine_split", "rider_only", "cover_only"],
                     weights=[0.46, 0.44, 0.10],
                     k=1,
                 )[0]
             else:
-                equipment_disclosure_mode = rng.choices(
+                equipment_disclosure_mode = rng_pagination.choices(
                     ["genuine_split", "rider_only", "cover_only"],
                     weights=[0.28, 0.30, 0.42],
                     k=1,
@@ -6096,7 +6477,10 @@ def clerk_fill_r35_packet(
             *rider_queue,
         ]
         pending_rider_items: list[_CargoLineItem] = [*rider_table_items, *rider_note_items]
-    elif equipment_disclosure_mode in ("preview_plus_full_rider", "rider_only"):
+    elif has_planned_riders and equipment_disclosure_mode in (
+        "preview_plus_full_rider",
+        "rider_only",
+    ):
         non_ctr_cover_items = [
             it for it in cargo_queue if it.kind != "container_row" and not it.is_totals_row
         ]
@@ -6189,9 +6573,27 @@ def clerk_fill_r35_packet(
     if (
         not pending_rider_items
         and cur_packet.populate_planned_riders
-        and len(cur_packet.riders) >= 1
+        and has_planned_riders
     ):
-        cont_recap_lines: list[str] = ["PARTICULARS FURNISHED BY SHIPPER (CONTINUED)"]
+        cont_hdr_line = (
+            stationery.middle_particulars_clause
+            if (
+                stationery.middle_particulars_clause
+                and len(stationery.middle_particulars_clause) <= 95
+            )
+            else _apply_doc_casing(
+                rng.choice(
+                    (
+                        "PARTICULARS FURNISHED BY SHIPPER (CONTINUED)",
+                        "CONTINUATION OF CARGO PARTICULARS",
+                        "SHIPPER'S DECLARED CARGO DETAILS - CONTINUED",
+                        "CARGO SCHEDULE CONTINUATION",
+                    )
+                ),
+                typo.doc_caption_casing,
+            )
+        )
+        cont_recap_lines: list[str] = [cont_hdr_line]
         if raw_desc_txt:
             cont_recap_lines.append(f"DESCRIPTION OF GOODS: {raw_desc_txt}")
         if pkg_surfaces:
@@ -6253,7 +6655,7 @@ def clerk_fill_r35_packet(
             new_rider = extra_rider_factory(cur_packet, seed + 5003 * (overflow_riders_added + 1))
             cur_packet = cur_packet.with_appended_rider(new_rider)
             overflow_riders_added += 1
-        rider_bp = cur_packet.riders[rider_cursor]
+        rider_bp = align_rider_table_header(cur_packet.riders[rider_cursor], page_width_pt)
         rem_planned = max(1, len(cur_packet.riders) - rider_cursor)
         # Split container schedules evenly when >=2 riders are planned (so every rider is dense!)
         if rem_planned >= 2 and len(pending_rider_items) >= rem_planned * 2:
@@ -6294,7 +6696,7 @@ def clerk_fill_r35_packet(
         has_freight_grid=cur_packet.has_freight_grid,
         aspect_ratio=cur_packet.aspect_ratio,
         topology_mode=cur_packet.topology_mode,
-        cover=cur_packet.cover,
+        cover=replace(cur_packet.cover, freight_plan=delivered_freight_plan),
         riders=tuple(used_riders),
         legal_page=cur_packet.legal_page,
         extra_legal_pages=cur_packet.extra_legal_pages,
@@ -6430,6 +6832,9 @@ def clerk_fill_r35_packet(
 
     # 6. Strict Fact-to-Mention Conservation Audit (R4: NO loose substring fallback for
     #    serviceMode.*, numberOfOriginals, or sizeType so boilerplate never grants false credit!).
+    cover_preprint = " ".join(
+        " ".join(ln.text for ln in blank_specs[0].text_lines).split()
+    ).casefold()
     all_rendered_text = " ".join(ln.text for pg in filled_specs for ln in pg.text_lines if ln.text)
     all_rendered_alnum = _norm_alnum(all_rendered_text)
     mentioned_paths = {m.fact_path for m in mentions}
@@ -6438,7 +6843,12 @@ def clerk_fill_r35_packet(
     for fp, val in required_facts:
         if fp in mentioned_paths:
             continue
-        if fp.startswith("serviceMode.") or fp == "numberOfOriginals" or fp.endswith(".sizeType"):
+        if (
+            fp.startswith("serviceMode.")
+            or fp == "numberOfOriginals"
+            or fp.endswith(".sizeType")
+            or ".flashPoint.temperature." in fp
+        ):
             missing.append(fp)
             continue
         if fp in ("issueDate", "shippedOnBoardDate"):
@@ -6485,9 +6895,35 @@ def clerk_fill_r35_packet(
         carrier_contradictions=carrier_contradictions,
         clerk_meta={
             "topology_mode": cur_packet.topology_mode,
+            "table_delivery": {
+                page.page_id: table_receipts[page.page_id]
+                for page in cur_packet.all_pages()
+                if table_receipts.get(page.page_id)
+            },
             "form_style": cur_packet.form_style,
             "has_freight_grid": cur_packet.has_freight_grid,
             "aspect_ratio": round(cur_packet.aspect_ratio, 4),
+            "particulars_placement": (
+                "not_requested"
+                if not particulars
+                else "cover"
+                if " ".join(particulars.split()).casefold() in cover_preprint
+                else "unplaced"
+            ),
+            **(
+                {
+                    "measured_print": {
+                        "protocol": PRINT_PROTOCOL,
+                        "size_pt": paper.size_pt,
+                        "left_pt": paper.left_pt,
+                        "top_pt": paper.top_pt,
+                        "centered_roles": sorted(paper.centered),
+                        "cover_captions": print_decisions,
+                    }
+                }
+                if paper is not None
+                else {}
+            ),
             "typo_profile": typo.name,
             "doc_caption_casing": typo.doc_caption_casing,
             "carrier_placement_style": carrier_placement_style,
@@ -6508,6 +6944,11 @@ def clerk_fill_r35_packet(
             "missing_facts": list(conservation.missing_facts),
             "scan_profile": str(render_meta.get("scan_profile") or "digital"),
             "dpi": int(render_meta.get("dpi") or 200),
+            "stationery_profile_id": stationery.profile_id,
+            "stationery_provenance": stationery.provenance,
+            "stationery_tier": stationery.carrier_tier,
+            "use_numbered_boxes": stationery.use_numbered_boxes,
+            "has_middle_particulars_clause": stationery.middle_particulars_clause is not None,
             "corridor": str(render_options.get("corridor") or ""),
             "cargo_qty_mode": str(render_options.get("cargo_qty_mode") or ""),
         },

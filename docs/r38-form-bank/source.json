@@ -1,0 +1,188 @@
+{
+  "source_files": 4178,
+  "expansion_files": 1924,
+  "expansion_pages": 4003,
+  "source_initial_possible": 158,
+  "possible_file_routes": {
+    "test_or_specimen": 132,
+    "test_network_hold": 14,
+    "other_or_terms": 6,
+    "blank_form_review": 6
+  },
+  "union_scope": {
+    "files": 173,
+    "pages": 210,
+    "original_B": 185,
+    "check_only_pages": 202
+  },
+  "eight_in_possible": 8,
+  "quality": {
+    "nominal": {
+      "withheld": 11,
+      "blank": 8,
+      "historical": 6
+    },
+    "retained": {
+      "withheld": 10,
+      "blank": 5,
+      "historical": 4
+    },
+    "pages": 25
+  },
+  "fixed_lane": {
+    "sources": 20,
+    "pages": 27,
+    "blocked": 1,
+    "flags": {
+      "clerk_approved": 0,
+      "caption_reuse_approved": 0,
+      "training_approved": 0,
+      "transfer_approved": 0,
+      "packet_inheritance_approved": 0,
+      "unseen_evaluation_approved": 0,
+      "unmasked_training_approved": 0
+    }
+  },
+  "isolation": {
+    "distinct_groups": 5,
+    "stage_c_overlap": {
+      "train": 0,
+      "val": 0
+    },
+    "projected_clerk_exact_source_intersection": 0,
+    "projected_clerk_groups": 0
+  },
+  "candidates": [
+    {
+      "alias": "A",
+      "source": "upstream",
+      "next_queue": "blank_form_review",
+      "pages": 2,
+      "ocr_lines": 59,
+      "resolution": "fixed",
+      "pdf": {
+        "pages": 2,
+        "widgets": 0,
+        "txt_len": 2003,
+        "field_values": {},
+        "fields": 0
+      }
+    },
+    {
+      "alias": "B",
+      "source": "upstream",
+      "next_queue": "blank_form_review",
+      "pages": 1,
+      "ocr_lines": 108,
+      "resolution": "fixed",
+      "pdf": {
+        "pages": 1,
+        "widgets": 0,
+        "txt_len": 2,
+        "field_values": {},
+        "fields": 0
+      }
+    },
+    {
+      "alias": "C",
+      "source": "upstream",
+      "next_queue": "test_or_specimen",
+      "pages": 2,
+      "ocr_lines": 48,
+      "resolution": "fixed",
+      "pdf": {
+        "pages": 2,
+        "widgets": 1,
+        "txt_len": 1795,
+        "field_values": {
+          "nonempty": 1
+        },
+        "fields": 1
+      }
+    },
+    {
+      "alias": "D_copy",
+      "source": "local",
+      "next_queue": "blank_form_review",
+      "pages": 3,
+      "ocr_lines": 64,
+      "resolution": "exclude",
+      "pdf": {
+        "pages": 3,
+        "widgets": 0,
+        "txt_len": 2271,
+        "field_values": {},
+        "fields": 0
+      }
+    },
+    {
+      "alias": "D",
+      "source": "local",
+      "next_queue": "blank_form_review",
+      "pages": 1,
+      "ocr_lines": 60,
+      "resolution": "fixed",
+      "pdf": {
+        "pages": 1,
+        "widgets": 0,
+        "txt_len": 2216,
+        "field_values": {},
+        "fields": 0
+      }
+    },
+    {
+      "alias": "E",
+      "source": "local",
+      "next_queue": "blank_form_review",
+      "pages": 1,
+      "ocr_lines": 48,
+      "resolution": "fixed",
+      "pdf": {
+        "pages": 1,
+        "widgets": 0,
+        "txt_len": 901,
+        "field_values": {},
+        "fields": 0
+      }
+    },
+    {
+      "alias": "small_ocean",
+      "source": "upstream",
+      "next_queue": "blank_form_review",
+      "pages": 1,
+      "ocr_lines": 5,
+      "resolution": "exclude",
+      "pdf": {
+        "pages": 1,
+        "widgets": 0,
+        "txt_len": 30,
+        "field_values": {},
+        "fields": 0
+      }
+    },
+    {
+      "alias": "small_charter",
+      "source": "upstream",
+      "next_queue": "test_or_specimen",
+      "pages": 1,
+      "ocr_lines": 6,
+      "resolution": "exclude",
+      "pdf": null
+    }
+  ],
+  "D_shared": {
+    "path_operations": [
+      120,
+      120
+    ],
+    "exact_path_sequence": true,
+    "distinct_common_ops": 89
+  },
+  "checksums": {
+    "resolution/forms.jsonl": "5efbebf37d1f509b9ffbc555b54ff636c9d21e9fca580c0f111beda4c6920a4f",
+    "selection/references.jsonl": "66787a6eeb7550dd18daaa3886285c7b6c7f2a244d2583b7d474cc34a9222a4c",
+    "recovery/pages.jsonl": "df2f2622783711cdd1f77aaf23e1fd4afbc1ac710a181653dacd14e7ea7ded3b",
+    "recovery/sources.jsonl": "5ab53c6e4a1655d5468a20d33c8a14c96fba87d1eb096e703da9626e448c36db",
+    "dataset-12823/manifest.jsonl": "b4199c93bb0e42662ef665963443a79957f697c4fdd89e2c363a14549e7fbf48"
+  }
+}

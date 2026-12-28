@@ -1,0 +1,4415 @@
+{
+  "bands": {
+    "fresh": {
+      "0": [
+        0.8976,
+        0.8375
+      ],
+      "01": [
+        0.9757,
+        0.9357
+      ],
+      "012": [
+        0.9893,
+        0.9692
+      ],
+      "02": [
+        0.9654,
+        0.918
+      ],
+      "1": [
+        0.9257,
+        0.8458
+      ],
+      "12": [
+        0.979,
+        0.9572
+      ],
+      "2": [
+        0.9227,
+        0.8838
+      ]
+    },
+    "pilot1": {
+      "0": [
+        0.8798,
+        0.833
+      ],
+      "01": [
+        0.9489,
+        0.8974
+      ],
+      "012": [
+        0.9865,
+        0.9711
+      ],
+      "02": [
+        0.9695,
+        0.9278
+      ],
+      "1": [
+        0.9163,
+        0.8308
+      ],
+      "12": [
+        0.9872,
+        0.9687
+      ],
+      "2": [
+        0.9484,
+        0.9032
+      ]
+    },
+    "pilot2": {
+      "0": [
+        0.8954,
+        0.8447
+      ],
+      "01": [
+        0.9669,
+        0.9121
+      ],
+      "012": [
+        0.99,
+        0.9592
+      ],
+      "02": [
+        0.9575,
+        0.9189
+      ],
+      "1": [
+        0.9108,
+        0.8021
+      ],
+      "12": [
+        0.986,
+        0.9592
+      ],
+      "2": [
+        0.9365,
+        0.8858
+      ]
+    },
+    "swaps": {
+      "bottom": {
+        "avg": [
+          0.94084,
+          0.8831
+        ],
+        "ranges": [
+          [
+            0.92457,
+            0.85835
+          ],
+          [
+            0.95236,
+            0.90236
+          ]
+        ]
+      },
+      "fresh": {
+        "avg": [
+          0.99046,
+          0.975
+        ],
+        "ranges": [
+          [
+            0.98729,
+            0.97035
+          ],
+          [
+            0.99304,
+            0.98007
+          ]
+        ]
+      },
+      "genuine": {
+        "avg": [
+          0.72735,
+          0.67537
+        ],
+        "ranges": [
+          [
+            0.69292,
+            0.64092
+          ],
+          [
+            0.75826,
+            0.70608
+          ]
+        ]
+      },
+      "independent": {
+        "avg": [
+          0.77085,
+          0.70707
+        ],
+        "ranges": [
+          [
+            0.72871,
+            0.65049
+          ],
+          [
+            0.80928,
+            0.7546
+          ]
+        ]
+      },
+      "last2": {
+        "avg": [
+          0.80248,
+          0.76507
+        ],
+        "ranges": [
+          [
+            0.76588,
+            0.73875
+          ],
+          [
+            0.83395,
+            0.7875
+          ]
+        ]
+      },
+      "middle": {
+        "avg": [
+          0.95078,
+          0.91543
+        ],
+        "ranges": [
+          [
+            0.93949,
+            0.90254
+          ],
+          [
+            0.96202,
+            0.93143
+          ]
+        ]
+      },
+      "mixed": {
+        "avg": [
+          0.85665,
+          0.78818
+        ],
+        "ranges": [
+          [
+            0.82462,
+            0.74892
+          ],
+          [
+            0.87483,
+            0.8166
+          ]
+        ]
+      },
+      "sham": {
+        "avg": [
+          0.99056,
+          0.9734
+        ],
+        "ranges": [
+          [
+            0.98694,
+            0.96536
+          ],
+          [
+            0.99368,
+            0.97926
+          ]
+        ]
+      },
+      "top": {
+        "avg": [
+          0.97605,
+          0.95335
+        ],
+        "ranges": [
+          [
+            0.96789,
+            0.94104
+          ],
+          [
+            0.98574,
+            0.9641
+          ]
+        ]
+      },
+      "top2": {
+        "avg": [
+          0.9165,
+          0.87923
+        ],
+        "ranges": [
+          [
+            0.8957,
+            0.85464
+          ],
+          [
+            0.9338,
+            0.8999
+          ]
+        ]
+      }
+    }
+  },
+  "blank": {
+    "depth": {
+      "admitted": 116,
+      "admitted_exact": 61,
+      "admitted_visible": 61,
+      "all_demand": 77,
+      "all_demand_exact": 43,
+      "all_demand_visible": 43,
+      "any": 81,
+      "carrier_receipt_eligible": 13,
+      "carrier_receipt_exact": 11,
+      "carrier_receipt_visible": 11,
+      "eligible_printed": 3945,
+      "freight_payable_eligible": 16,
+      "freight_payable_exact": 15,
+      "freight_payable_visible": 15,
+      "n": 150,
+      "no_brand_or_bl": 79,
+      "other_ref_box_eligible": 23,
+      "other_ref_box_exact": 20,
+      "other_ref_box_visible": 20,
+      "other_route_box_eligible": 18,
+      "other_route_box_exact": 14,
+      "other_route_box_visible": 14,
+      "page_number_eligible": 5,
+      "page_number_exact": 5,
+      "page_number_visible": 5,
+      "role": 120,
+      "selected_roles": 77,
+      "selected_visible": 77,
+      "signature_eligible": 37,
+      "signature_exact": 30,
+      "signature_visible": 30,
+      "sob_stamp_eligible": 13,
+      "sob_stamp_exact": 11,
+      "sob_stamp_visible": 11,
+      "visible": 81
+    },
+    "depth-actual-dense": {
+      "admitted": 25,
+      "admitted_exact": 24,
+      "admitted_visible": 24,
+      "all_demand": 16,
+      "all_demand_exact": 15,
+      "all_demand_visible": 15,
+      "any": 29,
+      "carrier_receipt_eligible": 7,
+      "carrier_receipt_exact": 6,
+      "carrier_receipt_visible": 6,
+      "eligible_printed": 972,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 7,
+      "freight_payable_visible": 7,
+      "n": 30,
+      "no_brand_or_bl": 29,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 9,
+      "other_ref_box_visible": 9,
+      "other_route_box_eligible": 11,
+      "other_route_box_exact": 8,
+      "other_route_box_visible": 8,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "role": 30,
+      "selected_roles": 29,
+      "selected_visible": 29,
+      "signature_eligible": 9,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 9,
+      "sob_stamp_exact": 7,
+      "sob_stamp_visible": 7,
+      "visible": 29
+    },
+    "depth-actual-medium": {
+      "admitted": 64,
+      "admitted_exact": 27,
+      "admitted_visible": 27,
+      "all_demand": 41,
+      "all_demand_exact": 20,
+      "all_demand_visible": 20,
+      "any": 38,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 2333,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 88,
+      "no_brand_or_bl": 38,
+      "other_ref_box_eligible": 11,
+      "other_ref_box_exact": 8,
+      "other_ref_box_visible": 8,
+      "other_route_box_eligible": 7,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 3,
+      "page_number_exact": 3,
+      "page_number_visible": 3,
+      "role": 73,
+      "selected_roles": 36,
+      "selected_visible": 36,
+      "signature_eligible": 22,
+      "signature_exact": 16,
+      "signature_visible": 16,
+      "sob_stamp_eligible": 4,
+      "sob_stamp_exact": 4,
+      "sob_stamp_visible": 4,
+      "visible": 38
+    },
+    "depth-actual-sparse": {
+      "admitted": 27,
+      "admitted_exact": 10,
+      "admitted_visible": 10,
+      "all_demand": 20,
+      "all_demand_exact": 8,
+      "all_demand_visible": 8,
+      "any": 14,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 640,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 32,
+      "no_brand_or_bl": 12,
+      "other_ref_box_eligible": 3,
+      "other_ref_box_exact": 3,
+      "other_ref_box_visible": 3,
+      "other_route_box_eligible": 0,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 17,
+      "selected_roles": 12,
+      "selected_visible": 12,
+      "signature_eligible": 6,
+      "signature_exact": 5,
+      "signature_visible": 5,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 14
+    },
+    "depth-dense": {
+      "admitted": 25,
+      "admitted_exact": 24,
+      "admitted_visible": 24,
+      "all_demand": 16,
+      "all_demand_exact": 15,
+      "all_demand_visible": 15,
+      "any": 29,
+      "carrier_receipt_eligible": 7,
+      "carrier_receipt_exact": 6,
+      "carrier_receipt_visible": 6,
+      "eligible_printed": 972,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 7,
+      "freight_payable_visible": 7,
+      "n": 30,
+      "no_brand_or_bl": 29,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 9,
+      "other_ref_box_visible": 9,
+      "other_route_box_eligible": 11,
+      "other_route_box_exact": 8,
+      "other_route_box_visible": 8,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "role": 30,
+      "selected_roles": 29,
+      "selected_visible": 29,
+      "signature_eligible": 9,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 9,
+      "sob_stamp_exact": 7,
+      "sob_stamp_visible": 7,
+      "visible": 29
+    },
+    "depth-medium": {
+      "admitted": 63,
+      "admitted_exact": 27,
+      "admitted_visible": 27,
+      "all_demand": 41,
+      "all_demand_exact": 20,
+      "all_demand_visible": 20,
+      "any": 38,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 2304,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 87,
+      "no_brand_or_bl": 38,
+      "other_ref_box_eligible": 11,
+      "other_ref_box_exact": 8,
+      "other_ref_box_visible": 8,
+      "other_route_box_eligible": 7,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 3,
+      "page_number_exact": 3,
+      "page_number_visible": 3,
+      "role": 72,
+      "selected_roles": 36,
+      "selected_visible": 36,
+      "signature_eligible": 22,
+      "signature_exact": 16,
+      "signature_visible": 16,
+      "sob_stamp_eligible": 4,
+      "sob_stamp_exact": 4,
+      "sob_stamp_visible": 4,
+      "visible": 38
+    },
+    "depth-sparse": {
+      "admitted": 28,
+      "admitted_exact": 10,
+      "admitted_visible": 10,
+      "all_demand": 20,
+      "all_demand_exact": 8,
+      "all_demand_visible": 8,
+      "any": 14,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 669,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 33,
+      "no_brand_or_bl": 12,
+      "other_ref_box_eligible": 3,
+      "other_ref_box_exact": 3,
+      "other_ref_box_visible": 3,
+      "other_route_box_eligible": 0,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 18,
+      "selected_roles": 12,
+      "selected_visible": 12,
+      "signature_eligible": 6,
+      "signature_exact": 5,
+      "signature_visible": 5,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 14
+    },
+    "local": {
+      "admitted": 115,
+      "admitted_exact": 63,
+      "admitted_visible": 63,
+      "all_demand": 80,
+      "all_demand_exact": 44,
+      "all_demand_visible": 44,
+      "any": 81,
+      "carrier_receipt_eligible": 12,
+      "carrier_receipt_exact": 8,
+      "carrier_receipt_visible": 8,
+      "eligible_printed": 3961,
+      "freight_payable_eligible": 16,
+      "freight_payable_exact": 16,
+      "freight_payable_visible": 16,
+      "n": 150,
+      "no_brand_or_bl": 80,
+      "other_ref_box_eligible": 21,
+      "other_ref_box_exact": 16,
+      "other_ref_box_visible": 16,
+      "other_route_box_eligible": 21,
+      "other_route_box_exact": 16,
+      "other_route_box_visible": 16,
+      "page_number_eligible": 6,
+      "page_number_exact": 6,
+      "page_number_visible": 6,
+      "role": 120,
+      "selected_roles": 77,
+      "selected_visible": 77,
+      "signature_eligible": 36,
+      "signature_exact": 29,
+      "signature_visible": 29,
+      "sob_stamp_eligible": 15,
+      "sob_stamp_exact": 14,
+      "sob_stamp_visible": 14,
+      "visible": 81
+    },
+    "local-actual-dense": {
+      "admitted": 27,
+      "admitted_exact": 26,
+      "admitted_visible": 26,
+      "all_demand": 19,
+      "all_demand_exact": 18,
+      "all_demand_visible": 18,
+      "any": 29,
+      "carrier_receipt_eligible": 6,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 976,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 7,
+      "freight_payable_visible": 7,
+      "n": 30,
+      "no_brand_or_bl": 29,
+      "other_ref_box_eligible": 10,
+      "other_ref_box_exact": 10,
+      "other_ref_box_visible": 10,
+      "other_route_box_eligible": 12,
+      "other_route_box_exact": 9,
+      "other_route_box_visible": 9,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "role": 30,
+      "selected_roles": 29,
+      "selected_visible": 29,
+      "signature_eligible": 9,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 9,
+      "sob_stamp_exact": 8,
+      "sob_stamp_visible": 8,
+      "visible": 29
+    },
+    "local-actual-medium": {
+      "admitted": 63,
+      "admitted_exact": 28,
+      "admitted_visible": 28,
+      "all_demand": 42,
+      "all_demand_exact": 20,
+      "all_demand_visible": 20,
+      "any": 39,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 2339,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 5,
+      "freight_payable_visible": 5,
+      "n": 88,
+      "no_brand_or_bl": 39,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 5,
+      "other_ref_box_visible": 5,
+      "other_route_box_eligible": 8,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 4,
+      "page_number_exact": 4,
+      "page_number_visible": 4,
+      "role": 72,
+      "selected_roles": 36,
+      "selected_visible": 36,
+      "signature_eligible": 21,
+      "signature_exact": 14,
+      "signature_visible": 14,
+      "sob_stamp_eligible": 6,
+      "sob_stamp_exact": 6,
+      "sob_stamp_visible": 6,
+      "visible": 39
+    },
+    "local-actual-sparse": {
+      "admitted": 25,
+      "admitted_exact": 9,
+      "admitted_visible": 9,
+      "all_demand": 19,
+      "all_demand_exact": 6,
+      "all_demand_visible": 6,
+      "any": 13,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 646,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 32,
+      "no_brand_or_bl": 12,
+      "other_ref_box_eligible": 2,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 1,
+      "other_route_box_exact": 1,
+      "other_route_box_visible": 1,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 18,
+      "selected_roles": 12,
+      "selected_visible": 12,
+      "signature_eligible": 6,
+      "signature_exact": 6,
+      "signature_visible": 6,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 13
+    },
+    "local-dense": {
+      "admitted": 27,
+      "admitted_exact": 26,
+      "admitted_visible": 26,
+      "all_demand": 19,
+      "all_demand_exact": 18,
+      "all_demand_visible": 18,
+      "any": 29,
+      "carrier_receipt_eligible": 6,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 976,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 7,
+      "freight_payable_visible": 7,
+      "n": 30,
+      "no_brand_or_bl": 29,
+      "other_ref_box_eligible": 10,
+      "other_ref_box_exact": 10,
+      "other_ref_box_visible": 10,
+      "other_route_box_eligible": 12,
+      "other_route_box_exact": 9,
+      "other_route_box_visible": 9,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "role": 30,
+      "selected_roles": 29,
+      "selected_visible": 29,
+      "signature_eligible": 9,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 9,
+      "sob_stamp_exact": 8,
+      "sob_stamp_visible": 8,
+      "visible": 29
+    },
+    "local-medium": {
+      "admitted": 62,
+      "admitted_exact": 28,
+      "admitted_visible": 28,
+      "all_demand": 42,
+      "all_demand_exact": 20,
+      "all_demand_visible": 20,
+      "any": 39,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 2310,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 5,
+      "freight_payable_visible": 5,
+      "n": 87,
+      "no_brand_or_bl": 39,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 5,
+      "other_ref_box_visible": 5,
+      "other_route_box_eligible": 8,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 4,
+      "page_number_exact": 4,
+      "page_number_visible": 4,
+      "role": 71,
+      "selected_roles": 36,
+      "selected_visible": 36,
+      "signature_eligible": 21,
+      "signature_exact": 14,
+      "signature_visible": 14,
+      "sob_stamp_eligible": 6,
+      "sob_stamp_exact": 6,
+      "sob_stamp_visible": 6,
+      "visible": 39
+    },
+    "local-sparse": {
+      "admitted": 26,
+      "admitted_exact": 9,
+      "admitted_visible": 9,
+      "all_demand": 19,
+      "all_demand_exact": 6,
+      "all_demand_visible": 6,
+      "any": 13,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 675,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 33,
+      "no_brand_or_bl": 12,
+      "other_ref_box_eligible": 2,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 1,
+      "other_route_box_exact": 1,
+      "other_route_box_visible": 1,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 19,
+      "selected_roles": 12,
+      "selected_visible": 12,
+      "signature_eligible": 6,
+      "signature_exact": 6,
+      "signature_visible": 6,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 13
+    },
+    "release": {
+      "admitted": 122,
+      "admitted_exact": 55,
+      "admitted_visible": 55,
+      "all_demand": 57,
+      "all_demand_exact": 25,
+      "all_demand_visible": 25,
+      "any": 72,
+      "carrier_receipt_eligible": 6,
+      "carrier_receipt_exact": 5,
+      "carrier_receipt_visible": 5,
+      "eligible_printed": 3944,
+      "freight_payable_eligible": 14,
+      "freight_payable_exact": 12,
+      "freight_payable_visible": 12,
+      "n": 150,
+      "no_brand_or_bl": 70,
+      "other_ref_box_eligible": 20,
+      "other_ref_box_exact": 20,
+      "other_ref_box_visible": 20,
+      "other_route_box_eligible": 20,
+      "other_route_box_exact": 19,
+      "other_route_box_visible": 19,
+      "page_number_eligible": 6,
+      "page_number_exact": 6,
+      "page_number_visible": 6,
+      "role": 116,
+      "selected_roles": 66,
+      "selected_visible": 66,
+      "signature_eligible": 28,
+      "signature_exact": 22,
+      "signature_visible": 22,
+      "sob_stamp_eligible": 2,
+      "sob_stamp_exact": 1,
+      "sob_stamp_visible": 1,
+      "visible": 72
+    },
+    "release-actual-dense": {
+      "admitted": 14,
+      "admitted_exact": 13,
+      "admitted_visible": 13,
+      "all_demand": 2,
+      "all_demand_exact": 2,
+      "all_demand_visible": 2,
+      "any": 17,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 581,
+      "freight_payable_eligible": 1,
+      "freight_payable_exact": 1,
+      "freight_payable_visible": 1,
+      "n": 18,
+      "no_brand_or_bl": 17,
+      "other_ref_box_eligible": 8,
+      "other_ref_box_exact": 8,
+      "other_ref_box_visible": 8,
+      "other_route_box_eligible": 6,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 3,
+      "page_number_exact": 3,
+      "page_number_visible": 3,
+      "role": 18,
+      "selected_roles": 17,
+      "selected_visible": 17,
+      "signature_eligible": 4,
+      "signature_exact": 2,
+      "signature_visible": 2,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 17
+    },
+    "release-actual-medium": {
+      "admitted": 93,
+      "admitted_exact": 34,
+      "admitted_visible": 34,
+      "all_demand": 44,
+      "all_demand_exact": 17,
+      "all_demand_visible": 17,
+      "any": 46,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 3021,
+      "freight_payable_eligible": 8,
+      "freight_payable_exact": 6,
+      "freight_payable_visible": 6,
+      "n": 115,
+      "no_brand_or_bl": 45,
+      "other_ref_box_eligible": 11,
+      "other_ref_box_exact": 11,
+      "other_ref_box_visible": 11,
+      "other_route_box_eligible": 14,
+      "other_route_box_exact": 13,
+      "other_route_box_visible": 13,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "role": 86,
+      "selected_roles": 41,
+      "selected_visible": 41,
+      "signature_eligible": 21,
+      "signature_exact": 17,
+      "signature_visible": 17,
+      "sob_stamp_eligible": 2,
+      "sob_stamp_exact": 1,
+      "sob_stamp_visible": 1,
+      "visible": 46
+    },
+    "release-actual-sparse": {
+      "admitted": 15,
+      "admitted_exact": 8,
+      "admitted_visible": 8,
+      "all_demand": 11,
+      "all_demand_exact": 6,
+      "all_demand_visible": 6,
+      "any": 9,
+      "carrier_receipt_eligible": 0,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 342,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 5,
+      "freight_payable_visible": 5,
+      "n": 17,
+      "no_brand_or_bl": 8,
+      "other_ref_box_eligible": 1,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 0,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 1,
+      "page_number_exact": 1,
+      "page_number_visible": 1,
+      "role": 12,
+      "selected_roles": 8,
+      "selected_visible": 8,
+      "signature_eligible": 3,
+      "signature_exact": 3,
+      "signature_visible": 3,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 9
+    },
+    "release-dense": {
+      "admitted": 25,
+      "admitted_exact": 21,
+      "admitted_visible": 21,
+      "all_demand": 2,
+      "all_demand_exact": 2,
+      "all_demand_visible": 2,
+      "any": 25,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 914,
+      "freight_payable_eligible": 3,
+      "freight_payable_exact": 3,
+      "freight_payable_visible": 3,
+      "n": 30,
+      "no_brand_or_bl": 25,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 9,
+      "other_ref_box_visible": 9,
+      "other_route_box_eligible": 12,
+      "other_route_box_exact": 12,
+      "other_route_box_visible": 12,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "role": 29,
+      "selected_roles": 25,
+      "selected_visible": 25,
+      "signature_eligible": 9,
+      "signature_exact": 7,
+      "signature_visible": 7,
+      "sob_stamp_eligible": 1,
+      "sob_stamp_exact": 1,
+      "sob_stamp_visible": 1,
+      "visible": 25
+    },
+    "release-medium": {
+      "admitted": 67,
+      "admitted_exact": 25,
+      "admitted_visible": 25,
+      "all_demand": 44,
+      "all_demand_exact": 17,
+      "all_demand_visible": 17,
+      "any": 36,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 2264,
+      "freight_payable_eligible": 8,
+      "freight_payable_exact": 6,
+      "freight_payable_visible": 6,
+      "n": 87,
+      "no_brand_or_bl": 35,
+      "other_ref_box_eligible": 10,
+      "other_ref_box_exact": 10,
+      "other_ref_box_visible": 10,
+      "other_route_box_eligible": 7,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 4,
+      "page_number_exact": 4,
+      "page_number_visible": 4,
+      "role": 68,
+      "selected_roles": 31,
+      "selected_visible": 31,
+      "signature_eligible": 13,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 1,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 36
+    },
+    "release-sparse": {
+      "admitted": 30,
+      "admitted_exact": 9,
+      "admitted_visible": 9,
+      "all_demand": 11,
+      "all_demand_exact": 6,
+      "all_demand_visible": 6,
+      "any": 11,
+      "carrier_receipt_eligible": 0,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 766,
+      "freight_payable_eligible": 3,
+      "freight_payable_exact": 3,
+      "freight_payable_visible": 3,
+      "n": 33,
+      "no_brand_or_bl": 10,
+      "other_ref_box_eligible": 1,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 1,
+      "other_route_box_exact": 1,
+      "other_route_box_visible": 1,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 19,
+      "selected_roles": 10,
+      "selected_visible": 10,
+      "signature_eligible": 6,
+      "signature_exact": 6,
+      "signature_visible": 6,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 11
+    },
+    "train": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 103,
+      "carrier_receipt_eligible": 28,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 39847,
+      "freight_payable_eligible": 156,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 1564,
+      "no_brand_or_bl": 24,
+      "other_ref_box_eligible": 250,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 135,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 1300,
+      "selected_roles": 8,
+      "selected_visible": 8,
+      "signature_eligible": 253,
+      "signature_exact": 7,
+      "signature_visible": 7,
+      "sob_stamp_eligible": 3,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 103
+    },
+    "train-dense": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 64,
+      "carrier_receipt_eligible": 10,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 9891,
+      "freight_payable_eligible": 19,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 332,
+      "no_brand_or_bl": 6,
+      "other_ref_box_eligible": 135,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 86,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 328,
+      "selected_roles": 1,
+      "selected_visible": 1,
+      "signature_eligible": 41,
+      "signature_exact": 1,
+      "signature_visible": 1,
+      "sob_stamp_eligible": 2,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 64
+    },
+    "train-medium": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 39,
+      "carrier_receipt_eligible": 18,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 27969,
+      "freight_payable_eligible": 61,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 1116,
+      "no_brand_or_bl": 18,
+      "other_ref_box_eligible": 115,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 47,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 876,
+      "selected_roles": 7,
+      "selected_visible": 7,
+      "signature_eligible": 212,
+      "signature_exact": 6,
+      "signature_visible": 6,
+      "sob_stamp_eligible": 1,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 39
+    },
+    "train-sparse": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 0,
+      "carrier_receipt_eligible": 0,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 1987,
+      "freight_payable_eligible": 76,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 116,
+      "no_brand_or_bl": 0,
+      "other_ref_box_eligible": 0,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 2,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 96,
+      "selected_roles": 0,
+      "selected_visible": 0,
+      "signature_eligible": 0,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 0
+    },
+    "val": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 5,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 2451,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 1,
+      "freight_payable_visible": 1,
+      "n": 94,
+      "no_brand_or_bl": 3,
+      "other_ref_box_eligible": 35,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 18,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 75,
+      "selected_roles": 1,
+      "selected_visible": 1,
+      "signature_eligible": 4,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 5
+    },
+    "val-dense": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 2,
+      "carrier_receipt_eligible": 1,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 1203,
+      "freight_payable_eligible": 3,
+      "freight_payable_exact": 1,
+      "freight_payable_visible": 1,
+      "n": 40,
+      "no_brand_or_bl": 2,
+      "other_ref_box_eligible": 27,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 16,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 38,
+      "selected_roles": 1,
+      "selected_visible": 1,
+      "signature_eligible": 0,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 2
+    },
+    "val-medium": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 3,
+      "carrier_receipt_eligible": 1,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 1215,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 51,
+      "no_brand_or_bl": 1,
+      "other_ref_box_eligible": 8,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 2,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 37,
+      "selected_roles": 0,
+      "selected_visible": 0,
+      "signature_eligible": 4,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 3
+    },
+    "val-sparse": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 0,
+      "carrier_receipt_eligible": 0,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 33,
+      "freight_payable_eligible": 0,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 3,
+      "no_brand_or_bl": 0,
+      "other_ref_box_eligible": 0,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 0,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "role": 0,
+      "selected_roles": 0,
+      "selected_visible": 0,
+      "signature_eligible": 0,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 0
+    }
+  },
+  "filled": {
+    "depth": {
+      "admitted": 116,
+      "admitted_exact": 61,
+      "admitted_visible": 61,
+      "all_demand": 77,
+      "all_demand_exact": 43,
+      "all_demand_visible": 43,
+      "any": 81,
+      "carrier_receipt_eligible": 13,
+      "carrier_receipt_exact": 11,
+      "carrier_receipt_visible": 11,
+      "eligible_printed": 3945,
+      "freight_payable_eligible": 16,
+      "freight_payable_exact": 15,
+      "freight_payable_visible": 15,
+      "n": 150,
+      "no_brand_or_bl": 79,
+      "other_ref_box_eligible": 23,
+      "other_ref_box_exact": 20,
+      "other_ref_box_visible": 20,
+      "other_route_box_eligible": 18,
+      "other_route_box_exact": 14,
+      "other_route_box_visible": 14,
+      "page_number_eligible": 5,
+      "page_number_exact": 5,
+      "page_number_visible": 5,
+      "readable": 3858,
+      "role": 120,
+      "selected_roles": 77,
+      "selected_visible": 77,
+      "signature_eligible": 37,
+      "signature_exact": 30,
+      "signature_visible": 30,
+      "sob_stamp_eligible": 13,
+      "sob_stamp_exact": 11,
+      "sob_stamp_visible": 11,
+      "visible": 81
+    },
+    "depth-actual-dense": {
+      "admitted": 25,
+      "admitted_exact": 24,
+      "admitted_visible": 24,
+      "all_demand": 16,
+      "all_demand_exact": 15,
+      "all_demand_visible": 15,
+      "any": 29,
+      "carrier_receipt_eligible": 7,
+      "carrier_receipt_exact": 6,
+      "carrier_receipt_visible": 6,
+      "eligible_printed": 972,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 7,
+      "freight_payable_visible": 7,
+      "n": 30,
+      "no_brand_or_bl": 29,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 9,
+      "other_ref_box_visible": 9,
+      "other_route_box_eligible": 11,
+      "other_route_box_exact": 8,
+      "other_route_box_visible": 8,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "readable": 948,
+      "role": 30,
+      "selected_roles": 29,
+      "selected_visible": 29,
+      "signature_eligible": 9,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 9,
+      "sob_stamp_exact": 7,
+      "sob_stamp_visible": 7,
+      "visible": 29
+    },
+    "depth-actual-medium": {
+      "admitted": 64,
+      "admitted_exact": 27,
+      "admitted_visible": 27,
+      "all_demand": 41,
+      "all_demand_exact": 20,
+      "all_demand_visible": 20,
+      "any": 38,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 2333,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 88,
+      "no_brand_or_bl": 38,
+      "other_ref_box_eligible": 11,
+      "other_ref_box_exact": 8,
+      "other_ref_box_visible": 8,
+      "other_route_box_eligible": 7,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 3,
+      "page_number_exact": 3,
+      "page_number_visible": 3,
+      "readable": 2283,
+      "role": 73,
+      "selected_roles": 36,
+      "selected_visible": 36,
+      "signature_eligible": 22,
+      "signature_exact": 16,
+      "signature_visible": 16,
+      "sob_stamp_eligible": 4,
+      "sob_stamp_exact": 4,
+      "sob_stamp_visible": 4,
+      "visible": 38
+    },
+    "depth-actual-sparse": {
+      "admitted": 27,
+      "admitted_exact": 10,
+      "admitted_visible": 10,
+      "all_demand": 20,
+      "all_demand_exact": 8,
+      "all_demand_visible": 8,
+      "any": 14,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 640,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 32,
+      "no_brand_or_bl": 12,
+      "other_ref_box_eligible": 3,
+      "other_ref_box_exact": 3,
+      "other_ref_box_visible": 3,
+      "other_route_box_eligible": 0,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 627,
+      "role": 17,
+      "selected_roles": 12,
+      "selected_visible": 12,
+      "signature_eligible": 6,
+      "signature_exact": 5,
+      "signature_visible": 5,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 14
+    },
+    "depth-dense": {
+      "admitted": 25,
+      "admitted_exact": 24,
+      "admitted_visible": 24,
+      "all_demand": 16,
+      "all_demand_exact": 15,
+      "all_demand_visible": 15,
+      "any": 29,
+      "carrier_receipt_eligible": 7,
+      "carrier_receipt_exact": 6,
+      "carrier_receipt_visible": 6,
+      "eligible_printed": 972,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 7,
+      "freight_payable_visible": 7,
+      "n": 30,
+      "no_brand_or_bl": 29,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 9,
+      "other_ref_box_visible": 9,
+      "other_route_box_eligible": 11,
+      "other_route_box_exact": 8,
+      "other_route_box_visible": 8,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "readable": 948,
+      "role": 30,
+      "selected_roles": 29,
+      "selected_visible": 29,
+      "signature_eligible": 9,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 9,
+      "sob_stamp_exact": 7,
+      "sob_stamp_visible": 7,
+      "visible": 29
+    },
+    "depth-medium": {
+      "admitted": 63,
+      "admitted_exact": 27,
+      "admitted_visible": 27,
+      "all_demand": 41,
+      "all_demand_exact": 20,
+      "all_demand_visible": 20,
+      "any": 38,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 2304,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 87,
+      "no_brand_or_bl": 38,
+      "other_ref_box_eligible": 11,
+      "other_ref_box_exact": 8,
+      "other_ref_box_visible": 8,
+      "other_route_box_eligible": 7,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 3,
+      "page_number_exact": 3,
+      "page_number_visible": 3,
+      "readable": 2254,
+      "role": 72,
+      "selected_roles": 36,
+      "selected_visible": 36,
+      "signature_eligible": 22,
+      "signature_exact": 16,
+      "signature_visible": 16,
+      "sob_stamp_eligible": 4,
+      "sob_stamp_exact": 4,
+      "sob_stamp_visible": 4,
+      "visible": 38
+    },
+    "depth-sparse": {
+      "admitted": 28,
+      "admitted_exact": 10,
+      "admitted_visible": 10,
+      "all_demand": 20,
+      "all_demand_exact": 8,
+      "all_demand_visible": 8,
+      "any": 14,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 669,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 33,
+      "no_brand_or_bl": 12,
+      "other_ref_box_eligible": 3,
+      "other_ref_box_exact": 3,
+      "other_ref_box_visible": 3,
+      "other_route_box_eligible": 0,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 656,
+      "role": 18,
+      "selected_roles": 12,
+      "selected_visible": 12,
+      "signature_eligible": 6,
+      "signature_exact": 5,
+      "signature_visible": 5,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 14
+    },
+    "local": {
+      "admitted": 115,
+      "admitted_exact": 63,
+      "admitted_visible": 63,
+      "all_demand": 80,
+      "all_demand_exact": 44,
+      "all_demand_visible": 44,
+      "any": 81,
+      "carrier_receipt_eligible": 12,
+      "carrier_receipt_exact": 8,
+      "carrier_receipt_visible": 8,
+      "eligible_printed": 3961,
+      "freight_payable_eligible": 16,
+      "freight_payable_exact": 16,
+      "freight_payable_visible": 16,
+      "n": 150,
+      "no_brand_or_bl": 80,
+      "other_ref_box_eligible": 21,
+      "other_ref_box_exact": 16,
+      "other_ref_box_visible": 16,
+      "other_route_box_eligible": 21,
+      "other_route_box_exact": 16,
+      "other_route_box_visible": 16,
+      "page_number_eligible": 6,
+      "page_number_exact": 6,
+      "page_number_visible": 6,
+      "readable": 3867,
+      "role": 120,
+      "selected_roles": 77,
+      "selected_visible": 77,
+      "signature_eligible": 36,
+      "signature_exact": 29,
+      "signature_visible": 29,
+      "sob_stamp_eligible": 15,
+      "sob_stamp_exact": 14,
+      "sob_stamp_visible": 14,
+      "visible": 81
+    },
+    "local-actual-dense": {
+      "admitted": 27,
+      "admitted_exact": 26,
+      "admitted_visible": 26,
+      "all_demand": 19,
+      "all_demand_exact": 18,
+      "all_demand_visible": 18,
+      "any": 29,
+      "carrier_receipt_eligible": 6,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 976,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 7,
+      "freight_payable_visible": 7,
+      "n": 30,
+      "no_brand_or_bl": 29,
+      "other_ref_box_eligible": 10,
+      "other_ref_box_exact": 10,
+      "other_ref_box_visible": 10,
+      "other_route_box_eligible": 12,
+      "other_route_box_exact": 9,
+      "other_route_box_visible": 9,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "readable": 951,
+      "role": 30,
+      "selected_roles": 29,
+      "selected_visible": 29,
+      "signature_eligible": 9,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 9,
+      "sob_stamp_exact": 8,
+      "sob_stamp_visible": 8,
+      "visible": 29
+    },
+    "local-actual-medium": {
+      "admitted": 63,
+      "admitted_exact": 28,
+      "admitted_visible": 28,
+      "all_demand": 42,
+      "all_demand_exact": 20,
+      "all_demand_visible": 20,
+      "any": 39,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 2339,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 5,
+      "freight_payable_visible": 5,
+      "n": 88,
+      "no_brand_or_bl": 39,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 5,
+      "other_ref_box_visible": 5,
+      "other_route_box_eligible": 8,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 4,
+      "page_number_exact": 4,
+      "page_number_visible": 4,
+      "readable": 2283,
+      "role": 72,
+      "selected_roles": 36,
+      "selected_visible": 36,
+      "signature_eligible": 21,
+      "signature_exact": 14,
+      "signature_visible": 14,
+      "sob_stamp_eligible": 6,
+      "sob_stamp_exact": 6,
+      "sob_stamp_visible": 6,
+      "visible": 39
+    },
+    "local-actual-sparse": {
+      "admitted": 25,
+      "admitted_exact": 9,
+      "admitted_visible": 9,
+      "all_demand": 19,
+      "all_demand_exact": 6,
+      "all_demand_visible": 6,
+      "any": 13,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 646,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 32,
+      "no_brand_or_bl": 12,
+      "other_ref_box_eligible": 2,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 1,
+      "other_route_box_exact": 1,
+      "other_route_box_visible": 1,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 633,
+      "role": 18,
+      "selected_roles": 12,
+      "selected_visible": 12,
+      "signature_eligible": 6,
+      "signature_exact": 6,
+      "signature_visible": 6,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 13
+    },
+    "local-dense": {
+      "admitted": 27,
+      "admitted_exact": 26,
+      "admitted_visible": 26,
+      "all_demand": 19,
+      "all_demand_exact": 18,
+      "all_demand_visible": 18,
+      "any": 29,
+      "carrier_receipt_eligible": 6,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 976,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 7,
+      "freight_payable_visible": 7,
+      "n": 30,
+      "no_brand_or_bl": 29,
+      "other_ref_box_eligible": 10,
+      "other_ref_box_exact": 10,
+      "other_ref_box_visible": 10,
+      "other_route_box_eligible": 12,
+      "other_route_box_exact": 9,
+      "other_route_box_visible": 9,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "readable": 951,
+      "role": 30,
+      "selected_roles": 29,
+      "selected_visible": 29,
+      "signature_eligible": 9,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 9,
+      "sob_stamp_exact": 8,
+      "sob_stamp_visible": 8,
+      "visible": 29
+    },
+    "local-medium": {
+      "admitted": 62,
+      "admitted_exact": 28,
+      "admitted_visible": 28,
+      "all_demand": 42,
+      "all_demand_exact": 20,
+      "all_demand_visible": 20,
+      "any": 39,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 2310,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 5,
+      "freight_payable_visible": 5,
+      "n": 87,
+      "no_brand_or_bl": 39,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 5,
+      "other_ref_box_visible": 5,
+      "other_route_box_eligible": 8,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 4,
+      "page_number_exact": 4,
+      "page_number_visible": 4,
+      "readable": 2254,
+      "role": 71,
+      "selected_roles": 36,
+      "selected_visible": 36,
+      "signature_eligible": 21,
+      "signature_exact": 14,
+      "signature_visible": 14,
+      "sob_stamp_eligible": 6,
+      "sob_stamp_exact": 6,
+      "sob_stamp_visible": 6,
+      "visible": 39
+    },
+    "local-sparse": {
+      "admitted": 26,
+      "admitted_exact": 9,
+      "admitted_visible": 9,
+      "all_demand": 19,
+      "all_demand_exact": 6,
+      "all_demand_visible": 6,
+      "any": 13,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 675,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 4,
+      "freight_payable_visible": 4,
+      "n": 33,
+      "no_brand_or_bl": 12,
+      "other_ref_box_eligible": 2,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 1,
+      "other_route_box_exact": 1,
+      "other_route_box_visible": 1,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 662,
+      "role": 19,
+      "selected_roles": 12,
+      "selected_visible": 12,
+      "signature_eligible": 6,
+      "signature_exact": 6,
+      "signature_visible": 6,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 13
+    },
+    "release": {
+      "admitted": 122,
+      "admitted_exact": 55,
+      "admitted_visible": 55,
+      "all_demand": 57,
+      "all_demand_exact": 25,
+      "all_demand_visible": 25,
+      "any": 72,
+      "carrier_receipt_eligible": 6,
+      "carrier_receipt_exact": 5,
+      "carrier_receipt_visible": 5,
+      "eligible_printed": 3944,
+      "freight_payable_eligible": 14,
+      "freight_payable_exact": 12,
+      "freight_payable_visible": 12,
+      "n": 150,
+      "no_brand_or_bl": 70,
+      "other_ref_box_eligible": 20,
+      "other_ref_box_exact": 20,
+      "other_ref_box_visible": 20,
+      "other_route_box_eligible": 20,
+      "other_route_box_exact": 19,
+      "other_route_box_visible": 19,
+      "page_number_eligible": 6,
+      "page_number_exact": 6,
+      "page_number_visible": 6,
+      "readable": 3882,
+      "role": 116,
+      "selected_roles": 66,
+      "selected_visible": 66,
+      "signature_eligible": 28,
+      "signature_exact": 22,
+      "signature_visible": 22,
+      "sob_stamp_eligible": 2,
+      "sob_stamp_exact": 1,
+      "sob_stamp_visible": 1,
+      "visible": 72
+    },
+    "release-actual-dense": {
+      "admitted": 14,
+      "admitted_exact": 13,
+      "admitted_visible": 13,
+      "all_demand": 2,
+      "all_demand_exact": 2,
+      "all_demand_visible": 2,
+      "any": 17,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 581,
+      "freight_payable_eligible": 1,
+      "freight_payable_exact": 1,
+      "freight_payable_visible": 1,
+      "n": 18,
+      "no_brand_or_bl": 17,
+      "other_ref_box_eligible": 8,
+      "other_ref_box_exact": 8,
+      "other_ref_box_visible": 8,
+      "other_route_box_eligible": 6,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 3,
+      "page_number_exact": 3,
+      "page_number_visible": 3,
+      "readable": 567,
+      "role": 18,
+      "selected_roles": 17,
+      "selected_visible": 17,
+      "signature_eligible": 4,
+      "signature_exact": 2,
+      "signature_visible": 2,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 17
+    },
+    "release-actual-medium": {
+      "admitted": 93,
+      "admitted_exact": 34,
+      "admitted_visible": 34,
+      "all_demand": 44,
+      "all_demand_exact": 17,
+      "all_demand_visible": 17,
+      "any": 46,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 3021,
+      "freight_payable_eligible": 8,
+      "freight_payable_exact": 6,
+      "freight_payable_visible": 6,
+      "n": 115,
+      "no_brand_or_bl": 45,
+      "other_ref_box_eligible": 11,
+      "other_ref_box_exact": 11,
+      "other_ref_box_visible": 11,
+      "other_route_box_eligible": 14,
+      "other_route_box_exact": 13,
+      "other_route_box_visible": 13,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "readable": 2979,
+      "role": 86,
+      "selected_roles": 41,
+      "selected_visible": 41,
+      "signature_eligible": 21,
+      "signature_exact": 17,
+      "signature_visible": 17,
+      "sob_stamp_eligible": 2,
+      "sob_stamp_exact": 1,
+      "sob_stamp_visible": 1,
+      "visible": 46
+    },
+    "release-actual-sparse": {
+      "admitted": 15,
+      "admitted_exact": 8,
+      "admitted_visible": 8,
+      "all_demand": 11,
+      "all_demand_exact": 6,
+      "all_demand_visible": 6,
+      "any": 9,
+      "carrier_receipt_eligible": 0,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 342,
+      "freight_payable_eligible": 5,
+      "freight_payable_exact": 5,
+      "freight_payable_visible": 5,
+      "n": 17,
+      "no_brand_or_bl": 8,
+      "other_ref_box_eligible": 1,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 0,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 1,
+      "page_number_exact": 1,
+      "page_number_visible": 1,
+      "readable": 336,
+      "role": 12,
+      "selected_roles": 8,
+      "selected_visible": 8,
+      "signature_eligible": 3,
+      "signature_exact": 3,
+      "signature_visible": 3,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 9
+    },
+    "release-dense": {
+      "admitted": 25,
+      "admitted_exact": 21,
+      "admitted_visible": 21,
+      "all_demand": 2,
+      "all_demand_exact": 2,
+      "all_demand_visible": 2,
+      "any": 25,
+      "carrier_receipt_eligible": 4,
+      "carrier_receipt_exact": 3,
+      "carrier_receipt_visible": 3,
+      "eligible_printed": 914,
+      "freight_payable_eligible": 3,
+      "freight_payable_exact": 3,
+      "freight_payable_visible": 3,
+      "n": 30,
+      "no_brand_or_bl": 25,
+      "other_ref_box_eligible": 9,
+      "other_ref_box_exact": 9,
+      "other_ref_box_visible": 9,
+      "other_route_box_eligible": 12,
+      "other_route_box_exact": 12,
+      "other_route_box_visible": 12,
+      "page_number_eligible": 2,
+      "page_number_exact": 2,
+      "page_number_visible": 2,
+      "readable": 897,
+      "role": 29,
+      "selected_roles": 25,
+      "selected_visible": 25,
+      "signature_eligible": 9,
+      "signature_exact": 7,
+      "signature_visible": 7,
+      "sob_stamp_eligible": 1,
+      "sob_stamp_exact": 1,
+      "sob_stamp_visible": 1,
+      "visible": 25
+    },
+    "release-medium": {
+      "admitted": 67,
+      "admitted_exact": 25,
+      "admitted_visible": 25,
+      "all_demand": 44,
+      "all_demand_exact": 17,
+      "all_demand_visible": 17,
+      "any": 36,
+      "carrier_receipt_eligible": 2,
+      "carrier_receipt_exact": 2,
+      "carrier_receipt_visible": 2,
+      "eligible_printed": 2264,
+      "freight_payable_eligible": 8,
+      "freight_payable_exact": 6,
+      "freight_payable_visible": 6,
+      "n": 87,
+      "no_brand_or_bl": 35,
+      "other_ref_box_eligible": 10,
+      "other_ref_box_exact": 10,
+      "other_ref_box_visible": 10,
+      "other_route_box_eligible": 7,
+      "other_route_box_exact": 6,
+      "other_route_box_visible": 6,
+      "page_number_eligible": 4,
+      "page_number_exact": 4,
+      "page_number_visible": 4,
+      "readable": 2228,
+      "role": 68,
+      "selected_roles": 31,
+      "selected_visible": 31,
+      "signature_eligible": 13,
+      "signature_exact": 9,
+      "signature_visible": 9,
+      "sob_stamp_eligible": 1,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 36
+    },
+    "release-sparse": {
+      "admitted": 30,
+      "admitted_exact": 9,
+      "admitted_visible": 9,
+      "all_demand": 11,
+      "all_demand_exact": 6,
+      "all_demand_visible": 6,
+      "any": 11,
+      "carrier_receipt_eligible": 0,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 766,
+      "freight_payable_eligible": 3,
+      "freight_payable_exact": 3,
+      "freight_payable_visible": 3,
+      "n": 33,
+      "no_brand_or_bl": 10,
+      "other_ref_box_eligible": 1,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 1,
+      "other_route_box_exact": 1,
+      "other_route_box_visible": 1,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 757,
+      "role": 19,
+      "selected_roles": 10,
+      "selected_visible": 10,
+      "signature_eligible": 6,
+      "signature_exact": 6,
+      "signature_visible": 6,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 11
+    },
+    "train": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 106,
+      "carrier_receipt_eligible": 33,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 41911,
+      "freight_payable_eligible": 159,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 1564,
+      "no_brand_or_bl": 24,
+      "other_ref_box_eligible": 255,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 135,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 41911,
+      "role": 1350,
+      "selected_roles": 8,
+      "selected_visible": 8,
+      "signature_eligible": 263,
+      "signature_exact": 7,
+      "signature_visible": 7,
+      "sob_stamp_eligible": 3,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 106
+    },
+    "train-dense": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 67,
+      "carrier_receipt_eligible": 12,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 10406,
+      "freight_payable_eligible": 20,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 332,
+      "no_brand_or_bl": 6,
+      "other_ref_box_eligible": 139,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 86,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 10406,
+      "role": 330,
+      "selected_roles": 1,
+      "selected_visible": 1,
+      "signature_eligible": 43,
+      "signature_exact": 1,
+      "signature_visible": 1,
+      "sob_stamp_eligible": 2,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 67
+    },
+    "train-medium": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 39,
+      "carrier_receipt_eligible": 21,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 29329,
+      "freight_payable_eligible": 62,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 1116,
+      "no_brand_or_bl": 18,
+      "other_ref_box_eligible": 116,
+      "other_ref_box_exact": 1,
+      "other_ref_box_visible": 1,
+      "other_route_box_eligible": 47,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 29329,
+      "role": 923,
+      "selected_roles": 7,
+      "selected_visible": 7,
+      "signature_eligible": 220,
+      "signature_exact": 6,
+      "signature_visible": 6,
+      "sob_stamp_eligible": 1,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 39
+    },
+    "train-sparse": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 0,
+      "carrier_receipt_eligible": 0,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 2176,
+      "freight_payable_eligible": 77,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 116,
+      "no_brand_or_bl": 0,
+      "other_ref_box_eligible": 0,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 2,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 2176,
+      "role": 97,
+      "selected_roles": 0,
+      "selected_visible": 0,
+      "signature_eligible": 0,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 0
+    },
+    "val": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 8,
+      "carrier_receipt_eligible": 6,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 2573,
+      "freight_payable_eligible": 7,
+      "freight_payable_exact": 1,
+      "freight_payable_visible": 1,
+      "n": 94,
+      "no_brand_or_bl": 3,
+      "other_ref_box_eligible": 36,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 18,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 2573,
+      "role": 76,
+      "selected_roles": 1,
+      "selected_visible": 1,
+      "signature_eligible": 4,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 8
+    },
+    "val-dense": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 5,
+      "carrier_receipt_eligible": 5,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 1278,
+      "freight_payable_eligible": 3,
+      "freight_payable_exact": 1,
+      "freight_payable_visible": 1,
+      "n": 40,
+      "no_brand_or_bl": 2,
+      "other_ref_box_eligible": 28,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 16,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 1278,
+      "role": 39,
+      "selected_roles": 1,
+      "selected_visible": 1,
+      "signature_eligible": 0,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 5
+    },
+    "val-medium": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 3,
+      "carrier_receipt_eligible": 1,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 1262,
+      "freight_payable_eligible": 4,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 51,
+      "no_brand_or_bl": 1,
+      "other_ref_box_eligible": 8,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 2,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 1262,
+      "role": 37,
+      "selected_roles": 0,
+      "selected_visible": 0,
+      "signature_eligible": 4,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 3
+    },
+    "val-sparse": {
+      "admitted": 0,
+      "admitted_exact": 0,
+      "admitted_visible": 0,
+      "all_demand": 0,
+      "all_demand_exact": 0,
+      "all_demand_visible": 0,
+      "any": 0,
+      "carrier_receipt_eligible": 0,
+      "carrier_receipt_exact": 0,
+      "carrier_receipt_visible": 0,
+      "eligible_printed": 33,
+      "freight_payable_eligible": 0,
+      "freight_payable_exact": 0,
+      "freight_payable_visible": 0,
+      "n": 3,
+      "no_brand_or_bl": 0,
+      "other_ref_box_eligible": 0,
+      "other_ref_box_exact": 0,
+      "other_ref_box_visible": 0,
+      "other_route_box_eligible": 0,
+      "other_route_box_exact": 0,
+      "other_route_box_visible": 0,
+      "page_number_eligible": 0,
+      "page_number_exact": 0,
+      "page_number_visible": 0,
+      "readable": 33,
+      "role": 0,
+      "selected_roles": 0,
+      "selected_visible": 0,
+      "signature_eligible": 0,
+      "signature_exact": 0,
+      "signature_visible": 0,
+      "sob_stamp_eligible": 0,
+      "sob_stamp_exact": 0,
+      "sob_stamp_visible": 0,
+      "visible": 0
+    }
+  },
+  "notes": {
+    "bands": "Each pair is original AUC then caption-only AUC. Substitutions on the fresh control only.",
+    "blank": "Real requires high confidence. Synthetic visible requires in-region blank OCR to equal normalized region print. Real admitted and demand counts are inapplicable.",
+    "filled": "Real sensitivity admits all proposed static lines. Synthetic visible requires filled OCR to contain the vector print in the region. All real visible measures are based directly on OCR.",
+    "swaps": "Original AUC, caption-only AUC, mean changed OCR regions.",
+    "tests": "mean and 5th / 95th percentiles over 50 trials. clean designates the subset without same-role same-heading repeats within Gate 0 passes. by_role is vector lowercase per original cover, lines and covers."
+  },
+  "real_marks": {
+    "real149": {
+      "any_other_mark": 49,
+      "digits": 16,
+      "digits_without_route": 10,
+      "outside_upper": 34,
+      "some_route_word": 37,
+      "star": 56
+    },
+    "real600": {
+      "any_other_mark": 221,
+      "digits": 65,
+      "digits_without_route": 37,
+      "outside_upper": 177,
+      "some_route_word": 171,
+      "star": 243
+    }
+  },
+  "stars": {
+    "depth": {
+      "bound": 35,
+      "could_fit": 0,
+      "drawn": 35,
+      "failed_fit": 0,
+      "fit_reserved": 12,
+      "fits_alone": 35,
+      "lost": 12,
+      "no_margin": 12,
+      "offer": 47,
+      "profile": 51,
+      "upper": 35
+    },
+    "local": {
+      "bound": 31,
+      "could_fit": 0,
+      "drawn": 31,
+      "failed_fit": 0,
+      "fit_reserved": 14,
+      "fits_alone": 31,
+      "lost": 14,
+      "no_margin": 14,
+      "offer": 45,
+      "profile": 50,
+      "upper": 31
+    },
+    "release": {
+      "bound": 34,
+      "could_fit": 0,
+      "drawn": 34,
+      "failed_fit": 0,
+      "fit_reserved": 9,
+      "fits_alone": 34,
+      "lost": 9,
+      "no_margin": 9,
+      "offer": 43,
+      "profile": 44,
+      "upper": 34
+    }
+  },
+  "swaps": {
+    "depth": {
+      "train-none": {
+        "avg": [
+          0.9883,
+          0.95141,
+          0.0
+        ],
+        "first": [
+          0.9905,
+          0.9542,
+          0
+        ],
+        "maximum": [
+          0.9918,
+          0.9618,
+          0.0
+        ],
+        "minimum": [
+          0.9828,
+          0.9411,
+          0.0
+        ]
+      },
+      "train-ordinary": {
+        "avg": [
+          0.97828,
+          0.9442,
+          896.3
+        ],
+        "first": [
+          0.9862,
+          0.9554,
+          878
+        ],
+        "maximum": [
+          0.9862,
+          0.9624,
+          913.0
+        ],
+        "minimum": [
+          0.9682,
+          0.934,
+          878.0
+        ]
+      },
+      "train-party": {
+        "avg": [
+          0.98332,
+          0.94942,
+          273.7
+        ],
+        "first": [
+          0.9874,
+          0.9555,
+          270
+        ],
+        "maximum": [
+          0.9874,
+          0.9608,
+          279.0
+        ],
+        "minimum": [
+          0.9766,
+          0.9399,
+          267.0
+        ]
+      },
+      "train-refs": {
+        "avg": [
+          0.98962,
+          0.95447,
+          181.0
+        ],
+        "first": [
+          0.9923,
+          0.9596,
+          182
+        ],
+        "maximum": [
+          0.993,
+          0.9714,
+          187.0
+        ],
+        "minimum": [
+          0.9863,
+          0.9457,
+          176.0
+        ]
+      },
+      "train-repeats": {
+        "avg": [
+          0.987,
+          0.94929,
+          81.0
+        ],
+        "first": [
+          0.9897,
+          0.9539,
+          82
+        ],
+        "maximum": [
+          0.991,
+          0.9605,
+          82.0
+        ],
+        "minimum": [
+          0.9816,
+          0.9389,
+          80.0
+        ]
+      },
+      "train-route": {
+        "avg": [
+          0.98334,
+          0.94587,
+          441.6
+        ],
+        "first": [
+          0.9857,
+          0.9498,
+          426
+        ],
+        "maximum": [
+          0.9861,
+          0.9531,
+          458.0
+        ],
+        "minimum": [
+          0.9784,
+          0.9357,
+          426.0
+        ]
+      }
+    },
+    "local": {
+      "train-none": {
+        "avg": [
+          0.98627,
+          0.96456,
+          0.0
+        ],
+        "first": [
+          0.9849,
+          0.9631,
+          0
+        ],
+        "maximum": [
+          0.9884,
+          0.9729,
+          0.0
+        ],
+        "minimum": [
+          0.983,
+          0.9562,
+          0.0
+        ]
+      },
+      "train-ordinary": {
+        "avg": [
+          0.98211,
+          0.96418,
+          907.5
+        ],
+        "first": [
+          0.9845,
+          0.9733,
+          909
+        ],
+        "maximum": [
+          0.9891,
+          0.9733,
+          922.0
+        ],
+        "minimum": [
+          0.9718,
+          0.9524,
+          894.0
+        ]
+      },
+      "train-party": {
+        "avg": [
+          0.98314,
+          0.96086,
+          265.8
+        ],
+        "first": [
+          0.9847,
+          0.9721,
+          269
+        ],
+        "maximum": [
+          0.9893,
+          0.9721,
+          273.0
+        ],
+        "minimum": [
+          0.9776,
+          0.9491,
+          260.0
+        ]
+      },
+      "train-refs": {
+        "avg": [
+          0.98727,
+          0.96813,
+          187.3
+        ],
+        "first": [
+          0.9854,
+          0.9691,
+          184
+        ],
+        "maximum": [
+          0.9908,
+          0.977,
+          194.0
+        ],
+        "minimum": [
+          0.9816,
+          0.958,
+          181.0
+        ]
+      },
+      "train-repeats": {
+        "avg": [
+          0.98166,
+          0.95931,
+          93.8
+        ],
+        "first": [
+          0.9797,
+          0.9581,
+          93
+        ],
+        "maximum": [
+          0.9854,
+          0.9669,
+          95.0
+        ],
+        "minimum": [
+          0.9795,
+          0.9534,
+          93.0
+        ]
+      },
+      "train-route": {
+        "avg": [
+          0.98634,
+          0.96449,
+          454.4
+        ],
+        "first": [
+          0.9841,
+          0.9638,
+          456
+        ],
+        "maximum": [
+          0.9906,
+          0.9714,
+          463.0
+        ],
+        "minimum": [
+          0.9831,
+          0.9559,
+          447.0
+        ]
+      }
+    },
+    "old1": {
+      "train-none": {
+        "avg": [
+          0.98853,
+          0.97163,
+          0.0
+        ],
+        "first": [
+          0.9866,
+          0.9713,
+          0
+        ],
+        "maximum": [
+          0.9906,
+          0.979,
+          0.0
+        ],
+        "minimum": [
+          0.9857,
+          0.9658,
+          0.0
+        ]
+      },
+      "train-ordinary": {
+        "avg": [
+          0.98117,
+          0.95643,
+          1037.5
+        ],
+        "first": [
+          0.9834,
+          0.9521,
+          1027
+        ],
+        "maximum": [
+          0.9874,
+          0.967,
+          1065.0
+        ],
+        "minimum": [
+          0.9712,
+          0.9452,
+          1027.0
+        ]
+      },
+      "train-party": {
+        "avg": [
+          0.98871,
+          0.97087,
+          300.2
+        ],
+        "first": [
+          0.9907,
+          0.9697,
+          290
+        ],
+        "maximum": [
+          0.9911,
+          0.9783,
+          310.0
+        ],
+        "minimum": [
+          0.9862,
+          0.9648,
+          290.0
+        ]
+      },
+      "train-refs": {
+        "avg": [
+          0.98829,
+          0.97208,
+          255.2
+        ],
+        "first": [
+          0.9859,
+          0.9717,
+          258
+        ],
+        "maximum": [
+          0.9909,
+          0.9816,
+          264.0
+        ],
+        "minimum": [
+          0.9841,
+          0.9622,
+          243.0
+        ]
+      },
+      "train-repeats": {
+        "avg": [
+          0.98688,
+          0.96795,
+          115.7
+        ],
+        "first": [
+          0.9856,
+          0.9684,
+          116
+        ],
+        "maximum": [
+          0.9898,
+          0.9752,
+          117.0
+        ],
+        "minimum": [
+          0.9837,
+          0.9608,
+          114.0
+        ]
+      },
+      "train-route": {
+        "avg": [
+          0.98401,
+          0.95851,
+          482.1
+        ],
+        "first": [
+          0.9816,
+          0.9601,
+          479
+        ],
+        "maximum": [
+          0.9879,
+          0.9686,
+          500.0
+        ],
+        "minimum": [
+          0.9807,
+          0.9549,
+          470.0
+        ]
+      }
+    },
+    "old2": {
+      "train-none": {
+        "avg": [
+          0.98984,
+          0.96217,
+          0.0
+        ],
+        "first": [
+          0.99,
+          0.9595,
+          0
+        ],
+        "maximum": [
+          0.9916,
+          0.9699,
+          0.0
+        ],
+        "minimum": [
+          0.9864,
+          0.9526,
+          0.0
+        ]
+      },
+      "train-ordinary": {
+        "avg": [
+          0.9767,
+          0.95196,
+          1024.5
+        ],
+        "first": [
+          0.9765,
+          0.954,
+          1011
+        ],
+        "maximum": [
+          0.9793,
+          0.9606,
+          1035.0
+        ],
+        "minimum": [
+          0.9685,
+          0.9371,
+          1010.0
+        ]
+      },
+      "train-party": {
+        "avg": [
+          0.98473,
+          0.95522,
+          286.2
+        ],
+        "first": [
+          0.9811,
+          0.9502,
+          279
+        ],
+        "maximum": [
+          0.9896,
+          0.9667,
+          297.0
+        ],
+        "minimum": [
+          0.9807,
+          0.942,
+          278.0
+        ]
+      },
+      "train-refs": {
+        "avg": [
+          0.98984,
+          0.96172,
+          258.5
+        ],
+        "first": [
+          0.9892,
+          0.9594,
+          261
+        ],
+        "maximum": [
+          0.993,
+          0.9742,
+          264.0
+        ],
+        "minimum": [
+          0.9877,
+          0.9515,
+          246.0
+        ]
+      },
+      "train-repeats": {
+        "avg": [
+          0.98893,
+          0.96224,
+          121.4
+        ],
+        "first": [
+          0.9895,
+          0.9616,
+          121
+        ],
+        "maximum": [
+          0.9917,
+          0.966,
+          122.0
+        ],
+        "minimum": [
+          0.9849,
+          0.9528,
+          120.0
+        ]
+      },
+      "train-route": {
+        "avg": [
+          0.98157,
+          0.95875,
+          479.8
+        ],
+        "first": [
+          0.982,
+          0.9592,
+          471
+        ],
+        "maximum": [
+          0.9864,
+          0.967,
+          488.0
+        ],
+        "minimum": [
+          0.9769,
+          0.9507,
+          471.0
+        ]
+      }
+    },
+    "release": {
+      "train-none": {
+        "avg": [
+          0.99052,
+          0.97456,
+          0.0
+        ],
+        "first": [
+          0.989,
+          0.9686,
+          0
+        ],
+        "maximum": [
+          0.992,
+          0.9815,
+          0.0
+        ],
+        "minimum": [
+          0.9877,
+          0.9686,
+          0.0
+        ]
+      },
+      "train-ordinary": {
+        "avg": [
+          0.97704,
+          0.95104,
+          992.1
+        ],
+        "first": [
+          0.9801,
+          0.9574,
+          988
+        ],
+        "maximum": [
+          0.9845,
+          0.9574,
+          1003.0
+        ],
+        "minimum": [
+          0.9675,
+          0.9441,
+          986.0
+        ]
+      },
+      "train-party": {
+        "avg": [
+          0.98387,
+          0.96349,
+          301.0
+        ],
+        "first": [
+          0.9859,
+          0.9695,
+          297
+        ],
+        "maximum": [
+          0.9865,
+          0.9743,
+          307.0
+        ],
+        "minimum": [
+          0.9798,
+          0.9591,
+          295.0
+        ]
+      },
+      "train-refs": {
+        "avg": [
+          0.99104,
+          0.97061,
+          225.1
+        ],
+        "first": [
+          0.9892,
+          0.963,
+          231
+        ],
+        "maximum": [
+          0.9925,
+          0.9776,
+          235.0
+        ],
+        "minimum": [
+          0.9889,
+          0.963,
+          219.0
+        ]
+      },
+      "train-repeats": {
+        "avg": [
+          0.99064,
+          0.97581,
+          115.0
+        ],
+        "first": [
+          0.9888,
+          0.9678,
+          116
+        ],
+        "maximum": [
+          0.9931,
+          0.9806,
+          116.0
+        ],
+        "minimum": [
+          0.9877,
+          0.9678,
+          114.0
+        ]
+      },
+      "train-route": {
+        "avg": [
+          0.98605,
+          0.96782,
+          466.0
+        ],
+        "first": [
+          0.9869,
+          0.9714,
+          460
+        ],
+        "maximum": [
+          0.9901,
+          0.9723,
+          479.0
+        ],
+        "minimum": [
+          0.9791,
+          0.962,
+          455.0
+        ]
+      }
+    }
+  },
+  "tests": {
+    "depth": {
+      "by_role": {
+        "all": {
+          "cargo_canvas": [
+            106.733,
+            140,
+            126
+          ],
+          "cargo_header": [
+            3.633,
+            54,
+            9
+          ],
+          "carrier_receipt": [
+            4.647,
+            37,
+            33
+          ],
+          "container_schedule_band": [
+            0.1,
+            1,
+            1
+          ],
+          "date_of_issue": [
+            0.18,
+            4,
+            4
+          ],
+          "declared_value": [
+            1.54,
+            18,
+            18
+          ],
+          "delivery_agent": [
+            0.307,
+            2,
+            2
+          ],
+          "freight_charges": [
+            11.7,
+            292,
+            74
+          ],
+          "freight_payable": [
+            1.647,
+            24,
+            21
+          ],
+          "freight_totals": [
+            0.133,
+            2,
+            1
+          ],
+          "issue_place_date": [
+            0.84,
+            9,
+            9
+          ],
+          "legal_col_1": [
+            37.76,
+            96,
+            18
+          ],
+          "legal_col_2": [
+            22.58,
+            52,
+            13
+          ],
+          "legal_prose": [
+            107.287,
+            232,
+            55
+          ],
+          "movement_or_service_type": [
+            0.12,
+            3,
+            2
+          ],
+          "num_originals": [
+            0.807,
+            12,
+            12
+          ],
+          "other_ref_box": [
+            0.3,
+            20,
+            8
+          ],
+          "other_route_box": [
+            0.073,
+            1,
+            1
+          ],
+          "other_static_box": [
+            28.1,
+            55,
+            22
+          ],
+          "outside": [
+            0.127,
+            6,
+            6
+          ],
+          "page_number": [
+            0.04,
+            5,
+            4
+          ],
+          "place_delivery": [
+            0.087,
+            1,
+            1
+          ],
+          "place_of_issue": [
+            0.4,
+            6,
+            6
+          ],
+          "port_discharge": [
+            0.087,
+            1,
+            1
+          ],
+          "port_loading": [
+            0.073,
+            1,
+            1
+          ],
+          "service_contract": [
+            0.087,
+            6,
+            6
+          ],
+          "signature": [
+            0.413,
+            3,
+            3
+          ],
+          "sob_stamp": [
+            0.84,
+            22,
+            20
+          ],
+          "total_pkgs_or_ctrs_words": [
+            2.76,
+            20,
+            20
+          ],
+          "vessel_voyage": [
+            0.067,
+            1,
+            1
+          ]
+        },
+        "clean": {
+          "cargo_canvas": [
+            106.431,
+            107,
+            96
+          ],
+          "cargo_header": [
+            4.698,
+            54,
+            9
+          ],
+          "carrier_receipt": [
+            4.19,
+            24,
+            21
+          ],
+          "container_schedule_band": [
+            0.129,
+            1,
+            1
+          ],
+          "date_of_issue": [
+            0.233,
+            4,
+            4
+          ],
+          "declared_value": [
+            1.431,
+            13,
+            13
+          ],
+          "freight_charges": [
+            10.793,
+            212,
+            52
+          ],
+          "freight_payable": [
+            1.681,
+            19,
+            17
+          ],
+          "freight_totals": [
+            0.172,
+            2,
+            1
+          ],
+          "issue_place_date": [
+            0.828,
+            7,
+            7
+          ],
+          "legal_col_1": [
+            39.379,
+            77,
+            14
+          ],
+          "legal_col_2": [
+            17.784,
+            33,
+            9
+          ],
+          "legal_prose": [
+            97.991,
+            162,
+            42
+          ],
+          "movement_or_service_type": [
+            0.0,
+            1,
+            1
+          ],
+          "num_originals": [
+            0.655,
+            9,
+            9
+          ],
+          "other_ref_box": [
+            0.233,
+            17,
+            6
+          ],
+          "other_route_box": [
+            0.095,
+            1,
+            1
+          ],
+          "other_static_box": [
+            32.802,
+            49,
+            18
+          ],
+          "outside": [
+            0.017,
+            4,
+            4
+          ],
+          "page_number": [
+            0.052,
+            4,
+            3
+          ],
+          "place_delivery": [
+            0.112,
+            1,
+            1
+          ],
+          "place_of_issue": [
+            0.431,
+            5,
+            5
+          ],
+          "port_discharge": [
+            0.112,
+            1,
+            1
+          ],
+          "port_loading": [
+            0.095,
+            1,
+            1
+          ],
+          "service_contract": [
+            0.112,
+            5,
+            5
+          ],
+          "signature": [
+            0.534,
+            3,
+            3
+          ],
+          "sob_stamp": [
+            0.853,
+            18,
+            16
+          ],
+          "total_pkgs_or_ctrs_words": [
+            3.345,
+            15,
+            15
+          ],
+          "vessel_voyage": [
+            0.086,
+            1,
+            1
+          ]
+        }
+      },
+      "clean": [
+        0.98459,
+        0.97563,
+        0.99036
+      ],
+      "clean_n": 55,
+      "counts": {
+        "also_notify": 9,
+        "bl_number": 153,
+        "booking_ref": 68,
+        "brand_logo": 129,
+        "cargo_canvas": 150,
+        "cargo_header": 150,
+        "carrier_header_info": 76,
+        "carrier_receipt": 102,
+        "consignee": 150,
+        "consignee_ref": 1,
+        "container_schedule_band": 1,
+        "date_of_issue": 42,
+        "declared_value": 88,
+        "delivery_agent": 52,
+        "document_title": 142,
+        "export_refs": 84,
+        "final_dest": 40,
+        "forwarding_agent": 28,
+        "freight_charges": 114,
+        "freight_payable": 112,
+        "freight_totals": 19,
+        "issue_place_date": 102,
+        "legal_col_1": 26,
+        "legal_col_2": 27,
+        "legal_prose": 240,
+        "movement_or_service_type": 31,
+        "notify": 150,
+        "num_originals": 106,
+        "other_ref_box": 91,
+        "other_route_box": 84,
+        "other_static_box": 179,
+        "page_number": 66,
+        "place_delivery": 111,
+        "place_of_issue": 34,
+        "place_receipt": 122,
+        "port_discharge": 150,
+        "port_loading": 150,
+        "pre_carriage": 80,
+        "scac_code": 31,
+        "service_contract": 40,
+        "shipper": 150,
+        "signature": 182,
+        "sob_stamp": 107,
+        "total_pkgs_or_ctrs_words": 32,
+        "vessel_only": 70,
+        "vessel_voyage": 80,
+        "voyage_only": 60
+      },
+      "dup": [
+        0.98207,
+        0.97353,
+        0.99196
+      ],
+      "dup_n": 61,
+      "n": 150,
+      "pages": {
+        "also_notify": 9,
+        "bl_number": 150,
+        "booking_ref": 67,
+        "brand_logo": 129,
+        "cargo_canvas": 150,
+        "cargo_header": 150,
+        "carrier_header_info": 76,
+        "carrier_receipt": 89,
+        "consignee": 150,
+        "consignee_ref": 1,
+        "container_schedule_band": 1,
+        "date_of_issue": 42,
+        "declared_value": 88,
+        "delivery_agent": 52,
+        "document_title": 134,
+        "export_refs": 84,
+        "final_dest": 40,
+        "forwarding_agent": 28,
+        "freight_charges": 103,
+        "freight_payable": 92,
+        "freight_totals": 14,
+        "issue_place_date": 102,
+        "legal_col_1": 23,
+        "legal_col_2": 24,
+        "legal_prose": 132,
+        "movement_or_service_type": 28,
+        "notify": 150,
+        "num_originals": 106,
+        "other_ref_box": 52,
+        "other_route_box": 59,
+        "other_static_box": 102,
+        "page_number": 59,
+        "place_delivery": 111,
+        "place_of_issue": 34,
+        "place_receipt": 122,
+        "port_discharge": 150,
+        "port_loading": 150,
+        "pre_carriage": 80,
+        "scac_code": 31,
+        "service_contract": 40,
+        "shipper": 150,
+        "signature": 144,
+        "sob_stamp": 93,
+        "total_pkgs_or_ctrs_words": 32,
+        "vessel_only": 70,
+        "vessel_voyage": 80,
+        "voyage_only": 60
+      },
+      "random": [
+        0.98087,
+        0.96574,
+        0.99132
+      ],
+      "repeated": 81
+    },
+    "local": {
+      "by_role": {
+        "all": {
+          "cargo_canvas": [
+            100.153,
+            129,
+            117
+          ],
+          "cargo_header": [
+            2.113,
+            52,
+            10
+          ],
+          "carrier_receipt": [
+            4.153,
+            32,
+            30
+          ],
+          "container_header": [
+            0.253,
+            1,
+            1
+          ],
+          "container_schedule_band": [
+            0.2,
+            2,
+            2
+          ],
+          "date_of_issue": [
+            0.3,
+            6,
+            6
+          ],
+          "declared_value": [
+            1.713,
+            22,
+            22
+          ],
+          "delivery_agent": [
+            0.353,
+            3,
+            3
+          ],
+          "freight_charges": [
+            10.293,
+            274,
+            60
+          ],
+          "freight_payable": [
+            0.953,
+            16,
+            14
+          ],
+          "freight_totals": [
+            0.133,
+            2,
+            1
+          ],
+          "issue_place_date": [
+            0.253,
+            3,
+            3
+          ],
+          "legal_col_1": [
+            46.967,
+            118,
+            16
+          ],
+          "legal_col_2": [
+            28.647,
+            64,
+            13
+          ],
+          "legal_prose": [
+            110.647,
+            225,
+            53
+          ],
+          "movement_or_service_type": [
+            0.0,
+            1,
+            1
+          ],
+          "num_originals": [
+            0.373,
+            9,
+            9
+          ],
+          "other_ref_box": [
+            0.34,
+            20,
+            8
+          ],
+          "other_static_box": [
+            20.687,
+            48,
+            20
+          ],
+          "outside": [
+            0.5,
+            11,
+            11
+          ],
+          "page_number": [
+            0.06,
+            12,
+            10
+          ],
+          "place_delivery": [
+            0.087,
+            1,
+            1
+          ],
+          "place_of_issue": [
+            0.533,
+            9,
+            9
+          ],
+          "port_discharge": [
+            0.087,
+            1,
+            1
+          ],
+          "service_contract": [
+            0.087,
+            6,
+            6
+          ],
+          "signature": [
+            0.487,
+            5,
+            5
+          ],
+          "sob_stamp": [
+            0.84,
+            21,
+            19
+          ],
+          "total_pkgs_or_ctrs_words": [
+            3.28,
+            24,
+            24
+          ]
+        },
+        "clean": {
+          "cargo_canvas": [
+            102.252,
+            101,
+            91
+          ],
+          "cargo_header": [
+            2.757,
+            47,
+            9
+          ],
+          "carrier_receipt": [
+            3.983,
+            25,
+            23
+          ],
+          "container_header": [
+            0.33,
+            1,
+            1
+          ],
+          "container_schedule_band": [
+            0.261,
+            2,
+            2
+          ],
+          "date_of_issue": [
+            0.235,
+            4,
+            4
+          ],
+          "declared_value": [
+            2.043,
+            19,
+            19
+          ],
+          "delivery_agent": [
+            0.261,
+            1,
+            1
+          ],
+          "freight_charges": [
+            9.591,
+            200,
+            43
+          ],
+          "freight_payable": [
+            0.904,
+            13,
+            12
+          ],
+          "freight_totals": [
+            0.174,
+            2,
+            1
+          ],
+          "issue_place_date": [
+            0.33,
+            3,
+            3
+          ],
+          "legal_col_1": [
+            37.009,
+            71,
+            11
+          ],
+          "legal_col_2": [
+            23.809,
+            42,
+            9
+          ],
+          "legal_prose": [
+            92.757,
+            148,
+            39
+          ],
+          "movement_or_service_type": [
+            0.0,
+            1,
+            1
+          ],
+          "num_originals": [
+            0.357,
+            8,
+            8
+          ],
+          "other_ref_box": [
+            0.13,
+            16,
+            6
+          ],
+          "other_static_box": [
+            25.757,
+            45,
+            17
+          ],
+          "outside": [
+            0.357,
+            6,
+            6
+          ],
+          "page_number": [
+            0.052,
+            9,
+            7
+          ],
+          "place_delivery": [
+            0.113,
+            1,
+            1
+          ],
+          "place_of_issue": [
+            0.522,
+            7,
+            7
+          ],
+          "port_discharge": [
+            0.113,
+            1,
+            1
+          ],
+          "service_contract": [
+            0.0,
+            5,
+            5
+          ],
+          "signature": [
+            0.635,
+            5,
+            5
+          ],
+          "sob_stamp": [
+            0.991,
+            17,
+            15
+          ],
+          "total_pkgs_or_ctrs_words": [
+            4.278,
+            22,
+            22
+          ]
+        }
+      },
+      "clean": [
+        0.98039,
+        0.97278,
+        0.98748
+      ],
+      "clean_n": 52,
+      "counts": {
+        "also_notify": 11,
+        "bl_number": 154,
+        "booking_ref": 67,
+        "brand_logo": 128,
+        "cargo_canvas": 150,
+        "cargo_header": 150,
+        "carrier_header_info": 75,
+        "carrier_receipt": 100,
+        "consignee": 150,
+        "container_header": 1,
+        "container_schedule_band": 2,
+        "date_of_issue": 42,
+        "declared_value": 88,
+        "delivery_agent": 53,
+        "document_title": 146,
+        "export_refs": 87,
+        "final_dest": 39,
+        "forwarding_agent": 33,
+        "freight_charges": 114,
+        "freight_payable": 113,
+        "freight_totals": 22,
+        "issue_place_date": 98,
+        "legal_col_1": 25,
+        "legal_col_2": 26,
+        "legal_prose": 243,
+        "movement_or_service_type": 32,
+        "notify": 150,
+        "num_originals": 106,
+        "other_ref_box": 87,
+        "other_route_box": 92,
+        "other_static_box": 172,
+        "page_number": 59,
+        "place_delivery": 115,
+        "place_of_issue": 36,
+        "place_receipt": 125,
+        "port_discharge": 150,
+        "port_loading": 150,
+        "pre_carriage": 87,
+        "scac_code": 30,
+        "service_contract": 41,
+        "shipper": 150,
+        "signature": 180,
+        "sob_stamp": 105,
+        "total_pkgs_or_ctrs_words": 37,
+        "vessel_only": 68,
+        "vessel_voyage": 82,
+        "voyage_only": 59
+      },
+      "dup": [
+        0.97705,
+        0.96718,
+        0.98765
+      ],
+      "dup_n": 63,
+      "n": 150,
+      "pages": {
+        "also_notify": 11,
+        "bl_number": 150,
+        "booking_ref": 67,
+        "brand_logo": 128,
+        "cargo_canvas": 150,
+        "cargo_header": 150,
+        "carrier_header_info": 75,
+        "carrier_receipt": 86,
+        "consignee": 150,
+        "container_header": 1,
+        "container_schedule_band": 2,
+        "date_of_issue": 42,
+        "declared_value": 88,
+        "delivery_agent": 53,
+        "document_title": 136,
+        "export_refs": 86,
+        "final_dest": 39,
+        "forwarding_agent": 33,
+        "freight_charges": 102,
+        "freight_payable": 90,
+        "freight_totals": 15,
+        "issue_place_date": 98,
+        "legal_col_1": 22,
+        "legal_col_2": 23,
+        "legal_prose": 131,
+        "movement_or_service_type": 29,
+        "notify": 150,
+        "num_originals": 106,
+        "other_ref_box": 50,
+        "other_route_box": 61,
+        "other_static_box": 100,
+        "page_number": 52,
+        "place_delivery": 115,
+        "place_of_issue": 36,
+        "place_receipt": 125,
+        "port_discharge": 150,
+        "port_loading": 150,
+        "pre_carriage": 87,
+        "scac_code": 30,
+        "service_contract": 41,
+        "shipper": 150,
+        "signature": 143,
+        "sob_stamp": 89,
+        "total_pkgs_or_ctrs_words": 37,
+        "vessel_only": 68,
+        "vessel_voyage": 82,
+        "voyage_only": 59
+      },
+      "random": [
+        0.97599,
+        0.9604,
+        0.98926
+      ],
+      "repeated": 81
+    },
+    "release": {
+      "by_role": {
+        "all": {
+          "cargo_canvas": [
+            98.687,
+            135,
+            121
+          ],
+          "cargo_header": [
+            3.607,
+            55,
+            12
+          ],
+          "carrier_receipt": [
+            3.247,
+            27,
+            26
+          ],
+          "container_header": [
+            0.253,
+            1,
+            1
+          ],
+          "container_schedule_band": [
+            0.207,
+            3,
+            3
+          ],
+          "date_of_issue": [
+            0.12,
+            2,
+            2
+          ],
+          "declared_value": [
+            0.773,
+            13,
+            13
+          ],
+          "delivery_agent": [
+            0.073,
+            1,
+            1
+          ],
+          "freight_charges": [
+            13.147,
+            328,
+            80
+          ],
+          "freight_payable": [
+            0.9,
+            17,
+            15
+          ],
+          "freight_totals": [
+            0.347,
+            5,
+            4
+          ],
+          "issue_place_date": [
+            0.54,
+            6,
+            6
+          ],
+          "legal_col_1": [
+            12.927,
+            34,
+            8
+          ],
+          "legal_col_2": [
+            6.133,
+            14,
+            5
+          ],
+          "legal_prose": [
+            66.04,
+            150,
+            35
+          ],
+          "num_originals": [
+            0.307,
+            9,
+            9
+          ],
+          "other_ref_box": [
+            0.0,
+            12,
+            5
+          ],
+          "other_static_box": [
+            18.527,
+            34,
+            15
+          ],
+          "outside": [
+            0.16,
+            5,
+            5
+          ],
+          "page_number": [
+            0.02,
+            4,
+            4
+          ],
+          "place_delivery": [
+            0.233,
+            2,
+            2
+          ],
+          "place_of_issue": [
+            0.467,
+            8,
+            8
+          ],
+          "port_discharge": [
+            0.087,
+            1,
+            1
+          ],
+          "port_loading": [
+            0.073,
+            1,
+            1
+          ],
+          "service_contract": [
+            0.0,
+            5,
+            5
+          ],
+          "signature": [
+            0.267,
+            4,
+            3
+          ],
+          "sob_stamp": [
+            0.66,
+            10,
+            10
+          ],
+          "total_pkgs_or_ctrs_words": [
+            2.78,
+            18,
+            18
+          ],
+          "vessel_voyage": [
+            0.06,
+            1,
+            1
+          ]
+        },
+        "clean": {
+          "cargo_canvas": [
+            95.91,
+            108,
+            98
+          ],
+          "cargo_header": [
+            3.754,
+            49,
+            11
+          ],
+          "carrier_receipt": [
+            2.656,
+            20,
+            19
+          ],
+          "container_header": [
+            0.311,
+            1,
+            1
+          ],
+          "container_schedule_band": [
+            0.254,
+            3,
+            3
+          ],
+          "date_of_issue": [
+            0.074,
+            1,
+            1
+          ],
+          "declared_value": [
+            0.951,
+            13,
+            13
+          ],
+          "delivery_agent": [
+            0.09,
+            1,
+            1
+          ],
+          "freight_charges": [
+            13.139,
+            278,
+            64
+          ],
+          "freight_payable": [
+            1.107,
+            15,
+            13
+          ],
+          "freight_totals": [
+            0.344,
+            4,
+            3
+          ],
+          "issue_place_date": [
+            0.533,
+            5,
+            5
+          ],
+          "legal_col_1": [
+            5.09,
+            13,
+            5
+          ],
+          "legal_col_2": [
+            4.18,
+            9,
+            3
+          ],
+          "legal_prose": [
+            63.311,
+            116,
+            28
+          ],
+          "num_originals": [
+            0.254,
+            6,
+            6
+          ],
+          "other_ref_box": [
+            0.0,
+            7,
+            3
+          ],
+          "other_static_box": [
+            16.836,
+            28,
+            12
+          ],
+          "outside": [
+            0.197,
+            5,
+            5
+          ],
+          "page_number": [
+            0.025,
+            4,
+            4
+          ],
+          "place_delivery": [
+            0.287,
+            2,
+            2
+          ],
+          "place_of_issue": [
+            0.41,
+            6,
+            6
+          ],
+          "port_discharge": [
+            0.107,
+            1,
+            1
+          ],
+          "port_loading": [
+            0.09,
+            1,
+            1
+          ],
+          "service_contract": [
+            0.0,
+            3,
+            3
+          ],
+          "signature": [
+            0.0,
+            2,
+            2
+          ],
+          "sob_stamp": [
+            0.615,
+            8,
+            8
+          ],
+          "total_pkgs_or_ctrs_words": [
+            2.754,
+            15,
+            15
+          ],
+          "vessel_voyage": [
+            0.074,
+            1,
+            1
+          ]
+        }
+      },
+      "clean": [
+        0.98252,
+        0.97176,
+        0.99146
+      ],
+      "clean_n": 67,
+      "counts": {
+        "also_notify": 14,
+        "bl_number": 156,
+        "booking_ref": 82,
+        "brand_logo": 130,
+        "cargo_canvas": 150,
+        "cargo_header": 150,
+        "carrier_header_info": 64,
+        "carrier_receipt": 80,
+        "consignee": 150,
+        "container_header": 2,
+        "container_schedule_band": 7,
+        "date_of_issue": 60,
+        "declared_value": 81,
+        "delivery_agent": 45,
+        "document_title": 140,
+        "export_refs": 84,
+        "final_dest": 27,
+        "forwarding_agent": 34,
+        "freight_charges": 100,
+        "freight_payable": 95,
+        "freight_totals": 20,
+        "issue_place_date": 84,
+        "legal_col_1": 13,
+        "legal_col_2": 13,
+        "legal_prose": 209,
+        "movement_or_service_type": 38,
+        "notify": 150,
+        "num_originals": 114,
+        "other_ref_box": 85,
+        "other_route_box": 101,
+        "other_static_box": 151,
+        "page_number": 64,
+        "place_delivery": 129,
+        "place_of_issue": 61,
+        "place_receipt": 131,
+        "port_discharge": 150,
+        "port_loading": 150,
+        "pre_carriage": 81,
+        "scac_code": 42,
+        "service_contract": 50,
+        "shipper": 150,
+        "signature": 173,
+        "sob_stamp": 79,
+        "total_pkgs_or_ctrs_words": 37,
+        "vessel_only": 70,
+        "vessel_voyage": 80,
+        "voyage_only": 61
+      },
+      "dup": [
+        0.98071,
+        0.97144,
+        0.98714
+      ],
+      "dup_n": 55,
+      "n": 150,
+      "pages": {
+        "also_notify": 14,
+        "bl_number": 150,
+        "booking_ref": 81,
+        "brand_logo": 130,
+        "cargo_canvas": 150,
+        "cargo_header": 150,
+        "carrier_header_info": 64,
+        "carrier_receipt": 74,
+        "consignee": 150,
+        "container_header": 2,
+        "container_schedule_band": 5,
+        "date_of_issue": 60,
+        "declared_value": 81,
+        "delivery_agent": 45,
+        "document_title": 133,
+        "export_refs": 84,
+        "final_dest": 27,
+        "forwarding_agent": 34,
+        "freight_charges": 100,
+        "freight_payable": 80,
+        "freight_totals": 16,
+        "issue_place_date": 84,
+        "legal_col_1": 13,
+        "legal_col_2": 13,
+        "legal_prose": 127,
+        "movement_or_service_type": 35,
+        "notify": 150,
+        "num_originals": 114,
+        "other_ref_box": 52,
+        "other_route_box": 69,
+        "other_static_box": 103,
+        "page_number": 56,
+        "place_delivery": 129,
+        "place_of_issue": 61,
+        "place_receipt": 131,
+        "port_discharge": 150,
+        "port_loading": 150,
+        "pre_carriage": 81,
+        "scac_code": 42,
+        "service_contract": 50,
+        "shipper": 150,
+        "signature": 145,
+        "sob_stamp": 77,
+        "total_pkgs_or_ctrs_words": 37,
+        "vessel_only": 70,
+        "vessel_voyage": 80,
+        "voyage_only": 61
+      },
+      "random": [
+        0.98284,
+        0.97017,
+        0.9929
+      ],
+      "repeated": 72
+    }
+  }
+}

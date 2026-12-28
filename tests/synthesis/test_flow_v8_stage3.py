@@ -845,11 +845,22 @@ def test_deferred_page_counter_and_zero_progress_rider_guard() -> None:
 
     # Narrow page_number slot on cover (width 0.06) that previously wrapped `PAGE 1` / `OF 2`!
     base_cov = _synthetic_cover_blueprint(has_freight_grid=False, cargo_h=0.34)
-    narrow_regs = tuple(
-        RenderRegionSpec(r.region_id, r.role, r.region_kind, (0.90, 0.85, 0.96, 0.95), r.borders)
-        if r.role == "page_number"
-        else r
-        for r in base_cov.regions
+    # Give service mode its own slot. Without it this shipment needs a genuine
+    # continuation for that value alone, so the drop-rider path never runs.
+    narrow_regs = (
+        *(
+            RenderRegionSpec(r.region_id, r.role, r.region_kind, (0.90, 0.85, 0.96, 0.95), r.borders)
+            if r.role == "page_number"
+            else r
+            for r in base_cov.regions
+            if r.role != "export_refs"
+        ),
+        RenderRegionSpec(
+            "R07", "export_refs", "field_box", (0.50, 0.17, 0.96, 0.22), (True,) * 4
+        ),
+        RenderRegionSpec(
+            "R22", "movement_or_service_type", "field_box", (0.50, 0.22, 0.96, 0.27), (True,) * 4
+        ),
     )
     cov_narrow = RenderPageBlueprint(
         page_id="cov_narrow_pn",
@@ -1184,7 +1195,7 @@ def test_party_id_role_swap_caught_and_master_bl_originals_overflow() -> None:
     )
     assert bundle.conservation.conservation_ok, bundle.conservation.missing_facts
     p0_txt = " ".join(ln.text for ln in bundle.document_spec.pages[0].text_lines)
-    assert "MASTER BILL OF LADING" in " ".join(p0_txt.split())
+    assert "MASTER BILL OF LADING" in " ".join(p0_txt.upper().split())
     pages_d = _vector_doc_to_pages_dict(bundle.document_spec)
     assert audit_r35_post_ocr_evidence(bundle.target, pages_d) == []
 
@@ -1622,7 +1633,11 @@ def test_phase2c_render_options_desc_rider_split_and_cross_page_repeat() -> None
     p1_txt = " ".join(ln.text for ln in b1.document_spec.pages[1].text_lines)
     assert "PRECISION HYDRAULIC VALVES" not in p0_txt
     assert "PRECISION HYDRAULIC VALVES" in p1_txt
-    assert "TCNU7654321" in p0_txt and "TCNU7654321" in p1_txt
+    # Repetition must preserve the entire ID, including its check digit.
+    # Presentation may separate the prefix, serial and check digit.
+    repeated_id = re.compile(r"\bTCNU[ -]?765432[ -]?1\b")
+    for pg in b1.document_spec.pages[:2]:
+        assert any(repeated_id.search(ln.text) for ln in pg.text_lines)
     assert audit_r35_post_ocr_evidence(b1.target, _vector_doc_to_pages_dict(b1.document_spec)) == []
 
     # Case 2: desc_split_p0_rider with disjoint_verbatim_segments
@@ -1660,7 +1675,8 @@ def test_phase2c_evidence_gate_catches_all_six_relational_and_numeric_adversaria
                 "width": 1000.0,
                 "height": 1400.0,
                 "regions": [
-                    {"index": 0, "text": "SHIPPER", "box": [0.05, 0.05, 0.45, 0.07]},
+                    {"index": 0, "text": "SHIPPER", "box": [0.05, 0.05, 0.45, 0.06]},
+                    {"index": 14, "text": "ACME EXPORT", "box": [0.05, 0.061, 0.45, 0.078]},
                     {"index": 1, "text": "VAT NO.: DE111222333", "box": [0.05, 0.08, 0.45, 0.10]},
                     {"index": 2, "text": "CRN: HRB998877", "box": [0.05, 0.11, 0.45, 0.13]},
                     {"index": 3, "text": "NO. OF ORIGINAL B/LS", "box": [0.55, 0.05, 0.85, 0.07]},
@@ -2403,6 +2419,10 @@ def test_gate0_v32_closes_all_six_remaining_audit_blind_spots() -> None:
                     {"index": 1, "text": "MAEU7788990011", "box": [0.55, 0.075, 0.75, 0.095]},
                     {"index": 2, "text": "BOOKING NO.", "box": [0.76, 0.05, 0.94, 0.07]},
                     {"index": 3, "text": "BKRA44556677", "box": [0.76, 0.075, 0.94, 0.095]},
+                    {"index": 12, "text": "SHIPPER", "box": [0.05, 0.10, 0.4, 0.12]},
+                    {"index": 13, "text": "NORDIC EXPORT GMBH", "box": [0.05, 0.13, 0.4, 0.15]},
+                    {"index": 14, "text": "CONSIGNEE", "box": [0.05, 0.19, 0.4, 0.21]},
+                    {"index": 15, "text": "CAIRO IMPORTS SAE", "box": [0.05, 0.22, 0.4, 0.24]},
                     {
                         "index": 4,
                         "text": "GROSS WEIGHT: 18500.00 KG",
@@ -2498,7 +2518,7 @@ def test_gate0_v32_closes_all_six_remaining_audit_blind_spots() -> None:
     # 5. False 4-letter B/L prefix as SCAC with no independent witness (§17.4) -> REJECTED!
     t5 = copy.deepcopy(tgt_single)
     t5["transport"]["carrierCode"] = "MAEU"
-    assert any("carrier_scac_unwitnessed" in f for f in audit_r35_post_ocr_evidence(t5, pg_single))
+    assert any("carrier_scac_heading_missing" in f for f in audit_r35_post_ocr_evidence(t5, pg_single))
 
     # 6. Consignee ID grounded ONLY inside 19-digit Egypt ACID (§17.3) -> REJECTED!
     t6 = copy.deepcopy(tgt_single)

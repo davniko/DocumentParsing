@@ -1,0 +1,2373 @@
+{
+  "scope": "Diagnostic. Step 1 uses the 47 common cases. Earlier uses the first 48 of the earlier 100. Real reference has 149 covers. See the accompanying report for pairing, treatment and surface definitions.",
+  "scores": {
+    "gate": {
+      "earlierV5": {
+        "n": 48,
+        "passes": 45,
+        "one": 11
+      },
+      "earlierGEPA": {
+        "n": 48,
+        "passes": 28,
+        "one": 32,
+        "win": 2,
+        "loss": 19,
+        "exact_p": 0.00022125244140625
+      },
+      "earlierEmp": {
+        "n": 48,
+        "passes": 29,
+        "one": 31,
+        "win": 1,
+        "loss": 17,
+        "exact_p": 0.00014495849609375
+      },
+      "v5": {
+        "n": 47,
+        "passes": 39,
+        "one": 9
+      },
+      "gepa": {
+        "n": 47,
+        "passes": 37,
+        "one": 22,
+        "win": 7,
+        "loss": 9,
+        "exact_p": 0.803619384765625
+      },
+      "emp": {
+        "n": 47,
+        "passes": 44,
+        "one": 21,
+        "win": 7,
+        "loss": 2,
+        "exact_p": 0.1796875
+      },
+      "track": {
+        "n": 29
+      },
+      "donor": {
+        "n": 150
+      }
+    },
+    "cover_pos": {
+      "earlierV5": {
+        "n": 48,
+        "auc": 0.8523,
+        "coverage": 21.19
+      },
+      "earlierGEPA": {
+        "n": 48,
+        "auc": 0.9483,
+        "coverage": 21.16
+      },
+      "earlierEmp": {
+        "n": 48,
+        "auc": 0.9385,
+        "coverage": 23.8
+      },
+      "v5": {
+        "n": 47,
+        "auc": 0.8831,
+        "coverage": 30.2
+      },
+      "gepa": {
+        "n": 47,
+        "auc": 0.8258,
+        "coverage": 29.53
+      },
+      "emp": {
+        "n": 47,
+        "auc": 0.8459,
+        "coverage": 29.53
+      },
+      "track": {
+        "n": 29,
+        "auc": 0.7408,
+        "coverage": 18.79
+      },
+      "donor": {
+        "n": 150,
+        "auc": 0.7838,
+        "coverage": 55.8
+      }
+    },
+    "cover_order": {
+      "earlierV5": {
+        "n": 48,
+        "auc": 0.8558,
+        "coverage": 43.21
+      },
+      "earlierGEPA": {
+        "n": 48,
+        "auc": 0.9646,
+        "coverage": 9.96
+      },
+      "earlierEmp": {
+        "n": 48,
+        "auc": 0.9769,
+        "coverage": 25.18
+      },
+      "v5": {
+        "n": 47,
+        "auc": 0.8331,
+        "coverage": 32.21
+      },
+      "gepa": {
+        "n": 47,
+        "auc": 0.8922,
+        "coverage": 27.52
+      },
+      "emp": {
+        "n": 47,
+        "auc": 0.9372,
+        "coverage": 27.52
+      },
+      "track": {
+        "n": 29,
+        "auc": 0.7156,
+        "coverage": 24.83
+      },
+      "donor": {
+        "n": 150,
+        "auc": 0.7762,
+        "coverage": 45.47
+      }
+    },
+    "cover_shape": {
+      "earlierV5": {
+        "n": 48,
+        "auc": 0.9125,
+        "coverage": 13.9
+      },
+      "earlierGEPA": {
+        "n": 48,
+        "auc": 0.9802,
+        "coverage": 15.19
+      },
+      "earlierEmp": {
+        "n": 48,
+        "auc": 0.9816,
+        "coverage": 10.58
+      },
+      "v5": {
+        "n": 47,
+        "auc": 0.9382,
+        "coverage": 15.44
+      },
+      "gepa": {
+        "n": 47,
+        "auc": 0.9289,
+        "coverage": 25.5
+      },
+      "emp": {
+        "n": 47,
+        "auc": 0.937,
+        "coverage": 20.81
+      },
+      "track": {
+        "n": 29,
+        "auc": 0.7619,
+        "coverage": 16.78
+      },
+      "donor": {
+        "n": 150,
+        "auc": 0.8339,
+        "coverage": 37.84
+      }
+    },
+    "cover_ALL": {
+      "earlierV5": {
+        "n": 48,
+        "auc": 0.9148,
+        "coverage": 25.82,
+        "supply29": [
+          0.8682,
+          0.8946,
+          0.9229
+        ],
+        "supply47": [
+          0.8986,
+          0.9119,
+          0.9213
+        ]
+      },
+      "earlierGEPA": {
+        "n": 48,
+        "auc": 0.9879,
+        "coverage": 8.62,
+        "supply29": [
+          0.9713,
+          0.9813,
+          0.9882
+        ],
+        "supply47": [
+          0.9813,
+          0.9854,
+          0.9884
+        ]
+      },
+      "earlierEmp": {
+        "n": 48,
+        "auc": 0.9884,
+        "coverage": 12.6,
+        "supply29": [
+          0.9776,
+          0.9833,
+          0.9896
+        ],
+        "supply47": [
+          0.984,
+          0.987,
+          0.9889
+        ]
+      },
+      "v5": {
+        "n": 47,
+        "auc": 0.9357,
+        "coverage": 19.46,
+        "fold_sensitivity": [
+          0.9252,
+          0.935,
+          0.943
+        ],
+        "supply29": [
+          0.8852,
+          0.9153,
+          0.9404
+        ],
+        "supply47": [
+          0.9226,
+          0.935,
+          0.9416
+        ]
+      },
+      "gepa": {
+        "n": 47,
+        "auc": 0.9533,
+        "coverage": 19.46,
+        "fold_sensitivity": [
+          0.9416,
+          0.9488,
+          0.9544
+        ],
+        "supply29": [
+          0.9123,
+          0.9352,
+          0.9562
+        ],
+        "supply47": [
+          0.9419,
+          0.949,
+          0.9539
+        ]
+      },
+      "emp": {
+        "n": 47,
+        "auc": 0.9597,
+        "coverage": 16.78,
+        "fold_sensitivity": [
+          0.95,
+          0.9573,
+          0.961
+        ],
+        "supply29": [
+          0.925,
+          0.946,
+          0.9684
+        ],
+        "supply47": [
+          0.9502,
+          0.9566,
+          0.9612
+        ]
+      },
+      "track": {
+        "n": 29,
+        "auc": 0.7813,
+        "coverage": 19.46,
+        "supply29": [
+          0.7703,
+          0.7907,
+          0.8091
+        ]
+      },
+      "donor": {
+        "n": 150,
+        "auc": 0.8588,
+        "coverage": 40.5,
+        "supply29": [
+          0.7153,
+          0.7981,
+          0.8423
+        ],
+        "supply47": [
+          0.7937,
+          0.8269,
+          0.8699
+        ]
+      }
+    },
+    "whole_ALL": {
+      "earlierV5": {
+        "n": 48,
+        "auc": 0.9246,
+        "coverage": 28.45
+      },
+      "earlierGEPA": {
+        "n": 48,
+        "auc": 0.9926,
+        "coverage": 20.58
+      },
+      "earlierEmp": {
+        "n": 48,
+        "auc": 0.9957,
+        "coverage": 20.57
+      },
+      "v5": {
+        "n": 47,
+        "auc": 0.9079,
+        "coverage": 26.17,
+        "fold_sensitivity": [
+          0.8953,
+          0.9054,
+          0.9144
+        ]
+      },
+      "gepa": {
+        "n": 47,
+        "auc": 0.9662,
+        "coverage": 21.48,
+        "fold_sensitivity": [
+          0.9496,
+          0.9614,
+          0.9688
+        ]
+      },
+      "emp": {
+        "n": 47,
+        "auc": 0.968,
+        "coverage": 23.49,
+        "fold_sensitivity": [
+          0.9513,
+          0.9623,
+          0.9698
+        ]
+      },
+      "track": {
+        "n": 29,
+        "auc": 0.8514,
+        "coverage": 24.83
+      },
+      "donor": {
+        "n": 150,
+        "auc": 0.8772,
+        "coverage": 40.39
+      }
+    }
+  },
+  "axis_legend": {
+    "score_arrays": "10th / median / 90th percentiles. Negative and positive pairs relative to v5, win means only the candidate passes.",
+    "historical": "R1-right / R3-right. Characters, region count and share are per cover, total is mean cover characters.",
+    "geo": "R1-right / R3-right. Each vector is center count, percent centers, percent area, intersecting boxes. matched balances style and freight grid with equal group weights in each stratum.",
+    "lower": "Cover selected family count, lower-right selected family count, percent area of selected family, percent area of legal_prose, all lower-right static characters, selected family characters. strata give group count and vector. Phrases count pages once per key and can overlap. Vector records include v5 entry lines in phrase counts.",
+    "resampling": "Fully ruled. True indicates freight grid. Rows p2.5 / median / p97.5 for candidate minus reference on the lower vector, resampling whole groups within stratum.",
+    "names": "current = combined 100, new or step = Step 1 48, dep and loc = challengers, before and after = different pilot cohorts, emp = empirical 2B. one counts one-page documents."
+  },
+  "historical": {
+    "beforev5": {
+      "chars": [
+        251.19,
+        304.33
+      ],
+      "regions": [
+        9.64,
+        8.69
+      ],
+      "total": 2803.37,
+      "share": [
+        8.79214,
+        10.62781
+      ],
+      "n": 100
+    },
+    "beforegepa": {
+      "chars": [
+        249.44,
+        258.73
+      ],
+      "regions": [
+        9.64,
+        5.9
+      ],
+      "total": 2747.65,
+      "share": [
+        8.8799,
+        9.33994
+      ],
+      "n": 100
+    },
+    "beforeemp": {
+      "chars": [
+        255.39,
+        266.01
+      ],
+      "regions": [
+        10.22,
+        6.25
+      ],
+      "total": 2666.14,
+      "share": [
+        9.36177,
+        9.8054
+      ],
+      "n": 100
+    },
+    "afterv5": {
+      "chars": [
+        316.27083,
+        364.14583
+      ],
+      "regions": [
+        10.125,
+        10.25
+      ],
+      "total": 2802.89583,
+      "share": [
+        10.85633,
+        12.75841
+      ],
+      "n": 48
+    },
+    "aftergepa": {
+      "chars": [
+        305.10638,
+        335.87234
+      ],
+      "regions": [
+        10.2766,
+        8.06383
+      ],
+      "total": 2726.06383,
+      "share": [
+        10.77837,
+        12.21406
+      ],
+      "n": 47
+    },
+    "afteremp": {
+      "chars": [
+        304.46809,
+        336.97872
+      ],
+      "regions": [
+        10.14894,
+        8.04255
+      ],
+      "total": 2675.46809,
+      "share": [
+        10.89315,
+        12.5435
+      ],
+      "n": 47
+    },
+    "track": {
+      "chars": [
+        286.82759,
+        348.75862
+      ],
+      "regions": [
+        11.03448,
+        9.17241
+      ],
+      "total": 2278.34483,
+      "share": [
+        12.36078,
+        15.43284
+      ],
+      "n": 29
+    },
+    "ref": {
+      "chars": [
+        383.86577,
+        601.71141
+      ],
+      "regions": [
+        14.30201,
+        11.90604
+      ],
+      "total": 3493.71141,
+      "share": [
+        11.85514,
+        16.19974
+      ],
+      "n": 149
+    },
+    "tr": {
+      "chars": [
+        477.36833,
+        744.05833
+      ],
+      "regions": [
+        14.55667,
+        12.70333
+      ],
+      "total": 3980.46,
+      "share": [
+        12.56369,
+        18.11428
+      ],
+      "n": 600
+    },
+    "donor": {
+      "chars": [
+        609.5121,
+        760.05175
+      ],
+      "regions": [
+        15.00202,
+        12.4953
+      ],
+      "total": 4571.68078,
+      "share": [
+        14.41544,
+        16.34585
+      ],
+      "n": 1488
+    },
+    "beforeblank": {
+      "chars": [
+        198.91,
+        235.78
+      ],
+      "regions": [
+        6.5,
+        4.6
+      ],
+      "total": 1761.17,
+      "share": [
+        10.95626,
+        13.29657
+      ],
+      "n": 100
+    },
+    "afterblank": {
+      "chars": [
+        263.83333,
+        296.85417
+      ],
+      "regions": [
+        7.20833,
+        5.85417
+      ],
+      "total": 1763.25,
+      "share": [
+        14.07047,
+        16.86958
+      ],
+      "n": 48
+    },
+    "first150": {
+      "chars": [
+        509.12,
+        730.36667
+      ],
+      "regions": [
+        15.32667,
+        12.93333
+      ],
+      "total": 4061.52667,
+      "share": [
+        13.29477,
+        17.69432
+      ],
+      "n": 150
+    },
+    "rest450": {
+      "chars": [
+        466.78444,
+        748.62222
+      ],
+      "regions": [
+        14.3,
+        12.62667
+      ],
+      "total": 3953.43778,
+      "share": [
+        12.32,
+        18.25427
+      ],
+      "n": 450
+    },
+    "first100donor": {
+      "chars": [
+        619.93,
+        657.18
+      ],
+      "regions": [
+        14.85,
+        11.73
+      ],
+      "total": 4461.31,
+      "share": [
+        14.88612,
+        14.43581
+      ],
+      "n": 100
+    },
+    "beforegepa48": {
+      "chars": [
+        222.58333,
+        224.625
+      ],
+      "regions": [
+        9.64583,
+        5.25
+      ],
+      "total": 2762.0625,
+      "share": [
+        8.11536,
+        8.00393
+      ],
+      "n": 48
+    },
+    "beforeemp48": {
+      "chars": [
+        229.91667,
+        234.16667
+      ],
+      "regions": [
+        10.375,
+        5.6875
+      ],
+      "total": 2678.83333,
+      "share": [
+        8.52189,
+        8.55408
+      ],
+      "n": 48
+    },
+    "beforev548": {
+      "chars": [
+        225.95833,
+        266.33333
+      ],
+      "regions": [
+        9.85417,
+        7.5625
+      ],
+      "total": 2810.5625,
+      "share": [
+        8.01189,
+        9.206
+      ],
+      "n": 48
+    }
+  },
+  "geo": {
+    "train": {
+      "n": 1564,
+      "all": [
+        [
+          3.84079,
+          13.20256,
+          88.12228,
+          7.6413
+        ],
+        [
+          3.15985,
+          10.61244,
+          68.64485,
+          6.05627
+        ]
+      ],
+      "group": [
+        [
+          3.70653,
+          12.89205,
+          83.16178,
+          7.63595
+        ],
+        [
+          3.81213,
+          13.34578,
+          64.33642,
+          5.95686
+        ]
+      ],
+      "matched": [
+        [
+          3.7848,
+          12.93061,
+          82.7369,
+          7.55852
+        ],
+        [
+          3.88195,
+          13.38708,
+          65.16588,
+          6.09274
+        ]
+      ]
+    },
+    "val": {
+      "n": 94,
+      "all": [
+        [
+          3.57447,
+          11.52894,
+          79.95537,
+          7.57447
+        ],
+        [
+          3.6383,
+          11.99976,
+          63.47441,
+          5.47872
+        ]
+      ],
+      "group": [
+        [
+          3.63915,
+          12.4867,
+          78.54508,
+          7.45267
+        ],
+        [
+          3.85031,
+          13.43814,
+          65.36025,
+          5.89918
+        ]
+      ],
+      "matched": [
+        [
+          3.63168,
+          12.3798,
+          78.94674,
+          7.54645
+        ],
+        [
+          3.77028,
+          13.08339,
+          65.54827,
+          5.84585
+        ]
+      ]
+    },
+    "current": {
+      "n": 100,
+      "all": [
+        [
+          3.63,
+          13.58928,
+          86.69438,
+          7.65
+        ],
+        [
+          3.32,
+          12.26881,
+          67.5151,
+          5.6
+        ]
+      ],
+      "group": [
+        [
+          3.63265,
+          13.58147,
+          86.78599,
+          7.61735
+        ],
+        [
+          3.32143,
+          12.25635,
+          67.48447,
+          5.59694
+        ]
+      ],
+      "matched": [
+        [
+          3.57762,
+          13.38135,
+          85.51197,
+          7.44453
+        ],
+        [
+          3.1232,
+          11.49231,
+          67.06447,
+          5.55366
+        ]
+      ]
+    },
+    "new": {
+      "n": 48,
+      "all": [
+        [
+          3.77083,
+          13.62234,
+          86.96925,
+          7.875
+        ],
+        [
+          3.64583,
+          13.07277,
+          67.02371,
+          5.97917
+        ]
+      ],
+      "group": [
+        [
+          3.77083,
+          13.62234,
+          86.96925,
+          7.875
+        ],
+        [
+          3.64583,
+          13.07277,
+          67.02371,
+          5.97917
+        ]
+      ],
+      "matched": [
+        [
+          3.70925,
+          13.55497,
+          84.98127,
+          7.62286
+        ],
+        [
+          3.60049,
+          13.26625,
+          67.69557,
+          5.96998
+        ]
+      ]
+    },
+    "dep": {
+      "n": 100,
+      "all": [
+        [
+          3.59,
+          13.24827,
+          85.92444,
+          7.36
+        ],
+        [
+          3.34,
+          11.98485,
+          66.71571,
+          5.84
+        ]
+      ],
+      "group": [
+        [
+          3.58673,
+          13.22676,
+          86.07056,
+          7.34184
+        ],
+        [
+          3.35204,
+          12.01247,
+          66.70024,
+          5.85204
+        ]
+      ],
+      "matched": [
+        [
+          3.55416,
+          12.95407,
+          85.79328,
+          7.21984
+        ],
+        [
+          3.48496,
+          12.49537,
+          65.65113,
+          5.86754
+        ]
+      ]
+    },
+    "loc": {
+      "n": 99,
+      "all": [
+        [
+          3.94949,
+          14.42365,
+          88.4056,
+          7.61616
+        ],
+        [
+          3.54545,
+          12.5142,
+          72.07783,
+          6.19192
+        ]
+      ],
+      "group": [
+        [
+          3.96392,
+          14.47737,
+          88.43595,
+          7.60825
+        ],
+        [
+          3.56186,
+          12.56674,
+          72.08655,
+          6.21649
+        ]
+      ],
+      "matched": [
+        [
+          3.98235,
+          14.3835,
+          88.13313,
+          7.60379
+        ],
+        [
+          3.68742,
+          12.97493,
+          69.82947,
+          6.24674
+        ]
+      ]
+    }
+  },
+  "group_static": {
+    "train-static": {
+      "chars": [
+        299.52539,
+        459.00437
+      ],
+      "regions": [
+        8.08296,
+        8.17257
+      ],
+      "total": 2187.304,
+      "share": [
+        14.36009,
+        21.50197
+      ]
+    },
+    "val-static": {
+      "chars": [
+        313.6893,
+        401.21091
+      ],
+      "regions": [
+        7.60751,
+        7.71348
+      ],
+      "total": 1983.21271,
+      "share": [
+        16.09486,
+        19.98691
+      ]
+    },
+    "current-verified": {
+      "chars": [
+        200.67857,
+        234.43878
+      ],
+      "regions": [
+        6.52551,
+        4.54592
+      ],
+      "total": 1763.56633,
+      "share": [
+        11.03757,
+        13.18788
+      ]
+    },
+    "new-verified": {
+      "chars": [
+        263.83333,
+        296.85417
+      ],
+      "regions": [
+        7.20833,
+        5.85417
+      ],
+      "total": 1763.25,
+      "share": [
+        14.07047,
+        16.86958
+      ]
+    }
+  },
+  "static_per_page": {
+    "train-static": {
+      "chars": [
+        383.52558,
+        540.82225
+      ],
+      "lower_contributions": {
+        "None": 0.0179,
+        "bl_number": 0.22506,
+        "brand_logo": 0.18286,
+        "cargo_canvas": 0.35102,
+        "carrier_header_info": 0.30818,
+        "carrier_receipt": 62.9546,
+        "container_header": 0.02046,
+        "container_schedule_band": 0.03964,
+        "date_of_issue": 0.46164,
+        "declared_value": 1.79092,
+        "delivery_agent": 0.04284,
+        "document_title": 0.06074,
+        "forwarding_agent": 0.00639,
+        "freight_charges": 3.69821,
+        "freight_payable": 1.50512,
+        "freight_totals": 0.24936,
+        "issue_place_date": 5.31458,
+        "legal_col_1": 0.63235,
+        "legal_col_2": 18.47826,
+        "legal_col_3": 0.09847,
+        "legal_prose": 370.29731,
+        "margin_sidebar": 0.45844,
+        "movement_or_service_type": 0.19565,
+        "num_originals": 3.85166,
+        "other_ref_box": 0.2743,
+        "other_route_box": 0.05882,
+        "other_static_box": 4.71803,
+        "page_number": 0.04028,
+        "place_of_issue": 1.09463,
+        "pre_carriage": 0.01023,
+        "service_contract": 0.04987,
+        "signature": 60.41113,
+        "sob_stamp": 2.70332,
+        "total_pkgs_or_ctrs_words": 0.21995
+      }
+    },
+    "val-static": {
+      "chars": [
+        255.98936,
+        412.44681
+      ],
+      "lower_contributions": {
+        "bl_number": 0.25532,
+        "carrier_receipt": 65.09574,
+        "date_of_issue": 0.7234,
+        "declared_value": 3.94681,
+        "freight_charges": 1.55319,
+        "freight_payable": 1.55319,
+        "freight_totals": 0.21277,
+        "issue_place_date": 14.18085,
+        "legal_col_2": 9.44681,
+        "legal_prose": 276.84043,
+        "margin_sidebar": 0.06383,
+        "num_originals": 3.84043,
+        "other_static_box": 3.17021,
+        "page_number": 0.18085,
+        "service_contract": 0.42553,
+        "signature": 28.23404,
+        "sob_stamp": 2.38298,
+        "total_pkgs_or_ctrs_words": 0.34043
+      }
+    },
+    "current-verified": {
+      "chars": [
+        198.91,
+        235.78
+      ],
+      "lower_contributions": {
+        "None": 12.88,
+        "brand_logo": 0.21,
+        "carrier_receipt": 1.22,
+        "date_of_issue": 0.88,
+        "declared_value": 0.72,
+        "freight_charges": 1.44,
+        "freight_payable": 1.74,
+        "freight_totals": 0.41,
+        "issue_place_date": 5.67,
+        "legal_col_2": 23.91,
+        "legal_prose": 127.56,
+        "movement_or_service_type": 0.38,
+        "num_originals": 2.89,
+        "other_ref_box": 0.33,
+        "other_static_box": 24.47,
+        "page_number": 0.4,
+        "place_of_issue": 0.95,
+        "service_contract": 0.16,
+        "signature": 26.05,
+        "sob_stamp": 3.13,
+        "total_pkgs_or_ctrs_words": 0.38
+      }
+    },
+    "new-verified": {
+      "chars": [
+        263.83333,
+        296.85417
+      ],
+      "lower_contributions": {
+        "cargo_canvas": 4.64583,
+        "carrier_receipt": 0.35417,
+        "date_of_issue": 1.08333,
+        "declared_value": 1.0,
+        "freight_charges": 1.60417,
+        "freight_payable": 1.5,
+        "freight_totals": 0.54167,
+        "issue_place_date": 5.58333,
+        "legal_col_2": 47.375,
+        "legal_prose": 172.77083,
+        "movement_or_service_type": 0.75,
+        "num_originals": 2.6875,
+        "other_ref_box": 0.70833,
+        "other_static_box": 25.04167,
+        "page_number": 0.41667,
+        "place_of_issue": 0.875,
+        "signature": 28.58333,
+        "sob_stamp": 1.33333
+      }
+    }
+  },
+  "lower": {
+    "train": {
+      "n": 1564,
+      "group_n": 296,
+      "all": [
+        5.08312,
+        1.93542,
+        52.06814,
+        17.53511,
+        540.82225,
+        517.59015
+      ],
+      "matched": [
+        4.80388,
+        1.85481,
+        40.06159,
+        11.61805,
+        433.66512,
+        398.80297
+      ],
+      "strata": {
+        "('full_ruled', True)": [
+          141,
+          [
+            4.21289,
+            1.71451,
+            35.57748,
+            10.15804,
+            485.06168,
+            442.36913
+          ]
+        ],
+        "('full_ruled', False)": [
+          81,
+          [
+            4.64897,
+            1.87063,
+            41.49909,
+            13.43199,
+            412.53185,
+            380.9082
+          ]
+        ],
+        "('semi_ruled_horiz', True)": [
+          32,
+          [
+            5.20015,
+            1.9494,
+            37.21468,
+            8.42232,
+            387.98065,
+            355.89211
+          ]
+        ],
+        "('semi_ruled_horiz', False)": [
+          72,
+          [
+            5.1535,
+            1.8847,
+            45.95512,
+            14.45985,
+            449.08628,
+            416.04242
+          ]
+        ]
+      },
+      "group": [
+        4.59755,
+        1.80606,
+        39.16989,
+        11.81242,
+        459.00437,
+        422.15559
+      ],
+      "phrases": {
+        "STC": {
+          "static": 337,
+          "upper_static": 267,
+          "any": 1104,
+          "upper": 975,
+          "clerk": 817,
+          "middle_clerk": 105,
+          "middle": 172,
+          "upper_clerk": 736,
+          "lower_static": 11,
+          "lower": 11,
+          "middle_static": 71,
+          "upper_other": 11,
+          "other": 11
+        },
+        "SLAC": {
+          "static": 221,
+          "upper_static": 201,
+          "any": 548,
+          "upper": 401,
+          "upper_clerk": 193,
+          "clerk": 322,
+          "middle_clerk": 134,
+          "middle": 155,
+          "upper_other": 9,
+          "other": 12,
+          "middle_other": 3,
+          "middle_static": 21
+        },
+        "PARTICULARS": {
+          "static": 897,
+          "any": 901,
+          "middle_static": 206,
+          "middle": 210,
+          "upper_static": 714,
+          "upper": 714,
+          "clerk": 4,
+          "middle_clerk": 4,
+          "lower_static": 1,
+          "lower": 1
+        }
+      }
+    },
+    "val": {
+      "n": 94,
+      "group_n": 54,
+      "all": [
+        5.1383,
+        1.75532,
+        40.55774,
+        14.73175,
+        412.44681,
+        382.78723
+      ],
+      "matched": [
+        4.55639,
+        1.64698,
+        39.18386,
+        13.86327,
+        413.20516,
+        381.74384
+      ],
+      "strata": {
+        "('full_ruled', True)": [
+          21,
+          [
+            4.52268,
+            1.86168,
+            37.40836,
+            16.15636,
+            545.96712,
+            503.10317
+          ]
+        ],
+        "('full_ruled', False)": [
+          12,
+          [
+            5.375,
+            1.83333,
+            44.89292,
+            15.29318,
+            383.08333,
+            357.58333
+          ]
+        ],
+        "('semi_ruled_horiz', True)": [
+          13,
+          [
+            4.15385,
+            1.46154,
+            35.64155,
+            13.60546,
+            415.84615,
+            379.76923
+          ]
+        ],
+        "('semi_ruled_horiz', False)": [
+          12,
+          [
+            4.17402,
+            1.43137,
+            38.79262,
+            10.39809,
+            307.92402,
+            286.51961
+          ]
+        ]
+      },
+      "group": [
+        4.41872,
+        1.66641,
+        37.78567,
+        13.61639,
+        401.21091,
+        366.4555
+      ],
+      "phrases": {
+        "STC": {
+          "static": 14,
+          "upper_static": 13,
+          "any": 65,
+          "upper": 57,
+          "clerk": 54,
+          "middle_clerk": 10,
+          "middle": 10,
+          "upper_clerk": 46,
+          "middle_static": 1
+        },
+        "SLAC": {
+          "clerk": 21,
+          "middle_clerk": 11,
+          "any": 24,
+          "middle": 13,
+          "static": 3,
+          "upper_static": 1,
+          "upper": 13,
+          "upper_clerk": 12,
+          "middle_static": 2
+        },
+        "PARTICULARS": {
+          "static": 23,
+          "upper_static": 23,
+          "any": 23,
+          "upper": 23,
+          "middle": 1,
+          "middle_static": 1
+        }
+      }
+    },
+    "current": {
+      "n": 100,
+      "group_n": 98,
+      "all": [
+        4.08,
+        1.76,
+        44.04706,
+        9.82364,
+        235.78,
+        203.21
+      ],
+      "matched": [
+        4.04823,
+        1.7172,
+        44.2039,
+        10.94029,
+        276.94434,
+        242.96286
+      ],
+      "strata": {
+        "('full_ruled', True)": [
+          34,
+          [
+            3.67647,
+            1.66176,
+            36.71783,
+            6.89283,
+            201.32353,
+            173.69118
+          ]
+        ],
+        "('full_ruled', False)": [
+          40,
+          [
+            4.525,
+            1.925,
+            50.77838,
+            10.01876,
+            196.3,
+            162.75
+          ]
+        ],
+        "('semi_ruled_horiz', True)": [
+          9,
+          [
+            4.22222,
+            1.66667,
+            49.61312,
+            17.92056,
+            549.0,
+            489.33333
+          ]
+        ],
+        "('semi_ruled_horiz', False)": [
+          13,
+          [
+            3.76923,
+            1.61538,
+            39.70629,
+            8.929,
+            161.15385,
+            146.07692
+          ]
+        ]
+      },
+      "group": [
+        4.09694,
+        1.76531,
+        44.30194,
+        9.81391,
+        234.43878,
+        201.9949
+      ],
+      "phrases": {
+        "STC": {
+          "static": 24,
+          "upper_static": 22,
+          "any": 24,
+          "upper": 22,
+          "middle_static": 2,
+          "middle": 2
+        },
+        "SLAC": {},
+        "PARTICULARS": {
+          "static": 76,
+          "any": 76,
+          "middle_static": 61,
+          "middle": 61,
+          "upper_static": 25,
+          "upper": 25,
+          "lower_static": 4,
+          "lower": 4
+        }
+      }
+    },
+    "current-vector": {
+      "n": 100,
+      "group_n": 98,
+      "all": [
+        4.08,
+        1.76,
+        44.04706,
+        9.82364,
+        302.83,
+        219.05
+      ],
+      "matched": [
+        4.04823,
+        1.7172,
+        44.2039,
+        10.94029,
+        338.68169,
+        255.52485
+      ],
+      "strata": {
+        "('full_ruled', True)": [
+          34,
+          [
+            3.67647,
+            1.66176,
+            36.71783,
+            6.89283,
+            256.30882,
+            181.32353
+          ]
+        ],
+        "('full_ruled', False)": [
+          40,
+          [
+            4.525,
+            1.925,
+            50.77838,
+            10.01876,
+            291.7,
+            192.075
+          ]
+        ],
+        "('semi_ruled_horiz', True)": [
+          9,
+          [
+            4.22222,
+            1.66667,
+            49.61312,
+            17.92056,
+            614.33333,
+            494.77778
+          ]
+        ],
+        "('semi_ruled_horiz', False)": [
+          13,
+          [
+            3.76923,
+            1.61538,
+            39.70629,
+            8.929,
+            192.38462,
+            153.92308
+          ]
+        ]
+      },
+      "group": [
+        4.09694,
+        1.76531,
+        44.30194,
+        9.81391,
+        302.45408,
+        218.15306
+      ],
+      "phrases": {
+        "STC": {
+          "static": 24,
+          "upper_static": 22,
+          "any": 27,
+          "upper": 23,
+          "clerk": 5,
+          "middle_clerk": 2,
+          "middle": 4,
+          "upper_clerk": 3,
+          "middle_static": 2
+        },
+        "SLAC": {
+          "clerk": 28,
+          "middle_clerk": 25,
+          "any": 29,
+          "middle": 26,
+          "static": 1,
+          "middle_static": 1,
+          "lower": 2,
+          "lower_clerk": 2,
+          "upper_clerk": 2,
+          "upper": 2
+        },
+        "PARTICULARS": {
+          "static": 76,
+          "any": 77,
+          "middle_static": 61,
+          "middle": 61,
+          "upper_static": 24,
+          "upper": 26,
+          "lower_static": 4,
+          "lower": 4,
+          "upper_clerk": 2,
+          "clerk": 2
+        }
+      }
+    },
+    "step": {
+      "n": 48,
+      "group_n": 48,
+      "all": [
+        4.52083,
+        2.04167,
+        42.43739,
+        12.0878,
+        296.85417,
+        274.125
+      ],
+      "matched": [
+        4.5527,
+        2.10692,
+        43.90827,
+        12.78658,
+        337.00797,
+        316.51379
+      ],
+      "strata": {
+        "('full_ruled', True)": [
+          17,
+          [
+            4.29412,
+            1.82353,
+            36.29712,
+            10.68514,
+            298.82353,
+            269.11765
+          ]
+        ],
+        "('full_ruled', False)": [
+          16,
+          [
+            4.625,
+            2.0625,
+            44.94509,
+            12.67395,
+            179.375,
+            156.6875
+          ]
+        ],
+        "('semi_ruled_horiz', True)": [
+          6,
+          [
+            4.16667,
+            2.16667,
+            42.45121,
+            19.12703,
+            420.83333,
+            399.0
+          ]
+        ],
+        "('semi_ruled_horiz', False)": [
+          8,
+          [
+            5.125,
+            2.375,
+            51.93967,
+            8.66022,
+            449.0,
+            441.25
+          ]
+        ]
+      },
+      "group": [
+        4.52083,
+        2.04167,
+        42.43739,
+        12.0878,
+        296.85417,
+        274.125
+      ],
+      "phrases": {
+        "STC": {
+          "static": 16,
+          "upper_static": 14,
+          "any": 16,
+          "upper": 14,
+          "middle_static": 2,
+          "middle": 2
+        },
+        "SLAC": {
+          "static": 2,
+          "any": 2,
+          "middle_static": 2,
+          "middle": 2
+        },
+        "PARTICULARS": {
+          "static": 31,
+          "any": 31,
+          "middle_static": 17,
+          "middle": 17,
+          "upper_static": 13,
+          "upper": 13,
+          "lower": 1,
+          "lower_static": 1
+        }
+      }
+    },
+    "step-vector": {
+      "n": 48,
+      "group_n": 48,
+      "all": [
+        4.52083,
+        2.04167,
+        42.43739,
+        12.0878,
+        369.08333,
+        282.22917
+      ],
+      "matched": [
+        4.5527,
+        2.10692,
+        43.90827,
+        12.78658,
+        399.3171,
+        325.27114
+      ],
+      "strata": {
+        "('full_ruled', True)": [
+          17,
+          [
+            4.29412,
+            1.82353,
+            36.29712,
+            10.68514,
+            362.70588,
+            269.64706
+          ]
+        ],
+        "('full_ruled', False)": [
+          16,
+          [
+            4.625,
+            2.0625,
+            44.94509,
+            12.67395,
+            296.4375,
+            169.4375
+          ]
+        ],
+        "('semi_ruled_horiz', True)": [
+          6,
+          [
+            4.16667,
+            2.16667,
+            42.45121,
+            19.12703,
+            441.0,
+            399.0
+          ]
+        ],
+        "('semi_ruled_horiz', False)": [
+          8,
+          [
+            5.125,
+            2.375,
+            51.93967,
+            8.66022,
+            497.125,
+            463.0
+          ]
+        ]
+      },
+      "group": [
+        4.52083,
+        2.04167,
+        42.43739,
+        12.0878,
+        369.08333,
+        282.22917
+      ],
+      "phrases": {
+        "STC": {
+          "static": 16,
+          "upper_static": 14,
+          "any": 18,
+          "upper": 16,
+          "clerk": 3,
+          "middle": 3,
+          "middle_clerk": 1,
+          "upper_clerk": 2,
+          "middle_static": 2
+        },
+        "SLAC": {
+          "clerk": 18,
+          "middle_clerk": 12,
+          "any": 19,
+          "middle": 13,
+          "upper_clerk": 6,
+          "middle_static": 2,
+          "upper": 6,
+          "static": 2,
+          "lower": 2,
+          "lower_clerk": 2
+        },
+        "PARTICULARS": {
+          "static": 31,
+          "any": 31,
+          "middle_static": 17,
+          "middle": 17,
+          "upper_static": 13,
+          "upper": 14,
+          "lower": 1,
+          "lower_static": 1,
+          "upper_clerk": 1,
+          "clerk": 1
+        }
+      }
+    }
+  },
+  "resampling": {
+    "True": {
+      "current-train": [
+        [
+          -1.08623,
+          -0.36777,
+          -6.52568,
+          -6.94361,
+          -393.22151,
+          -379.22284
+        ],
+        [
+          -0.53604,
+          -0.05053,
+          1.14172,
+          -3.2874,
+          -282.82109,
+          -267.71013
+        ],
+        [
+          -0.02598,
+          0.26093,
+          8.91672,
+          0.5515,
+          -174.73429,
+          -157.79315
+        ]
+      ],
+      "current-val": [
+        [
+          -1.7611,
+          -0.60528,
+          -11.64742,
+          -17.70889,
+          -605.13573,
+          -592.58185
+        ],
+        [
+          -0.8371,
+          -0.19741,
+          -0.80651,
+          -9.21723,
+          -344.30025,
+          -328.08088
+        ],
+        [
+          0.01545,
+          0.1931,
+          10.15047,
+          -1.39425,
+          -106.85799,
+          -89.87376
+        ]
+      ],
+      "step-train": [
+        [
+          -0.56484,
+          -0.22006,
+          -8.75064,
+          -6.07847,
+          -343.64026,
+          -333.09886
+        ],
+        [
+          0.08054,
+          0.11026,
+          0.83262,
+          0.42109,
+          -186.7054,
+          -174.54941
+        ],
+        [
+          0.73973,
+          0.4449,
+          9.94743,
+          8.07775,
+          -20.07976,
+          -1.26755
+        ]
+      ],
+      "step-val": [
+        [
+          -1.19566,
+          -0.46579,
+          -13.16509,
+          -15.98538,
+          -535.64281,
+          -527.84561
+        ],
+        [
+          -0.21932,
+          -0.03815,
+          -1.09362,
+          -5.45221,
+          -246.29238,
+          -232.80159
+        ],
+        [
+          0.71382,
+          0.38282,
+          10.72376,
+          4.8024,
+          23.64056,
+          41.95365
+        ]
+      ]
+    },
+    "False": {
+      "current-train": [
+        [
+          -0.81379,
+          -0.3282,
+          1.68553,
+          -8.15439,
+          -332.0074,
+          -332.48632
+        ],
+        [
+          -0.12282,
+          0.05451,
+          9.2556,
+          -3.43154,
+          -216.29992,
+          -218.07234
+        ],
+        [
+          0.54134,
+          0.44307,
+          16.65134,
+          1.56578,
+          -101.21911,
+          -103.25964
+        ]
+      ],
+      "current-val": [
+        [
+          -2.325,
+          -0.5,
+          -6.6326,
+          -15.08101,
+          -438.33333,
+          -450.25229
+        ],
+        [
+          -0.84167,
+          0.08333,
+          5.61195,
+          -5.14788,
+          -183.5625,
+          -191.30833
+        ],
+        [
+          0.53333,
+          0.7,
+          18.7535,
+          3.7906,
+          33.39333,
+          27.47625
+        ]
+      ],
+      "step-train": [
+        [
+          -1.06776,
+          -0.33324,
+          -8.80135,
+          -7.99913,
+          -372.82093,
+          -363.49072
+        ],
+        [
+          -0.01952,
+          0.19321,
+          3.49064,
+          -0.84154,
+          -236.34345,
+          -227.49303
+        ],
+        [
+          1.00701,
+          0.71844,
+          15.36463,
+          6.94248,
+          -76.60806,
+          -69.50388
+        ]
+      ],
+      "step-val": [
+        [
+          -2.41667,
+          -0.45833,
+          -15.33304,
+          -13.58628,
+          -466.64688,
+          -468.28542
+        ],
+        [
+          -0.75,
+          0.22917,
+          -0.13886,
+          -2.5483,
+          -202.875,
+          -199.3125
+        ],
+        [
+          0.85417,
+          0.9375,
+          15.7153,
+          8.39025,
+          36.5349,
+          43.64896
+        ]
+      ]
+    }
+  },
+  "sha256": {
+    "executor.py": "23615f6d2267e9340876df49d1874e2621b30288e762fd0de05c573ad1840877",
+    "auditor.py": "17ec655a57010114b0c2a8d654e94402e912763dcbd66f3f6b640b9f66f52033",
+    "synthetic_adapter.py": "0c44e4f6a35e53a156a77f5258d4b7ef944fef255c01e0a52cad042d1051a662",
+    "layer2_step1_audit_and_bl_mechanics_report.md": "9273911b38af9af1a7ac08256f57be00d403695e893513a202591ffcbd0529f3",
+    "probe_real_bl_mechanics.py": "b5efc2fb77d02b190a80e3576c9a10799ae0a1577ca2825fea5e1f5665fee336",
+    "score_step1_before_after.py": "f3e9d2fc773c8f33af91d83563dc54e9127b8aacc012b22a9780c6c0c1dcddbe",
+    "certify_layer1c_full_audit.py": "247df5f61e371fc900fd85f582650e6e45037329d8cbd6e7d94bd406b10deeb1",
+    "combined_100/gepa_deepseek/generated_manifest.jsonl": "d6723c148912aa7e698e8a3a030e3913a3a006245f9c4dbe171740f540017859",
+    "combined_100/gepa_deepseek/raw_ocr_pages.jsonl": "71a94073e003f9bf41df12516015cba4262d5df5928432c6119507f201dbf361",
+    "combined_100/gepa_deepseek/plans_cache.jsonl": "4106896a4d7d57789259a80b0626009ba061ae63b5a7eccc7c6ca0575658e381",
+    "combined_100/empirical_2b/generated_manifest.jsonl": "502979c7034e05de80b3194cae565bc14962b9d67b7ebdfef4da82b13aeb196f",
+    "combined_100/empirical_2b/raw_ocr_pages.jsonl": "dbc01ee93685cbd3fbba91dc8a3f121069d6d96564ca023b51c78493852ba7ef",
+    "combined_100/empirical_2b/plans_cache.jsonl": "72a2f96541ba8a65270164f421a4be18b6a494dd094b4faf2aaba6dd96cb8d7b",
+    "combined_100/layer1c_clerk_v5/generated_manifest.jsonl": "4ffb565c1e2e7fb316f075db063a897f5890c0892ff8033d4c0c37141673dc49",
+    "combined_100/layer1c_clerk_v5/raw_ocr_pages.jsonl": "2007030b41f58b0df56267aff16a7544789efa12280f95f916420e1a9cd21d03",
+    "step1_48/gepa_deepseek/generated_manifest.jsonl": "67071cb47cbae0cb4a716d6fbe68076ab5057875fc35a1d91278dd0be09dc857",
+    "step1_48/gepa_deepseek/raw_ocr_pages.jsonl": "49265eaf7cc0e753aa657babaeec29a82ca11f418d2c7f6ee9d79aad5414f5f2",
+    "step1_48/gepa_deepseek/plans_cache.jsonl": "8ea5e2439550e14b2281b8411aec176b8384d1b87359ee5198c047943e857424",
+    "step1_48/empirical_2b/generated_manifest.jsonl": "15e9c4c00d4a8e4bfb025b109405cb024daac0ce7a73bf13e7dc416bd52a0de8",
+    "step1_48/empirical_2b/raw_ocr_pages.jsonl": "5950be15dce1b84bc6da33065106c492301551ba278bb42d8f8e04b6ef1b69bf",
+    "step1_48/empirical_2b/plans_cache.jsonl": "b51b9a3fa411afddc0647d9fa977d734271dfc99a71c1b669a893b9d2658c2c1",
+    "step1_48/layer1c_clerk_v5/generated_manifest.jsonl": "3bd503931bfba4290d0476f7e7c19eaa016b0cf48f18b0a24a4171b16d65ab7d",
+    "step1_48/layer1c_clerk_v5/raw_ocr_pages.jsonl": "0878e8449a46481fdbad1e9c095ff9ef5a815ccaec5c3dd79da1a5e19f52dc4c",
+    "optA_48/gepa_deepseek/generated_manifest.jsonl": "ca44fcdaeb339865431ece410ee98e53b843a26d58a05cb1fe51561ec28a697f",
+    "optA_48/gepa_deepseek/raw_ocr_pages.jsonl": "532c5e76b4e77b07168322738f60d1ea680b931868a3fdbd424d4a85387cf707",
+    "optA_48/gepa_deepseek/plans_cache.jsonl": "48997709a94273a50dd628d9185eea5e71eff5e74a3ef247ac7b2e65d40aa028",
+    "optA_48/empirical_2b/generated_manifest.jsonl": "26d3cd25f2834f251e78f2095222d024786139f93e238fc0f5c4ee038de7561e",
+    "optA_48/empirical_2b/raw_ocr_pages.jsonl": "2846f62fc52d3851924acbdde2e5b69cc98efdf1938f957e099e3babb47f427f",
+    "optA_48/empirical_2b/plans_cache.jsonl": "f07dc04f650bdf74c7d11c7c635a83fdf2e79a5978eb66865e8b7a2b43fa5599",
+    "optA_48/layer1c_clerk_v5/generated_manifest.jsonl": "f0b95f2fc367e75f11b114b345e705d577458e068346c51af219f355444c0af1",
+    "optA_48/layer1c_clerk_v5/raw_ocr_pages.jsonl": "f4407996411a0bd66824422952ae1c9cb797c7ecddfe5891f277c71eb0c8ffbc",
+    "score_option_a_before_after.py": "23797b5a42b09b0d7afe3524cef6454964b346b9649695fe5c8fd33057a969b8"
+  },
+  "option_a": {
+    "v548": {
+      "n": 48,
+      "pass_count": 40,
+      "one": 9,
+      "pages": 109,
+      "failing_bills_by_tag": {
+        "container_sizeType_missing": 1,
+        "freight_grid_column_contradiction": 2,
+        "party_id_type_mismatch": 1,
+        "numberOfOriginals_unwitnessed": 1,
+        "vessel_missing_on_cover": 2,
+        "serviceMode_handover_missing": 1,
+        "measure_unit_missing": 1
+      },
+      "cover": {
+        "auc": 0.9481,
+        "coverage": 19.46
+      },
+      "whole": {
+        "auc": 0.9105,
+        "coverage": 28.19
+      },
+      "order": {
+        "auc": 0.8403,
+        "coverage": 32.21
+      },
+      "pos": {
+        "auc": 0.875,
+        "coverage": 30.2
+      },
+      "shape": {
+        "auc": 0.9501,
+        "coverage": 16.78
+      }
+    },
+    "v547": {
+      "n": 47,
+      "pass_count": 39,
+      "one": 9,
+      "pages": 106,
+      "failing_bills_by_tag": {
+        "container_sizeType_missing": 1,
+        "freight_grid_column_contradiction": 2,
+        "party_id_type_mismatch": 1,
+        "numberOfOriginals_unwitnessed": 1,
+        "vessel_missing_on_cover": 2,
+        "serviceMode_handover_missing": 1,
+        "measure_unit_missing": 1
+      },
+      "same_cover_png": 47,
+      "same_all_png": 47,
+      "wins": 0,
+      "losses": 0,
+      "same_cover_ocr": 47,
+      "same_full_ocr": 47,
+      "cover": {
+        "auc": 0.9357,
+        "coverage": 19.46,
+        "delta_min_median_max": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "whole": {
+        "auc": 0.9079,
+        "coverage": 26.17,
+        "delta_min_median_max": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "order": {
+        "auc": 0.8331,
+        "coverage": 32.21
+      },
+      "pos": {
+        "auc": 0.8831,
+        "coverage": 30.2
+      },
+      "shape": {
+        "auc": 0.9382,
+        "coverage": 15.44
+      }
+    },
+    "gepa48": {
+      "n": 48,
+      "pass_count": 40,
+      "one": 22,
+      "pages": 89,
+      "failing_bills_by_tag": {
+        "issueDate_swapped_into_sob_only": 1,
+        "measure_unit_missing": 2,
+        "port_role_swap": 1,
+        "container_sizeType_missing": 1,
+        "party_id_missing": 1,
+        "party_phone_missing": 1,
+        "issueDate_unwitnessed": 2,
+        "shippedOnBoardDate_unwitnessed": 1
+      },
+      "cover": {
+        "auc": 0.9621,
+        "coverage": 17.45
+      },
+      "whole": {
+        "auc": 0.954,
+        "coverage": 24.83
+      },
+      "order": {
+        "auc": 0.9209,
+        "coverage": 22.15
+      },
+      "pos": {
+        "auc": 0.8245,
+        "coverage": 30.2
+      },
+      "shape": {
+        "auc": 0.9411,
+        "coverage": 24.16
+      }
+    },
+    "gepa47": {
+      "n": 47,
+      "pass_count": 39,
+      "one": 22,
+      "pages": 87,
+      "failing_bills_by_tag": {
+        "issueDate_swapped_into_sob_only": 1,
+        "measure_unit_missing": 2,
+        "port_role_swap": 1,
+        "container_sizeType_missing": 1,
+        "party_id_missing": 1,
+        "party_phone_missing": 1,
+        "issueDate_unwitnessed": 2,
+        "shippedOnBoardDate_unwitnessed": 1
+      },
+      "same_plan": 0,
+      "same_cover_png": 0,
+      "same_all_png": 0,
+      "wins": 7,
+      "losses": 5,
+      "same_cover_ocr": 0,
+      "same_full_ocr": 0,
+      "cover": {
+        "auc": 0.9557,
+        "coverage": 17.45,
+        "delta_min_median_max": [
+          -0.0022,
+          0.0017,
+          0.0067
+        ]
+      },
+      "whole": {
+        "auc": 0.9537,
+        "coverage": 24.16,
+        "delta_min_median_max": [
+          -0.0242,
+          -0.0125,
+          -0.0049
+        ]
+      },
+      "order": {
+        "auc": 0.9323,
+        "coverage": 22.15
+      },
+      "pos": {
+        "auc": 0.8451,
+        "coverage": 30.2
+      },
+      "shape": {
+        "auc": 0.935,
+        "coverage": 23.49
+      }
+    },
+    "emp48": {
+      "n": 48,
+      "pass_count": 44,
+      "one": 21,
+      "pages": 90,
+      "failing_bills_by_tag": {
+        "measure_unit_missing": 1,
+        "net_weight_cue_missing": 1,
+        "port_role_swap": 1,
+        "flash_point_unwitnessed": 1,
+        "issueDate_unwitnessed": 1
+      },
+      "cover": {
+        "auc": 0.9643,
+        "coverage": 16.78
+      },
+      "whole": {
+        "auc": 0.9624,
+        "coverage": 23.49
+      },
+      "order": {
+        "auc": 0.9315,
+        "coverage": 27.52
+      },
+      "pos": {
+        "auc": 0.8347,
+        "coverage": 29.53
+      },
+      "shape": {
+        "auc": 0.9416,
+        "coverage": 20.81
+      }
+    },
+    "emp47": {
+      "n": 47,
+      "pass_count": 43,
+      "one": 21,
+      "pages": 88,
+      "failing_bills_by_tag": {
+        "measure_unit_missing": 1,
+        "net_weight_cue_missing": 1,
+        "port_role_swap": 1,
+        "flash_point_unwitnessed": 1,
+        "issueDate_unwitnessed": 1
+      },
+      "same_plan": 40,
+      "same_cover_png": 30,
+      "same_all_png": 15,
+      "wins": 0,
+      "losses": 1,
+      "same_cover_ocr": 30,
+      "same_full_ocr": 15,
+      "cover": {
+        "auc": 0.9603,
+        "coverage": 16.78,
+        "delta_min_median_max": [
+          -0.0004,
+          0.0007,
+          0.0016
+        ]
+      },
+      "whole": {
+        "auc": 0.9683,
+        "coverage": 23.49,
+        "delta_min_median_max": [
+          -0.0096,
+          -0.0003,
+          0.0077
+        ]
+      },
+      "order": {
+        "auc": 0.9357,
+        "coverage": 27.52
+      },
+      "pos": {
+        "auc": 0.8448,
+        "coverage": 28.86
+      },
+      "shape": {
+        "auc": 0.9357,
+        "coverage": 20.13
+      }
+    }
+  },
+  "option_order": {
+    "v5": {
+      "cover": [
+        0.9497,
+        0.9389,
+        0.9357
+      ],
+      "full": [
+        0.8896,
+        0.9082,
+        0.9079
+      ]
+    },
+    "emp": {
+      "cover": [
+        0.9566,
+        0.9627,
+        0.9603
+      ],
+      "full": [
+        0.9503,
+        0.9677,
+        0.9683
+      ]
+    },
+    "gepa": {
+      "cover": [
+        0.949,
+        0.9526,
+        0.9557
+      ],
+      "full": [
+        0.9335,
+        0.9524,
+        0.9537
+      ]
+    }
+  },
+  "option_exchange": {
+    "emp": {
+      "pairs": {
+        "changed_tails_only": 15,
+        "count_changed": 1,
+        "same_scan_profiles": 14,
+        "same_ocr_cover": 15
+      },
+      "tail": {
+        "auc": 0.968,
+        "cov": 23.49,
+        "delta_min_median_max": [
+          -0.0109,
+          -0.0013,
+          0.007
+        ]
+      },
+      "cover": {
+        "auc": 0.9686,
+        "cov": 23.49,
+        "delta_min_median_max": [
+          0.0,
+          0.0006,
+          0.0017
+        ]
+      },
+      "constant": {
+        "auc": 0.9652,
+        "cov": 22.82,
+        "delta_min_median_max": [
+          -0.015,
+          -0.0036,
+          0.0037
+        ]
+      }
+    },
+    "gepa": {
+      "pairs": {},
+      "tail": {
+        "auc": 0.9504,
+        "cov": 24.83,
+        "delta_min_median_max": [
+          -0.0212,
+          -0.0121,
+          -0.0042
+        ]
+      },
+      "cover": {
+        "auc": 0.9707,
+        "cov": 21.48,
+        "delta_min_median_max": [
+          -0.0009,
+          0.0018,
+          0.0052
+        ]
+      }
+    }
+  }
+}

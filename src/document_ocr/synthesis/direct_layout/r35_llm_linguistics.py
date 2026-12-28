@@ -55,8 +55,9 @@ from document_ocr.synthesis.direct_layout.open_vocab_entities import (
 )
 from document_ocr.synthesis.direct_layout.zone_mix import _EGYPT_CORRIDOR_RE, _detect_brands
 from document_ocr.synthesis.evidence.plausibility import _production_after
+from document_ocr.synthesis.vector_pdf.renderer import normalize_target_winansi
 
-PROMPT_VERSION = "r35_llm_ling_v16"
+PROMPT_VERSION = "r35_llm_ling_v17"
 OPENROUTER_CHAT_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_LLM_MODEL = "openai/gpt-6-luna"
 DEFAULT_REASONING_EFFORT = "medium"
@@ -316,6 +317,27 @@ _SPECIFIC_PKG_NOUN_FAMILIES: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
     ("PAIL", re.compile(r"\b(?:PAILS?|BUCKETS?)\b", re.I)),
+)
+
+# Unauthorized packaging-material qualifiers that must NOT appear in goodsDescription unless
+# authorized by the commodity concept or package summary (fixes D3 material hallucination!).
+_UNAUTHORIZED_PKG_MATERIAL_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    (
+        "PLASTIC_PACKAGING",
+        re.compile(r"\b(?:PLASTIC|HDPE|LDPE|POLY|PP)\s+(?:BAGS?|DRUMS?|PAILS?|CRATES?|PALLETS?|BOXES?|CANS?|IBCS?)\b", re.I),
+    ),
+    (
+        "WOODEN_PACKAGING",
+        re.compile(r"\b(?:WOODEN|WOOD|TIMBER|PLYWOOD)\s+(?:CRATES?|BOXES?|CASES?|PALLETS?|DRUMS?|REELS?)\b", re.I),
+    ),
+    (
+        "STEEL_METAL_PACKAGING",
+        re.compile(r"\b(?:STEEL|IRON|METAL|GALVANIZED)\s+(?:DRUMS?|PAILS?|CANS?|CRATES?|CASES?|BOXES?|CYLINDERS?)\b", re.I),
+    ),
+    (
+        "FIBER_CARDBOARD_PACKAGING",
+        re.compile(r"\b(?:CARDBOARD|CORRUGATED|KRAFT|FIBRE|FIBER|PAPER)\s+(?:CARTONS?|BOXES?|DRUMS?|BAGS?|SACKS?|CASES?)\b", re.I),
+    ),
 )
 
 _DIACRITIC_COUNTRY_CODES: frozenset[str] = frozenset(
@@ -635,7 +657,7 @@ You receive ONE structured JSON shipment skeleton and MUST return ONE strictly v
      * If `regime` is NOT `reefer`: cargo MUST be ambient/dry — NEVER mention `FROZEN`, `DEEP-FROZEN`, `CHILLED`, or `REFRIGERATED`!
      * If `regime` is `reefer`: cargo MUST match `reeferTempCelsius` (frozen if <0C, chilled if >=0C) and MUST NOT mention temperature numbers or C/F units.
      * If `includeUnitSpec` is true: include realistic dimensions/size/model/per-unit specs (`0.8MM X 1250MM`, `24V 50HZ`, `500ML`, `691 PIECES`) WITHOUT inventing a package noun that contradicts `primaryPackageFamily` / `packageSummary`!
-     * If `includeIntrinsicPkg` is true: ONLY reference packing nouns that MATCH `primaryPackageFamily` / `packageSummary` (e.g., if `primaryPackageFamily == "BAG"`, you may write `25KG BAGS`; if `DRUM`, write `200L STEEL DRUMS`; if `CARTON`, write `IN EXPORT CARTONS` — NEVER write `BAGS`/`DRUMS`/`CARTONS`/`BOTTLES`/`IBCS`/`BOXES`/`CRATES`/`PALLETS`/`ROLLS`/`TINS` when `primaryPackageFamily` is a different package type!). NEVER put the shipment's total package count at the start of line 0!
+     * If `includeIntrinsicPkg` is true: ONLY reference packing nouns that MATCH `primaryPackageFamily` / `packageSummary` (e.g., if `primaryPackageFamily == "BAG"`, you may write `25KG BAGS`; if `DRUM`, write `200L DRUMS`; if `CARTON`, write `IN EXPORT CARTONS` — NEVER invent a packaging material like `STEEL DRUMS`, `WOODEN CRATES`, `PLASTIC BAGS`, or `CORRUGATED CARTONS` unless explicitly stated in `packageSummary`, and NEVER write `BAGS`/`DRUMS`/`CARTONS`/`BOTTLES`/`IBCS`/`BOXES`/`CRATES`/`PALLETS`/`ROLLS`/`TINS` when `primaryPackageFamily` is a different package type!). NEVER put the shipment's total package count at the start of line 0!
    - If `embedOriginInDesc` is true: MUST include an explicit origin phrase (`ORIGIN: <originCountry>` or `MADE IN <originCountry>` matching `originCountry` exactly!). If false, NEVER mention `MADE IN` / `ORIGIN` inside `goodsDescriptionLines`.
    - If `regime` is `dangerous_goods`, MUST incorporate the exact official `dangerousGoods.properShippingName` naturally as genuine industrial/chemical/hazmat cargo.
    - NEVER put shipment total gross/net weights ("12,000 KGS", "24 MT"), volumes ("32 CBM"), leading shipment total package counts ("500 CARTONS ..."), HS codes, container IDs, dates, or "FREIGHT PREPAID/COLLECT" inside `goodsDescriptionLines`.
@@ -655,7 +677,7 @@ You receive ONE structured JSON shipment skeleton and MUST return ONE strictly v
      * If `namingArchetype` is `mena_for_trade`: emit an authentic Middle-Eastern / Egyptian commercial name using `FOR IMPORT AND EXPORT`, `FOR GENERAL IMPORT AND EXPORT`, `FOR TRADING`, `FOR GENERAL TRADING`, `FOR IMPORT & EXPORT`, or `FOR TRADING AND CONTRACTING` (e.g. `ELHADY FOR GENERAL IMPORT AND EXPORT`, `BAYT ELKHEBRA FOR TRADING`, `AL HAYAH FOR IMPORT AND EXPORT`, `DAR ALMANSOUR FOR TRADING & SUPPLIES`).
      * If `omitLegalSuffix` is `true`: OMIT corporate legal tails (`LLC`, `L.L.C.`, `LTD`, `LTD.`, `INC.`, `CORP.`, `GMBH`, `S.A.E.`, `CO., LTD.`, `PTE. LTD.`, `FZE`, `FZC`, `S.A.`, `B.V.`) so the name reads as a natural commercial trading entity (as printed on ~50% of real B/Ls!).
      * If `includeQuotedTradeAlias` is `true`: include ONE realistic quoted short brand/factory alias inside `name` (e.g. `KADRI TEKSTIL "BASPINAR" SAN. TIC.` or `DELTA METALS "ORION"`). Otherwise NEVER put `"` double quotes inside party `name`.
-     STRICTLY AVOID repetitive AI clichés (`Meridian`, `Apex`, `Horizon`, `Crest`, `Nexus`, `Vanguard`, `Pinnacle`, `Stellar`, `Nova`, `Zenith`, `Global Solutions`, `Tideway`, `Tidewater`, `Coastal`, `Azure`, `Titan`, `Brothers`, `Exports` overuse). When `omitLegalSuffix` is `false`, use authentic country-appropriate legal suffixes.
+     STRICTLY AVOID repetitive AI clichés (`Meridian`, `Apex`, `Horizon`, `Crest`, `Nexus`, `Vanguard`, `Pinnacle`, `Stellar`, `Nova`, `Zenith`, `Global Solutions`, `Tideway`, `Tidewater`, `Coastal`, `Azure`, `Titan`, `Brothers`, `Exports` overuse, and overusing `TRADING` / `GENERAL TRADING` on unrelated manufacturers or exporters). When `omitLegalSuffix` is `false`, use authentic country-appropriate legal suffixes.
    - NATIVE-STYLE LOCAL `addressLine` (SINGLE LINE; if `allowNativeDiacritics` is true for EU/TR/LatAm parties, you may use authentic native Latin accents like `é, ü, ö, ä, ç, ş, ñ, á, ó` — otherwise plain ASCII Latin ONLY):
      * Follow BOTH `addressLengthBucket` AND `addressTargetWords` strictly:
        - `ultra_short_city` (`3-5 words`, 8-28 chars): compact city/free-zone/country ONLY (e.g. `JEBEL ALI, DUBAI, U.A.E.`, `HAMBURG, GERMANY`, `ALEXANDRIA, EGYPT`, `SHANGHAI, CHINA`).
@@ -954,7 +976,7 @@ def build_linguistic_request(
             "mena_for_trade",
         ] = (
             "mena_for_trade"
-            if (cc in _MENA_TRADE_CCS and role in ("shipper", "consignee", "notify", "notify2") and rng.random() < 0.28)
+            if (cc in _MENA_TRADE_CCS and role in ("shipper", "consignee", "notify", "notify2") and rng.random() < 0.08)
             else rng.choice(_NAMING_ARCHETYPES)
         )
         omit_legal_suffix = (
@@ -1606,6 +1628,15 @@ def validate_r35_linguistic_output(
                 f"goodsDescription mentions conflicting package noun ({fam_k}) incompatible with primaryPackageFamily={prim_fam_u} ({req.packageSummary!r}): {gd!r}"
             )
             break
+    for mat_k, mat_pat in _UNAUTHORIZED_PKG_MATERIAL_PATTERNS:
+        m_mat = mat_pat.search(gd)
+        if m_mat:
+            mat_word = m_mat.group(0).split()[0].upper()
+            if mat_word not in pkg_sum_u and mat_word not in concept_u:
+                errors.append(
+                    f"goodsDescription invents unauthorized packaging material ({mat_k}: {m_mat.group(0)!r}) absent from packageSummary={req.packageSummary!r}: {gd!r}"
+                )
+                break
     if _PLACEHOLDER_RE.search(gd):
         errors.append(f"goodsDescription contains placeholder text: {gd!r}")
     if _DOUBLED_WORD_RE.search(gd):
@@ -2180,7 +2211,7 @@ def apply_r35_linguistic_output(
             role_rng=role_rng_by_role["notify2"],
         )
 
-    out_sc["target"] = order_r35_target(tgt)
+    out_sc["target"] = order_r35_target(normalize_target_winansi(tgt))
     return out_sc
 
 

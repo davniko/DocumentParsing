@@ -1,0 +1,3798 @@
+{
+  "pages": {
+    "train": 1564,
+    "validation": 94,
+    "release": 150,
+    "depth": 150,
+    "local": 150
+  },
+  "profile": {
+    "signature": {
+      "bank": {
+        "override": 0,
+        "both": 10,
+        "distinct": 0,
+        "offers_carrier": 454
+      },
+      "examination": {
+        "train": {
+          "largest_isolation": 176,
+          "isolation_groups": {
+            "carrier&shipper": 3,
+            "agent&carrier": 1
+          }
+        },
+        "val": {
+          "isolation_groups": {}
+        },
+        "depth": {
+          "dups": 30,
+          "override": 0,
+          "exact_profile": 23
+        },
+        "local": {
+          "dups": 29,
+          "override": 0,
+          "exact_profile": 22
+        },
+        "release": {
+          "dups": 22,
+          "override": 0,
+          "exact_profile": 16
+        }
+      }
+    },
+    "other_route_box": {
+      "bank": {
+        "override": 0,
+        "both": 477,
+        "distinct": 0,
+        "offers_origin": 149,
+        "offers_routing_instructions": 129,
+        "offers_transshipment": 115,
+        "offers_inland": 107
+      },
+      "examination": {
+        "train": {
+          "largest_isolation": 47,
+          "isolation_groups": {
+            "origin&pier_terminal": 4,
+            "inland&origin&transshipment": 3,
+            "delivery_status&inland": 7,
+            "origin&routing_instructions": 6,
+            "transshipment&transshipment": 3,
+            "inland&routing_instructions": 1,
+            "inland&origin": 9,
+            "origin&transshipment&transshipment": 1,
+            "inland&transshipment": 2,
+            "origin&pier_terminal&transshipment": 2,
+            "inland&origin&pier_terminal&transshipment": 1,
+            "pier_terminal&transshipment": 2,
+            "origin&transshipment": 2,
+            "delivery_status&inland&origin": 5,
+            "inland&origin&routing_instructions&transshipment": 2,
+            "inland&origin&routing_instructions": 2,
+            "inland&origin&pier_terminal&routing_instructions&transshipment": 1
+          }
+        },
+        "val": {
+          "largest_isolation": 3,
+          "isolation_groups": {
+            "pier_terminal&transshipment": 1,
+            "inland&origin&transshipment": 1,
+            "delivery_status&inland&origin": 2,
+            "delivery_status&inland": 2,
+            "origin&transshipment&transshipment": 1,
+            "inland&origin": 1,
+            "origin&pier_terminal": 1
+          }
+        },
+        "depth": {
+          "dups": 14,
+          "override": 0,
+          "exact_profile": 13
+        },
+        "local": {
+          "dups": 16,
+          "override": 0,
+          "exact_profile": 15
+        },
+        "release": {
+          "dups": 19,
+          "override": 0,
+          "exact_profile": 16
+        }
+      }
+    },
+    "other_ref_box": {
+      "bank": {
+        "override": 0,
+        "both": 500,
+        "distinct": 0,
+        "offers_ref_shipper": 134,
+        "offers_ref_carrier": 216,
+        "offers_ref_unspecified": 140,
+        "offers_ref_agent": 10
+      },
+      "examination": {
+        "train": {
+          "largest_isolation": 106,
+          "isolation_groups": {
+            "num_rider&ref_booking": 2,
+            "num_rider&waybill_sequence": 3,
+            "num_document&ref_unspecified": 4,
+            "origin&ref_shipper": 6,
+            "commodity&exchange&num_form": 2,
+            "commodity&num_form": 2,
+            "num_rider&ref_shipper": 2,
+            "num_document&origin": 1,
+            "exchange&exchange&origin": 1,
+            "num_rider&ref_booking&waybill_sequence": 2,
+            "num_rider&ref_shipper&waybill_sequence": 1,
+            "origin&ref_agent": 1,
+            "exchange&num_form": 1,
+            "ref_booking&waybill_sequence": 1,
+            "commodity&exchange&num_form&ref_agent": 1,
+            "ref_shipper&waybill_sequence": 1,
+            "barcode&exchange": 1,
+            "exchange&origin": 1,
+            "num_document&origin&routing_instructions": 1,
+            "exchange&exchange&num_document": 1,
+            "exchange&exchange": 1
+          }
+        },
+        "val": {
+          "largest_isolation": 7,
+          "isolation_groups": {
+            "num_document&ref_unspecified": 2,
+            "commodity&num_form": 1,
+            "exchange&origin&ref_agent": 1,
+            "commodity&num_form&origin": 1,
+            "origin&ref_carrier&ref_shipper": 1
+          }
+        },
+        "depth": {
+          "dups": 20,
+          "override": 0,
+          "exact_profile": 19
+        },
+        "local": {
+          "dups": 16,
+          "override": 0,
+          "exact_profile": 15
+        },
+        "release": {
+          "dups": 20,
+          "override": 0,
+          "exact_profile": 20
+        }
+      }
+    },
+    "freight_payable": {
+      "bank": {
+        "override": 0,
+        "both": 371,
+        "distinct": 0,
+        "offers_place": 500
+      },
+      "examination": {
+        "train": {
+          "largest_isolation": 73,
+          "isolation_groups": {
+            "place&prepaid": 16,
+            "advance&place&terms": 2,
+            "payer&place": 3,
+            "place&terms": 3,
+            "collect&prepaid": 4,
+            "advance&terms": 1
+          }
+        },
+        "val": {
+          "largest_isolation": 2,
+          "isolation_groups": {
+            "place&prepaid": 2
+          }
+        },
+        "depth": {
+          "dups": 15,
+          "override": 0,
+          "exact_profile": 15
+        },
+        "local": {
+          "dups": 16,
+          "override": 0,
+          "exact_profile": 16
+        },
+        "release": {
+          "dups": 12,
+          "override": 0,
+          "exact_profile": 12
+        }
+      }
+    }
+  },
+  "three_isolation": {
+    "other_route_box": {
+      "train": {
+        "all": 136,
+        "printed": 135,
+        "duplicate": 0,
+        "cued2": 117,
+        "different": 113,
+        "full": 108,
+        "verified": 9,
+        "pairs": {
+          "origin&pier_terminal": 6,
+          "inland&origin&transshipment": 21,
+          "delivery_status&inland": 20,
+          "origin&routing_instructions": 10,
+          "transshipment&transshipment": 4,
+          "inland&routing_instructions": 1,
+          "inland&origin": 13,
+          "origin&transshipment&transshipment": 1,
+          "inland&transshipment": 2,
+          "origin&pier_terminal&transshipment": 3,
+          "inland&origin&pier_terminal&transshipment": 1,
+          "pier_terminal&transshipment": 3,
+          "origin&transshipment": 8,
+          "delivery_status&inland&origin": 9,
+          "inland&origin&routing_instructions&transshipment": 2,
+          "inland&origin&routing_instructions": 3,
+          "inland&origin&pier_terminal&routing_instructions&transshipment": 1
+        },
+        "isolation": 36,
+        "clusters": 54,
+        "1": {
+          "scored": 132,
+          "dups": 0,
+          "distinct_predictions": 122,
+          "dup_distinct": 0,
+          "comparable": 104,
+          "exact": 54,
+          "unordered": 73,
+          "right_repeat": 102,
+          "any_neighbor": 62
+        },
+        "3": {
+          "scored": 49,
+          "dups": 0,
+          "distinct_predictions": 47,
+          "dup_distinct": 0,
+          "comparable": 45,
+          "exact": 44,
+          "unordered": 44,
+          "right_repeat": 45,
+          "any_neighbor": 44
+        }
+      },
+      "val": {
+        "all": 18,
+        "printed": 18,
+        "duplicate": 0,
+        "cued2": 15,
+        "different": 15,
+        "full": 10,
+        "verified": 0,
+        "pairs": {
+          "pier_terminal&transshipment": 1,
+          "inland&origin&transshipment": 1,
+          "delivery_status&inland&origin": 3,
+          "delivery_status&inland": 2,
+          "origin&transshipment&transshipment": 1,
+          "inland&origin": 1,
+          "origin&pier_terminal": 1
+        },
+        "isolation": 8,
+        "1": {
+          "scored": 16,
+          "dups": 0,
+          "distinct_predictions": 16,
+          "dup_distinct": 0,
+          "comparable": 10,
+          "exact": 8,
+          "unordered": 8,
+          "right_repeat": 10,
+          "any_neighbor": 10
+        },
+        "3": {
+          "scored": 6,
+          "dups": 0,
+          "distinct_predictions": 6,
+          "dup_distinct": 0,
+          "comparable": 5,
+          "exact": 5,
+          "unordered": 5,
+          "right_repeat": 5,
+          "any_neighbor": 5
+        }
+      },
+      "release": {
+        "all": 20,
+        "printed": 20,
+        "duplicate": 19,
+        "1": {
+          "scored": 17,
+          "dups": 16,
+          "distinct_predictions": 16,
+          "dup_distinct": 15
+        },
+        "3": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 1,
+          "dup_distinct": 1
+        }
+      },
+      "depth": {
+        "all": 18,
+        "printed": 18,
+        "duplicate": 14,
+        "1": {
+          "scored": 18,
+          "dups": 14,
+          "distinct_predictions": 18,
+          "dup_distinct": 14
+        },
+        "3": {
+          "scored": 2,
+          "dups": 1,
+          "distinct_predictions": 2,
+          "dup_distinct": 1
+        }
+      },
+      "local": {
+        "all": 21,
+        "printed": 21,
+        "duplicate": 16,
+        "1": {
+          "scored": 21,
+          "dups": 16,
+          "distinct_predictions": 21,
+          "dup_distinct": 16
+        },
+        "3": {
+          "scored": 2,
+          "dups": 1,
+          "distinct_predictions": 2,
+          "dup_distinct": 1
+        }
+      }
+    },
+    "bl_number": {
+      "train": {
+        "all": 80,
+        "printed": 62,
+        "duplicate": 35,
+        "cued2": 54,
+        "different": 16,
+        "full": 53,
+        "verified": 7,
+        "pairs": {
+          "bill&bill": 36,
+          "bill&general": 8,
+          "general&waybill": 2,
+          "barcode&bill": 5,
+          "waybill&waybill": 2
+        },
+        "isolation": 19,
+        "clusters": 33,
+        "1": {
+          "scored": 79,
+          "dups": 35,
+          "distinct_predictions": 15,
+          "dup_distinct": 2,
+          "comparable": 53,
+          "exact": 39,
+          "unordered": 39,
+          "right_repeat": 45,
+          "any_neighbor": 47
+        },
+        "3": {
+          "scored": 26,
+          "dups": 12,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 14,
+          "exact": 12,
+          "unordered": 12,
+          "right_repeat": 14,
+          "any_neighbor": 12
+        }
+      },
+      "val": {
+        "all": 10,
+        "printed": 7,
+        "duplicate": 2,
+        "cued2": 7,
+        "different": 5,
+        "full": 7,
+        "verified": 0,
+        "pairs": {
+          "bill&waybill": 4,
+          "bill&general": 1,
+          "bill&bill": 2
+        },
+        "isolation": 4,
+        "1": {
+          "scored": 10,
+          "dups": 2,
+          "distinct_predictions": 2,
+          "dup_distinct": 1,
+          "comparable": 7,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        },
+        "3": {
+          "scored": 3,
+          "dups": 1,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 2,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 1,
+          "any_neighbor": 1
+        }
+      },
+      "release": {
+        "all": 6,
+        "printed": 6,
+        "duplicate": 3,
+        "1": {
+          "scored": 6,
+          "dups": 3,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 6,
+          "dups": 3,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 3,
+        "printed": 3,
+        "duplicate": 2,
+        "1": {
+          "scored": 3,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 3,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 4,
+        "printed": 4,
+        "duplicate": 2,
+        "1": {
+          "scored": 4,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 4,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      }
+    },
+    "freight_payable": {
+      "train": {
+        "all": 195,
+        "printed": 156,
+        "duplicate": 0,
+        "cued2": 129,
+        "different": 129,
+        "full": 128,
+        "verified": 22,
+        "pairs": {
+          "place&prepaid": 29,
+          "advance&place&terms": 2,
+          "payer&place": 4,
+          "place&terms": 7,
+          "collect&prepaid": 13,
+          "advance&terms": 73
+        },
+        "isolation": 29,
+        "clusters": 37,
+        "1": {
+          "scored": 184,
+          "dups": 0,
+          "distinct_predictions": 184,
+          "dup_distinct": 0,
+          "comparable": 126,
+          "exact": 52,
+          "unordered": 52,
+          "right_repeat": 126,
+          "any_neighbor": 52
+        },
+        "3": {
+          "scored": 72,
+          "dups": 0,
+          "distinct_predictions": 72,
+          "dup_distinct": 0,
+          "comparable": 38,
+          "exact": 37,
+          "unordered": 37,
+          "right_repeat": 38,
+          "any_neighbor": 37
+        }
+      },
+      "val": {
+        "all": 15,
+        "printed": 7,
+        "duplicate": 1,
+        "cued2": 5,
+        "different": 5,
+        "full": 3,
+        "verified": 0,
+        "pairs": {
+          "place&prepaid": 3
+        },
+        "isolation": 2,
+        "1": {
+          "scored": 12,
+          "dups": 0,
+          "distinct_predictions": 12,
+          "dup_distinct": 0,
+          "comparable": 3,
+          "exact": 3,
+          "unordered": 3,
+          "right_repeat": 3,
+          "any_neighbor": 3
+        },
+        "3": {
+          "scored": 5,
+          "dups": 0,
+          "distinct_predictions": 5,
+          "dup_distinct": 0,
+          "comparable": 3,
+          "exact": 3,
+          "unordered": 3,
+          "right_repeat": 3,
+          "any_neighbor": 3
+        }
+      },
+      "release": {
+        "all": 15,
+        "printed": 14,
+        "duplicate": 12,
+        "1": {
+          "scored": 15,
+          "dups": 12,
+          "distinct_predictions": 15,
+          "dup_distinct": 12
+        },
+        "3": {
+          "scored": 8,
+          "dups": 5,
+          "distinct_predictions": 8,
+          "dup_distinct": 5
+        }
+      },
+      "depth": {
+        "all": 16,
+        "printed": 16,
+        "duplicate": 15,
+        "1": {
+          "scored": 12,
+          "dups": 11,
+          "distinct_predictions": 12,
+          "dup_distinct": 11
+        },
+        "3": {
+          "scored": 7,
+          "dups": 6,
+          "distinct_predictions": 7,
+          "dup_distinct": 6
+        }
+      },
+      "local": {
+        "all": 17,
+        "printed": 16,
+        "duplicate": 16,
+        "1": {
+          "scored": 12,
+          "dups": 11,
+          "distinct_predictions": 12,
+          "dup_distinct": 11
+        },
+        "3": {
+          "scored": 9,
+          "dups": 8,
+          "distinct_predictions": 9,
+          "dup_distinct": 8
+        }
+      }
+    },
+    "signature": {
+      "train": {
+        "all": 322,
+        "printed": 253,
+        "duplicate": 7,
+        "cued2": 179,
+        "different": 179,
+        "full": 178,
+        "verified": 77,
+        "pairs": {
+          "carrier&shipper": 172,
+          "agent&carrier": 6
+        },
+        "isolation": 3,
+        "clusters": 25,
+        "1": {
+          "scored": 65,
+          "dups": 7,
+          "distinct_predictions": 65,
+          "dup_distinct": 7,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 26,
+          "dups": 7,
+          "distinct_predictions": 26,
+          "dup_distinct": 7,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "all": 6,
+        "printed": 4,
+        "duplicate": 0,
+        "cued2": 0,
+        "different": 0,
+        "full": 0,
+        "verified": 0,
+        "pairs": {},
+        "isolation": 0,
+        "1": {
+          "scored": 5,
+          "dups": 0,
+          "distinct_predictions": 5,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 1,
+          "dups": 0,
+          "distinct_predictions": 1,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 28,
+        "printed": 28,
+        "duplicate": 22,
+        "1": {
+          "scored": 28,
+          "dups": 22,
+          "distinct_predictions": 28,
+          "dup_distinct": 22
+        },
+        "3": {
+          "scored": 22,
+          "dups": 18,
+          "distinct_predictions": 22,
+          "dup_distinct": 18
+        }
+      },
+      "depth": {
+        "all": 37,
+        "printed": 37,
+        "duplicate": 30,
+        "1": {
+          "scored": 36,
+          "dups": 29,
+          "distinct_predictions": 36,
+          "dup_distinct": 29
+        },
+        "3": {
+          "scored": 26,
+          "dups": 21,
+          "distinct_predictions": 26,
+          "dup_distinct": 21
+        }
+      },
+      "local": {
+        "all": 36,
+        "printed": 36,
+        "duplicate": 29,
+        "1": {
+          "scored": 35,
+          "dups": 28,
+          "distinct_predictions": 35,
+          "dup_distinct": 28
+        },
+        "3": {
+          "scored": 27,
+          "dups": 21,
+          "distinct_predictions": 27,
+          "dup_distinct": 21
+        }
+      }
+    },
+    "other_ref_box": {
+      "train": {
+        "all": 366,
+        "printed": 250,
+        "duplicate": 1,
+        "cued2": 209,
+        "different": 207,
+        "full": 138,
+        "verified": 5,
+        "pairs": {
+          "num_rider&ref_booking": 9,
+          "num_rider&waybill_sequence": 7,
+          "num_document&ref_unspecified": 11,
+          "origin&ref_shipper": 6,
+          "commodity&exchange&num_form": 57,
+          "commodity&num_form": 3,
+          "num_rider&ref_shipper": 19,
+          "num_document&origin": 1,
+          "exchange&exchange&origin": 1,
+          "num_rider&ref_booking&waybill_sequence": 4,
+          "num_rider&ref_shipper&waybill_sequence": 7,
+          "origin&ref_agent": 4,
+          "exchange&num_form": 1,
+          "ref_booking&waybill_sequence": 1,
+          "commodity&exchange&num_form&ref_agent": 1,
+          "ref_shipper&waybill_sequence": 1,
+          "barcode&exchange": 1,
+          "exchange&origin": 1,
+          "num_document&origin&routing_instructions": 1,
+          "exchange&exchange&num_document": 1,
+          "exchange&exchange": 1
+        },
+        "isolation": 22,
+        "clusters": 40,
+        "1": {
+          "scored": 335,
+          "dups": 1,
+          "distinct_predictions": 334,
+          "dup_distinct": 1,
+          "comparable": 137,
+          "exact": 74,
+          "unordered": 74,
+          "right_repeat": 136,
+          "any_neighbor": 84
+        },
+        "3": {
+          "scored": 20,
+          "dups": 0,
+          "distinct_predictions": 20,
+          "dup_distinct": 0,
+          "comparable": 9,
+          "exact": 9,
+          "unordered": 9,
+          "right_repeat": 9,
+          "any_neighbor": 9
+        }
+      },
+      "val": {
+        "all": 47,
+        "printed": 35,
+        "duplicate": 0,
+        "cued2": 15,
+        "different": 15,
+        "full": 12,
+        "verified": 0,
+        "pairs": {
+          "num_document&ref_unspecified": 2,
+          "commodity&num_form": 4,
+          "exchange&origin&ref_agent": 1,
+          "commodity&num_form&origin": 3,
+          "origin&ref_carrier&ref_shipper": 2
+        },
+        "isolation": 5,
+        "1": {
+          "scored": 45,
+          "dups": 0,
+          "distinct_predictions": 45,
+          "dup_distinct": 0,
+          "comparable": 12,
+          "exact": 6,
+          "unordered": 6,
+          "right_repeat": 12,
+          "any_neighbor": 6
+        },
+        "3": {
+          "scored": 17,
+          "dups": 0,
+          "distinct_predictions": 17,
+          "dup_distinct": 0,
+          "comparable": 2,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        }
+      },
+      "release": {
+        "all": 20,
+        "printed": 20,
+        "duplicate": 20,
+        "1": {
+          "scored": 17,
+          "dups": 17,
+          "distinct_predictions": 17,
+          "dup_distinct": 17
+        },
+        "3": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 1,
+          "dup_distinct": 1
+        }
+      },
+      "depth": {
+        "all": 23,
+        "printed": 23,
+        "duplicate": 20,
+        "1": {
+          "scored": 19,
+          "dups": 16,
+          "distinct_predictions": 19,
+          "dup_distinct": 16
+        },
+        "3": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 1,
+          "dup_distinct": 1
+        }
+      },
+      "local": {
+        "all": 21,
+        "printed": 21,
+        "duplicate": 16,
+        "1": {
+          "scored": 17,
+          "dups": 12,
+          "distinct_predictions": 17,
+          "dup_distinct": 12
+        },
+        "3": {
+          "scored": 2,
+          "dups": 1,
+          "distinct_predictions": 2,
+          "dup_distinct": 1
+        }
+      }
+    },
+    "other_static_box": {
+      "train": {
+        "all": 569,
+        "printed": 320,
+        "duplicate": 4,
+        "cued2": 108,
+        "different": 85,
+        "full": 37,
+        "verified": 3,
+        "pairs": {
+          "terms&terms": 16,
+          "exchange&exchange": 3,
+          "agents&revision": 4,
+          "agents&num_rider&revision": 1,
+          "loaded_date&receipt_date": 2,
+          "revision&terms": 5,
+          "barcode&exchange": 1,
+          "agents&num_rider&revision&terms": 1,
+          "exchange&terms": 1,
+          "exchange&exchange&num_form": 1,
+          "agents&terms": 1,
+          "agents&revision&terms": 1
+        },
+        "isolation": 5,
+        "clusters": 19,
+        "1": {
+          "scored": 330,
+          "dups": 4,
+          "distinct_predictions": 213,
+          "dup_distinct": 4,
+          "comparable": 33,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 11,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "all": 44,
+        "printed": 34,
+        "duplicate": 1,
+        "cued2": 1,
+        "different": 1,
+        "full": 0,
+        "verified": 0,
+        "pairs": {},
+        "isolation": 0,
+        "1": {
+          "scored": 20,
+          "dups": 0,
+          "distinct_predictions": 17,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 34,
+        "printed": 19,
+        "duplicate": 0,
+        "1": {
+          "scored": 25,
+          "dups": 0,
+          "distinct_predictions": 21,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 49,
+        "printed": 16,
+        "duplicate": 0,
+        "1": {
+          "scored": 32,
+          "dups": 0,
+          "distinct_predictions": 23,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 46,
+        "printed": 15,
+        "duplicate": 0,
+        "1": {
+          "scored": 31,
+          "dups": 0,
+          "distinct_predictions": 24,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      }
+    },
+    "carrier_receipt": {
+      "train": {
+        "all": 35,
+        "printed": 28,
+        "duplicate": 0,
+        "cued2": 16,
+        "different": 12,
+        "full": 16,
+        "verified": 1,
+        "pairs": {
+          "count&count": 4,
+          "count&shipped": 12
+        },
+        "isolation": 5,
+        "clusters": 6,
+        "1": {
+          "scored": 34,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 16,
+          "exact": 4,
+          "unordered": 4,
+          "right_repeat": 4,
+          "any_neighbor": 4
+        },
+        "3": {
+          "scored": 20,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 14,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        }
+      },
+      "val": {
+        "all": 6,
+        "printed": 2,
+        "duplicate": 0,
+        "cued2": 2,
+        "different": 0,
+        "full": 2,
+        "verified": 0,
+        "pairs": {
+          "count&count": 2
+        },
+        "isolation": 2,
+        "1": {
+          "scored": 6,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 2,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        },
+        "3": {
+          "scored": 2,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 2,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        }
+      },
+      "release": {
+        "all": 6,
+        "printed": 6,
+        "duplicate": 5,
+        "1": {
+          "scored": 6,
+          "dups": 5,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 13,
+        "printed": 13,
+        "duplicate": 11,
+        "1": {
+          "scored": 13,
+          "dups": 11,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 2,
+          "dups": 1,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 14,
+        "printed": 12,
+        "duplicate": 8,
+        "1": {
+          "scored": 14,
+          "dups": 8,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 3,
+          "dups": 1,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      }
+    },
+    "sob_stamp": {
+      "train": {
+        "all": 24,
+        "printed": 3,
+        "duplicate": 0,
+        "cued2": 0,
+        "different": 0,
+        "full": 0,
+        "verified": 0,
+        "pairs": {},
+        "isolation": 0,
+        "clusters": 0,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "all": 1,
+        "printed": 0,
+        "duplicate": 0,
+        "cued2": 0,
+        "different": 0,
+        "full": 0,
+        "verified": 0,
+        "pairs": {},
+        "isolation": 0,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 2,
+        "printed": 2,
+        "duplicate": 1,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 14,
+        "printed": 13,
+        "duplicate": 11,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 16,
+        "printed": 15,
+        "duplicate": 14,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      }
+    },
+    "freight_totals": {
+      "train": {
+        "all": 20,
+        "printed": 20,
+        "duplicate": 9,
+        "cued2": 18,
+        "different": 7,
+        "full": 18,
+        "verified": 2,
+        "pairs": {
+          "collect&prepaid": 7,
+          "overall&overall": 9,
+          "overall&overall&overall": 2
+        },
+        "isolation": 10,
+        "clusters": 8,
+        "1": {
+          "scored": 18,
+          "dups": 9,
+          "distinct_predictions": 3,
+          "dup_distinct": 0,
+          "comparable": 16,
+          "exact": 10,
+          "unordered": 10,
+          "right_repeat": 10,
+          "any_neighbor": 16
+        },
+        "3": {
+          "scored": 10,
+          "dups": 9,
+          "distinct_predictions": 1,
+          "dup_distinct": 0,
+          "comparable": 9,
+          "exact": 9,
+          "unordered": 9,
+          "right_repeat": 9,
+          "any_neighbor": 9
+        }
+      },
+      "val": {
+        "all": 2,
+        "printed": 2,
+        "duplicate": 1,
+        "cued2": 2,
+        "different": 0,
+        "full": 2,
+        "verified": 0,
+        "pairs": {
+          "overall&overall&overall": 1,
+          "overall&overall": 1
+        },
+        "isolation": 2,
+        "1": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 1,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 1,
+          "any_neighbor": 1
+        },
+        "3": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 1,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 1,
+          "any_neighbor": 1
+        }
+      },
+      "release": {
+        "all": 4,
+        "printed": 4,
+        "duplicate": 3,
+        "1": {
+          "scored": 4,
+          "dups": 3,
+          "distinct_predictions": 3,
+          "dup_distinct": 3
+        },
+        "3": {
+          "scored": 2,
+          "dups": 1,
+          "distinct_predictions": 1,
+          "dup_distinct": 1
+        }
+      },
+      "depth": {
+        "all": 5,
+        "printed": 4,
+        "duplicate": 4,
+        "1": {
+          "scored": 5,
+          "dups": 4,
+          "distinct_predictions": 4,
+          "dup_distinct": 3
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 7,
+        "printed": 6,
+        "duplicate": 6,
+        "1": {
+          "scored": 7,
+          "dups": 6,
+          "distinct_predictions": 6,
+          "dup_distinct": 5
+        },
+        "3": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 1,
+          "dup_distinct": 1
+        }
+      }
+    },
+    "freight_charges": {
+      "train": {
+        "all": 97,
+        "printed": 60,
+        "duplicate": 0,
+        "cued2": 55,
+        "different": 53,
+        "full": 55,
+        "verified": 0,
+        "pairs": {
+          "description&title": 49,
+          "title&title": 2,
+          "rate&title": 4
+        },
+        "isolation": 4,
+        "clusters": 13,
+        "1": {
+          "scored": 97,
+          "dups": 0,
+          "distinct_predictions": 93,
+          "dup_distinct": 0,
+          "comparable": 55,
+          "exact": 3,
+          "unordered": 3,
+          "right_repeat": 53,
+          "any_neighbor": 52
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "all": 1,
+        "printed": 0,
+        "duplicate": 0,
+        "cued2": 0,
+        "different": 0,
+        "full": 0,
+        "verified": 0,
+        "pairs": {},
+        "isolation": 0,
+        "1": {
+          "scored": 1,
+          "dups": 0,
+          "distinct_predictions": 1,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 0,
+        "printed": 0,
+        "duplicate": 0,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 10,
+        "printed": 10,
+        "duplicate": 4,
+        "1": {
+          "scored": 9,
+          "dups": 3,
+          "distinct_predictions": 9,
+          "dup_distinct": 3
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 11,
+        "printed": 11,
+        "duplicate": 5,
+        "1": {
+          "scored": 10,
+          "dups": 4,
+          "distinct_predictions": 9,
+          "dup_distinct": 3
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      }
+    },
+    "page_number": {
+      "train": {
+        "all": 2,
+        "printed": 0,
+        "duplicate": 0,
+        "cued2": 0,
+        "different": 0,
+        "full": 0,
+        "verified": 0,
+        "pairs": {},
+        "isolation": 0,
+        "clusters": 0,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "all": 0,
+        "printed": 0,
+        "duplicate": 0,
+        "cued2": 0,
+        "different": 0,
+        "full": 0,
+        "verified": 0,
+        "pairs": {},
+        "isolation": 0,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 8,
+        "printed": 6,
+        "duplicate": 6,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 7,
+        "printed": 5,
+        "duplicate": 5,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 7,
+        "printed": 6,
+        "duplicate": 6,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      }
+    }
+  },
+  "five_shipment": {
+    "other_route_box": {
+      "train": {
+        "1": {
+          "scored": 132,
+          "dups": 0,
+          "distinct_predictions": 122,
+          "dup_distinct": 0,
+          "comparable": 104,
+          "exact": 52,
+          "unordered": 71,
+          "right_repeat": 103,
+          "any_neighbor": 62
+        },
+        "3": {
+          "scored": 85,
+          "dups": 0,
+          "distinct_predictions": 78,
+          "dup_distinct": 0,
+          "comparable": 62,
+          "exact": 49,
+          "unordered": 49,
+          "right_repeat": 62,
+          "any_neighbor": 56
+        },
+        "5": {
+          "scored": 46,
+          "dups": 0,
+          "distinct_predictions": 46,
+          "dup_distinct": 0,
+          "comparable": 43,
+          "exact": 43,
+          "unordered": 43,
+          "right_repeat": 43,
+          "any_neighbor": 43
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 16,
+          "dups": 0,
+          "distinct_predictions": 16,
+          "dup_distinct": 0,
+          "comparable": 10,
+          "exact": 7,
+          "unordered": 7,
+          "right_repeat": 10,
+          "any_neighbor": 10
+        },
+        "3": {
+          "scored": 12,
+          "dups": 0,
+          "distinct_predictions": 12,
+          "dup_distinct": 0,
+          "comparable": 8,
+          "exact": 6,
+          "unordered": 6,
+          "right_repeat": 8,
+          "any_neighbor": 8
+        },
+        "5": {
+          "scored": 6,
+          "dups": 0,
+          "distinct_predictions": 6,
+          "dup_distinct": 0,
+          "comparable": 5,
+          "exact": 5,
+          "unordered": 5,
+          "right_repeat": 5,
+          "any_neighbor": 5
+        }
+      },
+      "release": {
+        "all": 20,
+        "printed": 20,
+        "duplicate": 19,
+        "1": {
+          "scored": 17,
+          "dups": 16,
+          "distinct_predictions": 16,
+          "dup_distinct": 15
+        },
+        "3": {
+          "scored": 7,
+          "dups": 6,
+          "distinct_predictions": 6,
+          "dup_distinct": 5
+        },
+        "5": {
+          "scored": 3,
+          "dups": 3,
+          "distinct_predictions": 3,
+          "dup_distinct": 3
+        }
+      },
+      "depth": {
+        "all": 18,
+        "printed": 18,
+        "duplicate": 14,
+        "1": {
+          "scored": 18,
+          "dups": 14,
+          "distinct_predictions": 18,
+          "dup_distinct": 14
+        },
+        "3": {
+          "scored": 14,
+          "dups": 10,
+          "distinct_predictions": 14,
+          "dup_distinct": 10
+        },
+        "5": {
+          "scored": 6,
+          "dups": 5,
+          "distinct_predictions": 6,
+          "dup_distinct": 5
+        }
+      },
+      "local": {
+        "all": 21,
+        "printed": 21,
+        "duplicate": 16,
+        "1": {
+          "scored": 21,
+          "dups": 16,
+          "distinct_predictions": 21,
+          "dup_distinct": 16
+        },
+        "3": {
+          "scored": 11,
+          "dups": 8,
+          "distinct_predictions": 11,
+          "dup_distinct": 8
+        },
+        "5": {
+          "scored": 6,
+          "dups": 5,
+          "distinct_predictions": 6,
+          "dup_distinct": 5
+        }
+      }
+    },
+    "bl_number": {
+      "train": {
+        "1": {
+          "scored": 79,
+          "dups": 35,
+          "distinct_predictions": 14,
+          "dup_distinct": 2,
+          "comparable": 53,
+          "exact": 39,
+          "unordered": 39,
+          "right_repeat": 45,
+          "any_neighbor": 49
+        },
+        "3": {
+          "scored": 70,
+          "dups": 35,
+          "distinct_predictions": 9,
+          "dup_distinct": 2,
+          "comparable": 45,
+          "exact": 37,
+          "unordered": 37,
+          "right_repeat": 41,
+          "any_neighbor": 41
+        },
+        "5": {
+          "scored": 28,
+          "dups": 8,
+          "distinct_predictions": 4,
+          "dup_distinct": 0,
+          "comparable": 13,
+          "exact": 9,
+          "unordered": 9,
+          "right_repeat": 13,
+          "any_neighbor": 9
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 10,
+          "dups": 2,
+          "distinct_predictions": 2,
+          "dup_distinct": 1,
+          "comparable": 7,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        },
+        "3": {
+          "scored": 10,
+          "dups": 2,
+          "distinct_predictions": 2,
+          "dup_distinct": 1,
+          "comparable": 7,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        },
+        "5": {
+          "scored": 5,
+          "dups": 1,
+          "distinct_predictions": 1,
+          "dup_distinct": 0,
+          "comparable": 4,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 2,
+          "any_neighbor": 1
+        }
+      },
+      "release": {
+        "all": 6,
+        "printed": 6,
+        "duplicate": 3,
+        "1": {
+          "scored": 6,
+          "dups": 3,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 6,
+          "dups": 3,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 6,
+          "dups": 3,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 3,
+        "printed": 3,
+        "duplicate": 2,
+        "1": {
+          "scored": 3,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 3,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 3,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 4,
+        "printed": 4,
+        "duplicate": 2,
+        "1": {
+          "scored": 4,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 4,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 4,
+          "dups": 2,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      }
+    },
+    "freight_payable": {
+      "train": {
+        "1": {
+          "scored": 184,
+          "dups": 0,
+          "distinct_predictions": 184,
+          "dup_distinct": 0,
+          "comparable": 126,
+          "exact": 46,
+          "unordered": 46,
+          "right_repeat": 126,
+          "any_neighbor": 52
+        },
+        "3": {
+          "scored": 179,
+          "dups": 0,
+          "distinct_predictions": 179,
+          "dup_distinct": 0,
+          "comparable": 122,
+          "exact": 43,
+          "unordered": 43,
+          "right_repeat": 122,
+          "any_neighbor": 49
+        },
+        "5": {
+          "scored": 69,
+          "dups": 0,
+          "distinct_predictions": 69,
+          "dup_distinct": 0,
+          "comparable": 40,
+          "exact": 39,
+          "unordered": 39,
+          "right_repeat": 40,
+          "any_neighbor": 39
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 12,
+          "dups": 0,
+          "distinct_predictions": 12,
+          "dup_distinct": 0,
+          "comparable": 3,
+          "exact": 3,
+          "unordered": 3,
+          "right_repeat": 3,
+          "any_neighbor": 3
+        },
+        "3": {
+          "scored": 12,
+          "dups": 0,
+          "distinct_predictions": 12,
+          "dup_distinct": 0,
+          "comparable": 3,
+          "exact": 3,
+          "unordered": 3,
+          "right_repeat": 3,
+          "any_neighbor": 3
+        },
+        "5": {
+          "scored": 7,
+          "dups": 0,
+          "distinct_predictions": 7,
+          "dup_distinct": 0,
+          "comparable": 3,
+          "exact": 3,
+          "unordered": 3,
+          "right_repeat": 3,
+          "any_neighbor": 3
+        }
+      },
+      "release": {
+        "all": 15,
+        "printed": 14,
+        "duplicate": 12,
+        "1": {
+          "scored": 15,
+          "dups": 12,
+          "distinct_predictions": 15,
+          "dup_distinct": 12
+        },
+        "3": {
+          "scored": 15,
+          "dups": 12,
+          "distinct_predictions": 15,
+          "dup_distinct": 12
+        },
+        "5": {
+          "scored": 8,
+          "dups": 6,
+          "distinct_predictions": 8,
+          "dup_distinct": 6
+        }
+      },
+      "depth": {
+        "all": 16,
+        "printed": 16,
+        "duplicate": 15,
+        "1": {
+          "scored": 12,
+          "dups": 11,
+          "distinct_predictions": 12,
+          "dup_distinct": 11
+        },
+        "3": {
+          "scored": 12,
+          "dups": 11,
+          "distinct_predictions": 12,
+          "dup_distinct": 11
+        },
+        "5": {
+          "scored": 9,
+          "dups": 8,
+          "distinct_predictions": 9,
+          "dup_distinct": 8
+        }
+      },
+      "local": {
+        "all": 17,
+        "printed": 16,
+        "duplicate": 16,
+        "1": {
+          "scored": 12,
+          "dups": 11,
+          "distinct_predictions": 12,
+          "dup_distinct": 11
+        },
+        "3": {
+          "scored": 12,
+          "dups": 11,
+          "distinct_predictions": 12,
+          "dup_distinct": 11
+        },
+        "5": {
+          "scored": 9,
+          "dups": 8,
+          "distinct_predictions": 9,
+          "dup_distinct": 8
+        }
+      }
+    },
+    "signature": {
+      "train": {
+        "1": {
+          "scored": 67,
+          "dups": 7,
+          "distinct_predictions": 67,
+          "dup_distinct": 7,
+          "comparable": 2,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        },
+        "3": {
+          "scored": 67,
+          "dups": 7,
+          "distinct_predictions": 67,
+          "dup_distinct": 7,
+          "comparable": 2,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        },
+        "5": {
+          "scored": 61,
+          "dups": 7,
+          "distinct_predictions": 61,
+          "dup_distinct": 7,
+          "comparable": 2,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 5,
+          "dups": 0,
+          "distinct_predictions": 5,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 5,
+          "dups": 0,
+          "distinct_predictions": 5,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "5": {
+          "scored": 5,
+          "dups": 0,
+          "distinct_predictions": 5,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 28,
+        "printed": 28,
+        "duplicate": 22,
+        "1": {
+          "scored": 28,
+          "dups": 22,
+          "distinct_predictions": 28,
+          "dup_distinct": 22
+        },
+        "3": {
+          "scored": 28,
+          "dups": 22,
+          "distinct_predictions": 28,
+          "dup_distinct": 22
+        },
+        "5": {
+          "scored": 25,
+          "dups": 20,
+          "distinct_predictions": 25,
+          "dup_distinct": 20
+        }
+      },
+      "depth": {
+        "all": 37,
+        "printed": 37,
+        "duplicate": 30,
+        "1": {
+          "scored": 36,
+          "dups": 29,
+          "distinct_predictions": 36,
+          "dup_distinct": 29
+        },
+        "3": {
+          "scored": 36,
+          "dups": 29,
+          "distinct_predictions": 36,
+          "dup_distinct": 29
+        },
+        "5": {
+          "scored": 34,
+          "dups": 28,
+          "distinct_predictions": 34,
+          "dup_distinct": 28
+        }
+      },
+      "local": {
+        "all": 36,
+        "printed": 36,
+        "duplicate": 29,
+        "1": {
+          "scored": 35,
+          "dups": 28,
+          "distinct_predictions": 35,
+          "dup_distinct": 28
+        },
+        "3": {
+          "scored": 35,
+          "dups": 28,
+          "distinct_predictions": 35,
+          "dup_distinct": 28
+        },
+        "5": {
+          "scored": 33,
+          "dups": 26,
+          "distinct_predictions": 33,
+          "dup_distinct": 26
+        }
+      }
+    },
+    "other_ref_box": {
+      "train": {
+        "1": {
+          "scored": 305,
+          "dups": 1,
+          "distinct_predictions": 305,
+          "dup_distinct": 1,
+          "comparable": 108,
+          "exact": 53,
+          "unordered": 53,
+          "right_repeat": 107,
+          "any_neighbor": 85
+        },
+        "3": {
+          "scored": 117,
+          "dups": 0,
+          "distinct_predictions": 117,
+          "dup_distinct": 0,
+          "comparable": 33,
+          "exact": 21,
+          "unordered": 21,
+          "right_repeat": 32,
+          "any_neighbor": 26
+        },
+        "5": {
+          "scored": 20,
+          "dups": 0,
+          "distinct_predictions": 20,
+          "dup_distinct": 0,
+          "comparable": 10,
+          "exact": 10,
+          "unordered": 10,
+          "right_repeat": 10,
+          "any_neighbor": 10
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 45,
+          "dups": 0,
+          "distinct_predictions": 45,
+          "dup_distinct": 0,
+          "comparable": 12,
+          "exact": 6,
+          "unordered": 6,
+          "right_repeat": 12,
+          "any_neighbor": 6
+        },
+        "3": {
+          "scored": 38,
+          "dups": 0,
+          "distinct_predictions": 38,
+          "dup_distinct": 0,
+          "comparable": 10,
+          "exact": 6,
+          "unordered": 6,
+          "right_repeat": 10,
+          "any_neighbor": 6
+        },
+        "5": {
+          "scored": 17,
+          "dups": 0,
+          "distinct_predictions": 17,
+          "dup_distinct": 0,
+          "comparable": 5,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 5,
+          "any_neighbor": 2
+        }
+      },
+      "release": {
+        "all": 20,
+        "printed": 20,
+        "duplicate": 20,
+        "1": {
+          "scored": 17,
+          "dups": 17,
+          "distinct_predictions": 17,
+          "dup_distinct": 17
+        },
+        "3": {
+          "scored": 16,
+          "dups": 16,
+          "distinct_predictions": 16,
+          "dup_distinct": 16
+        },
+        "5": {
+          "scored": 5,
+          "dups": 5,
+          "distinct_predictions": 5,
+          "dup_distinct": 5
+        }
+      },
+      "depth": {
+        "all": 23,
+        "printed": 23,
+        "duplicate": 20,
+        "1": {
+          "scored": 19,
+          "dups": 16,
+          "distinct_predictions": 19,
+          "dup_distinct": 16
+        },
+        "3": {
+          "scored": 15,
+          "dups": 12,
+          "distinct_predictions": 15,
+          "dup_distinct": 12
+        },
+        "5": {
+          "scored": 5,
+          "dups": 4,
+          "distinct_predictions": 5,
+          "dup_distinct": 4
+        }
+      },
+      "local": {
+        "all": 21,
+        "printed": 21,
+        "duplicate": 16,
+        "1": {
+          "scored": 17,
+          "dups": 12,
+          "distinct_predictions": 17,
+          "dup_distinct": 12
+        },
+        "3": {
+          "scored": 14,
+          "dups": 11,
+          "distinct_predictions": 14,
+          "dup_distinct": 11
+        },
+        "5": {
+          "scored": 5,
+          "dups": 4,
+          "distinct_predictions": 5,
+          "dup_distinct": 4
+        }
+      }
+    },
+    "other_static_box": {
+      "train": {
+        "1": {
+          "scored": 330,
+          "dups": 4,
+          "distinct_predictions": 78,
+          "dup_distinct": 4,
+          "comparable": 33,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 17,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 325,
+          "dups": 4,
+          "distinct_predictions": 75,
+          "dup_distinct": 4,
+          "comparable": 33,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 17,
+          "any_neighbor": 0
+        },
+        "5": {
+          "scored": 8,
+          "dups": 0,
+          "distinct_predictions": 4,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 20,
+          "dups": 0,
+          "distinct_predictions": 14,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 20,
+          "dups": 0,
+          "distinct_predictions": 14,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "5": {
+          "scored": 3,
+          "dups": 0,
+          "distinct_predictions": 3,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 34,
+        "printed": 19,
+        "duplicate": 0,
+        "1": {
+          "scored": 25,
+          "dups": 0,
+          "distinct_predictions": 20,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 25,
+          "dups": 0,
+          "distinct_predictions": 20,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 7,
+          "dups": 0,
+          "distinct_predictions": 6,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 49,
+        "printed": 16,
+        "duplicate": 0,
+        "1": {
+          "scored": 32,
+          "dups": 0,
+          "distinct_predictions": 23,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 31,
+          "dups": 0,
+          "distinct_predictions": 22,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 8,
+          "dups": 0,
+          "distinct_predictions": 4,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 46,
+        "printed": 15,
+        "duplicate": 0,
+        "1": {
+          "scored": 31,
+          "dups": 0,
+          "distinct_predictions": 23,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 28,
+          "dups": 0,
+          "distinct_predictions": 21,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 6,
+          "dups": 0,
+          "distinct_predictions": 3,
+          "dup_distinct": 0
+        }
+      }
+    },
+    "carrier_receipt": {
+      "train": {
+        "1": {
+          "scored": 18,
+          "dups": 0,
+          "distinct_predictions": 14,
+          "dup_distinct": 0,
+          "comparable": 4,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 4
+        },
+        "3": {
+          "scored": 18,
+          "dups": 0,
+          "distinct_predictions": 14,
+          "dup_distinct": 0,
+          "comparable": 4,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 4
+        },
+        "5": {
+          "scored": 10,
+          "dups": 0,
+          "distinct_predictions": 10,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 6,
+          "dups": 0,
+          "distinct_predictions": 4,
+          "dup_distinct": 0,
+          "comparable": 2,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        },
+        "3": {
+          "scored": 6,
+          "dups": 0,
+          "distinct_predictions": 4,
+          "dup_distinct": 0,
+          "comparable": 2,
+          "exact": 2,
+          "unordered": 2,
+          "right_repeat": 2,
+          "any_neighbor": 2
+        },
+        "5": {
+          "scored": 4,
+          "dups": 0,
+          "distinct_predictions": 4,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 6,
+        "printed": 6,
+        "duplicate": 5,
+        "1": {
+          "scored": 6,
+          "dups": 5,
+          "distinct_predictions": 5,
+          "dup_distinct": 5
+        },
+        "3": {
+          "scored": 6,
+          "dups": 5,
+          "distinct_predictions": 5,
+          "dup_distinct": 5
+        },
+        "5": {
+          "scored": 5,
+          "dups": 5,
+          "distinct_predictions": 5,
+          "dup_distinct": 5
+        }
+      },
+      "depth": {
+        "all": 13,
+        "printed": 13,
+        "duplicate": 11,
+        "1": {
+          "scored": 13,
+          "dups": 11,
+          "distinct_predictions": 11,
+          "dup_distinct": 10
+        },
+        "3": {
+          "scored": 13,
+          "dups": 11,
+          "distinct_predictions": 11,
+          "dup_distinct": 10
+        },
+        "5": {
+          "scored": 11,
+          "dups": 10,
+          "distinct_predictions": 11,
+          "dup_distinct": 10
+        }
+      },
+      "local": {
+        "all": 14,
+        "printed": 12,
+        "duplicate": 8,
+        "1": {
+          "scored": 14,
+          "dups": 8,
+          "distinct_predictions": 11,
+          "dup_distinct": 7
+        },
+        "3": {
+          "scored": 14,
+          "dups": 8,
+          "distinct_predictions": 11,
+          "dup_distinct": 7
+        },
+        "5": {
+          "scored": 11,
+          "dups": 7,
+          "distinct_predictions": 11,
+          "dup_distinct": 7
+        }
+      }
+    },
+    "sob_stamp": {
+      "train": {
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 2,
+        "printed": 2,
+        "duplicate": 1,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 14,
+        "printed": 13,
+        "duplicate": 11,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 16,
+        "printed": 15,
+        "duplicate": 14,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      }
+    },
+    "freight_totals": {
+      "train": {
+        "1": {
+          "scored": 18,
+          "dups": 9,
+          "distinct_predictions": 5,
+          "dup_distinct": 0,
+          "comparable": 16,
+          "exact": 12,
+          "unordered": 12,
+          "right_repeat": 12,
+          "any_neighbor": 16
+        },
+        "3": {
+          "scored": 18,
+          "dups": 9,
+          "distinct_predictions": 5,
+          "dup_distinct": 0,
+          "comparable": 16,
+          "exact": 12,
+          "unordered": 12,
+          "right_repeat": 12,
+          "any_neighbor": 16
+        },
+        "5": {
+          "scored": 5,
+          "dups": 3,
+          "distinct_predictions": 2,
+          "dup_distinct": 0,
+          "comparable": 4,
+          "exact": 4,
+          "unordered": 4,
+          "right_repeat": 4,
+          "any_neighbor": 4
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 1,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 1,
+          "any_neighbor": 1
+        },
+        "3": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 1,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 1,
+          "any_neighbor": 1
+        },
+        "5": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 1,
+          "exact": 1,
+          "unordered": 1,
+          "right_repeat": 1,
+          "any_neighbor": 1
+        }
+      },
+      "release": {
+        "all": 4,
+        "printed": 4,
+        "duplicate": 3,
+        "1": {
+          "scored": 4,
+          "dups": 3,
+          "distinct_predictions": 3,
+          "dup_distinct": 3
+        },
+        "3": {
+          "scored": 4,
+          "dups": 3,
+          "distinct_predictions": 3,
+          "dup_distinct": 3
+        },
+        "5": {
+          "scored": 2,
+          "dups": 1,
+          "distinct_predictions": 1,
+          "dup_distinct": 1
+        }
+      },
+      "depth": {
+        "all": 5,
+        "printed": 4,
+        "duplicate": 4,
+        "1": {
+          "scored": 5,
+          "dups": 4,
+          "distinct_predictions": 4,
+          "dup_distinct": 3
+        },
+        "3": {
+          "scored": 5,
+          "dups": 4,
+          "distinct_predictions": 4,
+          "dup_distinct": 3
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 7,
+        "printed": 6,
+        "duplicate": 6,
+        "1": {
+          "scored": 7,
+          "dups": 6,
+          "distinct_predictions": 7,
+          "dup_distinct": 6
+        },
+        "3": {
+          "scored": 7,
+          "dups": 6,
+          "distinct_predictions": 7,
+          "dup_distinct": 6
+        },
+        "5": {
+          "scored": 1,
+          "dups": 1,
+          "distinct_predictions": 1,
+          "dup_distinct": 1
+        }
+      }
+    },
+    "freight_charges": {
+      "train": {
+        "1": {
+          "scored": 97,
+          "dups": 0,
+          "distinct_predictions": 94,
+          "dup_distinct": 0,
+          "comparable": 55,
+          "exact": 49,
+          "unordered": 49,
+          "right_repeat": 53,
+          "any_neighbor": 53
+        },
+        "3": {
+          "scored": 83,
+          "dups": 0,
+          "distinct_predictions": 83,
+          "dup_distinct": 0,
+          "comparable": 45,
+          "exact": 42,
+          "unordered": 42,
+          "right_repeat": 43,
+          "any_neighbor": 43
+        },
+        "5": {
+          "scored": 7,
+          "dups": 0,
+          "distinct_predictions": 7,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 1,
+          "dups": 0,
+          "distinct_predictions": 1,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 1,
+          "dups": 0,
+          "distinct_predictions": 1,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "5": {
+          "scored": 1,
+          "dups": 0,
+          "distinct_predictions": 1,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 0,
+        "printed": 0,
+        "duplicate": 0,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 10,
+        "printed": 10,
+        "duplicate": 4,
+        "1": {
+          "scored": 9,
+          "dups": 3,
+          "distinct_predictions": 8,
+          "dup_distinct": 2
+        },
+        "3": {
+          "scored": 7,
+          "dups": 2,
+          "distinct_predictions": 7,
+          "dup_distinct": 2
+        },
+        "5": {
+          "scored": 2,
+          "dups": 0,
+          "distinct_predictions": 2,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 11,
+        "printed": 11,
+        "duplicate": 5,
+        "1": {
+          "scored": 10,
+          "dups": 4,
+          "distinct_predictions": 9,
+          "dup_distinct": 3
+        },
+        "3": {
+          "scored": 8,
+          "dups": 3,
+          "distinct_predictions": 8,
+          "dup_distinct": 3
+        },
+        "5": {
+          "scored": 3,
+          "dups": 0,
+          "distinct_predictions": 3,
+          "dup_distinct": 0
+        }
+      }
+    },
+    "page_number": {
+      "train": {
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "val": {
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0,
+          "comparable": 0,
+          "exact": 0,
+          "unordered": 0,
+          "right_repeat": 0,
+          "any_neighbor": 0
+        }
+      },
+      "release": {
+        "all": 8,
+        "printed": 6,
+        "duplicate": 6,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "depth": {
+        "all": 7,
+        "printed": 5,
+        "duplicate": 5,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      },
+      "local": {
+        "all": 7,
+        "printed": 6,
+        "duplicate": 6,
+        "1": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "3": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        },
+        "5": {
+          "scored": 0,
+          "dups": 0,
+          "distinct_predictions": 0,
+          "dup_distinct": 0
+        }
+      }
+    }
+  },
+  "unanimous_distinct": {
+    "pred": {
+      "other_route_box": {
+        "train": {
+          "predicted": 46,
+          "full": 43,
+          "exact": 43,
+          "partial": 3,
+          "compatible": 2
+        },
+        "val": {
+          "predicted": 6,
+          "partial": 1,
+          "compatible": 0,
+          "full": 5,
+          "exact": 5
+        }
+      },
+      "bl_number": {
+        "train": {
+          "predicted": 4,
+          "full": 3,
+          "exact": 1,
+          "partial": 1,
+          "compatible": 0
+        },
+        "val": {
+          "predicted": 1,
+          "full": 1,
+          "exact": 0
+        }
+      },
+      "freight_payable": {
+        "train": {
+          "predicted": 69,
+          "full": 40,
+          "exact": 39,
+          "partial": 27,
+          "compatible": 17,
+          "unknown": 2
+        },
+        "val": {
+          "predicted": 7,
+          "partial": 3,
+          "compatible": 1,
+          "full": 3,
+          "exact": 3,
+          "unknown": 1
+        }
+      },
+      "signature": {
+        "train": {
+          "predicted": 61,
+          "unknown": 41,
+          "full": 2,
+          "exact": 2,
+          "partial": 18,
+          "compatible": 15
+        },
+        "val": {
+          "predicted": 5,
+          "unknown": 2,
+          "partial": 3,
+          "compatible": 3
+        }
+      },
+      "other_ref_box": {
+        "train": {
+          "predicted": 20,
+          "partial": 8,
+          "compatible": 1,
+          "full": 10,
+          "exact": 10,
+          "unknown": 2
+        },
+        "val": {
+          "predicted": 17,
+          "full": 5,
+          "exact": 2,
+          "partial": 12,
+          "compatible": 12
+        }
+      },
+      "other_static_box": {
+        "train": {
+          "predicted": 4,
+          "unknown": 3,
+          "partial": 1,
+          "compatible": 1
+        },
+        "val": {
+          "predicted": 3,
+          "partial": 1,
+          "compatible": 0,
+          "unknown": 2
+        }
+      },
+      "carrier_receipt": {
+        "train": {
+          "predicted": 10,
+          "unknown": 5,
+          "partial": 5,
+          "compatible": 5
+        },
+        "val": {
+          "predicted": 4,
+          "unknown": 4
+        }
+      },
+      "sob_stamp": {
+        "train": {},
+        "val": {}
+      },
+      "freight_totals": {
+        "train": {
+          "predicted": 2,
+          "partial": 1,
+          "compatible": 0,
+          "full": 1,
+          "exact": 1
+        },
+        "val": {}
+      },
+      "freight_charges": {
+        "train": {
+          "predicted": 7,
+          "unknown": 5,
+          "partial": 2,
+          "compatible": 2
+        },
+        "val": {
+          "predicted": 1,
+          "unknown": 1
+        }
+      },
+      "page_number": {
+        "train": {},
+        "val": {}
+      }
+    },
+    "iso": {
+      "other_route_box": {
+        "train": {
+          "predicted": 47,
+          "partial": 2,
+          "compatible": 0,
+          "full": 45,
+          "exact": 44
+        },
+        "val": {
+          "predicted": 6,
+          "partial": 1,
+          "compatible": 0,
+          "full": 5,
+          "exact": 5
+        }
+      },
+      "bl_number": {
+        "train": {},
+        "val": {}
+      },
+      "freight_payable": {
+        "train": {
+          "predicted": 72,
+          "full": 38,
+          "exact": 37,
+          "partial": 28,
+          "compatible": 20,
+          "unknown": 6
+        },
+        "val": {
+          "predicted": 5,
+          "full": 3,
+          "exact": 3,
+          "partial": 2,
+          "compatible": 1
+        }
+      },
+      "signature": {
+        "train": {
+          "predicted": 26,
+          "unknown": 25,
+          "partial": 1,
+          "compatible": 1
+        },
+        "val": {
+          "predicted": 1,
+          "unknown": 1
+        }
+      },
+      "other_ref_box": {
+        "train": {
+          "predicted": 20,
+          "full": 9,
+          "exact": 9,
+          "unknown": 8,
+          "partial": 3,
+          "compatible": 1
+        },
+        "val": {
+          "predicted": 17,
+          "full": 2,
+          "exact": 2,
+          "partial": 15,
+          "compatible": 14
+        }
+      },
+      "other_static_box": {
+        "train": {},
+        "val": {}
+      },
+      "carrier_receipt": {
+        "train": {},
+        "val": {}
+      },
+      "sob_stamp": {
+        "train": {},
+        "val": {}
+      },
+      "freight_totals": {
+        "train": {
+          "predicted": 1,
+          "partial": 1,
+          "compatible": 0
+        },
+        "val": {}
+      },
+      "freight_charges": {
+        "train": {},
+        "val": {}
+      },
+      "page_number": {
+        "train": {},
+        "val": {}
+      }
+    }
+  },
+  "print_counterfactual": {
+    "shipment": {
+      "release": {
+        "totals": {
+          "affected_pages": 61,
+          "pdf_exact": 50,
+          "printed": 23,
+          "new_lines": 50,
+          "resolved_groups": 24,
+          "all_four_clear": 17,
+          "remaining_pages": 44,
+          "remaining_duplicates": 49
+        },
+        "roles": {
+          "signature": {
+            "duplicate": 22,
+            "agreed_unique": 20,
+            "fit": 14,
+            "printed": 14,
+            "outside_profile": 6
+          },
+          "other_route_box": {
+            "duplicate": 19,
+            "agreed_unique": 3,
+            "fit": 2,
+            "printed": 2,
+            "outside_profile": 1
+          },
+          "other_ref_box": {
+            "duplicate": 20,
+            "agreed_unique": 5,
+            "line_failure": 3,
+            "fit": 2,
+            "printed": 2
+          },
+          "freight_payable": {
+            "duplicate": 12,
+            "agreed_unique": 6,
+            "fit": 6,
+            "printed": 6
+          }
+        }
+      },
+      "depth": {
+        "totals": {
+          "affected_pages": 65,
+          "pdf_exact": 70,
+          "printed": 32,
+          "new_lines": 70,
+          "resolved_groups": 35,
+          "all_four_clear": 24,
+          "remaining_pages": 41,
+          "remaining_duplicates": 44
+        },
+        "roles": {
+          "signature": {
+            "duplicate": 30,
+            "agreed_unique": 28,
+            "fit": 21,
+            "printed": 21,
+            "outside_profile": 7
+          },
+          "other_route_box": {
+            "duplicate": 14,
+            "agreed_unique": 5,
+            "outside_profile": 1,
+            "fit": 4,
+            "printed": 4
+          },
+          "other_ref_box": {
+            "duplicate": 20,
+            "agreed_unique": 4,
+            "fit": 2,
+            "printed": 2,
+            "outside_profile": 1,
+            "line_failure": 1
+          },
+          "freight_payable": {
+            "duplicate": 15,
+            "agreed_unique": 8,
+            "fit": 8,
+            "printed": 8
+          }
+        }
+      },
+      "local": {
+        "totals": {
+          "affected_pages": 65,
+          "pdf_exact": 68,
+          "printed": 30,
+          "new_lines": 68,
+          "resolved_groups": 33,
+          "all_four_clear": 23,
+          "remaining_pages": 42,
+          "remaining_duplicates": 44
+        },
+        "roles": {
+          "signature": {
+            "duplicate": 29,
+            "agreed_unique": 26,
+            "fit": 19,
+            "printed": 19,
+            "outside_profile": 7
+          },
+          "other_route_box": {
+            "duplicate": 16,
+            "agreed_unique": 5,
+            "outside_profile": 1,
+            "fit": 4,
+            "printed": 4
+          },
+          "other_ref_box": {
+            "duplicate": 16,
+            "agreed_unique": 4,
+            "fit": 2,
+            "printed": 2,
+            "outside_profile": 1,
+            "unwritten": 1
+          },
+          "freight_payable": {
+            "duplicate": 16,
+            "agreed_unique": 8,
+            "fit": 8,
+            "printed": 8
+          }
+        }
+      }
+    },
+    "isolation": {
+      "release": {
+        "totals": {
+          "affected_pages": 61,
+          "pdf_exact": 40,
+          "printed": 19,
+          "new_lines": 40,
+          "resolved_groups": 20,
+          "all_four_clear": 15,
+          "remaining_pages": 46,
+          "remaining_duplicates": 53
+        },
+        "roles": {
+          "signature": {
+            "duplicate": 22,
+            "agreed_unique": 18,
+            "fit": 13,
+            "printed": 13,
+            "outside_profile": 5
+          },
+          "other_route_box": {
+            "duplicate": 19,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "other_ref_box": {
+            "duplicate": 20,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "freight_payable": {
+            "duplicate": 12,
+            "agreed_unique": 5,
+            "fit": 5,
+            "printed": 5
+          }
+        }
+      },
+      "depth": {
+        "totals": {
+          "affected_pages": 65,
+          "pdf_exact": 43,
+          "printed": 22,
+          "new_lines": 43,
+          "resolved_groups": 23,
+          "all_four_clear": 18,
+          "remaining_pages": 47,
+          "remaining_duplicates": 56
+        },
+        "roles": {
+          "signature": {
+            "duplicate": 30,
+            "agreed_unique": 21,
+            "fit": 15,
+            "printed": 15,
+            "outside_profile": 6
+          },
+          "other_route_box": {
+            "duplicate": 14,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "other_ref_box": {
+            "duplicate": 20,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "freight_payable": {
+            "duplicate": 15,
+            "agreed_unique": 6,
+            "fit": 6,
+            "printed": 6
+          }
+        }
+      },
+      "local": {
+        "totals": {
+          "affected_pages": 65,
+          "pdf_exact": 46,
+          "printed": 23,
+          "new_lines": 46,
+          "resolved_groups": 24,
+          "all_four_clear": 18,
+          "remaining_pages": 47,
+          "remaining_duplicates": 53
+        },
+        "roles": {
+          "signature": {
+            "duplicate": 29,
+            "agreed_unique": 21,
+            "fit": 15,
+            "printed": 15,
+            "outside_profile": 6
+          },
+          "other_route_box": {
+            "duplicate": 16,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "other_ref_box": {
+            "duplicate": 16,
+            "agreed_unique": 1,
+            "line_failure": 1
+          },
+          "freight_payable": {
+            "duplicate": 16,
+            "agreed_unique": 8,
+            "fit": 8,
+            "printed": 8
+          }
+        }
+      }
+    },
+    "without_signature": {
+      "release": {
+        "totals": {
+          "affected_pages": 61,
+          "pdf_exact": 14,
+          "printed": 7,
+          "new_lines": 14,
+          "resolved_groups": 7,
+          "all_four_clear": 4,
+          "remaining_pages": 57,
+          "remaining_duplicates": 66
+        },
+        "roles": {
+          "signature": {
+            "duplicate": 22
+          },
+          "other_route_box": {
+            "duplicate": 19,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "other_ref_box": {
+            "duplicate": 20,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "freight_payable": {
+            "duplicate": 12,
+            "agreed_unique": 5,
+            "fit": 5,
+            "printed": 5
+          }
+        }
+      },
+      "depth": {
+        "totals": {
+          "affected_pages": 65,
+          "pdf_exact": 16,
+          "printed": 8,
+          "new_lines": 16,
+          "resolved_groups": 8,
+          "all_four_clear": 4,
+          "remaining_pages": 61,
+          "remaining_duplicates": 71
+        },
+        "roles": {
+          "signature": {
+            "duplicate": 30
+          },
+          "other_route_box": {
+            "duplicate": 14,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "other_ref_box": {
+            "duplicate": 20,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "freight_payable": {
+            "duplicate": 15,
+            "agreed_unique": 6,
+            "fit": 6,
+            "printed": 6
+          }
+        }
+      },
+      "local": {
+        "totals": {
+          "affected_pages": 65,
+          "pdf_exact": 18,
+          "printed": 9,
+          "new_lines": 18,
+          "resolved_groups": 9,
+          "all_four_clear": 5,
+          "remaining_pages": 60,
+          "remaining_duplicates": 68
+        },
+        "roles": {
+          "signature": {
+            "duplicate": 29
+          },
+          "other_route_box": {
+            "duplicate": 16,
+            "agreed_unique": 1,
+            "fit": 1,
+            "printed": 1
+          },
+          "other_ref_box": {
+            "duplicate": 16,
+            "agreed_unique": 1,
+            "line_failure": 1
+          },
+          "freight_payable": {
+            "duplicate": 16,
+            "agreed_unique": 8,
+            "fit": 8,
+            "printed": 8
+          }
+        }
+      }
+    }
+  },
+  "signature_strings": {
+    "depth": {
+      "profile": 23,
+      "override_prefix": 7
+    },
+    "release": {
+      "profile": 16,
+      "override_prefix": 6
+    },
+    "local": {
+      "profile": 22,
+      "override_prefix": 7
+    }
+  }
+}

@@ -37,6 +37,7 @@ from document_ocr.synthesis.direct_layout.open_vocab_entities import (
     TRADING_COUNTRY_NAMES,
     load_geonames_cities,
     load_public_vessel_names,
+    replace_commodity_package,
     sample_carrier_corporate_footer,
     sample_carrier_footer_contact,
     sample_carrier_hq_distractor,
@@ -1243,6 +1244,7 @@ def _build_containers(
     temp_c: float | None,
     rng: random.Random,
     temp_unit: str = "celsius",
+    cargo_state: str = "solid_packaged",
 ) -> tuple[list[dict[str, Any]], dict[str, int], dict[str, int]]:
     if n_ctrs <= 0:
         return [], {}, {}
@@ -1256,40 +1258,39 @@ def _build_containers(
         # Strictly REFRIGERATED whenever reefer commodity is sampled (kills semantic_frozen_in_dry!)
         type_cat: str | None = "REFRIGERATED"
     else:
-        # Calibrated strictly to REAL-749 (~93% GP, 0.7% ambient INSULATED w/o setpoint, <=0.5% tank/platform)
-        size_cat, type_cat = rng.choices(
-            [
-                ("FORTY_FOOT_HIGH_CUBE", "GENERAL_PURPOSE"),
-                ("TWENTY_FOOT_STANDARD_HEIGHT", "GENERAL_PURPOSE"),
-                ("FORTY_FOOT_STANDARD_HEIGHT", "GENERAL_PURPOSE"),
-                ("FORTY_FIVE_FOOT_HIGH_CUBE", "GENERAL_PURPOSE"),
-                ("TWENTY_FOOT_HIGH_CUBE", "GENERAL_PURPOSE"),
-                (None, None),
-                ("FORTY_FOOT_STANDARD_HEIGHT", "OPEN_TOP"),
-                ("FORTY_FOOT_HIGH_CUBE", "INSULATED"),
-                ("TWENTY_FOOT_STANDARD_HEIGHT", "PRESSURIZED_TANK"),
-                ("FORTY_FOOT_STANDARD_HEIGHT", "PLATFORM"),
-                ("FORTY_FOOT_STANDARD_HEIGHT", "PLATFORM_COLLAPSIBLE"),
-                ("TWENTY_FOOT_STANDARD_HEIGHT", "DRY_BULK"),
-                ("TWENTY_FOOT_STANDARD_HEIGHT", "VENTILATED_GENERAL_PURPOSE"),
-            ],
-            weights=[
-                0.573,
-                0.253,
-                0.045,
-                0.045,
-                0.012,
-                0.031,
-                0.012,
-                0.007,
-                0.005,
-                0.005,
-                0.002,
-                0.005,
-                0.005,
-            ],
-            k=1,
-        )[0]
+        # Calibrated strictly to REAL-749 AND physically compatible with `cargo_state`
+        # (never places solid machinery/turbines inside a PRESSURIZED_TANK!).
+        eq_choices: list[tuple[str | None, str | None]] = [
+            ("FORTY_FOOT_HIGH_CUBE", "GENERAL_PURPOSE"),
+            ("TWENTY_FOOT_STANDARD_HEIGHT", "GENERAL_PURPOSE"),
+            ("FORTY_FOOT_STANDARD_HEIGHT", "GENERAL_PURPOSE"),
+            ("FORTY_FIVE_FOOT_HIGH_CUBE", "GENERAL_PURPOSE"),
+            ("TWENTY_FOOT_HIGH_CUBE", "GENERAL_PURPOSE"),
+            (None, None),
+            ("FORTY_FOOT_STANDARD_HEIGHT", "OPEN_TOP"),
+            ("FORTY_FOOT_HIGH_CUBE", "INSULATED"),
+            ("TWENTY_FOOT_STANDARD_HEIGHT", "PRESSURIZED_TANK"),
+            ("FORTY_FOOT_STANDARD_HEIGHT", "PLATFORM"),
+            ("FORTY_FOOT_STANDARD_HEIGHT", "PLATFORM_COLLAPSIBLE"),
+            ("TWENTY_FOOT_STANDARD_HEIGHT", "DRY_BULK"),
+            ("TWENTY_FOOT_STANDARD_HEIGHT", "VENTILATED_GENERAL_PURPOSE"),
+        ]
+        eq_weights: list[float] = [
+            0.573,
+            0.253,
+            0.045,
+            0.045,
+            0.012,
+            0.031,
+            0.012 if cargo_state in ("heavy_machinery", "solid_packaged") else 0.0,
+            0.007,
+            0.045 if cargo_state == "liquid_bulk" else 0.0,
+            0.005 if cargo_state in ("heavy_machinery", "solid_packaged") else 0.0,
+            0.002 if cargo_state in ("heavy_machinery", "solid_packaged") else 0.0,
+            0.025 if cargo_state == "dry_bulk" else 0.0,
+            0.005 if cargo_state in ("dry_bulk", "solid_packaged") else 0.0,
+        ]
+        size_cat, type_cat = rng.choices(eq_choices, weights=eq_weights, k=1)[0]
         # Real Val-149: 21/21 (100%) containers with omitted size/type carry typeDescription=None
         # (NEVER invented phrases like "MODIFIED BOX UNIT" / "HEAVY DUTY CONTAINER"!).
         type_desc = None
@@ -1486,12 +1487,11 @@ def sample_r35_document_spec(
     dg_records = _load_maritime_dg()
 
     # 1. Sample macro Flow condition matched to Real-600 marginals
-    form_style = (
-        form_style_override
-        or rng.choices(["ruled_grid", "semi_ruled", "open_text"], weights=[0.54, 0.28, 0.18], k=1)[
-            0
-        ]
-    )
+    # Assigning a form must not shift the shipment draws for the same seed.
+    sampled_style = rng.choices(
+        ["ruled_grid", "semi_ruled", "open_text"], weights=[0.54, 0.28, 0.18], k=1
+    )[0]
+    form_style = sampled_style if form_style_override is None else form_style_override
     carrier_tier = rng.choices(
         ["major_liner", "regional_liner", "forwarder_hbl", "nvocc"],
         weights=[0.40, 0.24, 0.20, 0.16],
@@ -2148,11 +2148,27 @@ def sample_r35_document_spec(
     pol_name = _enrich_port_qualifier(pol_name_raw, orig_cc, rng)
     pod_name = _enrich_port_qualifier(pod_name_raw, dest_cc, rng)
 
+    # Document-level route presentation conventions (matches Real-149: 90/92 identical repeated
+    # places and 118/147 correlated country disclosure between POL & POD!).
+    doc_show_country = rng.random() < 0.46
+    doc_port_mixed_case = rng.random() < 0.14
+
     def _loc_entry(
-        name: str, cc_code: str, *, country_prob: float, mixed_case_prob: float = 0.14
+        name: str,
+        cc_code: str,
+        *,
+        country_prob: float,
+        mixed_case_prob: float = 0.14,
+        force_country: bool | None = None,
+        force_mixed_case: bool | None = None,
     ) -> dict[str, str]:
         disp_name = name
-        if mixed_case_prob > 0.0 and rng.random() < mixed_case_prob:
+        use_mixed = (
+            force_mixed_case
+            if force_mixed_case is not None
+            else (mixed_case_prob > 0.0 and rng.random() < mixed_case_prob)
+        )
+        if use_mixed:
             # Preserve uppercase state/terminal codes inside parens or after comma (e.g. "Nhava Sheva (JNPT)")
             def _title_port_part(seg: str) -> str:
                 if len(seg) <= 4 and seg.isupper():
@@ -2166,34 +2182,94 @@ def sample_r35_document_spec(
         # v33c BUGFIX: Real Val-60 (272/272) + Val-Ext-89 (437/437) = 709/709 (100%) UPPERCASE canonical
         # country names in targets! Surface casing / ISO-2 abbreviations (BE/SA/UAE/Netherlands) are varied
         # strictly in html_realizer.py so targets stay 100% policy-canonical.
-        if c_name.lower() not in disp_name.lower() and rng.random() < country_prob:
+        show_cty = (
+            force_country if force_country is not None else (rng.random() < country_prob)
+        )
+        if c_name.lower() not in disp_name.lower() and show_cty:
             d["country"] = c_name.upper()
         return d
 
+    pol_show_cty = doc_show_country if rng.random() < 0.88 else (not doc_show_country)
+    pod_show_cty = doc_show_country if rng.random() < 0.88 else (not doc_show_country)
     route: dict[str, Any] = {
-        "portOfLoading": _loc_entry(pol_name, orig_cc, country_prob=0.46, mixed_case_prob=0.15),
-        "portOfDischarge": _loc_entry(pod_name, dest_cc, country_prob=0.46, mixed_case_prob=0.15),
+        "portOfLoading": _loc_entry(
+            pol_name,
+            orig_cc,
+            country_prob=0.46,
+            force_country=pol_show_cty,
+            force_mixed_case=doc_port_mixed_case,
+        ),
+        "portOfDischarge": _loc_entry(
+            pod_name,
+            dest_cc,
+            country_prob=0.46,
+            force_country=pod_show_cty,
+            force_mixed_case=doc_port_mixed_case,
+        ),
     }
     if rng.random() < 0.42:
         por_roll = rng.random()
         # Match Real-Train-600 empirical 49.4% placeOfReceipt == portOfLoading!
         if por_roll < 0.48:
-            por_city = pol_name
+            # Reuse the exact canonical location presentation ~97% of the time (Real-149: 38/39!)
+            if rng.random() < 0.97:
+                route["placeOfReceipt"] = dict(route["portOfLoading"])
+            else:
+                route["placeOfReceipt"] = _loc_entry(
+                    pol_name,
+                    orig_cc,
+                    country_prob=0.50,
+                    force_mixed_case=doc_port_mixed_case,
+                )
         elif por_roll < 0.64:
-            por_city = f"ICD {orig_city_fallback}"
+            route["placeOfReceipt"] = _loc_entry(
+                f"ICD {orig_city_fallback}",
+                orig_cc,
+                country_prob=0.50,
+                force_country=doc_show_country,
+                force_mixed_case=doc_port_mixed_case,
+            )
         else:
-            por_city = orig_city_fallback
-        route["placeOfReceipt"] = _loc_entry(por_city, orig_cc, country_prob=0.50)
+            route["placeOfReceipt"] = _loc_entry(
+                orig_city_fallback,
+                orig_cc,
+                country_prob=0.50,
+                force_country=doc_show_country,
+                force_mixed_case=doc_port_mixed_case,
+            )
     final_dest_in_cargo = False
     if rng.random() < 0.40:
         fd_roll = rng.random()
         if fd_roll < 0.16:
-            route["finalDestination"] = _loc_entry(dest_city_fallback, dest_cc, country_prob=0.50)
+            route["finalDestination"] = _loc_entry(
+                dest_city_fallback,
+                dest_cc,
+                country_prob=0.50,
+                force_country=doc_show_country,
+                force_mixed_case=doc_port_mixed_case,
+            )
         elif fd_roll < 0.22:
             # Dual route contrast (~2.4% overall, matching real doc_40e523d2 & doc_914a76d4):
             # placeOfDelivery in route box + FINAL DESTINATION bonded warehouse/inland hub in cargo remarks!
-            pld_city = pod_name if rng.random() < 0.82 else dest_city_fallback
-            route["placeOfDelivery"] = _loc_entry(pld_city, dest_cc, country_prob=0.50)
+            if rng.random() < 0.82:
+                route["placeOfDelivery"] = (
+                    dict(route["portOfDischarge"])
+                    if rng.random() < 0.97
+                    else _loc_entry(
+                        pod_name,
+                        dest_cc,
+                        country_prob=0.50,
+                        force_mixed_case=doc_port_mixed_case,
+                    )
+                )
+            else:
+                route["placeOfDelivery"] = _loc_entry(
+                    dest_city_fallback,
+                    dest_cc,
+                    country_prob=0.50,
+                    force_country=doc_show_country,
+                    force_mixed_case=doc_port_mixed_case,
+                )
             bonded_hub = rng.choice(
                 [
                     f"{dest_city_fallback} BONDED WAREHOUSE",
@@ -2205,9 +2281,26 @@ def sample_r35_document_spec(
             route["finalDestination"] = {"name": bonded_hub}
             final_dest_in_cargo = True
         else:
-            # Match Real-Train-600 empirical 88% placeOfDelivery == portOfDischarge (33.7% eqPOD vs 4.7% diffPOD)!
-            pld_city = pod_name if rng.random() < 0.82 else dest_city_fallback
-            route["placeOfDelivery"] = _loc_entry(pld_city, dest_cc, country_prob=0.50)
+            # Match Real-Train-600 empirical 88% placeOfDelivery == portOfDischarge (Real-149: 52/53 consistent!)
+            if rng.random() < 0.82:
+                route["placeOfDelivery"] = (
+                    dict(route["portOfDischarge"])
+                    if rng.random() < 0.97
+                    else _loc_entry(
+                        pod_name,
+                        dest_cc,
+                        country_prob=0.50,
+                        force_mixed_case=doc_port_mixed_case,
+                    )
+                )
+            else:
+                route["placeOfDelivery"] = _loc_entry(
+                    dest_city_fallback,
+                    dest_cc,
+                    country_prob=0.50,
+                    force_country=doc_show_country,
+                    force_mixed_case=doc_port_mixed_case,
+                )
     if rng.random() < 0.068:
         ts_name, ts_country = rng.choice(_TRANSSHIPMENT_HUBS)
         if ts_name not in (pol_name, pod_name):
@@ -2216,123 +2309,49 @@ def sample_r35_document_spec(
                 ts_obj["country"] = ts_country
             route["transshipmentPort"] = ts_obj
 
-    # 4. Sample open-vocabulary commodity & containers coherently (3,874 UKGT HS6 phrases + 44 R35 pkg families!)
+    # 4. Sample open-vocabulary commodity, DG record, physical state, & containers COHERENTLY!
+    # Fix D1: When `want_dg` is True, select the DG record FIRST and bind HS codes, physical state,
+    # packaging family, and container type directly to the DG cargo — NEVER overwrite a non-DG
+    # commodity while retaining stale HS codes or incompatible bales/tanks!
     is_bb = container_bucket == "0_ctr"
     want_reefer = (not is_bb) and (rng.random() < 0.075)
     want_dg = (not want_reefer) and (rng.random() < 0.068)
-    comm = sample_open_vocab_commodity(
-        is_reefer=want_reefer,
-        is_breakbulk=bool(is_bb and not c0_short_non_roro),
-        is_dg=want_dg,
-        rng=rng,
-        phrase_bank_commodities=list(pb.get("commodities") or []),
-    )
-
-    n_ctrs = (
-        0
-        if container_bucket == "0_ctr"
-        else (
-            1
-            if container_bucket == "1_ctr"
-            else (
-                rng.randint(2, 4)
-                if container_bucket == "2_4_ctr"
-                else (
-                    rng.randint(12, 22)
-                    if preferred_total_pages == 5
-                    else (rng.randint(8, 16) if preferred_total_pages == 4 else rng.randint(5, 14))
-                )
-            )
+    comm = dict(
+        sample_open_vocab_commodity(
+            is_reefer=want_reefer,
+            is_breakbulk=bool(is_bb and not c0_short_non_roro),
+            is_dg=want_dg,
+            rng=rng,
+            phrase_bank_commodities=list(pb.get("commodities") or []),
         )
     )
-    unit_rng = random.Random(seed ^ 0x554E4954)
-    is_na_corridor = orig_cc in ("US", "CA") or dest_cc in ("US", "CA")
-    temp_unit = (
-        "fahrenheit"
-        if (want_reefer and unit_rng.random() < (0.40 if is_na_corridor else 0.14))
-        else "celsius"
-    )
-    containers, tare_by_id, vgm_dp = _build_containers(
-        n_ctrs=n_ctrs,
-        ctr_prefix=carrier["ctr_prefix"],
-        is_reefer=want_reefer,
-        temp_c=comm.get("temp_celsius") if want_reefer else None,
-        rng=rng,
-        temp_unit=temp_unit,
-    )
 
-    # Draw a commodity demand profile before packing whole units into the
-    # actual equipment. Breakbulk still uses its own shipment-level law.
-    cargo_rng = random.Random(seed ^ 0xCA7601)
-    q_lo, q_hi = comm["typical_qty_range"]
-    q_hi_eff = max(q_lo + 1, q_hi)
-    u_kg = rng.uniform(*comm["unit_gross_kg_range"])
-    u_cbm = rng.uniform(*comm["unit_cbm_range"])
-    package_demands: list[int] = []
-    loads: dict[str, Load] = {}
-    placement_qty: dict[str, int] = {}
-    if n_ctrs > 0:
-        if n_ctrs == 1:
-            package_demands = [max(1, cargo_rng.randint(q_lo, q_hi_eff))]
-        elif cargo_rng.random() < 0.34:
-            # Uniform per-container stowage (e.g. 990 bags/ctr x 10 ctrs = 9,900)
-            q_per = max(1, cargo_rng.randint(q_lo, q_hi_eff))
-            package_demands = [q_per for _ in range(n_ctrs)]
-        else:
-            # Independent varied per-container stowage (no mod-2 / mod-3 divisibility artifact!)
-            q_base = max(2, cargo_rng.randint(q_lo, q_hi_eff))
-            for _ in range(n_ctrs):
-                jitter = max(1, int(round(q_base * cargo_rng.uniform(0.65, 1.35))))
-                package_demands.append(jitter)
-            # Break accidental uniform parity on 2-ctr or 3+-ctr batches cleanly
-            if (
-                n_ctrs >= 2
-                and sum(package_demands) % min(n_ctrs, 3) == 0
-                and cargo_rng.random() < 0.55
-            ):
-                package_demands[-1] += 1
-        loads = draw_loads(
-            containers,
-            package_demands,
-            unit_kg=u_kg,
-            unit_m3=u_cbm,
-            kg_range=comm["unit_gross_kg_range"],
-            m3_range=comm["unit_cbm_range"],
-            tare_by_id=tare_by_id,
-        )
-        placement_qty = {key: load.quantity for key, load in loads.items()}
-        pkg_qty = sum(placement_qty.values())
-        vol_dp = rng.choices([1, 2, 3], weights=[0.55, 0.25, 0.20], k=1)[0]
-    else:
-        pkg_qty = max(1, cargo_rng.randint(q_lo, q_hi_eff))
-        if (not c0_short_non_roro) and cargo_rng.random() < 0.62:
-            # Heavy breakbulk / project cargo / bulk vessel shipment exceeding 1-container 28t / 68m3 limits!
-            gw_raw_kg = round(cargo_rng.uniform(32000.0, 380000.0), 1)
-            vol_dp = rng.choices([1, 2, 3], weights=[0.55, 0.25, 0.20], k=1)[0]
-            vol_cbm = round(cargo_rng.uniform(75.0, 950.0), vol_dp)
-        else:
-            gw_raw_kg = max(120.0, min(26000.0, pkg_qty * u_kg))
-            vol_dp = rng.choices([1, 2, 3], weights=[0.55, 0.25, 0.20], k=1)[0]
-            vol_cbm = round(max(1.2, min(65.0, pkg_qty * u_cbm)), vol_dp)
-    use_mt = rng.random() < 0.06
-    use_lb = (not use_mt) and (unit_rng.random() < (0.30 if is_na_corridor else 0.008))
-    if use_mt:
-        gross_unit = "metric_tonne"
-        gw_dp = rng.choice([2, 3])
-        net_fraction = rng.uniform(0.88, 0.96)
-    elif use_lb:
-        gross_unit = "pound"
-        gw_dp = unit_rng.choices([0, 1, 2], weights=[0.35, 0.35, 0.30], k=1)[0]
-        net_fraction = unit_rng.uniform(0.88, 0.96)
-    else:
-        gross_unit = "kilogram"
-        gw_dp = rng.choices([0, 1, 2], weights=[0.65, 0.20, 0.15], k=1)[0]
-        net_fraction = rng.uniform(0.88, 0.96)
-
-    # Dangerous goods (~7.4% non-reefer, covering ALL 9 IMDG classes incl. Class 7 & Class 9 maritime staples!)
     dg_list: list[dict[str, Any]] = []
     dg_meta: dict[str, Any] | None = None
     goods_desc = comm["description"]
+    _DG_HS_BY_UN: dict[str, list[str]] = {
+        "2910": ["284440"],
+        "2912": ["284440"],
+        "2915": ["284440"],
+        "3077": ["382499"],
+        "3082": ["382499"],
+        "3480": ["850760"],
+        "3481": ["850760"],
+        "3171": ["870380"],
+        "2211": ["390311"],
+        "3268": ["870895"],
+    }
+    _DG_HS_BY_HAZARD: dict[str, list[str]] = {
+        "FLAMMABLE_LIQUIDS": ["290511", "320890", "271012"],
+        "CORROSIVE_SUBSTANCES": ["280700", "281512", "291521"],
+        "TOXIC_AND_INFECTIOUS_SUBSTANCES": ["292690", "380891", "283711"],
+        "OXIDIZING_SUBSTANCES_AND_ORGANIC_PEROXIDES": ["284700", "282911", "283421"],
+        "FLAMMABLE_SOLIDS": ["250300", "280470", "360690"],
+        "GASES": ["290349", "281121", "271119"],
+        "EXPLOSIVES": ["360200", "360490"],
+        "RADIOACTIVE_MATERIAL": ["284440"],
+        "MISCELLANEOUS_DANGEROUS_SUBSTANCES_AND_ARTICLES": ["382499"],
+    }
     if want_dg:
         dg_roll = rng.random()
         if dg_roll < 0.06:
@@ -2436,7 +2455,190 @@ def sample_r35_document_spec(
             "hazardCategory": dg_rec["hazardCategory"],
             "properShippingName": dg_rec["properShippingName"],
         }
-        goods_desc = f"{dg_rec['properShippingName']} - INDUSTRIAL GRADE CHEMICAL CARGO"
+        psn_u = str(dg_rec["properShippingName"]).upper()
+        goods_desc = f"{dg_rec['properShippingName']} - INDUSTRIAL CHEMICAL CARGO"
+        # Replace stale HS codes with DG-consistent HS6 codes!
+        un_str = str(dg_rec["unNumber"])
+        if un_str in _DG_HS_BY_UN:
+            comm["hs_codes"] = list(_DG_HS_BY_UN[un_str])
+        else:
+            haz_pool = _DG_HS_BY_HAZARD.get(str(dg_rec["hazardCategory"]), ["382499"])
+            comm["hs_codes"] = [rng.choice(haz_pool)]
+        # Replacing a source unit changes the demand and physical envelope too.
+        # An explicit SOLID declaration takes precedence over a name containing
+        # e.g. ACID. These are synthetic packaging options, not a DG lookup.
+        dg_is_liquid = dg_rec["hazardCategory"] == "FLAMMABLE_LIQUIDS" or (
+            not re.search(r"\bSOLIDS?\b", psn_u)
+            and any(
+                word in psn_u
+                for word in (
+                    "LIQUID", "SOLUTION", "SOLVENT", "ACID", "FUEL",
+                    "OIL", "PAINT", "RESIN", "ALCOHOL",
+                )
+            )
+        )
+        if dg_rec["hazardCategory"] == "GASES":
+            replace_commodity_package(comm, "CYLINDER")
+        elif dg_is_liquid:
+            replace_commodity_package(
+                comm, rng.choice(["DRUM", "INTERMEDIATE_BULK_CONTAINER", "JERRICAN", "BUCKET"])
+            )
+        elif un_str == "3171":
+            replace_commodity_package(comm, "VEHICLE")
+        elif comm["package_family"] in (
+            "BALE", "ROLL", "VEHICLE", "COIL", "BUNDLE", "SHEET",
+            "UNPACKAGED", "BULK", "FLEXITANK", "FLEXIBAG", "TANK",
+        ):
+            replace_commodity_package(
+                comm, rng.choice(["DRUM", "BAG", "CARTON", "CRATE", "BOX", "PALLET"])
+            )
+
+    # A packed declaration (drums, cylinders, IBCs etc.) occupies equipment
+    # as discrete units. The generic "CHEMICAL CARGO" suffix is no evidence
+    # for loose liquid bulk or a pressurized tank.
+    desc_upper = goods_desc.upper()
+    if want_dg:
+        cargo_state = "solid_packaged"
+    elif any(
+        k in desc_upper
+        for k in (
+            "LIQUID",
+            "BASE OIL",
+            "GLYCOL",
+            "LUBRICANT",
+            "LATEX",
+            "SOLVENT",
+            "JUICE CONCENTRATE",
+            "SYRUP",
+            "ETHANOL",
+        )
+    ):
+        cargo_state = "liquid_bulk"
+    elif any(k in desc_upper for k in ("GRAIN", "WHEAT", "BARLEY", "PELLET", "GRANULAR", "POWDER", "COKE", "COAL", "UREA", "CEMENT", "ORE", "SAND", "CLINKER", "RESIN")):
+        cargo_state = "dry_bulk"
+    elif any(k in desc_upper for k in ("TURBINE", "EXCAVATOR", "TRANSFORMER", "MACHINERY", "CRANE", "GENERATOR", "STEEL COIL", "STEEL BEAM", "BOILER", "LOCOMOTIVE", "TRACTOR")):
+        cargo_state = "heavy_machinery"
+    else:
+        cargo_state = "solid_packaged"
+
+    n_ctrs = (
+        0
+        if container_bucket == "0_ctr"
+        else (
+            1
+            if container_bucket == "1_ctr"
+            else (
+                rng.randint(2, 4)
+                if container_bucket == "2_4_ctr"
+                else (
+                    rng.randint(12, 22)
+                    if preferred_total_pages == 5
+                    else (rng.randint(8, 16) if preferred_total_pages == 4 else rng.randint(5, 14))
+                )
+            )
+        )
+    )
+    unit_rng = random.Random(seed ^ 0x554E4954)
+    is_na_corridor = orig_cc in ("US", "CA") or dest_cc in ("US", "CA")
+    temp_unit = (
+        "fahrenheit"
+        if (want_reefer and unit_rng.random() < (0.40 if is_na_corridor else 0.14))
+        else "celsius"
+    )
+    containers, tare_by_id, vgm_dp = _build_containers(
+        n_ctrs=n_ctrs,
+        ctr_prefix=carrier["ctr_prefix"],
+        is_reefer=want_reefer,
+        temp_c=comm.get("temp_celsius") if want_reefer else None,
+        rng=rng,
+        temp_unit=temp_unit,
+        cargo_state=cargo_state,
+    )
+
+    # Draw a commodity demand profile before packing whole units into the
+    # actual equipment. Breakbulk binds gross mass & volume plausibly to unit count & density!
+    cargo_rng = random.Random(seed ^ 0xCA7601)
+    q_lo, q_hi = comm["typical_qty_range"]
+    q_hi_eff = max(q_lo + 1, q_hi)
+    u_kg = rng.uniform(*comm["unit_gross_kg_range"])
+    u_cbm = rng.uniform(*comm["unit_cbm_range"])
+    package_demands: list[int] = []
+    loads: dict[str, Load] = {}
+    placement_qty: dict[str, int] = {}
+    if n_ctrs > 0:
+        if n_ctrs == 1:
+            package_demands = [max(1, cargo_rng.randint(q_lo, q_hi_eff))]
+        elif cargo_rng.random() < 0.34:
+            # Uniform per-container stowage (e.g. 990 bags/ctr x 10 ctrs = 9,900)
+            q_per = max(1, cargo_rng.randint(q_lo, q_hi_eff))
+            package_demands = [q_per for _ in range(n_ctrs)]
+        else:
+            # Independent varied per-container stowage (no mod-2 / mod-3 divisibility artifact!)
+            q_base = max(2, cargo_rng.randint(q_lo, q_hi_eff))
+            for _ in range(n_ctrs):
+                jitter = max(1, round(q_base * cargo_rng.uniform(0.65, 1.35)))
+                package_demands.append(jitter)
+            # Break accidental uniform parity on 2-ctr or 3+-ctr batches cleanly
+            if (
+                n_ctrs >= 2
+                and sum(package_demands) % min(n_ctrs, 3) == 0
+                and cargo_rng.random() < 0.55
+            ):
+                package_demands[-1] += 1
+        loads = draw_loads(
+            containers,
+            package_demands,
+            unit_kg=u_kg,
+            unit_m3=u_cbm,
+            kg_range=comm["unit_gross_kg_range"],
+            m3_range=comm["unit_cbm_range"],
+            tare_by_id=tare_by_id,
+        )
+        placement_qty = {key: load.quantity for key, load in loads.items()}
+        pkg_qty = sum(placement_qty.values())
+        vol_dp = rng.choices([1, 2, 3], weights=[0.55, 0.25, 0.20], k=1)[0]
+    else:
+        pkg_qty = max(1, cargo_rng.randint(q_lo, q_hi_eff))
+        # Guard against impossible 1-unit non-vehicle heavy breakbulk (e.g. 1 bicycle wheel rim @ 275t)
+        is_true_heavy_bb = (
+            (not c0_short_non_roro)
+            and cargo_rng.random() < 0.62
+            and (pkg_qty >= 2 or cargo_state in ("heavy_machinery", "dry_bulk"))
+        )
+        if want_dg:
+            # Packaged non-containerized shipments have the same unit bounds.
+            # An unrelated heavy-lift draw would change the mass per package.
+            gw_raw_kg = pkg_qty * u_kg
+            vol_dp = rng.choices([1, 2, 3], weights=[0.55, 0.25, 0.20], k=1)[0]
+            vol_cbm = round(pkg_qty * u_cbm, vol_dp)
+        elif is_true_heavy_bb:
+            # Plausible heavy breakbulk / project cargo mass bound to unit count & realistic density
+            # (0.35 - 4.2 t/m^3; max ~45t per heavy machine/coil unit!).
+            max_unit_kg = 45000.0 if cargo_state == "heavy_machinery" else 22000.0
+            min_bb_kg = min(32000.0, max(3500.0, pkg_qty * max_unit_kg * 0.25))
+            max_bb_kg = min(380000.0, max(min_bb_kg + 1000.0, pkg_qty * max_unit_kg))
+            gw_raw_kg = round(cargo_rng.uniform(min_bb_kg, max_bb_kg), 1)
+            density_t_per_m3 = cargo_rng.uniform(0.35, 3.80)
+            vol_dp = rng.choices([1, 2, 3], weights=[0.55, 0.25, 0.20], k=1)[0]
+            vol_cbm = round(max(12.0, min(950.0, (gw_raw_kg / 1000.0) / density_t_per_m3)), vol_dp)
+        else:
+            gw_raw_kg = max(120.0, min(26000.0, pkg_qty * u_kg))
+            vol_dp = rng.choices([1, 2, 3], weights=[0.55, 0.25, 0.20], k=1)[0]
+            vol_cbm = round(max(1.2, min(65.0, pkg_qty * u_cbm)), vol_dp)
+    use_mt = rng.random() < 0.06
+    use_lb = (not use_mt) and (unit_rng.random() < (0.30 if is_na_corridor else 0.008))
+    if use_mt:
+        gross_unit = "metric_tonne"
+        gw_dp = rng.choice([2, 3])
+        net_fraction = rng.uniform(0.88, 0.96)
+    elif use_lb:
+        gross_unit = "pound"
+        gw_dp = unit_rng.choices([0, 1, 2], weights=[0.35, 0.35, 0.30], k=1)[0]
+        net_fraction = unit_rng.uniform(0.88, 0.96)
+    else:
+        gross_unit = "kilogram"
+        gw_dp = rng.choices([0, 1, 2], weights=[0.65, 0.20, 0.15], k=1)[0]
+        net_fraction = rng.uniform(0.88, 0.96)
 
     # Marks & Numbers (~36% substantive across 6 diverse maritime archetypes, ~15% verbatim no-marks,
     # ~49% None — NEVER fabricate N/M when unprinted; NEVER emit "MADE IN <COUNTRY>" unless goods.origin is set!)
@@ -2644,18 +2846,25 @@ def sample_r35_document_spec(
         if q_clean:
             ent["packageQualifiers"] = q_clean
         if fam_v == "OTHER_PACKAGE_TYPE":
-            ent["typeOfPackages"] = str(other_txt or "CARBOYS").upper()
+            if not other_txt:
+                raise ValueError("An open package family requires its exact source noun")
+            ent["typeOfPackages"] = other_txt
         return ent
 
     # Calibrate packageMaterial (~10-12% for robust sparse-leaf learning at N=600) and packageQualifiers (~2.8%)
-    _raw_pkg_mat = comm.get("package_material")
+    # Substituting DG replaces the commercial description, so an obligation
+    # from that previous wording cannot migrate onto the DG package.
+    declared = None if want_dg else comm.get("declared_package")
+    sample_optional = comm.get("sample_optional_modifiers", True)
+    _raw_pkg_mat = comm.get("package_material") if sample_optional else None
     _mat_keep_p = (
         1.0
         if _raw_pkg_mat in ("GLASS", "COMPOSITE", "PLYWOOD", "FIBERBOARD", "ALUMINIUM")
         else 0.85
     )
-    eff_pkg_mat = _raw_pkg_mat if (_raw_pkg_mat and rng.random() < _mat_keep_p) else None
-    _raw_pkg_quals = comm.get("package_qualifiers")
+    optional_mat = _raw_pkg_mat if (_raw_pkg_mat and rng.random() < _mat_keep_p) else None
+    eff_pkg_mat = optional_mat
+    _raw_pkg_quals = comm.get("package_qualifiers") if sample_optional else None
     _qual_keep_p = (
         1.0
         if (
@@ -2665,6 +2874,12 @@ def sample_r35_document_spec(
         else 0.36
     )
     eff_pkg_quals = _raw_pkg_quals if (_raw_pkg_quals and rng.random() < _qual_keep_p) else None
+
+    if declared is not None:
+        eff_pkg_mat = declared.get("package_material", optional_mat)
+        eff_pkg_quals = sorted(
+            set(eff_pkg_quals or ()) | set(declared.get("package_qualifiers", ()))
+        )
 
     pkg_surface_alias: str | None = None
     pkg_rows: list[dict[str, Any]] = []
@@ -2684,7 +2899,29 @@ def sample_r35_document_spec(
     omit_gross_weight = decl_rng.random() < 0.042
     omit_pkg_family = False
 
-    if is_bb:
+    if declared is not None and "inner" in declared:
+        # The phrase states an inner noun (e.g. bags on pallets), but neither
+        # its count nor a packing ratio. Only the outer level owns the loads.
+        inner_decl = declared["inner"]
+        cargo_qty_mode = "equal_unquantified_secondary"
+        unquantified_secondary_pkg = True
+        pkg_rows = [
+            _clean_pkg_entry(
+                pkg_qty,
+                comm["package_family"],
+                eff_pkg_mat,
+                eff_pkg_quals,
+                comm.get("type_of_packages"),
+            ),
+            _clean_pkg_entry(
+                None,
+                inner_decl["package_family"],
+                inner_decl.get("package_material"),
+                inner_decl.get("package_qualifiers"),
+                inner_decl.get("type_of_packages"),
+            ),
+        ]
+    elif is_bb:
         omit_pkg_qty = (comm["package_family"] != "OTHER_PACKAGE_TYPE") and (
             decl_rng.random() < 0.12
         )
@@ -2771,9 +3008,13 @@ def sample_r35_document_spec(
         elif can_nest and c_roll < 0.205:
             cargo_qty_mode = "equal_unquantified_secondary"
             unquantified_secondary_pkg = True
-            fam2 = decl_rng.choice(
-                [f for f in ("CARTON", "BAG", "BOX", "DRUM", "ROLL") if f != comm["package_family"]]
-            )
+            # Secondary unquantified package must be a physically coherent unitizing/outer wrapper
+            # (e.g., drums/cartons/bags on PALLETS or SKIDS — never drums paired with ROLLS!).
+            if comm["package_family"] in ("PALLET", "SKID", "CRATE", "BUNDLE"):
+                sec_pool = [f for f in ("CARTON", "BAG", "BOX", "DRUM") if f != comm["package_family"]]
+            else:
+                sec_pool = [f for f in ("PALLET", "SKID", "CRATE") if f != comm["package_family"]]
+            fam2 = decl_rng.choice(sec_pool)
             pkg_rows = [
                 _clean_pkg_entry(
                     pkg_qty,
@@ -2809,7 +3050,12 @@ def sample_r35_document_spec(
             ]
         else:
             cargo_qty_mode = "equal"
-            if not quantified_draw and can_non_other and decl_rng.random() < 0.025:
+            if (
+                not quantified_draw
+                and can_non_other
+                and decl_rng.random() < 0.025
+                and declared is None
+            ):
                 # Authentic bare numeric package count without packageFamily (matching Real Ext[67]!)
                 omit_pkg_family = True
                 pkg_rows = [{"packageQuantity": int(pkg_qty)}]
@@ -3699,8 +3945,9 @@ def sample_r35_document_spec(
             and (cargo_qty_mode == "equal")
             and rng.random() < 0.86
         ),
+        # Existing material wording needs no extra repetition in the description.
         "pkg_material_in_desc": bool(
-            eff_pkg_mat
+            optional_mat
             and cargo_qty_mode == "equal"
             and not omit_pkg_family
             and rng.random() < 0.65
@@ -3909,7 +4156,7 @@ def sample_r35_document_spec(
             "carrier_hq_city": str(carrier.get("hq_city") or ""),
             "carrier_hq_country": str(carrier.get("hq_country") or ""),
             "carrier_unbranded": unbranded_logo_only,
-            "ukgt_phrase": str(comm.get("description") or ""),
+            "ukgt_phrase": goods_desc if want_dg else str(comm.get("description") or ""),
             "hs_codes": list(goods_item.get("hsCodes") or comm.get("hs_codes") or []),
             "package_family": declared_pkg.get("packageFamily", comm["package_family"]),
             "package_material": declared_pkg.get("packageMaterial"),

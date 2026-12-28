@@ -162,8 +162,21 @@ def _dummy_pool_entries() -> list[JinjaTemplateEntry]:
     ]
 
 
+def test_form_style_override_preserves_shipment_and_disclosures() -> None:
+    # The first seed exposed a resurrected B/L number. Include a VGM case too.
+    for seed in (10220, 49370464):
+        condition, scenario, meta = sample_r35_document_spec(seed=seed)
+        for style in ("ruled_grid", "semi_ruled", "open_text"):
+            forced, rerender, render_meta = sample_r35_document_spec(
+                seed=seed, form_style_override=style
+            )
+            assert forced == condition.model_copy(update={"form_style": style})
+            assert rerender == scenario
+            assert render_meta == meta
+
+
 def test_carrier_prefix_refresh_keeps_the_load_and_tare_together() -> None:
-    seed = 49370007
+    seed = 49370464  # Eight equipment rows with both VGM and tare.
     _, base, _ = sample_r35_document_spec(seed=seed, form_style_override="ruled_grid")
     _, renamed, _ = sample_large_carrier_document_spec(
         seed=seed, pool_entries=_dummy_pool_entries()[:1], brand_swap_prob=0
@@ -185,7 +198,7 @@ def test_carrier_prefix_refresh_keeps_the_load_and_tare_together() -> None:
 
 
 def test_vgm_tare_and_secondary_imperial_display_reuse_declared_measures() -> None:
-    _, scenario, _ = sample_r35_document_spec(seed=49370408)
+    _, scenario, _ = sample_r35_document_spec(seed=49370774)
     doc, _ = compile_flow_document_to_html(_sample_clean_bp(), [], scenario, seed=7)
     text = " ".join(html_lib.unescape(re.sub("<[^>]*>", " ", doc)).split())
     tares = scenario["render_options"]["ctr_tare_by_id"]

@@ -1,0 +1,4502 @@
+{
+  "direct": {
+    "depth-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "f3722aa96e5ef12721b96e6d25d3b3a169a69a1e64117689c9e6985fc331110a",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 24,
+        "peak_cuda_bytes": 1397204480,
+        "peak_rss_kib": 1532096,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 26.326078578131273,
+        "source_sha256": "78ad2ab41ad80d09d6d51c1590031d9d7c0fa8939f14d2e2d1a0e2491644358f",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 47,
+          "density_no_warnings": 44,
+          "distinct_anonymous": 46,
+          "geometry_distance": 0.45174292769978575,
+          "no_warnings": 44,
+          "novel_anonymous": 42,
+          "overrides_lost": 0,
+          "overrides_won": 4,
+          "physical": 47,
+          "physical_draws_passed": 47,
+          "raw_draws_passed": 43,
+          "repeated_pair_rate": 0.0009250693802035153,
+          "requests": 94,
+          "subtitle_capacity": 35,
+          "title_present": 44,
+          "topology": 84,
+          "topology_draws_passed": 84
+        },
+        "2": {
+          "density": 67,
+          "density_no_warnings": 61,
+          "distinct_anonymous": 66,
+          "geometry_distance": 0.37909028125354727,
+          "no_warnings": 61,
+          "novel_anonymous": 62,
+          "overrides_lost": 0,
+          "overrides_won": 12,
+          "physical": 67,
+          "physical_draws_passed": 104,
+          "raw_draws_passed": 92,
+          "repeated_pair_rate": 0.0004522840343735866,
+          "requests": 94,
+          "subtitle_capacity": 50,
+          "title_present": 63,
+          "topology": 92,
+          "topology_draws_passed": 165
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 175,
+          "delivered": 175,
+          "density": 175,
+          "density_no_warnings": 159,
+          "distinct_anonymous": 173,
+          "geometry_distance": 0.6582146451579325,
+          "joint": 175,
+          "joint_planned_only": 123,
+          "no_warnings": 159,
+          "novel_anonymous": 159,
+          "overrides_lost": 0,
+          "overrides_won": 11,
+          "physical": 175,
+          "physical_draws_passed": 175,
+          "planned_only": 123,
+          "raw_draws_passed": 164,
+          "repeated_pair_rate": 0.00013136288998357964,
+          "requests": 255,
+          "subtitle_capacity": 133,
+          "title_present": 158,
+          "topology": 224,
+          "topology_draws_passed": 224
+        },
+        "2": {
+          "conserved": 226,
+          "delivered": 226,
+          "density": 226,
+          "density_no_warnings": 206,
+          "distinct_anonymous": 222,
+          "geometry_distance": 0.6206201032991023,
+          "joint": 226,
+          "joint_planned_only": 163,
+          "no_warnings": 206,
+          "novel_anonymous": 210,
+          "overrides_lost": 0,
+          "overrides_won": 28,
+          "physical": 226,
+          "physical_draws_passed": 349,
+          "planned_only": 163,
+          "raw_draws_passed": 321,
+          "repeated_pair_rate": 0.00015732546705998033,
+          "requests": 255,
+          "subtitle_capacity": 167,
+          "title_present": 204,
+          "topology": 250,
+          "topology_draws_passed": 444
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 99,
+          "density_no_warnings": 79,
+          "distinct_anonymous": 99,
+          "geometry_distance": 0.386028142393525,
+          "no_warnings": 79,
+          "novel_anonymous": 97,
+          "overrides_lost": 0,
+          "overrides_won": 15,
+          "physical": 99,
+          "physical_draws_passed": 99,
+          "raw_draws_passed": 84,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 62,
+          "title_present": 86,
+          "topology": 127,
+          "topology_draws_passed": 127
+        },
+        "2": {
+          "density": 127,
+          "density_no_warnings": 114,
+          "distinct_anonymous": 127,
+          "geometry_distance": 0.42693395716613747,
+          "no_warnings": 114,
+          "novel_anonymous": 124,
+          "overrides_lost": 0,
+          "overrides_won": 33,
+          "physical": 127,
+          "physical_draws_passed": 199,
+          "raw_draws_passed": 166,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 83,
+          "title_present": 112,
+          "topology": 140,
+          "topology_draws_passed": 254
+        }
+      }
+    },
+    "owners-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "f3722aa96e5ef12721b96e6d25d3b3a169a69a1e64117689c9e6985fc331110a",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 35,
+        "peak_cuda_bytes": 1437897216,
+        "peak_rss_kib": 1532276,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 30.501603501150385,
+        "source_sha256": "b71a4dfe32ca3c0ef7c20ead5a0fa9a769b185951baccee42a92c8bdb3aded1c",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 64,
+          "density_no_warnings": 57,
+          "distinct_anonymous": 61,
+          "geometry_distance": 0.20921285264490308,
+          "no_warnings": 57,
+          "novel_anonymous": 56,
+          "overrides_lost": 0,
+          "overrides_won": 7,
+          "physical": 64,
+          "physical_draws_passed": 64,
+          "raw_draws_passed": 57,
+          "repeated_pair_rate": 0.001984126984126984,
+          "requests": 94,
+          "subtitle_capacity": 53,
+          "title_present": 62,
+          "topology": 85,
+          "topology_draws_passed": 85
+        },
+        "2": {
+          "density": 81,
+          "density_no_warnings": 75,
+          "distinct_anonymous": 78,
+          "geometry_distance": 0.2027488447180632,
+          "no_warnings": 75,
+          "novel_anonymous": 72,
+          "overrides_lost": 2,
+          "overrides_won": 13,
+          "physical": 81,
+          "physical_draws_passed": 132,
+          "raw_draws_passed": 121,
+          "repeated_pair_rate": 0.0012345679012345679,
+          "requests": 94,
+          "subtitle_capacity": 65,
+          "title_present": 79,
+          "topology": 92,
+          "topology_draws_passed": 173
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 197,
+          "delivered": 198,
+          "density": 197,
+          "density_no_warnings": 171,
+          "distinct_anonymous": 196,
+          "geometry_distance": 0.47774963493290823,
+          "joint": 196,
+          "joint_planned_only": 136,
+          "no_warnings": 172,
+          "novel_anonymous": 185,
+          "overrides_lost": 0,
+          "overrides_won": 14,
+          "physical": 198,
+          "physical_draws_passed": 198,
+          "planned_only": 137,
+          "raw_draws_passed": 184,
+          "repeated_pair_rate": 0.00015382248884786957,
+          "requests": 255,
+          "subtitle_capacity": 144,
+          "title_present": 180,
+          "topology": 234,
+          "topology_draws_passed": 234
+        },
+        "2": {
+          "conserved": 241,
+          "delivered": 242,
+          "density": 240,
+          "density_no_warnings": 227,
+          "distinct_anonymous": 238,
+          "geometry_distance": 0.4913579577334044,
+          "joint": 239,
+          "joint_planned_only": 168,
+          "no_warnings": 229,
+          "novel_anonymous": 225,
+          "overrides_lost": 2,
+          "overrides_won": 29,
+          "physical": 242,
+          "physical_draws_passed": 398,
+          "planned_only": 170,
+          "raw_draws_passed": 371,
+          "repeated_pair_rate": 0.0002400466376324543,
+          "requests": 255,
+          "subtitle_capacity": 167,
+          "title_present": 215,
+          "topology": 255,
+          "topology_draws_passed": 476
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 109,
+          "density_no_warnings": 91,
+          "distinct_anonymous": 110,
+          "geometry_distance": 0.27795971098617134,
+          "no_warnings": 93,
+          "novel_anonymous": 108,
+          "overrides_lost": 0,
+          "overrides_won": 15,
+          "physical": 111,
+          "physical_draws_passed": 111,
+          "raw_draws_passed": 96,
+          "repeated_pair_rate": 0.0001638001638001638,
+          "requests": 144,
+          "subtitle_capacity": 66,
+          "title_present": 91,
+          "topology": 131,
+          "topology_draws_passed": 131
+        },
+        "2": {
+          "density": 137,
+          "density_no_warnings": 127,
+          "distinct_anonymous": 138,
+          "geometry_distance": 0.3091458652791914,
+          "no_warnings": 129,
+          "novel_anonymous": 136,
+          "overrides_lost": 1,
+          "overrides_won": 22,
+          "physical": 139,
+          "physical_draws_passed": 212,
+          "raw_draws_passed": 191,
+          "repeated_pair_rate": 0.00010426441455531227,
+          "requests": 144,
+          "subtitle_capacity": 84,
+          "title_present": 115,
+          "topology": 143,
+          "topology_draws_passed": 260
+        }
+      }
+    },
+    "paired": {
+      "double-restart": {
+        "conserved": [
+          0.007843,
+          0.001307,
+          0.015686
+        ],
+        "joint": [
+          0.006536,
+          -0.0,
+          0.013072
+        ],
+        "joint_planned_only": [
+          -0.001307,
+          -0.018301,
+          0.014379
+        ],
+        "physical": [
+          0.007843,
+          0.001307,
+          0.015686
+        ]
+      },
+      "local": {
+        "conserved": [
+          0.002614,
+          -0.003922,
+          0.00915
+        ],
+        "joint": [
+          0.003922,
+          -0.002614,
+          0.010458
+        ],
+        "joint_planned_only": [
+          -0.005229,
+          -0.020915,
+          0.010458
+        ],
+        "physical": [
+          0.003922,
+          -0.001307,
+          0.010458
+        ]
+      },
+      "restart": {
+        "conserved": [
+          0.006536,
+          -0.001307,
+          0.014379
+        ],
+        "joint": [
+          0.003922,
+          -0.003922,
+          0.011765
+        ],
+        "joint_planned_only": [
+          -0.002614,
+          -0.020915,
+          0.015686
+        ],
+        "physical": [
+          0.007843,
+          0.001307,
+          0.015686
+        ]
+      },
+      "v83": {
+        "conserved": [
+          0.016993,
+          0.006536,
+          0.030065
+        ],
+        "joint": [
+          0.014379,
+          0.003922,
+          0.026144
+        ],
+        "joint_planned_only": [
+          0.006536,
+          -0.010458,
+          0.024837
+        ],
+        "physical": [
+          0.016993,
+          0.006536,
+          0.030065
+        ]
+      }
+    },
+    "release": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "f3722aa96e5ef12721b96e6d25d3b3a169a69a1e64117689c9e6985fc331110a",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 15,
+        "peak_cuda_bytes": 1166305280,
+        "peak_rss_kib": 1519276,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 24.795350186992437,
+        "source_sha256": "f716089250b0f65800238adfb84361bf1be2b3c82d827c9ae973a8d06e3aafa9",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 42,
+          "density_no_warnings": 38,
+          "distinct_anonymous": 59,
+          "geometry_distance": 0.8302060877022521,
+          "no_warnings": 63,
+          "novel_anonymous": 54,
+          "overrides_lost": 0,
+          "overrides_won": 5,
+          "physical": 68,
+          "physical_draws_passed": 68,
+          "raw_draws_passed": 63,
+          "repeated_pair_rate": 0.010535557506584723,
+          "requests": 94,
+          "subtitle_capacity": 53,
+          "title_present": 62,
+          "topology": 82,
+          "topology_draws_passed": 82
+        },
+        "2": {
+          "density": 52,
+          "density_no_warnings": 47,
+          "distinct_anonymous": 75,
+          "geometry_distance": 0.7194674919665598,
+          "no_warnings": 78,
+          "novel_anonymous": 70,
+          "overrides_lost": 1,
+          "overrides_won": 15,
+          "physical": 84,
+          "physical_draws_passed": 133,
+          "raw_draws_passed": 119,
+          "repeated_pair_rate": 0.0068846815834767644,
+          "requests": 94,
+          "subtitle_capacity": 62,
+          "title_present": 76,
+          "topology": 91,
+          "topology_draws_passed": 155
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 191,
+          "delivered": 192,
+          "density": 144,
+          "density_no_warnings": 133,
+          "distinct_anonymous": 172,
+          "geometry_distance": 0.8490269418624283,
+          "joint": 143,
+          "joint_planned_only": 104,
+          "no_warnings": 181,
+          "novel_anonymous": 167,
+          "overrides_lost": 2,
+          "overrides_won": 11,
+          "physical": 192,
+          "physical_draws_passed": 192,
+          "planned_only": 139,
+          "raw_draws_passed": 183,
+          "repeated_pair_rate": 0.0022905759162303663,
+          "requests": 255,
+          "subtitle_capacity": 140,
+          "title_present": 179,
+          "topology": 214,
+          "topology_draws_passed": 214
+        },
+        "2": {
+          "conserved": 237,
+          "delivered": 238,
+          "density": 173,
+          "density_no_warnings": 167,
+          "distinct_anonymous": 212,
+          "geometry_distance": 0.864681810612395,
+          "joint": 172,
+          "joint_planned_only": 129,
+          "no_warnings": 231,
+          "novel_anonymous": 210,
+          "overrides_lost": 2,
+          "overrides_won": 22,
+          "physical": 238,
+          "physical_draws_passed": 391,
+          "planned_only": 178,
+          "raw_draws_passed": 371,
+          "repeated_pair_rate": 0.0022692621352338404,
+          "requests": 255,
+          "subtitle_capacity": 169,
+          "title_present": 218,
+          "topology": 250,
+          "topology_draws_passed": 440
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 53,
+          "density_no_warnings": 44,
+          "distinct_anonymous": 95,
+          "geometry_distance": 0.847703174239772,
+          "no_warnings": 88,
+          "novel_anonymous": 90,
+          "overrides_lost": 0,
+          "overrides_won": 8,
+          "physical": 101,
+          "physical_draws_passed": 101,
+          "raw_draws_passed": 93,
+          "repeated_pair_rate": 0.0015841584158415843,
+          "requests": 144,
+          "subtitle_capacity": 79,
+          "title_present": 97,
+          "topology": 119,
+          "topology_draws_passed": 119
+        },
+        "2": {
+          "density": 73,
+          "density_no_warnings": 67,
+          "distinct_anonymous": 125,
+          "geometry_distance": 0.7880157204011207,
+          "no_warnings": 124,
+          "novel_anonymous": 121,
+          "overrides_lost": 0,
+          "overrides_won": 19,
+          "physical": 134,
+          "physical_draws_passed": 208,
+          "raw_draws_passed": 189,
+          "repeated_pair_rate": 0.0015710919088766694,
+          "requests": 144,
+          "subtitle_capacity": 105,
+          "title_present": 131,
+          "topology": 141,
+          "topology_draws_passed": 241
+        }
+      }
+    },
+    "sha256": "f3722aa96e5ef12721b96e6d25d3b3a169a69a1e64117689c9e6985fc331110a",
+    "totals": [
+      706,
+      704,
+      637,
+      460
+    ],
+    "wider": {
+      "block_iou": [
+        0.22434525691131327,
+        0.2233254343984609,
+        0.22347987934629968,
+        0.22253972339503308
+      ],
+      "checkpoint": "f3722aa96e5ef12721b96e6d25d3b3a169a69a1e64117689c9e6985fc331110a",
+      "metrics": {
+        "allocated": {
+          "mean": 0.035564411635169005,
+          "n": 72
+        },
+        "border": {
+          "mean": 0.8445459157787923,
+          "n": 3285
+        },
+        "cargo_cut": {
+          "mean": 0.048220884054899216,
+          "n": 19
+        },
+        "cargo_gap": {
+          "mean": 0.007390293292701244,
+          "n": 197
+        },
+        "cargo_within": {
+          "mean": 0.6679357021996616,
+          "n": 197
+        },
+        "chrome": {
+          "mean": 0.9976553341148886,
+          "n": 853
+        },
+        "core": 0.5188819962613126,
+        "energy": 0.03277345230565109,
+        "freight_cut": {
+          "mean": 0.14771439135074615,
+          "n": 6
+        },
+        "freight_gap": {
+          "mean": 0.02527402900159359,
+          "n": 154
+        },
+        "freight_within": {
+          "mean": 0.4794372294372294,
+          "n": 154
+        },
+        "invalid": 0,
+        "iou": 0.22342257570237556,
+        "kind": {
+          "mean": 0.9581031307550644,
+          "n": 1267
+        },
+        "observed": {
+          "mean": 0.04276949469227295,
+          "n": 5220
+        },
+        "overlaps": 0,
+        "placement": {
+          "mean": 0.9685264663805436,
+          "n": 699
+        },
+        "spread": 0.021580064718789878,
+        "x": 0.05094506524186185,
+        "y": 0.04044837605683727
+      },
+      "noise": [
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384
+      ],
+      "paired": {
+        "double-restart": {
+          "core": [
+            -0.003057,
+            -0.016813,
+            0.015459
+          ],
+          "energy": [
+            -0.000191,
+            -0.001334,
+            0.001188
+          ],
+          "iou": [
+            -0.007413,
+            -0.017628,
+            0.003689
+          ],
+          "spread": [
+            0.000544,
+            6e-06,
+            0.001029
+          ],
+          "x": [
+            -0.001851,
+            -0.003834,
+            0.000483
+          ],
+          "y": [
+            0.00212,
+            4.5e-05,
+            0.003892
+          ]
+        },
+        "local": {
+          "core": [
+            -0.020556,
+            -0.041921,
+            0.007722
+          ],
+          "energy": [
+            0.00082,
+            -0.000703,
+            0.002074
+          ],
+          "iou": [
+            -0.023036,
+            -0.039454,
+            -0.003902
+          ],
+          "spread": [
+            0.0035,
+            0.003019,
+            0.004143
+          ],
+          "x": [
+            0.001849,
+            -0.000106,
+            0.004266
+          ],
+          "y": [
+            0.003967,
+            0.000742,
+            0.006665
+          ]
+        },
+        "restart": {
+          "core": [
+            0.002207,
+            -0.01548,
+            0.023144
+          ],
+          "energy": [
+            0.000786,
+            -0.000293,
+            0.001866
+          ],
+          "iou": [
+            -0.007864,
+            -0.017573,
+            0.00518
+          ],
+          "spread": [
+            -0.000462,
+            -0.001226,
+            0.000135
+          ],
+          "x": [
+            -0.000681,
+            -0.002681,
+            0.001652
+          ],
+          "y": [
+            0.001683,
+            -0.000668,
+            0.003446
+          ]
+        },
+        "v83": {
+          "core": [
+            0.001402,
+            -0.017138,
+            0.026216
+          ],
+          "energy": [
+            0.000548,
+            -0.001955,
+            0.002608
+          ],
+          "iou": [
+            -0.002279,
+            -0.013697,
+            0.012736
+          ],
+          "spread": [
+            -0.001921,
+            -0.003429,
+            -0.000313
+          ],
+          "x": [
+            -0.002745,
+            -0.004585,
+            -0.001128
+          ],
+          "y": [
+            0.001544,
+            -0.001364,
+            0.003903
+          ]
+        }
+      },
+      "seconds": 32.646418628050014,
+      "steps": 24
+    }
+  },
+  "double-restart": {
+    "depth-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "33dc8ecc5fddd2fe7d9a66fa697251ca6c077273bbbd86fa2897100be92bdb96",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 24,
+        "peak_cuda_bytes": 1397204480,
+        "peak_rss_kib": 1530748,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 13.639883566880599,
+        "source_sha256": "78ad2ab41ad80d09d6d51c1590031d9d7c0fa8939f14d2e2d1a0e2491644358f",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 48,
+          "density_no_warnings": 42,
+          "distinct_anonymous": 47,
+          "geometry_distance": 0.5021954257569092,
+          "no_warnings": 42,
+          "novel_anonymous": 43,
+          "overrides_lost": 0,
+          "overrides_won": 4,
+          "physical": 48,
+          "physical_draws_passed": 48,
+          "raw_draws_passed": 44,
+          "repeated_pair_rate": 0.0008865248226950354,
+          "requests": 94,
+          "subtitle_capacity": 35,
+          "title_present": 45,
+          "topology": 84,
+          "topology_draws_passed": 84
+        },
+        "2": {
+          "density": 66,
+          "density_no_warnings": 62,
+          "distinct_anonymous": 65,
+          "geometry_distance": 0.423866813634878,
+          "no_warnings": 62,
+          "novel_anonymous": 61,
+          "overrides_lost": 0,
+          "overrides_won": 9,
+          "physical": 66,
+          "physical_draws_passed": 104,
+          "raw_draws_passed": 95,
+          "repeated_pair_rate": 0.0004662004662004662,
+          "requests": 94,
+          "subtitle_capacity": 47,
+          "title_present": 61,
+          "topology": 92,
+          "topology_draws_passed": 165
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 177,
+          "delivered": 177,
+          "density": 177,
+          "density_no_warnings": 160,
+          "distinct_anonymous": 175,
+          "geometry_distance": 0.7260869673077845,
+          "joint": 177,
+          "joint_planned_only": 125,
+          "no_warnings": 160,
+          "novel_anonymous": 161,
+          "overrides_lost": 0,
+          "overrides_won": 15,
+          "physical": 177,
+          "physical_draws_passed": 177,
+          "planned_only": 125,
+          "raw_draws_passed": 162,
+          "repeated_pair_rate": 0.00012840267077555214,
+          "requests": 255,
+          "subtitle_capacity": 132,
+          "title_present": 160,
+          "topology": 224,
+          "topology_draws_passed": 224
+        },
+        "2": {
+          "conserved": 224,
+          "delivered": 224,
+          "density": 224,
+          "density_no_warnings": 205,
+          "distinct_anonymous": 220,
+          "geometry_distance": 0.6783088777744464,
+          "joint": 224,
+          "joint_planned_only": 164,
+          "no_warnings": 205,
+          "novel_anonymous": 208,
+          "overrides_lost": 1,
+          "overrides_won": 30,
+          "physical": 224,
+          "physical_draws_passed": 349,
+          "planned_only": 164,
+          "raw_draws_passed": 320,
+          "repeated_pair_rate": 0.00016015374759769378,
+          "requests": 255,
+          "subtitle_capacity": 166,
+          "title_present": 203,
+          "topology": 250,
+          "topology_draws_passed": 444
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 99,
+          "density_no_warnings": 83,
+          "distinct_anonymous": 99,
+          "geometry_distance": 0.4636409860633126,
+          "no_warnings": 83,
+          "novel_anonymous": 97,
+          "overrides_lost": 0,
+          "overrides_won": 13,
+          "physical": 99,
+          "physical_draws_passed": 99,
+          "raw_draws_passed": 86,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 56,
+          "title_present": 86,
+          "topology": 127,
+          "topology_draws_passed": 127
+        },
+        "2": {
+          "density": 126,
+          "density_no_warnings": 114,
+          "distinct_anonymous": 126,
+          "geometry_distance": 0.5010715181741814,
+          "no_warnings": 114,
+          "novel_anonymous": 122,
+          "overrides_lost": 0,
+          "overrides_won": 28,
+          "physical": 126,
+          "physical_draws_passed": 199,
+          "raw_draws_passed": 171,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 76,
+          "title_present": 109,
+          "topology": 140,
+          "topology_draws_passed": 254
+        }
+      }
+    },
+    "owners-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "33dc8ecc5fddd2fe7d9a66fa697251ca6c077273bbbd86fa2897100be92bdb96",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 33,
+        "peak_cuda_bytes": 1437897216,
+        "peak_rss_kib": 1530840,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 14.468298031948507,
+        "source_sha256": "b71a4dfe32ca3c0ef7c20ead5a0fa9a769b185951baccee42a92c8bdb3aded1c",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 65,
+          "density_no_warnings": 58,
+          "distinct_anonymous": 62,
+          "geometry_distance": 0.2474832145603827,
+          "no_warnings": 58,
+          "novel_anonymous": 57,
+          "overrides_lost": 1,
+          "overrides_won": 8,
+          "physical": 65,
+          "physical_draws_passed": 65,
+          "raw_draws_passed": 58,
+          "repeated_pair_rate": 0.0019230769230769232,
+          "requests": 94,
+          "subtitle_capacity": 54,
+          "title_present": 63,
+          "topology": 85,
+          "topology_draws_passed": 85
+        },
+        "2": {
+          "density": 81,
+          "density_no_warnings": 75,
+          "distinct_anonymous": 78,
+          "geometry_distance": 0.23507015533664166,
+          "no_warnings": 75,
+          "novel_anonymous": 72,
+          "overrides_lost": 1,
+          "overrides_won": 12,
+          "physical": 81,
+          "physical_draws_passed": 131,
+          "raw_draws_passed": 120,
+          "repeated_pair_rate": 0.0012345679012345679,
+          "requests": 94,
+          "subtitle_capacity": 65,
+          "title_present": 79,
+          "topology": 92,
+          "topology_draws_passed": 173
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 192,
+          "delivered": 193,
+          "density": 192,
+          "density_no_warnings": 166,
+          "distinct_anonymous": 191,
+          "geometry_distance": 0.5740536162860863,
+          "joint": 191,
+          "joint_planned_only": 132,
+          "no_warnings": 167,
+          "novel_anonymous": 180,
+          "overrides_lost": 0,
+          "overrides_won": 15,
+          "physical": 193,
+          "physical_draws_passed": 193,
+          "planned_only": 133,
+          "raw_draws_passed": 178,
+          "repeated_pair_rate": 0.00016191709844559586,
+          "requests": 255,
+          "subtitle_capacity": 129,
+          "title_present": 173,
+          "topology": 234,
+          "topology_draws_passed": 234
+        },
+        "2": {
+          "conserved": 238,
+          "delivered": 239,
+          "density": 237,
+          "density_no_warnings": 223,
+          "distinct_anonymous": 235,
+          "geometry_distance": 0.5899987995111404,
+          "joint": 236,
+          "joint_planned_only": 169,
+          "no_warnings": 225,
+          "novel_anonymous": 221,
+          "overrides_lost": 2,
+          "overrides_won": 29,
+          "physical": 239,
+          "physical_draws_passed": 386,
+          "planned_only": 171,
+          "raw_draws_passed": 359,
+          "repeated_pair_rate": 0.0002461235540241201,
+          "requests": 255,
+          "subtitle_capacity": 159,
+          "title_present": 212,
+          "topology": 255,
+          "topology_draws_passed": 476
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 108,
+          "density_no_warnings": 87,
+          "distinct_anonymous": 109,
+          "geometry_distance": 0.3348084951318624,
+          "no_warnings": 89,
+          "novel_anonymous": 107,
+          "overrides_lost": 1,
+          "overrides_won": 15,
+          "physical": 110,
+          "physical_draws_passed": 110,
+          "raw_draws_passed": 96,
+          "repeated_pair_rate": 0.00016680567139282736,
+          "requests": 144,
+          "subtitle_capacity": 61,
+          "title_present": 89,
+          "topology": 131,
+          "topology_draws_passed": 131
+        },
+        "2": {
+          "density": 136,
+          "density_no_warnings": 123,
+          "distinct_anonymous": 137,
+          "geometry_distance": 0.3908043075157561,
+          "no_warnings": 125,
+          "novel_anonymous": 135,
+          "overrides_lost": 1,
+          "overrides_won": 23,
+          "physical": 138,
+          "physical_draws_passed": 211,
+          "raw_draws_passed": 189,
+          "repeated_pair_rate": 0.00010578652279699566,
+          "requests": 144,
+          "subtitle_capacity": 77,
+          "title_present": 115,
+          "topology": 143,
+          "topology_draws_passed": 260
+        }
+      }
+    },
+    "paired": {
+      "direct": {
+        "conserved": [
+          -0.007843,
+          -0.015686,
+          -0.001307
+        ],
+        "joint": [
+          -0.006536,
+          -0.013072,
+          0.0
+        ],
+        "joint_planned_only": [
+          0.001307,
+          -0.014379,
+          0.018301
+        ],
+        "physical": [
+          -0.007843,
+          -0.015686,
+          -0.001307
+        ]
+      },
+      "local": {
+        "conserved": [
+          -0.005229,
+          -0.011765,
+          0.0
+        ],
+        "joint": [
+          -0.002614,
+          -0.00915,
+          0.003922
+        ],
+        "joint_planned_only": [
+          -0.003922,
+          -0.019641,
+          0.013072
+        ],
+        "physical": [
+          -0.003922,
+          -0.010458,
+          0.001307
+        ]
+      },
+      "restart": {
+        "conserved": [
+          -0.001307,
+          -0.006536,
+          0.003922
+        ],
+        "joint": [
+          -0.002614,
+          -0.00915,
+          0.003922
+        ],
+        "joint_planned_only": [
+          -0.001307,
+          -0.018301,
+          0.014379
+        ],
+        "physical": [
+          -0.0,
+          -0.005229,
+          0.005229
+        ]
+      },
+      "v83": {
+        "conserved": [
+          0.00915,
+          -0.001307,
+          0.020915
+        ],
+        "joint": [
+          0.007843,
+          -0.002614,
+          0.019608
+        ],
+        "joint_planned_only": [
+          0.007843,
+          -0.011765,
+          0.028758
+        ],
+        "physical": [
+          0.00915,
+          -0.001307,
+          0.020915
+        ]
+      }
+    },
+    "release": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "33dc8ecc5fddd2fe7d9a66fa697251ca6c077273bbbd86fa2897100be92bdb96",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 15,
+        "peak_cuda_bytes": 1166305280,
+        "peak_rss_kib": 1518940,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 15.555752048036084,
+        "source_sha256": "f716089250b0f65800238adfb84361bf1be2b3c82d827c9ae973a8d06e3aafa9",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 44,
+          "density_no_warnings": 41,
+          "distinct_anonymous": 61,
+          "geometry_distance": 0.8908516211035025,
+          "no_warnings": 66,
+          "novel_anonymous": 56,
+          "overrides_lost": 0,
+          "overrides_won": 7,
+          "physical": 70,
+          "physical_draws_passed": 70,
+          "raw_draws_passed": 63,
+          "repeated_pair_rate": 0.009937888198757764,
+          "requests": 94,
+          "subtitle_capacity": 52,
+          "title_present": 64,
+          "topology": 82,
+          "topology_draws_passed": 82
+        },
+        "2": {
+          "density": 53,
+          "density_no_warnings": 50,
+          "distinct_anonymous": 76,
+          "geometry_distance": 0.8037750484490913,
+          "no_warnings": 82,
+          "novel_anonymous": 71,
+          "overrides_lost": 0,
+          "overrides_won": 10,
+          "physical": 85,
+          "physical_draws_passed": 137,
+          "raw_draws_passed": 127,
+          "repeated_pair_rate": 0.0067226890756302525,
+          "requests": 94,
+          "subtitle_capacity": 62,
+          "title_present": 78,
+          "topology": 91,
+          "topology_draws_passed": 155
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 191,
+          "delivered": 192,
+          "density": 143,
+          "density_no_warnings": 134,
+          "distinct_anonymous": 172,
+          "geometry_distance": 0.911615120922538,
+          "joint": 142,
+          "joint_planned_only": 103,
+          "no_warnings": 182,
+          "novel_anonymous": 167,
+          "overrides_lost": 0,
+          "overrides_won": 8,
+          "physical": 192,
+          "physical_draws_passed": 192,
+          "planned_only": 140,
+          "raw_draws_passed": 184,
+          "repeated_pair_rate": 0.0022905759162303663,
+          "requests": 255,
+          "subtitle_capacity": 137,
+          "title_present": 178,
+          "topology": 214,
+          "topology_draws_passed": 214
+        },
+        "2": {
+          "conserved": 236,
+          "delivered": 237,
+          "density": 173,
+          "density_no_warnings": 169,
+          "distinct_anonymous": 210,
+          "geometry_distance": 0.9104200376163192,
+          "joint": 172,
+          "joint_planned_only": 128,
+          "no_warnings": 233,
+          "novel_anonymous": 208,
+          "overrides_lost": 0,
+          "overrides_won": 18,
+          "physical": 237,
+          "physical_draws_passed": 391,
+          "planned_only": 175,
+          "raw_draws_passed": 373,
+          "repeated_pair_rate": 0.0025745548165629693,
+          "requests": 255,
+          "subtitle_capacity": 169,
+          "title_present": 217,
+          "topology": 250,
+          "topology_draws_passed": 440
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 53,
+          "density_no_warnings": 44,
+          "distinct_anonymous": 96,
+          "geometry_distance": 0.938935056766371,
+          "no_warnings": 89,
+          "novel_anonymous": 91,
+          "overrides_lost": 0,
+          "overrides_won": 6,
+          "physical": 102,
+          "physical_draws_passed": 102,
+          "raw_draws_passed": 96,
+          "repeated_pair_rate": 0.0015530964861192001,
+          "requests": 144,
+          "subtitle_capacity": 77,
+          "title_present": 98,
+          "topology": 119,
+          "topology_draws_passed": 119
+        },
+        "2": {
+          "density": 72,
+          "density_no_warnings": 66,
+          "distinct_anonymous": 125,
+          "geometry_distance": 0.8785869225098848,
+          "no_warnings": 126,
+          "novel_anonymous": 121,
+          "overrides_lost": 0,
+          "overrides_won": 10,
+          "physical": 134,
+          "physical_draws_passed": 207,
+          "raw_draws_passed": 197,
+          "repeated_pair_rate": 0.0015710919088766694,
+          "requests": 144,
+          "subtitle_capacity": 102,
+          "title_present": 130,
+          "topology": 141,
+          "topology_draws_passed": 241
+        }
+      }
+    },
+    "sha256": "33dc8ecc5fddd2fe7d9a66fa697251ca6c077273bbbd86fa2897100be92bdb96",
+    "totals": [
+      700,
+      698,
+      632,
+      461
+    ],
+    "wider": {
+      "block_iou": [
+        0.22794871293800942,
+        0.23158305562398535,
+        0.23170516287234236,
+        0.23210669197934738
+      ],
+      "checkpoint": "33dc8ecc5fddd2fe7d9a66fa697251ca6c077273bbbd86fa2897100be92bdb96",
+      "metrics": {
+        "allocated": {
+          "mean": 0.040417692840697586,
+          "n": 72
+        },
+        "border": {
+          "mean": 0.8613647894469811,
+          "n": 3285
+        },
+        "cargo_cut": {
+          "mean": 0.04521884396672249,
+          "n": 19
+        },
+        "cargo_gap": {
+          "mean": 0.00848972238600254,
+          "n": 197
+        },
+        "cargo_within": {
+          "mean": 0.6569373942470389,
+          "n": 197
+        },
+        "chrome": {
+          "mean": 0.9976553341148886,
+          "n": 853
+        },
+        "core": 0.521938773862859,
+        "energy": 0.03296402124489876,
+        "freight_cut": {
+          "mean": 0.12872828543186188,
+          "n": 6
+        },
+        "freight_gap": {
+          "mean": 0.024249015375971794,
+          "n": 154
+        },
+        "freight_within": {
+          "mean": 0.502164502164502,
+          "n": 154
+        },
+        "invalid": 0,
+        "iou": 0.23083590371336074,
+        "kind": {
+          "mean": 0.9574454091028678,
+          "n": 1267
+        },
+        "observed": {
+          "mean": 0.042893420596804586,
+          "n": 5220
+        },
+        "overlaps": 0,
+        "placement": {
+          "mean": 0.9741297091082498,
+          "n": 699
+        },
+        "spread": 0.02103653495655732,
+        "x": 0.05279599296602797,
+        "y": 0.03832882441619926
+      },
+      "noise": [
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384
+      ],
+      "paired": {
+        "direct": {
+          "core": [
+            0.003057,
+            -0.015459,
+            0.016813
+          ],
+          "energy": [
+            0.000191,
+            -0.001188,
+            0.001334
+          ],
+          "iou": [
+            0.007413,
+            -0.003689,
+            0.017628
+          ],
+          "spread": [
+            -0.000544,
+            -0.001029,
+            -6e-06
+          ],
+          "x": [
+            0.001851,
+            -0.000483,
+            0.003834
+          ],
+          "y": [
+            -0.00212,
+            -0.003892,
+            -4.5e-05
+          ]
+        },
+        "local": {
+          "core": [
+            -0.017499,
+            -0.035348,
+            0.006773
+          ],
+          "energy": [
+            0.001011,
+            -0.00103,
+            0.002596
+          ],
+          "iou": [
+            -0.015623,
+            -0.032209,
+            0.004504
+          ],
+          "spread": [
+            0.002957,
+            0.002498,
+            0.003619
+          ],
+          "x": [
+            0.0037,
+            0.001692,
+            0.005711
+          ],
+          "y": [
+            0.001848,
+            -0.001071,
+            0.004141
+          ]
+        },
+        "restart": {
+          "core": [
+            0.005264,
+            -0.01236,
+            0.020933
+          ],
+          "energy": [
+            0.000976,
+            -0.0003,
+            0.001892
+          ],
+          "iou": [
+            -0.000451,
+            -0.011105,
+            0.014329
+          ],
+          "spread": [
+            -0.001006,
+            -0.001474,
+            -0.000608
+          ],
+          "x": [
+            0.00117,
+            -0.000204,
+            0.002633
+          ],
+          "y": [
+            -0.000437,
+            -0.002867,
+            0.001359
+          ]
+        },
+        "v83": {
+          "core": [
+            0.004459,
+            -0.01158,
+            0.024161
+          ],
+          "energy": [
+            0.000739,
+            -0.002184,
+            0.003406
+          ],
+          "iou": [
+            0.005134,
+            -0.005594,
+            0.019067
+          ],
+          "spread": [
+            -0.002465,
+            -0.004064,
+            -0.000757
+          ],
+          "x": [
+            -0.000894,
+            -0.003608,
+            0.001249
+          ],
+          "y": [
+            -0.000575,
+            -0.0032,
+            0.001571
+          ]
+        }
+      },
+      "seconds": 10.334043980110437,
+      "steps": 24
+    }
+  },
+  "local": {
+    "depth-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "99f0b0da803cfca47795cb6158054085b206d2ab39d138731cb43e33dc2d2ff6",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 20,
+        "peak_cuda_bytes": 1397204480,
+        "peak_rss_kib": 1531724,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 23.722543640062213,
+        "source_sha256": "78ad2ab41ad80d09d6d51c1590031d9d7c0fa8939f14d2e2d1a0e2491644358f",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 49,
+          "density_no_warnings": 43,
+          "distinct_anonymous": 48,
+          "geometry_distance": 0.5179000800932583,
+          "no_warnings": 43,
+          "novel_anonymous": 44,
+          "overrides_lost": 0,
+          "overrides_won": 5,
+          "physical": 49,
+          "physical_draws_passed": 49,
+          "raw_draws_passed": 44,
+          "repeated_pair_rate": 0.0008503401360544217,
+          "requests": 94,
+          "subtitle_capacity": 36,
+          "title_present": 46,
+          "topology": 84,
+          "topology_draws_passed": 84
+        },
+        "2": {
+          "density": 67,
+          "density_no_warnings": 59,
+          "distinct_anonymous": 66,
+          "geometry_distance": 0.43995987184353513,
+          "no_warnings": 59,
+          "novel_anonymous": 62,
+          "overrides_lost": 0,
+          "overrides_won": 14,
+          "physical": 67,
+          "physical_draws_passed": 104,
+          "raw_draws_passed": 90,
+          "repeated_pair_rate": 0.0004522840343735866,
+          "requests": 94,
+          "subtitle_capacity": 49,
+          "title_present": 62,
+          "topology": 92,
+          "topology_draws_passed": 165
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 178,
+          "delivered": 178,
+          "density": 178,
+          "density_no_warnings": 162,
+          "distinct_anonymous": 176,
+          "geometry_distance": 0.7045383293323555,
+          "joint": 178,
+          "joint_planned_only": 127,
+          "no_warnings": 162,
+          "novel_anonymous": 162,
+          "overrides_lost": 0,
+          "overrides_won": 7,
+          "physical": 178,
+          "physical_draws_passed": 178,
+          "planned_only": 127,
+          "raw_draws_passed": 171,
+          "repeated_pair_rate": 0.00012695994413762458,
+          "requests": 255,
+          "subtitle_capacity": 132,
+          "title_present": 162,
+          "topology": 224,
+          "topology_draws_passed": 224
+        },
+        "2": {
+          "conserved": 225,
+          "delivered": 225,
+          "density": 224,
+          "density_no_warnings": 209,
+          "distinct_anonymous": 221,
+          "geometry_distance": 0.6514502727988214,
+          "joint": 224,
+          "joint_planned_only": 161,
+          "no_warnings": 210,
+          "novel_anonymous": 209,
+          "overrides_lost": 0,
+          "overrides_won": 19,
+          "physical": 225,
+          "physical_draws_passed": 350,
+          "planned_only": 162,
+          "raw_draws_passed": 331,
+          "repeated_pair_rate": 0.00015873015873015873,
+          "requests": 255,
+          "subtitle_capacity": 163,
+          "title_present": 204,
+          "topology": 250,
+          "topology_draws_passed": 444
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 99,
+          "density_no_warnings": 82,
+          "distinct_anonymous": 99,
+          "geometry_distance": 0.43253050069419974,
+          "no_warnings": 82,
+          "novel_anonymous": 97,
+          "overrides_lost": 0,
+          "overrides_won": 11,
+          "physical": 99,
+          "physical_draws_passed": 99,
+          "raw_draws_passed": 88,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 67,
+          "title_present": 88,
+          "topology": 127,
+          "topology_draws_passed": 127
+        },
+        "2": {
+          "density": 128,
+          "density_no_warnings": 118,
+          "distinct_anonymous": 128,
+          "geometry_distance": 0.5064551999586344,
+          "no_warnings": 118,
+          "novel_anonymous": 124,
+          "overrides_lost": 0,
+          "overrides_won": 25,
+          "physical": 128,
+          "physical_draws_passed": 200,
+          "raw_draws_passed": 175,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 86,
+          "title_present": 114,
+          "topology": 140,
+          "topology_draws_passed": 254
+        }
+      }
+    },
+    "owners-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "99f0b0da803cfca47795cb6158054085b206d2ab39d138731cb43e33dc2d2ff6",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 27,
+        "peak_cuda_bytes": 1437897216,
+        "peak_rss_kib": 1531724,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 24.61149941687472,
+        "source_sha256": "b71a4dfe32ca3c0ef7c20ead5a0fa9a769b185951baccee42a92c8bdb3aded1c",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 63,
+          "density_no_warnings": 56,
+          "distinct_anonymous": 60,
+          "geometry_distance": 0.21484138866219915,
+          "no_warnings": 56,
+          "novel_anonymous": 55,
+          "overrides_lost": 1,
+          "overrides_won": 6,
+          "physical": 63,
+          "physical_draws_passed": 63,
+          "raw_draws_passed": 58,
+          "repeated_pair_rate": 0.002048131080389145,
+          "requests": 94,
+          "subtitle_capacity": 53,
+          "title_present": 62,
+          "topology": 85,
+          "topology_draws_passed": 85
+        },
+        "2": {
+          "density": 80,
+          "density_no_warnings": 73,
+          "distinct_anonymous": 77,
+          "geometry_distance": 0.20981564650622087,
+          "no_warnings": 73,
+          "novel_anonymous": 71,
+          "overrides_lost": 2,
+          "overrides_won": 10,
+          "physical": 80,
+          "physical_draws_passed": 130,
+          "raw_draws_passed": 122,
+          "repeated_pair_rate": 0.0012658227848101266,
+          "requests": 94,
+          "subtitle_capacity": 63,
+          "title_present": 79,
+          "topology": 92,
+          "topology_draws_passed": 173
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 196,
+          "delivered": 196,
+          "density": 195,
+          "density_no_warnings": 167,
+          "distinct_anonymous": 194,
+          "geometry_distance": 0.5612575640134159,
+          "joint": 195,
+          "joint_planned_only": 137,
+          "no_warnings": 168,
+          "novel_anonymous": 183,
+          "overrides_lost": 0,
+          "overrides_won": 11,
+          "physical": 196,
+          "physical_draws_passed": 196,
+          "planned_only": 138,
+          "raw_draws_passed": 185,
+          "repeated_pair_rate": 0.00015698587127158556,
+          "requests": 255,
+          "subtitle_capacity": 140,
+          "title_present": 177,
+          "topology": 234,
+          "topology_draws_passed": 234
+        },
+        "2": {
+          "conserved": 239,
+          "delivered": 239,
+          "density": 237,
+          "density_no_warnings": 221,
+          "distinct_anonymous": 235,
+          "geometry_distance": 0.5804594739384648,
+          "joint": 237,
+          "joint_planned_only": 170,
+          "no_warnings": 223,
+          "novel_anonymous": 221,
+          "overrides_lost": 2,
+          "overrides_won": 26,
+          "physical": 239,
+          "physical_draws_passed": 390,
+          "planned_only": 172,
+          "raw_draws_passed": 366,
+          "repeated_pair_rate": 0.0002461235540241201,
+          "requests": 255,
+          "subtitle_capacity": 161,
+          "title_present": 213,
+          "topology": 255,
+          "topology_draws_passed": 476
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 112,
+          "density_no_warnings": 91,
+          "distinct_anonymous": 113,
+          "geometry_distance": 0.3524254244565519,
+          "no_warnings": 93,
+          "novel_anonymous": 111,
+          "overrides_lost": 1,
+          "overrides_won": 13,
+          "physical": 114,
+          "physical_draws_passed": 114,
+          "raw_draws_passed": 102,
+          "repeated_pair_rate": 0.0001552553951249806,
+          "requests": 144,
+          "subtitle_capacity": 64,
+          "title_present": 93,
+          "topology": 131,
+          "topology_draws_passed": 131
+        },
+        "2": {
+          "density": 136,
+          "density_no_warnings": 124,
+          "distinct_anonymous": 137,
+          "geometry_distance": 0.40212168594056585,
+          "no_warnings": 126,
+          "novel_anonymous": 135,
+          "overrides_lost": 2,
+          "overrides_won": 26,
+          "physical": 138,
+          "physical_draws_passed": 217,
+          "raw_draws_passed": 193,
+          "repeated_pair_rate": 0.00010578652279699566,
+          "requests": 144,
+          "subtitle_capacity": 82,
+          "title_present": 115,
+          "topology": 143,
+          "topology_draws_passed": 260
+        }
+      }
+    },
+    "paired": {
+      "direct": {
+        "conserved": [
+          -0.002614,
+          -0.00915,
+          0.003922
+        ],
+        "joint": [
+          -0.003922,
+          -0.010458,
+          0.002614
+        ],
+        "joint_planned_only": [
+          0.005229,
+          -0.010458,
+          0.020915
+        ],
+        "physical": [
+          -0.003922,
+          -0.010458,
+          0.001307
+        ]
+      },
+      "double-restart": {
+        "conserved": [
+          0.005229,
+          -0.0,
+          0.011765
+        ],
+        "joint": [
+          0.002614,
+          -0.003922,
+          0.00915
+        ],
+        "joint_planned_only": [
+          0.003922,
+          -0.013072,
+          0.019641
+        ],
+        "physical": [
+          0.003922,
+          -0.001307,
+          0.010458
+        ]
+      },
+      "restart": {
+        "conserved": [
+          0.003922,
+          -0.002614,
+          0.010458
+        ],
+        "joint": [
+          -0.0,
+          -0.007843,
+          0.007843
+        ],
+        "joint_planned_only": [
+          0.002614,
+          -0.015686,
+          0.020915
+        ],
+        "physical": [
+          0.003922,
+          -0.002614,
+          0.010458
+        ]
+      },
+      "v83": {
+        "conserved": [
+          0.014379,
+          0.003922,
+          0.027451
+        ],
+        "joint": [
+          0.010458,
+          -0.0,
+          0.022222
+        ],
+        "joint_planned_only": [
+          0.011765,
+          -0.006536,
+          0.030065
+        ],
+        "physical": [
+          0.013072,
+          0.002614,
+          0.024837
+        ]
+      }
+    },
+    "release": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "99f0b0da803cfca47795cb6158054085b206d2ab39d138731cb43e33dc2d2ff6",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 11,
+        "peak_cuda_bytes": 1166305280,
+        "peak_rss_kib": 1518720,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 23.12981616985053,
+        "source_sha256": "f716089250b0f65800238adfb84361bf1be2b3c82d827c9ae973a8d06e3aafa9",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 42,
+          "density_no_warnings": 39,
+          "distinct_anonymous": 59,
+          "geometry_distance": 0.9135885041133021,
+          "no_warnings": 63,
+          "novel_anonymous": 54,
+          "overrides_lost": 0,
+          "overrides_won": 5,
+          "physical": 68,
+          "physical_draws_passed": 68,
+          "raw_draws_passed": 63,
+          "repeated_pair_rate": 0.010535557506584723,
+          "requests": 94,
+          "subtitle_capacity": 45,
+          "title_present": 62,
+          "topology": 82,
+          "topology_draws_passed": 82
+        },
+        "2": {
+          "density": 52,
+          "density_no_warnings": 48,
+          "distinct_anonymous": 75,
+          "geometry_distance": 0.8249962207492456,
+          "no_warnings": 78,
+          "novel_anonymous": 70,
+          "overrides_lost": 0,
+          "overrides_won": 9,
+          "physical": 84,
+          "physical_draws_passed": 135,
+          "raw_draws_passed": 126,
+          "repeated_pair_rate": 0.0068846815834767644,
+          "requests": 94,
+          "subtitle_capacity": 56,
+          "title_present": 77,
+          "topology": 91,
+          "topology_draws_passed": 155
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 191,
+          "delivered": 192,
+          "density": 144,
+          "density_no_warnings": 137,
+          "distinct_anonymous": 172,
+          "geometry_distance": 0.9057454293815717,
+          "joint": 143,
+          "joint_planned_only": 108,
+          "no_warnings": 184,
+          "novel_anonymous": 167,
+          "overrides_lost": 1,
+          "overrides_won": 10,
+          "physical": 192,
+          "physical_draws_passed": 192,
+          "planned_only": 145,
+          "raw_draws_passed": 183,
+          "repeated_pair_rate": 0.0022905759162303663,
+          "requests": 255,
+          "subtitle_capacity": 137,
+          "title_present": 179,
+          "topology": 214,
+          "topology_draws_passed": 214
+        },
+        "2": {
+          "conserved": 238,
+          "delivered": 239,
+          "density": 174,
+          "density_no_warnings": 168,
+          "distinct_anonymous": 213,
+          "geometry_distance": 0.9205374876435943,
+          "joint": 173,
+          "joint_planned_only": 133,
+          "no_warnings": 232,
+          "novel_anonymous": 211,
+          "overrides_lost": 1,
+          "overrides_won": 27,
+          "physical": 239,
+          "physical_draws_passed": 390,
+          "planned_only": 184,
+          "raw_draws_passed": 364,
+          "repeated_pair_rate": 0.0022502724939348125,
+          "requests": 255,
+          "subtitle_capacity": 169,
+          "title_present": 219,
+          "topology": 250,
+          "topology_draws_passed": 440
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 52,
+          "density_no_warnings": 40,
+          "distinct_anonymous": 95,
+          "geometry_distance": 0.9556865903967182,
+          "no_warnings": 84,
+          "novel_anonymous": 90,
+          "overrides_lost": 1,
+          "overrides_won": 9,
+          "physical": 101,
+          "physical_draws_passed": 101,
+          "raw_draws_passed": 93,
+          "repeated_pair_rate": 0.0015841584158415843,
+          "requests": 144,
+          "subtitle_capacity": 78,
+          "title_present": 97,
+          "topology": 119,
+          "topology_draws_passed": 119
+        },
+        "2": {
+          "density": 70,
+          "density_no_warnings": 63,
+          "distinct_anonymous": 123,
+          "geometry_distance": 0.8899633312790565,
+          "no_warnings": 123,
+          "novel_anonymous": 120,
+          "overrides_lost": 1,
+          "overrides_won": 16,
+          "physical": 133,
+          "physical_draws_passed": 207,
+          "raw_draws_passed": 192,
+          "repeated_pair_rate": 0.0017088174982911825,
+          "requests": 144,
+          "subtitle_capacity": 99,
+          "title_present": 129,
+          "topology": 141,
+          "topology_draws_passed": 241
+        }
+      }
+    },
+    "sha256": "99f0b0da803cfca47795cb6158054085b206d2ab39d138731cb43e33dc2d2ff6",
+    "totals": [
+      703,
+      702,
+      634,
+      464
+    ],
+    "wider": {
+      "block_iou": [
+        0.2436542568252759,
+        0.2464627111528782,
+        0.251905012380411,
+        0.2438130920277314
+      ],
+      "checkpoint": "99f0b0da803cfca47795cb6158054085b206d2ab39d138731cb43e33dc2d2ff6",
+      "metrics": {
+        "allocated": {
+          "mean": 0.02893923845086826,
+          "n": 72
+        },
+        "border": {
+          "mean": 0.8495433789954338,
+          "n": 3285
+        },
+        "cargo_cut": {
+          "mean": 0.04154627397656441,
+          "n": 19
+        },
+        "cargo_gap": {
+          "mean": 0.007369267754256725,
+          "n": 197
+        },
+        "cargo_within": {
+          "mean": 0.662859560067682,
+          "n": 197
+        },
+        "chrome": {
+          "mean": 0.9976553341148886,
+          "n": 853
+        },
+        "core": 0.5394377881819581,
+        "energy": 0.03195304119404643,
+        "freight_cut": {
+          "mean": 0.14507757127285004,
+          "n": 6
+        },
+        "freight_gap": {
+          "mean": 0.0221463181078434,
+          "n": 154
+        },
+        "freight_within": {
+          "mean": 0.4935064935064935,
+          "n": 154
+        },
+        "invalid": 0,
+        "iou": 0.24645876933998884,
+        "kind": {
+          "mean": 0.9594843462246776,
+          "n": 1267
+        },
+        "observed": {
+          "mean": 0.041555453256149615,
+          "n": 5220
+        },
+        "overlaps": 0,
+        "placement": {
+          "mean": 0.9725798760133525,
+          "n": 699
+        },
+        "spread": 0.01807963334895829,
+        "x": 0.04909557009987692,
+        "y": 0.03648091914092607
+      },
+      "noise": [
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384
+      ],
+      "paired": {
+        "direct": {
+          "core": [
+            0.020556,
+            -0.007722,
+            0.041921
+          ],
+          "energy": [
+            -0.00082,
+            -0.002074,
+            0.000703
+          ],
+          "iou": [
+            0.023036,
+            0.003902,
+            0.039454
+          ],
+          "spread": [
+            -0.0035,
+            -0.004143,
+            -0.003019
+          ],
+          "x": [
+            -0.001849,
+            -0.004266,
+            0.000106
+          ],
+          "y": [
+            -0.003967,
+            -0.006665,
+            -0.000742
+          ]
+        },
+        "double-restart": {
+          "core": [
+            0.017499,
+            -0.006773,
+            0.035348
+          ],
+          "energy": [
+            -0.001011,
+            -0.002596,
+            0.00103
+          ],
+          "iou": [
+            0.015623,
+            -0.004504,
+            0.032209
+          ],
+          "spread": [
+            -0.002957,
+            -0.003619,
+            -0.002498
+          ],
+          "x": [
+            -0.0037,
+            -0.005711,
+            -0.001692
+          ],
+          "y": [
+            -0.001848,
+            -0.004141,
+            0.001071
+          ]
+        },
+        "restart": {
+          "core": [
+            0.022763,
+            -0.004793,
+            0.045878
+          ],
+          "energy": [
+            -3.5e-05,
+            -0.001423,
+            0.001691
+          ],
+          "iou": [
+            0.015172,
+            0.002028,
+            0.026217
+          ],
+          "spread": [
+            -0.003962,
+            -0.004707,
+            -0.003417
+          ],
+          "x": [
+            -0.00253,
+            -0.004534,
+            -0.000257
+          ],
+          "y": [
+            -0.002285,
+            -0.004604,
+            0.000112
+          ]
+        },
+        "v83": {
+          "core": [
+            0.021958,
+            0.000664,
+            0.039335
+          ],
+          "energy": [
+            -0.000272,
+            -0.002771,
+            0.001722
+          ],
+          "iou": [
+            0.020757,
+            0.005717,
+            0.032875
+          ],
+          "spread": [
+            -0.005422,
+            -0.006843,
+            -0.003952
+          ],
+          "x": [
+            -0.004595,
+            -0.007729,
+            -0.002186
+          ],
+          "y": [
+            -0.002423,
+            -0.004477,
+            -0.00011
+          ]
+        }
+      },
+      "seconds": 31.594387270975858,
+      "steps": 24
+    }
+  },
+  "public-local": {
+    "depth-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "6c6036ccaafef85f27c9742cd7bcb0cecae6889eba9fddd867d83c4b62da5ca6",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 22,
+        "peak_cuda_bytes": 1397204480,
+        "peak_rss_kib": 1527748,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 25.111166744027287,
+        "source_sha256": "78ad2ab41ad80d09d6d51c1590031d9d7c0fa8939f14d2e2d1a0e2491644358f",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 48,
+          "density_no_warnings": 45,
+          "distinct_anonymous": 47,
+          "geometry_distance": 0.4665054277036642,
+          "no_warnings": 45,
+          "novel_anonymous": 43,
+          "overrides_lost": 0,
+          "overrides_won": 3,
+          "physical": 48,
+          "physical_draws_passed": 48,
+          "raw_draws_passed": 45,
+          "repeated_pair_rate": 0.0008865248226950354,
+          "requests": 94,
+          "subtitle_capacity": 35,
+          "title_present": 45,
+          "topology": 84,
+          "topology_draws_passed": 84
+        },
+        "2": {
+          "density": 67,
+          "density_no_warnings": 64,
+          "distinct_anonymous": 66,
+          "geometry_distance": 0.34376555788044705,
+          "no_warnings": 64,
+          "novel_anonymous": 62,
+          "overrides_lost": 0,
+          "overrides_won": 10,
+          "physical": 67,
+          "physical_draws_passed": 104,
+          "raw_draws_passed": 94,
+          "repeated_pair_rate": 0.0004522840343735866,
+          "requests": 94,
+          "subtitle_capacity": 50,
+          "title_present": 63,
+          "topology": 92,
+          "topology_draws_passed": 165
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 179,
+          "delivered": 179,
+          "density": 179,
+          "density_no_warnings": 165,
+          "distinct_anonymous": 177,
+          "geometry_distance": 0.6510013544724256,
+          "joint": 179,
+          "joint_planned_only": 132,
+          "no_warnings": 165,
+          "novel_anonymous": 163,
+          "overrides_lost": 0,
+          "overrides_won": 8,
+          "physical": 179,
+          "physical_draws_passed": 179,
+          "planned_only": 132,
+          "raw_draws_passed": 171,
+          "repeated_pair_rate": 0.00012554139727575167,
+          "requests": 255,
+          "subtitle_capacity": 134,
+          "title_present": 162,
+          "topology": 224,
+          "topology_draws_passed": 224
+        },
+        "2": {
+          "conserved": 226,
+          "delivered": 226,
+          "density": 226,
+          "density_no_warnings": 213,
+          "distinct_anonymous": 222,
+          "geometry_distance": 0.6009221450878552,
+          "joint": 226,
+          "joint_planned_only": 167,
+          "no_warnings": 213,
+          "novel_anonymous": 211,
+          "overrides_lost": 0,
+          "overrides_won": 25,
+          "physical": 226,
+          "physical_draws_passed": 355,
+          "planned_only": 167,
+          "raw_draws_passed": 330,
+          "repeated_pair_rate": 0.00015732546705998033,
+          "requests": 255,
+          "subtitle_capacity": 165,
+          "title_present": 206,
+          "topology": 250,
+          "topology_draws_passed": 444
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 100,
+          "density_no_warnings": 86,
+          "distinct_anonymous": 100,
+          "geometry_distance": 0.3730597155541435,
+          "no_warnings": 86,
+          "novel_anonymous": 98,
+          "overrides_lost": 0,
+          "overrides_won": 8,
+          "physical": 100,
+          "physical_draws_passed": 100,
+          "raw_draws_passed": 92,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 61,
+          "title_present": 87,
+          "topology": 127,
+          "topology_draws_passed": 127
+        },
+        "2": {
+          "density": 126,
+          "density_no_warnings": 117,
+          "distinct_anonymous": 126,
+          "geometry_distance": 0.3963995211597551,
+          "no_warnings": 117,
+          "novel_anonymous": 122,
+          "overrides_lost": 0,
+          "overrides_won": 20,
+          "physical": 126,
+          "physical_draws_passed": 198,
+          "raw_draws_passed": 178,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 78,
+          "title_present": 112,
+          "topology": 140,
+          "topology_draws_passed": 254
+        }
+      }
+    },
+    "owners-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "6c6036ccaafef85f27c9742cd7bcb0cecae6889eba9fddd867d83c4b62da5ca6",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 31,
+        "peak_cuda_bytes": 1437897216,
+        "peak_rss_kib": 1527748,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 26.03489666292444,
+        "source_sha256": "b71a4dfe32ca3c0ef7c20ead5a0fa9a769b185951baccee42a92c8bdb3aded1c",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 64,
+          "density_no_warnings": 59,
+          "distinct_anonymous": 61,
+          "geometry_distance": 0.1724555010675486,
+          "no_warnings": 59,
+          "novel_anonymous": 56,
+          "overrides_lost": 1,
+          "overrides_won": 5,
+          "physical": 64,
+          "physical_draws_passed": 64,
+          "raw_draws_passed": 60,
+          "repeated_pair_rate": 0.001984126984126984,
+          "requests": 94,
+          "subtitle_capacity": 51,
+          "title_present": 62,
+          "topology": 85,
+          "topology_draws_passed": 85
+        },
+        "2": {
+          "density": 81,
+          "density_no_warnings": 76,
+          "distinct_anonymous": 78,
+          "geometry_distance": 0.16768630130462014,
+          "no_warnings": 76,
+          "novel_anonymous": 73,
+          "overrides_lost": 1,
+          "overrides_won": 9,
+          "physical": 81,
+          "physical_draws_passed": 132,
+          "raw_draws_passed": 124,
+          "repeated_pair_rate": 0.0012345679012345679,
+          "requests": 94,
+          "subtitle_capacity": 62,
+          "title_present": 79,
+          "topology": 92,
+          "topology_draws_passed": 173
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 199,
+          "delivered": 199,
+          "density": 198,
+          "density_no_warnings": 172,
+          "distinct_anonymous": 197,
+          "geometry_distance": 0.4342304942310058,
+          "joint": 198,
+          "joint_planned_only": 135,
+          "no_warnings": 173,
+          "novel_anonymous": 186,
+          "overrides_lost": 0,
+          "overrides_won": 12,
+          "physical": 199,
+          "physical_draws_passed": 199,
+          "planned_only": 136,
+          "raw_draws_passed": 187,
+          "repeated_pair_rate": 0.00015227653418608191,
+          "requests": 255,
+          "subtitle_capacity": 145,
+          "title_present": 179,
+          "topology": 234,
+          "topology_draws_passed": 234
+        },
+        "2": {
+          "conserved": 241,
+          "delivered": 241,
+          "density": 239,
+          "density_no_warnings": 223,
+          "distinct_anonymous": 237,
+          "geometry_distance": 0.4844759621607384,
+          "joint": 239,
+          "joint_planned_only": 169,
+          "no_warnings": 225,
+          "novel_anonymous": 224,
+          "overrides_lost": 0,
+          "overrides_won": 27,
+          "physical": 241,
+          "physical_draws_passed": 393,
+          "planned_only": 171,
+          "raw_draws_passed": 366,
+          "repeated_pair_rate": 0.00024204702627939143,
+          "requests": 255,
+          "subtitle_capacity": 168,
+          "title_present": 214,
+          "topology": 255,
+          "topology_draws_passed": 476
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 109,
+          "density_no_warnings": 83,
+          "distinct_anonymous": 110,
+          "geometry_distance": 0.28631677075306516,
+          "no_warnings": 85,
+          "novel_anonymous": 108,
+          "overrides_lost": 0,
+          "overrides_won": 7,
+          "physical": 111,
+          "physical_draws_passed": 111,
+          "raw_draws_passed": 104,
+          "repeated_pair_rate": 0.0001638001638001638,
+          "requests": 144,
+          "subtitle_capacity": 60,
+          "title_present": 91,
+          "topology": 131,
+          "topology_draws_passed": 131
+        },
+        "2": {
+          "density": 136,
+          "density_no_warnings": 119,
+          "distinct_anonymous": 137,
+          "geometry_distance": 0.3141833226354871,
+          "no_warnings": 121,
+          "novel_anonymous": 135,
+          "overrides_lost": 0,
+          "overrides_won": 19,
+          "physical": 138,
+          "physical_draws_passed": 213,
+          "raw_draws_passed": 194,
+          "repeated_pair_rate": 0.00010578652279699566,
+          "requests": 144,
+          "subtitle_capacity": 81,
+          "title_present": 114,
+          "topology": 143,
+          "topology_draws_passed": 260
+        }
+      }
+    },
+    "paired": {
+      "direct": {
+        "conserved": [
+          0.0,
+          -0.007843,
+          0.006536
+        ],
+        "joint": [
+          0.001307,
+          -0.005229,
+          0.007843
+        ],
+        "joint_planned_only": [
+          0.007843,
+          -0.00915,
+          0.024837
+        ],
+        "physical": [
+          -0.001307,
+          -0.007843,
+          0.005229
+        ]
+      },
+      "double-restart": {
+        "conserved": [
+          0.007843,
+          0.002614,
+          0.014379
+        ],
+        "joint": [
+          0.007843,
+          0.002614,
+          0.014379
+        ],
+        "joint_planned_only": [
+          0.006536,
+          -0.007843,
+          0.020915
+        ],
+        "physical": [
+          0.006536,
+          0.001307,
+          0.013072
+        ]
+      },
+      "local": {
+        "conserved": [
+          0.002614,
+          -0.003922,
+          0.00915
+        ],
+        "joint": [
+          0.005229,
+          -0.001307,
+          0.011765
+        ],
+        "joint_planned_only": [
+          0.002614,
+          -0.013072,
+          0.018301
+        ],
+        "physical": [
+          0.002614,
+          -0.003922,
+          0.00915
+        ]
+      },
+      "restart": {
+        "conserved": [
+          0.006536,
+          0.0,
+          0.013072
+        ],
+        "joint": [
+          0.005229,
+          -0.001307,
+          0.013072
+        ],
+        "joint_planned_only": [
+          0.005229,
+          -0.010458,
+          0.020915
+        ],
+        "physical": [
+          0.006536,
+          0.0,
+          0.013072
+        ]
+      },
+      "v83": {
+        "conserved": [
+          0.016993,
+          0.006536,
+          0.028758
+        ],
+        "joint": [
+          0.015686,
+          0.005229,
+          0.027451
+        ],
+        "joint_planned_only": [
+          0.014379,
+          -0.003922,
+          0.033987
+        ],
+        "physical": [
+          0.015686,
+          0.005229,
+          0.027451
+        ]
+      }
+    },
+    "release": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "6c6036ccaafef85f27c9742cd7bcb0cecae6889eba9fddd867d83c4b62da5ca6",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 13,
+        "peak_cuda_bytes": 1166305280,
+        "peak_rss_kib": 1518968,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 23.961966821923852,
+        "source_sha256": "f716089250b0f65800238adfb84361bf1be2b3c82d827c9ae973a8d06e3aafa9",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 40,
+          "density_no_warnings": 40,
+          "distinct_anonymous": 56,
+          "geometry_distance": 0.8847127542947488,
+          "no_warnings": 65,
+          "novel_anonymous": 51,
+          "overrides_lost": 1,
+          "overrides_won": 2,
+          "physical": 65,
+          "physical_draws_passed": 65,
+          "raw_draws_passed": 64,
+          "repeated_pair_rate": 0.011538461538461539,
+          "requests": 94,
+          "subtitle_capacity": 51,
+          "title_present": 59,
+          "topology": 82,
+          "topology_draws_passed": 82
+        },
+        "2": {
+          "density": 51,
+          "density_no_warnings": 49,
+          "distinct_anonymous": 74,
+          "geometry_distance": 0.7411917173370366,
+          "no_warnings": 81,
+          "novel_anonymous": 69,
+          "overrides_lost": 1,
+          "overrides_won": 4,
+          "physical": 83,
+          "physical_draws_passed": 132,
+          "raw_draws_passed": 129,
+          "repeated_pair_rate": 0.007052600646488392,
+          "requests": 94,
+          "subtitle_capacity": 63,
+          "title_present": 76,
+          "topology": 91,
+          "topology_draws_passed": 155
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 192,
+          "delivered": 193,
+          "density": 144,
+          "density_no_warnings": 138,
+          "distinct_anonymous": 173,
+          "geometry_distance": 0.8276761852896843,
+          "joint": 143,
+          "joint_planned_only": 105,
+          "no_warnings": 186,
+          "novel_anonymous": 168,
+          "overrides_lost": 2,
+          "overrides_won": 7,
+          "physical": 193,
+          "physical_draws_passed": 193,
+          "planned_only": 141,
+          "raw_draws_passed": 188,
+          "repeated_pair_rate": 0.0022668393782383418,
+          "requests": 255,
+          "subtitle_capacity": 137,
+          "title_present": 179,
+          "topology": 214,
+          "topology_draws_passed": 214
+        },
+        "2": {
+          "conserved": 237,
+          "delivered": 238,
+          "density": 174,
+          "density_no_warnings": 169,
+          "distinct_anonymous": 211,
+          "geometry_distance": 0.8775485890949266,
+          "joint": 173,
+          "joint_planned_only": 130,
+          "no_warnings": 233,
+          "novel_anonymous": 210,
+          "overrides_lost": 2,
+          "overrides_won": 19,
+          "physical": 238,
+          "physical_draws_passed": 394,
+          "planned_only": 178,
+          "raw_draws_passed": 377,
+          "repeated_pair_rate": 0.0023047193560968692,
+          "requests": 255,
+          "subtitle_capacity": 171,
+          "title_present": 217,
+          "topology": 250,
+          "topology_draws_passed": 440
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 52,
+          "density_no_warnings": 44,
+          "distinct_anonymous": 94,
+          "geometry_distance": 0.8443552246024613,
+          "no_warnings": 88,
+          "novel_anonymous": 89,
+          "overrides_lost": 0,
+          "overrides_won": 4,
+          "physical": 100,
+          "physical_draws_passed": 100,
+          "raw_draws_passed": 96,
+          "repeated_pair_rate": 0.0016161616161616162,
+          "requests": 144,
+          "subtitle_capacity": 80,
+          "title_present": 96,
+          "topology": 119,
+          "topology_draws_passed": 119
+        },
+        "2": {
+          "density": 74,
+          "density_no_warnings": 69,
+          "distinct_anonymous": 125,
+          "geometry_distance": 0.7584669287826555,
+          "no_warnings": 127,
+          "novel_anonymous": 121,
+          "overrides_lost": 0,
+          "overrides_won": 7,
+          "physical": 134,
+          "physical_draws_passed": 207,
+          "raw_draws_passed": 200,
+          "repeated_pair_rate": 0.0015710919088766694,
+          "requests": 144,
+          "subtitle_capacity": 105,
+          "title_present": 131,
+          "topology": 141,
+          "topology_draws_passed": 241
+        }
+      }
+    },
+    "sha256": "6c6036ccaafef85f27c9742cd7bcb0cecae6889eba9fddd867d83c4b62da5ca6",
+    "totals": [
+      705,
+      704,
+      638,
+      466
+    ],
+    "wider": {
+      "block_iou": [
+        0.2400471373520633,
+        0.2409162912517786,
+        0.24366181203104714,
+        0.23778225471602477
+      ],
+      "checkpoint": "6c6036ccaafef85f27c9742cd7bcb0cecae6889eba9fddd867d83c4b62da5ca6",
+      "metrics": {
+        "allocated": {
+          "mean": 0.03766592477149047,
+          "n": 72
+        },
+        "border": {
+          "mean": 0.8462455606291223,
+          "n": 3285
+        },
+        "cargo_cut": {
+          "mean": 0.050574954599142075,
+          "n": 19
+        },
+        "cargo_gap": {
+          "mean": 0.007901904173195362,
+          "n": 197
+        },
+        "cargo_within": {
+          "mean": 0.6700507614213198,
+          "n": 197
+        },
+        "chrome": {
+          "mean": 0.9976553341148886,
+          "n": 853
+        },
+        "core": 0.5323489857342173,
+        "energy": 0.03227160572807523,
+        "freight_cut": {
+          "mean": 0.15387848019599915,
+          "n": 6
+        },
+        "freight_gap": {
+          "mean": 0.026340899989008904,
+          "n": 154
+        },
+        "freight_within": {
+          "mean": 0.4523809523809525,
+          "n": 154
+        },
+        "invalid": 0,
+        "iou": 0.2406018755418506,
+        "kind": {
+          "mean": 0.961654827676927,
+          "n": 1267
+        },
+        "observed": {
+          "mean": 0.04056649800655888,
+          "n": 5220
+        },
+        "overlaps": 0,
+        "placement": {
+          "mean": 0.9732951835956126,
+          "n": 699
+        },
+        "spread": 0.01809669819046208,
+        "x": 0.04904723923375949,
+        "y": 0.03717239469567195
+      },
+      "noise": [
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384
+      ],
+      "paired": {
+        "direct": {
+          "core": [
+            0.013467,
+            -0.009953,
+            0.032162
+          ],
+          "energy": [
+            -0.000502,
+            -0.002261,
+            0.000868
+          ],
+          "iou": [
+            0.017179,
+            0.005621,
+            0.030734
+          ],
+          "spread": [
+            -0.003483,
+            -0.003977,
+            -0.002882
+          ],
+          "x": [
+            -0.001898,
+            -0.004459,
+            0.000196
+          ],
+          "y": [
+            -0.003276,
+            -0.005774,
+            -0.000648
+          ]
+        },
+        "double-restart": {
+          "core": [
+            0.01041,
+            -0.004175,
+            0.024729
+          ],
+          "energy": [
+            -0.000692,
+            -0.002071,
+            0.00075
+          ],
+          "iou": [
+            0.009766,
+            0.000621,
+            0.021203
+          ],
+          "spread": [
+            -0.00294,
+            -0.003481,
+            -0.002376
+          ],
+          "x": [
+            -0.003749,
+            -0.005801,
+            -0.001952
+          ],
+          "y": [
+            -0.001156,
+            -0.0032,
+            0.0008
+          ]
+        },
+        "local": {
+          "core": [
+            -0.007089,
+            -0.026938,
+            0.019366
+          ],
+          "energy": [
+            0.000319,
+            -0.001876,
+            0.00193
+          ],
+          "iou": [
+            -0.005857,
+            -0.025587,
+            0.018142
+          ],
+          "spread": [
+            1.7e-05,
+            -0.000392,
+            0.000601
+          ],
+          "x": [
+            -4.8e-05,
+            -0.001923,
+            0.001486
+          ],
+          "y": [
+            0.000691,
+            -0.002295,
+            0.002971
+          ]
+        },
+        "restart": {
+          "core": [
+            0.015674,
+            -0.008523,
+            0.038016
+          ],
+          "energy": [
+            0.000284,
+            -0.0015,
+            0.001736
+          ],
+          "iou": [
+            0.009315,
+            -0.005736,
+            0.029402
+          ],
+          "spread": [
+            -0.003945,
+            -0.004407,
+            -0.003488
+          ],
+          "x": [
+            -0.002579,
+            -0.004156,
+            -0.001124
+          ],
+          "y": [
+            -0.001593,
+            -0.00486,
+            0.000923
+          ]
+        },
+        "v83": {
+          "core": [
+            0.014869,
+            -0.007373,
+            0.039672
+          ],
+          "energy": [
+            4.6e-05,
+            -0.00335,
+            0.002849
+          ],
+          "iou": [
+            0.0149,
+            6.6e-05,
+            0.033529
+          ],
+          "spread": [
+            -0.005405,
+            -0.00708,
+            -0.00374
+          ],
+          "x": [
+            -0.004643,
+            -0.00793,
+            -0.002086
+          ],
+          "y": [
+            -0.001732,
+            -0.004902,
+            0.000812
+          ]
+        }
+      },
+      "seconds": 31.559834946878254,
+      "steps": 24
+    }
+  },
+  "restart": {
+    "depth-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "4a491eb53233f3b14d2acaece9264aafcc851b3da2a592920171d9d65837e6c5",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 28,
+        "peak_cuda_bytes": 1397204480,
+        "peak_rss_kib": 1527580,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 20.370481570018455,
+        "source_sha256": "78ad2ab41ad80d09d6d51c1590031d9d7c0fa8939f14d2e2d1a0e2491644358f",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 50,
+          "density_no_warnings": 45,
+          "distinct_anonymous": 49,
+          "geometry_distance": 0.5068421876257236,
+          "no_warnings": 45,
+          "novel_anonymous": 45,
+          "overrides_lost": 0,
+          "overrides_won": 4,
+          "physical": 50,
+          "physical_draws_passed": 50,
+          "raw_draws_passed": 46,
+          "repeated_pair_rate": 0.0008163265306122449,
+          "requests": 94,
+          "subtitle_capacity": 34,
+          "title_present": 47,
+          "topology": 84,
+          "topology_draws_passed": 84
+        },
+        "2": {
+          "density": 66,
+          "density_no_warnings": 62,
+          "distinct_anonymous": 65,
+          "geometry_distance": 0.4180345455616461,
+          "no_warnings": 62,
+          "novel_anonymous": 61,
+          "overrides_lost": 0,
+          "overrides_won": 8,
+          "physical": 66,
+          "physical_draws_passed": 105,
+          "raw_draws_passed": 97,
+          "repeated_pair_rate": 0.0004662004662004662,
+          "requests": 94,
+          "subtitle_capacity": 46,
+          "title_present": 62,
+          "topology": 92,
+          "topology_draws_passed": 165
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 176,
+          "delivered": 176,
+          "density": 176,
+          "density_no_warnings": 155,
+          "distinct_anonymous": 174,
+          "geometry_distance": 0.669802166857691,
+          "joint": 176,
+          "joint_planned_only": 123,
+          "no_warnings": 155,
+          "novel_anonymous": 160,
+          "overrides_lost": 0,
+          "overrides_won": 14,
+          "physical": 176,
+          "physical_draws_passed": 176,
+          "planned_only": 123,
+          "raw_draws_passed": 162,
+          "repeated_pair_rate": 0.00012987012987012987,
+          "requests": 255,
+          "subtitle_capacity": 129,
+          "title_present": 159,
+          "topology": 224,
+          "topology_draws_passed": 224
+        },
+        "2": {
+          "conserved": 224,
+          "delivered": 224,
+          "density": 224,
+          "density_no_warnings": 203,
+          "distinct_anonymous": 220,
+          "geometry_distance": 0.6294164809162286,
+          "joint": 224,
+          "joint_planned_only": 163,
+          "no_warnings": 203,
+          "novel_anonymous": 208,
+          "overrides_lost": 0,
+          "overrides_won": 34,
+          "physical": 224,
+          "physical_draws_passed": 350,
+          "planned_only": 163,
+          "raw_draws_passed": 316,
+          "repeated_pair_rate": 0.00016015374759769378,
+          "requests": 255,
+          "subtitle_capacity": 161,
+          "title_present": 203,
+          "topology": 250,
+          "topology_draws_passed": 444
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 101,
+          "density_no_warnings": 83,
+          "distinct_anonymous": 101,
+          "geometry_distance": 0.4094765899193904,
+          "no_warnings": 83,
+          "novel_anonymous": 99,
+          "overrides_lost": 0,
+          "overrides_won": 17,
+          "physical": 101,
+          "physical_draws_passed": 101,
+          "raw_draws_passed": 84,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 59,
+          "title_present": 89,
+          "topology": 127,
+          "topology_draws_passed": 127
+        },
+        "2": {
+          "density": 128,
+          "density_no_warnings": 116,
+          "distinct_anonymous": 128,
+          "geometry_distance": 0.46189213402748397,
+          "no_warnings": 116,
+          "novel_anonymous": 124,
+          "overrides_lost": 0,
+          "overrides_won": 31,
+          "physical": 128,
+          "physical_draws_passed": 200,
+          "raw_draws_passed": 169,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 80,
+          "title_present": 114,
+          "topology": 140,
+          "topology_draws_passed": 254
+        }
+      }
+    },
+    "owners-41-1200-legal": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "4a491eb53233f3b14d2acaece9264aafcc851b3da2a592920171d9d65837e6c5",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 33,
+        "peak_cuda_bytes": 1437897216,
+        "peak_rss_kib": 1527796,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 19.63355469610542,
+        "source_sha256": "b71a4dfe32ca3c0ef7c20ead5a0fa9a769b185951baccee42a92c8bdb3aded1c",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 65,
+          "density_no_warnings": 58,
+          "distinct_anonymous": 62,
+          "geometry_distance": 0.24462914326531493,
+          "no_warnings": 58,
+          "novel_anonymous": 57,
+          "overrides_lost": 0,
+          "overrides_won": 9,
+          "physical": 65,
+          "physical_draws_passed": 65,
+          "raw_draws_passed": 56,
+          "repeated_pair_rate": 0.0019230769230769232,
+          "requests": 94,
+          "subtitle_capacity": 55,
+          "title_present": 63,
+          "topology": 85,
+          "topology_draws_passed": 85
+        },
+        "2": {
+          "density": 81,
+          "density_no_warnings": 76,
+          "distinct_anonymous": 78,
+          "geometry_distance": 0.2815835103990416,
+          "no_warnings": 76,
+          "novel_anonymous": 72,
+          "overrides_lost": 0,
+          "overrides_won": 11,
+          "physical": 81,
+          "physical_draws_passed": 133,
+          "raw_draws_passed": 122,
+          "repeated_pair_rate": 0.0012345679012345679,
+          "requests": 94,
+          "subtitle_capacity": 67,
+          "title_present": 79,
+          "topology": 92,
+          "topology_draws_passed": 173
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 193,
+          "delivered": 193,
+          "density": 192,
+          "density_no_warnings": 161,
+          "distinct_anonymous": 191,
+          "geometry_distance": 0.5471467842812627,
+          "joint": 192,
+          "joint_planned_only": 136,
+          "no_warnings": 162,
+          "novel_anonymous": 180,
+          "overrides_lost": 0,
+          "overrides_won": 17,
+          "physical": 193,
+          "physical_draws_passed": 193,
+          "planned_only": 137,
+          "raw_draws_passed": 176,
+          "repeated_pair_rate": 0.00016191709844559586,
+          "requests": 255,
+          "subtitle_capacity": 137,
+          "title_present": 175,
+          "topology": 234,
+          "topology_draws_passed": 234
+        },
+        "2": {
+          "conserved": 239,
+          "delivered": 239,
+          "density": 237,
+          "density_no_warnings": 219,
+          "distinct_anonymous": 235,
+          "geometry_distance": 0.5619269691200657,
+          "joint": 237,
+          "joint_planned_only": 171,
+          "no_warnings": 221,
+          "novel_anonymous": 220,
+          "overrides_lost": 1,
+          "overrides_won": 33,
+          "physical": 239,
+          "physical_draws_passed": 384,
+          "planned_only": 173,
+          "raw_draws_passed": 352,
+          "repeated_pair_rate": 0.0002461235540241201,
+          "requests": 255,
+          "subtitle_capacity": 159,
+          "title_present": 212,
+          "topology": 255,
+          "topology_draws_passed": 476
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 107,
+          "density_no_warnings": 89,
+          "distinct_anonymous": 108,
+          "geometry_distance": 0.2914099961530825,
+          "no_warnings": 91,
+          "novel_anonymous": 106,
+          "overrides_lost": 0,
+          "overrides_won": 15,
+          "physical": 109,
+          "physical_draws_passed": 109,
+          "raw_draws_passed": 94,
+          "repeated_pair_rate": 0.00016989466530750936,
+          "requests": 144,
+          "subtitle_capacity": 63,
+          "title_present": 89,
+          "topology": 131,
+          "topology_draws_passed": 131
+        },
+        "2": {
+          "density": 136,
+          "density_no_warnings": 124,
+          "distinct_anonymous": 137,
+          "geometry_distance": 0.35969470625132693,
+          "no_warnings": 126,
+          "novel_anonymous": 135,
+          "overrides_lost": 0,
+          "overrides_won": 21,
+          "physical": 138,
+          "physical_draws_passed": 211,
+          "raw_draws_passed": 190,
+          "repeated_pair_rate": 0.00010578652279699566,
+          "requests": 144,
+          "subtitle_capacity": 83,
+          "title_present": 113,
+          "topology": 143,
+          "topology_draws_passed": 260
+        }
+      }
+    },
+    "paired": {
+      "direct": {
+        "conserved": [
+          -0.006536,
+          -0.014379,
+          0.001307
+        ],
+        "joint": [
+          -0.003922,
+          -0.011765,
+          0.003922
+        ],
+        "joint_planned_only": [
+          0.002614,
+          -0.015686,
+          0.020915
+        ],
+        "physical": [
+          -0.007843,
+          -0.015686,
+          -0.001307
+        ]
+      },
+      "double-restart": {
+        "conserved": [
+          0.001307,
+          -0.003922,
+          0.006536
+        ],
+        "joint": [
+          0.002614,
+          -0.003922,
+          0.00915
+        ],
+        "joint_planned_only": [
+          0.001307,
+          -0.014379,
+          0.018301
+        ],
+        "physical": [
+          0.0,
+          -0.005229,
+          0.005229
+        ]
+      },
+      "local": {
+        "conserved": [
+          -0.003922,
+          -0.010458,
+          0.002614
+        ],
+        "joint": [
+          0.0,
+          -0.007843,
+          0.007843
+        ],
+        "joint_planned_only": [
+          -0.002614,
+          -0.020915,
+          0.015686
+        ],
+        "physical": [
+          -0.003922,
+          -0.010458,
+          0.002614
+        ]
+      },
+      "v83": {
+        "conserved": [
+          0.010458,
+          -0.0,
+          0.022222
+        ],
+        "joint": [
+          0.010458,
+          0.0,
+          0.022222
+        ],
+        "joint_planned_only": [
+          0.00915,
+          -0.010458,
+          0.030065
+        ],
+        "physical": [
+          0.00915,
+          -0.001307,
+          0.020915
+        ]
+      }
+    },
+    "release": {
+      "meta": {
+        "archive_sha256": "a071b389e98c8edc5a047b15a3dc7d45beb7617954691fefa3e74503cf065e46",
+        "batch_size": 480,
+        "flow_sha256": "4a491eb53233f3b14d2acaece9264aafcc851b3da2a592920171d9d65837e6c5",
+        "manifest_sha256": "8e0c257b0bf1f16454889fd5bebc6c91c50235d0ad5db9cd61df7cd512cc8886",
+        "overflow_cache": 18,
+        "peak_cuda_bytes": 1166305280,
+        "peak_rss_kib": 1519984,
+        "rider_flow_sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+        "seconds": 21.850399864139035,
+        "source_sha256": "f716089250b0f65800238adfb84361bf1be2b3c82d827c9ae973a8d06e3aafa9",
+        "topology_sha256": "facd32093902945f2f0f33f60ae8a11ecfda5e4bae7a470c62117e68282f718e"
+      },
+      "oracle": {
+        "1": {
+          "density": 42,
+          "density_no_warnings": 39,
+          "distinct_anonymous": 59,
+          "geometry_distance": 0.8757862530851463,
+          "no_warnings": 64,
+          "novel_anonymous": 54,
+          "overrides_lost": 0,
+          "overrides_won": 5,
+          "physical": 68,
+          "physical_draws_passed": 68,
+          "raw_draws_passed": 63,
+          "repeated_pair_rate": 0.010535557506584723,
+          "requests": 94,
+          "subtitle_capacity": 49,
+          "title_present": 62,
+          "topology": 82,
+          "topology_draws_passed": 82
+        },
+        "2": {
+          "density": 51,
+          "density_no_warnings": 47,
+          "distinct_anonymous": 74,
+          "geometry_distance": 0.7770475264886825,
+          "no_warnings": 79,
+          "novel_anonymous": 69,
+          "overrides_lost": 0,
+          "overrides_won": 9,
+          "physical": 83,
+          "physical_draws_passed": 134,
+          "raw_draws_passed": 125,
+          "repeated_pair_rate": 0.007052600646488392,
+          "requests": 94,
+          "subtitle_capacity": 59,
+          "title_present": 76,
+          "topology": 91,
+          "topology_draws_passed": 155
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 189,
+          "delivered": 190,
+          "density": 143,
+          "density_no_warnings": 135,
+          "distinct_anonymous": 170,
+          "geometry_distance": 0.9590875327170938,
+          "joint": 142,
+          "joint_planned_only": 103,
+          "no_warnings": 181,
+          "novel_anonymous": 165,
+          "overrides_lost": 1,
+          "overrides_won": 5,
+          "physical": 190,
+          "physical_draws_passed": 190,
+          "planned_only": 138,
+          "raw_draws_passed": 186,
+          "repeated_pair_rate": 0.0023391812865497076,
+          "requests": 255,
+          "subtitle_capacity": 134,
+          "title_present": 176,
+          "topology": 214,
+          "topology_draws_passed": 214
+        },
+        "2": {
+          "conserved": 236,
+          "delivered": 237,
+          "density": 174,
+          "density_no_warnings": 169,
+          "distinct_anonymous": 209,
+          "geometry_distance": 0.972253404793185,
+          "joint": 173,
+          "joint_planned_only": 128,
+          "no_warnings": 231,
+          "novel_anonymous": 208,
+          "overrides_lost": 1,
+          "overrides_won": 18,
+          "physical": 237,
+          "physical_draws_passed": 387,
+          "planned_only": 176,
+          "raw_draws_passed": 370,
+          "repeated_pair_rate": 0.002610312522348566,
+          "requests": 255,
+          "subtitle_capacity": 170,
+          "title_present": 217,
+          "topology": 250,
+          "topology_draws_passed": 440
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 53,
+          "density_no_warnings": 44,
+          "distinct_anonymous": 95,
+          "geometry_distance": 0.9216559582139174,
+          "no_warnings": 89,
+          "novel_anonymous": 90,
+          "overrides_lost": 0,
+          "overrides_won": 6,
+          "physical": 101,
+          "physical_draws_passed": 101,
+          "raw_draws_passed": 95,
+          "repeated_pair_rate": 0.0015841584158415843,
+          "requests": 144,
+          "subtitle_capacity": 78,
+          "title_present": 97,
+          "topology": 119,
+          "topology_draws_passed": 119
+        },
+        "2": {
+          "density": 72,
+          "density_no_warnings": 65,
+          "distinct_anonymous": 125,
+          "geometry_distance": 0.844673807742347,
+          "no_warnings": 125,
+          "novel_anonymous": 121,
+          "overrides_lost": 0,
+          "overrides_won": 13,
+          "physical": 134,
+          "physical_draws_passed": 210,
+          "raw_draws_passed": 197,
+          "repeated_pair_rate": 0.0015710919088766694,
+          "requests": 144,
+          "subtitle_capacity": 106,
+          "title_present": 131,
+          "topology": 141,
+          "topology_draws_passed": 241
+        }
+      }
+    },
+    "sha256": "4a491eb53233f3b14d2acaece9264aafcc851b3da2a592920171d9d65837e6c5",
+    "totals": [
+      700,
+      699,
+      634,
+      462
+    ],
+    "wider": {
+      "block_iou": [
+        0.22542320485127734,
+        0.22967181105087411,
+        0.2341389019597084,
+        0.2359118097402314
+      ],
+      "checkpoint": "4a491eb53233f3b14d2acaece9264aafcc851b3da2a592920171d9d65837e6c5",
+      "metrics": {
+        "allocated": {
+          "mean": 0.03222415684640325,
+          "n": 72
+        },
+        "border": {
+          "mean": 0.8510400811770674,
+          "n": 3285
+        },
+        "cargo_cut": {
+          "mean": 0.043212298303842545,
+          "n": 19
+        },
+        "cargo_gap": {
+          "mean": 0.007416826207190752,
+          "n": 197
+        },
+        "cargo_within": {
+          "mean": 0.6865482233502538,
+          "n": 197
+        },
+        "chrome": {
+          "mean": 0.9976553341148886,
+          "n": 853
+        },
+        "core": 0.5166752306605749,
+        "energy": 0.03198760444734325,
+        "freight_cut": {
+          "mean": 0.14075814187526703,
+          "n": 6
+        },
+        "freight_gap": {
+          "mean": 0.03071412816643715,
+          "n": 154
+        },
+        "freight_within": {
+          "mean": 0.40422077922077915,
+          "n": 154
+        },
+        "invalid": 0,
+        "iou": 0.23128643112772324,
+        "kind": {
+          "mean": 0.9644830307813733,
+          "n": 1267
+        },
+        "observed": {
+          "mean": 0.04289055939494597,
+          "n": 5220
+        },
+        "overlaps": 0,
+        "placement": {
+          "mean": 0.9718645684310919,
+          "n": 699
+        },
+        "spread": 0.022042051274725732,
+        "x": 0.05162596635203412,
+        "y": 0.03876557924408228
+      },
+      "noise": [
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384
+      ],
+      "paired": {
+        "direct": {
+          "core": [
+            -0.002207,
+            -0.023144,
+            0.01548
+          ],
+          "energy": [
+            -0.000786,
+            -0.001866,
+            0.000293
+          ],
+          "iou": [
+            0.007864,
+            -0.00518,
+            0.017573
+          ],
+          "spread": [
+            0.000462,
+            -0.000135,
+            0.001226
+          ],
+          "x": [
+            0.000681,
+            -0.001652,
+            0.002681
+          ],
+          "y": [
+            -0.001683,
+            -0.003446,
+            0.000668
+          ]
+        },
+        "double-restart": {
+          "core": [
+            -0.005264,
+            -0.020933,
+            0.01236
+          ],
+          "energy": [
+            -0.000976,
+            -0.001892,
+            0.0003
+          ],
+          "iou": [
+            0.000451,
+            -0.014329,
+            0.011105
+          ],
+          "spread": [
+            0.001006,
+            0.000608,
+            0.001474
+          ],
+          "x": [
+            -0.00117,
+            -0.002633,
+            0.000204
+          ],
+          "y": [
+            0.000437,
+            -0.001359,
+            0.002867
+          ]
+        },
+        "local": {
+          "core": [
+            -0.022763,
+            -0.045878,
+            0.004793
+          ],
+          "energy": [
+            3.5e-05,
+            -0.001691,
+            0.001423
+          ],
+          "iou": [
+            -0.015172,
+            -0.026217,
+            -0.002028
+          ],
+          "spread": [
+            0.003962,
+            0.003417,
+            0.004707
+          ],
+          "x": [
+            0.00253,
+            0.000257,
+            0.004534
+          ],
+          "y": [
+            0.002285,
+            -0.000112,
+            0.004604
+          ]
+        },
+        "v83": {
+          "core": [
+            -0.000805,
+            -0.01707,
+            0.018937
+          ],
+          "energy": [
+            -0.000238,
+            -0.002767,
+            0.00205
+          ],
+          "iou": [
+            0.005585,
+            -0.004048,
+            0.014426
+          ],
+          "spread": [
+            -0.001459,
+            -0.003117,
+            0.000323
+          ],
+          "x": [
+            -0.002064,
+            -0.004893,
+            0.00026
+          ],
+          "y": [
+            -0.000138,
+            -0.001947,
+            0.001792
+          ]
+        }
+      },
+      "seconds": 21.147358312970027,
+      "steps": 24
+    }
+  },
+  "v83": {
+    "depth-41-1200-legal": {
+      "meta": {},
+      "oracle": {
+        "1": {
+          "density": 48,
+          "density_no_warnings": 45,
+          "distinct_anonymous": 47,
+          "geometry_distance": 0.41545251351512924,
+          "no_warnings": 45,
+          "novel_anonymous": 43,
+          "overrides_lost": 1,
+          "overrides_won": 8,
+          "physical": 48,
+          "physical_draws_passed": 48,
+          "raw_draws_passed": 41,
+          "repeated_pair_rate": 0.0008865248226950354,
+          "requests": 94,
+          "subtitle_capacity": 33,
+          "title_present": 45,
+          "topology": 84,
+          "topology_draws_passed": 84
+        },
+        "2": {
+          "density": 66,
+          "density_no_warnings": 62,
+          "distinct_anonymous": 65,
+          "geometry_distance": 0.3166598398020559,
+          "no_warnings": 62,
+          "novel_anonymous": 61,
+          "overrides_lost": 1,
+          "overrides_won": 13,
+          "physical": 66,
+          "physical_draws_passed": 102,
+          "raw_draws_passed": 90,
+          "repeated_pair_rate": 0.0004662004662004662,
+          "requests": 94,
+          "subtitle_capacity": 44,
+          "title_present": 61,
+          "topology": 92,
+          "topology_draws_passed": 165
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 174,
+          "delivered": 174,
+          "density": 174,
+          "density_no_warnings": 157,
+          "distinct_anonymous": 172,
+          "geometry_distance": 0.583074773629769,
+          "joint": 174,
+          "joint_planned_only": 124,
+          "no_warnings": 157,
+          "novel_anonymous": 158,
+          "overrides_lost": 0,
+          "overrides_won": 12,
+          "physical": 174,
+          "physical_draws_passed": 174,
+          "planned_only": 124,
+          "raw_draws_passed": 162,
+          "repeated_pair_rate": 0.00013288153611055743,
+          "requests": 255,
+          "subtitle_capacity": 128,
+          "title_present": 158,
+          "topology": 224,
+          "topology_draws_passed": 224
+        },
+        "2": {
+          "conserved": 225,
+          "delivered": 225,
+          "density": 225,
+          "density_no_warnings": 208,
+          "distinct_anonymous": 221,
+          "geometry_distance": 0.5627380840808405,
+          "joint": 225,
+          "joint_planned_only": 163,
+          "no_warnings": 208,
+          "novel_anonymous": 209,
+          "overrides_lost": 0,
+          "overrides_won": 30,
+          "physical": 225,
+          "physical_draws_passed": 348,
+          "planned_only": 163,
+          "raw_draws_passed": 318,
+          "repeated_pair_rate": 0.00015873015873015873,
+          "requests": 255,
+          "subtitle_capacity": 163,
+          "title_present": 203,
+          "topology": 250,
+          "topology_draws_passed": 444
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 98,
+          "density_no_warnings": 84,
+          "distinct_anonymous": 98,
+          "geometry_distance": 0.37268505183274314,
+          "no_warnings": 84,
+          "novel_anonymous": 96,
+          "overrides_lost": 0,
+          "overrides_won": 9,
+          "physical": 98,
+          "physical_draws_passed": 98,
+          "raw_draws_passed": 89,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 60,
+          "title_present": 86,
+          "topology": 127,
+          "topology_draws_passed": 127
+        },
+        "2": {
+          "density": 124,
+          "density_no_warnings": 117,
+          "distinct_anonymous": 124,
+          "geometry_distance": 0.37022960190131116,
+          "no_warnings": 117,
+          "novel_anonymous": 121,
+          "overrides_lost": 0,
+          "overrides_won": 20,
+          "physical": 124,
+          "physical_draws_passed": 195,
+          "raw_draws_passed": 175,
+          "repeated_pair_rate": 0.0,
+          "requests": 144,
+          "subtitle_capacity": 84,
+          "title_present": 112,
+          "topology": 140,
+          "topology_draws_passed": 254
+        }
+      }
+    },
+    "owners-41-1200-legal": {
+      "meta": {},
+      "oracle": {
+        "1": {
+          "density": 61,
+          "density_no_warnings": 55,
+          "distinct_anonymous": 58,
+          "geometry_distance": 0.1705611897705115,
+          "no_warnings": 55,
+          "novel_anonymous": 53,
+          "overrides_lost": 1,
+          "overrides_won": 9,
+          "physical": 61,
+          "physical_draws_passed": 61,
+          "raw_draws_passed": 53,
+          "repeated_pair_rate": 0.002185792349726776,
+          "requests": 94,
+          "subtitle_capacity": 45,
+          "title_present": 60,
+          "topology": 85,
+          "topology_draws_passed": 85
+        },
+        "2": {
+          "density": 80,
+          "density_no_warnings": 73,
+          "distinct_anonymous": 77,
+          "geometry_distance": 0.14879658129475537,
+          "no_warnings": 73,
+          "novel_anonymous": 71,
+          "overrides_lost": 1,
+          "overrides_won": 17,
+          "physical": 80,
+          "physical_draws_passed": 128,
+          "raw_draws_passed": 112,
+          "repeated_pair_rate": 0.0012658227848101266,
+          "requests": 94,
+          "subtitle_capacity": 56,
+          "title_present": 79,
+          "topology": 92,
+          "topology_draws_passed": 173
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 187,
+          "delivered": 188,
+          "density": 187,
+          "density_no_warnings": 161,
+          "distinct_anonymous": 186,
+          "geometry_distance": 0.45094668682331207,
+          "joint": 186,
+          "joint_planned_only": 129,
+          "no_warnings": 162,
+          "novel_anonymous": 175,
+          "overrides_lost": 0,
+          "overrides_won": 11,
+          "physical": 188,
+          "physical_draws_passed": 188,
+          "planned_only": 130,
+          "raw_draws_passed": 177,
+          "repeated_pair_rate": 0.0001706678803049266,
+          "requests": 255,
+          "subtitle_capacity": 133,
+          "title_present": 171,
+          "topology": 234,
+          "topology_draws_passed": 234
+        },
+        "2": {
+          "conserved": 232,
+          "delivered": 233,
+          "density": 231,
+          "density_no_warnings": 216,
+          "distinct_anonymous": 230,
+          "geometry_distance": 0.4549024898420333,
+          "joint": 230,
+          "joint_planned_only": 162,
+          "no_warnings": 218,
+          "novel_anonymous": 216,
+          "overrides_lost": 1,
+          "overrides_won": 27,
+          "physical": 233,
+          "physical_draws_passed": 374,
+          "planned_only": 164,
+          "raw_draws_passed": 348,
+          "repeated_pair_rate": 0.00022199200828770165,
+          "requests": 255,
+          "subtitle_capacity": 164,
+          "title_present": 207,
+          "topology": 255,
+          "topology_draws_passed": 476
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 107,
+          "density_no_warnings": 89,
+          "distinct_anonymous": 108,
+          "geometry_distance": 0.28057280855119515,
+          "no_warnings": 91,
+          "novel_anonymous": 106,
+          "overrides_lost": 0,
+          "overrides_won": 8,
+          "physical": 109,
+          "physical_draws_passed": 109,
+          "raw_draws_passed": 101,
+          "repeated_pair_rate": 0.00016989466530750936,
+          "requests": 144,
+          "subtitle_capacity": 65,
+          "title_present": 91,
+          "topology": 131,
+          "topology_draws_passed": 131
+        },
+        "2": {
+          "density": 136,
+          "density_no_warnings": 125,
+          "distinct_anonymous": 137,
+          "geometry_distance": 0.2985847987554955,
+          "no_warnings": 127,
+          "novel_anonymous": 135,
+          "overrides_lost": 0,
+          "overrides_won": 12,
+          "physical": 138,
+          "physical_draws_passed": 209,
+          "raw_draws_passed": 197,
+          "repeated_pair_rate": 0.00010578652279699566,
+          "requests": 144,
+          "subtitle_capacity": 90,
+          "title_present": 118,
+          "topology": 143,
+          "topology_draws_passed": 260
+        }
+      }
+    },
+    "paired": {
+      "direct": {
+        "conserved": [
+          -0.016993,
+          -0.030065,
+          -0.006536
+        ],
+        "joint": [
+          -0.014379,
+          -0.026144,
+          -0.003922
+        ],
+        "joint_planned_only": [
+          -0.006536,
+          -0.024837,
+          0.010458
+        ],
+        "physical": [
+          -0.016993,
+          -0.030065,
+          -0.006536
+        ]
+      },
+      "double-restart": {
+        "conserved": [
+          -0.00915,
+          -0.020915,
+          0.001307
+        ],
+        "joint": [
+          -0.007843,
+          -0.019608,
+          0.002614
+        ],
+        "joint_planned_only": [
+          -0.007843,
+          -0.028758,
+          0.011765
+        ],
+        "physical": [
+          -0.00915,
+          -0.020915,
+          0.001307
+        ]
+      },
+      "local": {
+        "conserved": [
+          -0.014379,
+          -0.027451,
+          -0.003922
+        ],
+        "joint": [
+          -0.010458,
+          -0.022222,
+          0.0
+        ],
+        "joint_planned_only": [
+          -0.011765,
+          -0.030065,
+          0.006536
+        ],
+        "physical": [
+          -0.013072,
+          -0.024837,
+          -0.002614
+        ]
+      },
+      "restart": {
+        "conserved": [
+          -0.010458,
+          -0.022222,
+          0.0
+        ],
+        "joint": [
+          -0.010458,
+          -0.022222,
+          -0.0
+        ],
+        "joint_planned_only": [
+          -0.00915,
+          -0.030065,
+          0.010458
+        ],
+        "physical": [
+          -0.00915,
+          -0.020915,
+          0.001307
+        ]
+      }
+    },
+    "release": {
+      "meta": {},
+      "oracle": {
+        "1": {
+          "density": 43,
+          "density_no_warnings": 40,
+          "distinct_anonymous": 60,
+          "geometry_distance": 0.7709708695248398,
+          "no_warnings": 66,
+          "novel_anonymous": 55,
+          "overrides_lost": 0,
+          "overrides_won": 16,
+          "physical": 69,
+          "physical_draws_passed": 69,
+          "raw_draws_passed": 53,
+          "repeated_pair_rate": 0.010230179028132993,
+          "requests": 94,
+          "subtitle_capacity": 49,
+          "title_present": 63,
+          "topology": 82,
+          "topology_draws_passed": 82
+        },
+        "2": {
+          "density": 53,
+          "density_no_warnings": 49,
+          "distinct_anonymous": 75,
+          "geometry_distance": 0.7049918404996331,
+          "no_warnings": 80,
+          "novel_anonymous": 70,
+          "overrides_lost": 1,
+          "overrides_won": 31,
+          "physical": 84,
+          "physical_draws_passed": 131,
+          "raw_draws_passed": 101,
+          "repeated_pair_rate": 0.0068846815834767644,
+          "requests": 94,
+          "subtitle_capacity": 57,
+          "title_present": 77,
+          "topology": 91,
+          "topology_draws_passed": 155
+        }
+      },
+      "replay": {
+        "1": {
+          "conserved": 189,
+          "delivered": 190,
+          "density": 143,
+          "density_no_warnings": 133,
+          "distinct_anonymous": 170,
+          "geometry_distance": 0.8060151450771507,
+          "joint": 142,
+          "joint_planned_only": 105,
+          "no_warnings": 178,
+          "novel_anonymous": 165,
+          "overrides_lost": 1,
+          "overrides_won": 33,
+          "physical": 190,
+          "physical_draws_passed": 190,
+          "planned_only": 140,
+          "raw_draws_passed": 158,
+          "repeated_pair_rate": 0.0023391812865497076,
+          "requests": 255,
+          "subtitle_capacity": 141,
+          "title_present": 176,
+          "topology": 214,
+          "topology_draws_passed": 214
+        },
+        "2": {
+          "conserved": 234,
+          "delivered": 235,
+          "density": 172,
+          "density_no_warnings": 170,
+          "distinct_anonymous": 209,
+          "geometry_distance": 0.8425577164448335,
+          "joint": 171,
+          "joint_planned_only": 130,
+          "no_warnings": 232,
+          "novel_anonymous": 207,
+          "overrides_lost": 1,
+          "overrides_won": 68,
+          "physical": 235,
+          "physical_draws_passed": 384,
+          "planned_only": 177,
+          "raw_draws_passed": 317,
+          "repeated_pair_rate": 0.0023276959447172214,
+          "requests": 255,
+          "subtitle_capacity": 174,
+          "title_present": 213,
+          "topology": 250,
+          "topology_draws_passed": 440
+        }
+      },
+      "stress": {
+        "1": {
+          "density": 51,
+          "density_no_warnings": 43,
+          "distinct_anonymous": 92,
+          "geometry_distance": 0.86881170629196,
+          "no_warnings": 87,
+          "novel_anonymous": 87,
+          "overrides_lost": 1,
+          "overrides_won": 13,
+          "physical": 98,
+          "physical_draws_passed": 98,
+          "raw_draws_passed": 86,
+          "repeated_pair_rate": 0.001683147485798443,
+          "requests": 144,
+          "subtitle_capacity": 70,
+          "title_present": 94,
+          "topology": 119,
+          "topology_draws_passed": 119
+        },
+        "2": {
+          "density": 72,
+          "density_no_warnings": 68,
+          "distinct_anonymous": 123,
+          "geometry_distance": 0.8193631981776734,
+          "no_warnings": 126,
+          "novel_anonymous": 120,
+          "overrides_lost": 1,
+          "overrides_won": 30,
+          "physical": 133,
+          "physical_draws_passed": 203,
+          "raw_draws_passed": 174,
+          "repeated_pair_rate": 0.0017088174982911825,
+          "requests": 144,
+          "subtitle_capacity": 96,
+          "title_present": 129,
+          "topology": 141,
+          "topology_draws_passed": 241
+        }
+      }
+    },
+    "sha256": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+    "totals": [
+      693,
+      691,
+      626,
+      455
+    ],
+    "wider": {
+      "block_iou": [
+        0.21486629694303933,
+        0.22846779379835155,
+        0.23077710143270644,
+        0.2286961492785114
+      ],
+      "checkpoint": "547dfc4549acf1f867061b96f10d31ae394f4001b9dd9b9999dfd17e2dcfdd1a",
+      "metrics": {
+        "allocated": {
+          "mean": 0.035313763293176065,
+          "n": 72
+        },
+        "border": {
+          "mean": 0.8551496702181635,
+          "n": 3285
+        },
+        "cargo_cut": {
+          "mean": 0.04455108940601349,
+          "n": 19
+        },
+        "cargo_gap": {
+          "mean": 0.008657697588205338,
+          "n": 197
+        },
+        "cargo_within": {
+          "mean": 0.643824027072758,
+          "n": 197
+        },
+        "chrome": {
+          "mean": 0.9976553341148886,
+          "n": 853
+        },
+        "core": 0.5174801714440926,
+        "energy": 0.0322253247227599,
+        "freight_cut": {
+          "mean": 0.17638462781906128,
+          "n": 6
+        },
+        "freight_gap": {
+          "mean": 0.029722383245825768,
+          "n": 154
+        },
+        "freight_within": {
+          "mean": 0.44913419913419905,
+          "n": 154
+        },
+        "invalid": 0,
+        "iou": 0.22570183835527363,
+        "kind": {
+          "mean": 0.9631675874769797,
+          "n": 1267
+        },
+        "observed": {
+          "mean": 0.04351555106972384,
+          "n": 5220
+        },
+        "overlaps": 0,
+        "placement": {
+          "mean": 0.9711492608488316,
+          "n": 699
+        },
+        "spread": 0.023501244423157992,
+        "x": 0.05369039387144941,
+        "y": 0.03890401858123059
+      },
+      "noise": [
+        373,
+        374,
+        375,
+        376,
+        377,
+        378,
+        379,
+        380,
+        381,
+        382,
+        383,
+        384
+      ],
+      "paired": {
+        "direct": {
+          "core": [
+            -0.001402,
+            -0.026216,
+            0.017138
+          ],
+          "energy": [
+            -0.000548,
+            -0.002608,
+            0.001955
+          ],
+          "iou": [
+            0.002279,
+            -0.012736,
+            0.013697
+          ],
+          "spread": [
+            0.001921,
+            0.000313,
+            0.003429
+          ],
+          "x": [
+            0.002745,
+            0.001128,
+            0.004585
+          ],
+          "y": [
+            -0.001544,
+            -0.003903,
+            0.001364
+          ]
+        },
+        "double-restart": {
+          "core": [
+            -0.004459,
+            -0.024161,
+            0.01158
+          ],
+          "energy": [
+            -0.000739,
+            -0.003406,
+            0.002184
+          ],
+          "iou": [
+            -0.005134,
+            -0.019067,
+            0.005594
+          ],
+          "spread": [
+            0.002465,
+            0.000757,
+            0.004064
+          ],
+          "x": [
+            0.000894,
+            -0.001249,
+            0.003608
+          ],
+          "y": [
+            0.000575,
+            -0.001571,
+            0.0032
+          ]
+        },
+        "local": {
+          "core": [
+            -0.021958,
+            -0.039335,
+            -0.000664
+          ],
+          "energy": [
+            0.000272,
+            -0.001722,
+            0.002771
+          ],
+          "iou": [
+            -0.020757,
+            -0.032875,
+            -0.005717
+          ],
+          "spread": [
+            0.005422,
+            0.003952,
+            0.006843
+          ],
+          "x": [
+            0.004595,
+            0.002186,
+            0.007729
+          ],
+          "y": [
+            0.002423,
+            0.00011,
+            0.004477
+          ]
+        },
+        "restart": {
+          "core": [
+            0.000805,
+            -0.018937,
+            0.01707
+          ],
+          "energy": [
+            0.000238,
+            -0.00205,
+            0.002767
+          ],
+          "iou": [
+            -0.005585,
+            -0.014426,
+            0.004048
+          ],
+          "spread": [
+            0.001459,
+            -0.000323,
+            0.003117
+          ],
+          "x": [
+            0.002064,
+            -0.00026,
+            0.004893
+          ],
+          "y": [
+            0.000138,
+            -0.001792,
+            0.001947
+          ]
+        }
+      },
+      "seconds": 37.33815543493256,
+      "steps": 24
+    }
+  }
+}

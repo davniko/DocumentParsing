@@ -11,6 +11,9 @@ from document_ocr.synthesis.vector_pdf.metrics import (
 from document_ocr.synthesis.vector_pdf.renderer import (
     build_vector_page_stream,
     encode_pdf_winansi_literal,
+    is_winansi_encodable,
+    normalize_target_winansi,
+    normalize_winansi_text,
     render_vector_document_pdf,
     render_vector_document_pdf_bytes,
 )
@@ -57,6 +60,9 @@ __all__ = [
     "encode_pdf_winansi_literal",
     "estimate_cell_capacity",
     "estimate_text_width_pt",
+    "is_winansi_encodable",
+    "normalize_target_winansi",
+    "normalize_winansi_text",
     "render_vector_document_pdf",
     "render_vector_document_pdf_bytes",
     "validate_page_geometry",

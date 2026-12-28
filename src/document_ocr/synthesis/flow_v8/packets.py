@@ -8,6 +8,7 @@ allowing each continuation rider to draw its own independent Flow-V8 cargo table
 
 from __future__ import annotations
 
+import math
 import random
 import re
 from collections import Counter
@@ -18,15 +19,37 @@ from typing import Any, Literal
 
 import torch
 
-from document_ocr.synthesis.flow_v8.compiler import DEFAULT_OUTPUT_DIR, load_compiled_v8_split
+from document_ocr.synthesis.flow_v8.compiler import load_compiled_v8_split
 from document_ocr.synthesis.flow_v8.compositional import Compositional4BandGenerator
 from document_ocr.synthesis.flow_v8.flow_model import (
     SubtreeFlowDiTConfig,
     SubtreeGuillotineFlowDiT,
     sample_flow_v8_heun,
 )
-from document_ocr.synthesis.flow_v8.grammar import DecodedTopology
-from document_ocr.synthesis.flow_v8.renderer import RenderPageBlueprint
+from document_ocr.synthesis.flow_v8.grammar import DecodedTopology, density_bucket_for_leaf_count
+from document_ocr.synthesis.flow_v8.physical_form import (
+    MIN_CARGO_CANVAS_HEIGHT,
+    MIN_CARGO_CANVAS_WIDTH,
+    NORMALIZED_SIZE_TOLERANCE,
+    PhysicalFormPrior,
+    fit_physical_form_prior,
+    primary_cargo_region,
+)
+from document_ocr.synthesis.flow_v8.renderer import (
+    RenderPageBlueprint,
+    RenderRegionSpec,
+    cargo_header_covers_plan,
+    freight_grid_owner,
+)
+from document_ocr.synthesis.flow_v8.repro import (
+    CoverAttempt,
+    PacketDispositionRecord,
+    PacketDispositionTrace,
+    PinnedFlowBundle,
+    TopologyDraw,
+    derive_sub_rng,
+    resolve_pinned_flow_bundle,
+)
 from document_ocr.synthesis.flow_v8.schema import CarrierIdentity
 from document_ocr.synthesis.flow_v8.topo_lm import (
     TreeTopologyLM,
@@ -38,9 +61,6 @@ from document_ocr.synthesis.flow_v8.trainer import (
     pack_topologies_to_inference_batch,
 )
 from document_ocr.synthesis.vector_pdf.schema import PdfFontFamily
-
-DEFAULT_TOPO_LM_CKPT: Path = Path("artifacts/flow_v8/stage1_topo_lm/best_topo_lm.pt")
-DEFAULT_FLOW_DIT_CKPT: Path = Path("artifacts/flow_v8/stage2_flow_dit/best_flow_full_multipage.pt")
 
 TopologyMode = Literal["mode_a_lm", "mode_b_compositional"]
 RiderRole = Literal["continuation_rider", "hybrid_rider"]
@@ -472,34 +492,196 @@ def build_packet_request_from_r35(
     )
 
 
+_REQUIRED_COMPARTMENTS = (
+    "shipper",
+    "consignee",
+    "notify",
+    "bl_number",
+    "cargo_canvas",
+    "port_loading",
+    "port_discharge",
+)
+
+
+def _cover_compartment_errors(topo: DecodedTopology, require_freight_owner: bool) -> list[str]:
+    roles = set(topo.leaf_roles)
+    errors = [f"missing_required:{r}" for r in _REQUIRED_COMPARTMENTS if r not in roles]
+    if topo.leaf_roles.count("legal_prose") > 3:
+        errors.append("too_many_legal_prose")
+    if require_freight_owner and "freight_charges" not in roles:
+        errors.append("missing_required:freight_charges")
+    return errors
+
+
 def _cover_has_required_compartments(
     topo: DecodedTopology,
     *,
     require_freight_owner: bool = False,
 ) -> bool:
-    roles = set(topo.leaf_roles)
-    base_ok = (
-        "shipper" in roles
-        and "consignee" in roles
-        and "notify" in roles
-        and "bl_number" in roles
-        and "cargo_canvas" in roles
-        and "port_loading" in roles
-        and "port_discharge" in roles
+    return not _cover_compartment_errors(topo, require_freight_owner)
+
+
+class CoverGenerationExhaustedError(RuntimeError):
+    """Raised loudly when a packet fails hard cover structural invariants after all retries."""
+
+
+_PAYMENT_PROMPTS = ("freight_payable", "num_originals")
+_PAIRED_ROUTE_ROLES = (*_PAYMENT_PROMPTS, "port_loading", "port_discharge", "cargo_header")
+_ROUTE_FIELDS = ("port_loading", "port_discharge", "vessel_only", "vessel_voyage")
+_FOOTER_CLEARANCE = 0.025
+# The source comparison used one percent of each page axis for alignment
+# and minimum field size. This allowance never licenses overlapping boxes.
+_PROMPT_ALIGNMENT = 0.01
+
+
+def _freight_originals_above_route(active: list[RenderRegionSpec], cargo_y: float) -> bool:
+    """Recognize the adjacent payment/originals row immediately before the route.
+
+    All three route fields must fit below the pair and above the cargo header.
+    A stacked pair, an isolated upper field or ambiguous ownership is insufficient.
+    """
+    fields = {}
+    for region in active:
+        role = region.role
+        if role in ("vessel_voyage", "vessel_only"):
+            role = "vessel"
+        elif role not in _PAIRED_ROUTE_ROLES:
+            continue
+        if role in fields:
+            return False
+        fields[role] = region.box
+    if len(fields) != len(_PAIRED_ROUTE_ROLES) + 1:  # plus the unique vessel field
+        return False
+    fx, fy, fr, fb = fields["freight_payable"]
+    ox, oy, right, ob = fields["num_originals"]
+    tol = NORMALIZED_SIZE_TOLERANCE
+    bottom = max(fb, ob)
+    if (
+        bottom >= cargo_y - _FOOTER_CLEARANCE - tol
+        or min(fr - fx, fb - fy, right - ox, ob - oy) < _PROMPT_ALIGNMENT - tol
+        or abs(fy - oy) > _PROMPT_ALIGNMENT + tol
+        or abs(fb - ob) > _PROMPT_ALIGNMENT + tol
+        or not -tol <= ox - fr <= _PROMPT_ALIGNMENT + tol
+    ):
+        return False
+    return all(
+        fields[key][1] >= bottom - tol and fields[key][3] <= fields["cargo_header"][1] + tol
+        for key in ("vessel", "port_loading", "port_discharge")
     )
-    if not base_ok:
-        return False
-    if topo.leaf_roles.count("legal_prose") > 3:
-        return False
-    return not (require_freight_owner and "freight_charges" not in roles)
 
 
-def _cover_blueprint_is_coherent(bp: RenderPageBlueprint) -> bool:
-    """Reject cramped parties, displaced B/L or footer roles, or stacked upper-right clutter."""
-    upper_right_micro_legal = 0
-    cargo_ys = [rg.box[1] for rg in bp.regions if rg.role in ("cargo_header", "cargo_canvas")]
+def audit_cover_hard_invariants(
+    bp: RenderPageBlueprint,
+    *,
+    physical_contract: bool = True,
+    requested_freight_grid: bool | None = None,
+) -> list[str]:
+    """Check physical validity and, when provided, the original grid request."""
+    return _audit_cover(bp, physical_contract, requested_freight_grid)[0]
+
+
+def _audit_cover(
+    bp: RenderPageBlueprint, physical_contract: bool, requested_freight_grid: bool | None
+) -> tuple[list[str], bool]:
+    reasons: list[str] = []
+    active = [rg for rg in bp.regions if rg.role != "SPACER"]
+    roles_present: set[str] = set()
+    cargo_ys: list[float] = []
+    headers: list[RenderRegionSpec] = []
+    for rg in active:
+        roles_present.add(rg.role)
+        if rg.role == "cargo_header":
+            cargo_ys.append(rg.box[1])
+            headers.append(rg)
+        elif rg.role == "cargo_canvas":
+            cargo_ys.append(rg.box[1])
+    for req_r in _REQUIRED_COMPARTMENTS:
+        if req_r not in roles_present:
+            reasons.append(f"missing_required:{req_r}")
+
     cargo_y = min(cargo_ys) if cargo_ys else 0.45
-    notify_box = next((rg.box for rg in bp.regions if rg.role == "notify"), None)
+    primary = primary_cargo_region(active)
+    if bp.cargo_plan is not None:
+        if (
+            not bp.cargo_plan.columns
+            or primary is None
+            or not cargo_header_covers_plan(bp.cargo_plan, primary.box)
+        ):
+            reasons.append("cargo_tracks_outside_canvas")
+        if not any(cargo_header_covers_plan(bp.cargo_plan, rg.box) for rg in headers):
+            reasons.append("cargo_tracks_outside_header")
+    # Conversion can clear has_freight_grid when an eligible owner is missing.
+    # Compare against the immutable request, not just the post-conversion flag.
+    has_plan = bp.freight_plan is not None
+    if requested_freight_grid is not None and requested_freight_grid != has_plan:
+        reasons.append(
+            "freight_grid_missing" if requested_freight_grid else "freight_grid_unrequested"
+        )
+    if bp.has_freight_grid != has_plan:
+        reasons.append("freight_grid_flag_mismatch")
+    if bp.freight_plan is not None:
+        if len(bp.freight_plan.columns) < 2:
+            reasons.append("freight_grid_missing_columns")
+        if (
+            freight_grid_owner(active, plan=bp.freight_plan, physical_contract=physical_contract)
+            is None
+        ):
+            reasons.append("freight_grid_missing_owner")
+
+    tol = NORMALIZED_SIZE_TOLERANCE
+    upper_pair: bool | None = None
+    for i, rg in enumerate(active):
+        x1, y1, x2, y2 = rg.box
+        w, h = x2 - x1, y2 - y1
+        if (
+            not (math.isfinite(w) and math.isfinite(h))
+            or w <= 1e-4
+            or h <= 1e-4
+            or x1 < -0.005
+            or y1 < -0.005
+            or x2 > 1.005
+            or y2 > 1.005
+        ):
+            reasons.append(f"invalid_box:{rg.role}")
+            continue
+        if rg.role in ("shipper", "consignee", "notify") and (w < 0.22 - tol or h < 0.044 - tol):
+            reasons.append(f"cramped_party:{rg.role}:{w:.3f}x{h:.3f}")
+        if rg.role == "bl_number" and (y1 > 0.22 + tol or w < 0.075 - tol or h < 0.015 - tol):
+            reasons.append(f"displaced_or_cramped_bl:{x1:.3f},{y1:.3f},{w:.3f}x{h:.3f}")
+        if rg is primary and (
+            w < MIN_CARGO_CANVAS_WIDTH - tol or h < MIN_CARGO_CANVAS_HEIGHT - tol
+        ):
+            reasons.append(f"cramped_cargo_canvas:{w:.3f}x{h:.3f}")
+        if rg.role in _PAYMENT_PROMPTS and y2 < cargo_y - _FOOTER_CLEARANCE - tol:
+            if upper_pair is None:
+                upper_pair = _freight_originals_above_route(active, cargo_y)
+            if not upper_pair:
+                reasons.append(f"footer_above_cargo:{rg.role}:{y2:.3f}<{cargo_y:.3f}")
+        for j in range(i + 1, len(active)):
+            bx1, by1, bx2, by2 = active[j].box
+            # Guillotine leaves normally share a wall or have disjoint spans.
+            if y2 <= by1 or by2 <= y1 or x2 <= bx1 or bx2 <= x1:
+                continue
+            # Real covers often stack both ports beside a full-height notify
+            # block. They may share a wall, but never borrow its interior.
+            other = active[j].role
+            party_route = (rg.role == "notify" and other in _ROUTE_FIELDS) or (
+                other == "notify" and rg.role in _ROUTE_FIELDS
+            )
+            limit = tol if party_route else 0.004 + tol
+            if min(x2, bx2) - max(x1, bx1) > limit and min(y2, by2) - max(y1, by1) > limit:
+                reasons.append(f"overlap:{rg.role}:{active[j].role}")
+                break
+    return reasons, bool(upper_pair)
+
+
+def audit_cover_soft_warnings(bp: RenderPageBlueprint) -> list[str]:
+    """Soft quality preferences (used to rank retries, NEVER hard-blocking real exceptions)."""
+    warns: list[str] = []
+    upper_right_micro_legal = 0
+    roles_present = {rg.role for rg in bp.regions if rg.role != "SPACER"}
+    if "vessel_voyage" not in roles_present and "vessel_only" not in roles_present:
+        warns.append("missing_vessel_slot")
     for rg in bp.regions:
         if rg.role == "SPACER":
             continue
@@ -507,22 +689,19 @@ def _cover_blueprint_is_coherent(bp: RenderPageBlueprint) -> bool:
         w, h = x2 - x1, y2 - y1
         cx = 0.5 * (x1 + x2)
         if rg.role in ("shipper", "consignee", "notify") and (w < 0.25 or h < 0.050):
-            return False
-        if rg.role == "bl_number" and (y1 > 0.18 or cx < 0.42 or w < 0.08):
-            return False
-        if rg.role in ("freight_payable", "num_originals") and y2 < cargo_y + 0.01:
-            return False
-        if (
-            rg.role in ("port_loading", "port_discharge", "vessel_only", "vessel_voyage")
-            and notify_box is not None
-            and x1 > notify_box[2] - 0.02
-            and y1 < notify_box[3] - 0.02
-            and y2 > notify_box[1] + 0.02
-        ):
-            return False
+            warns.append(f"tight_party:{rg.role}")
+        if rg.role == "bl_number" and (y1 > 0.18 or cx < 0.42):
+            warns.append("off_quadrant_bl")
         if rg.role in ("legal_prose", "other_static_box") and y1 < 0.20 and x1 > 0.45 and h < 0.045:
             upper_right_micro_legal += 1
-    return upper_right_micro_legal < 2
+    if upper_right_micro_legal >= 2:
+        warns.append(f"upper_right_micro_legal:{upper_right_micro_legal}")
+    return warns
+
+
+def _cover_blueprint_is_coherent(bp: RenderPageBlueprint) -> bool:
+    """Backward-compatible helper returning True iff hard invariants & soft checks pass."""
+    return (not audit_cover_hard_invariants(bp)) and (not audit_cover_soft_warnings(bp))
 
 
 class FlowV8PacketGenerator:
@@ -531,24 +710,39 @@ class FlowV8PacketGenerator:
     def __init__(
         self,
         *,
-        topo_lm_path: Path | str = DEFAULT_TOPO_LM_CKPT,
-        flow_dit_path: Path | str = DEFAULT_FLOW_DIT_CKPT,
-        dataset_dir: Path | str = DEFAULT_OUTPUT_DIR,
+        topo_lm_path: Path | str | None = None,
+        flow_dit_path: Path | str | None = None,
+        dataset_dir: Path | str | None = None,
+        bundle: PinnedFlowBundle | None = None,
         device: str = "cuda",
         load_compositional: bool = True,
         snap_spines: bool = True,
         spine_tol_x: float = 0.028,
+        use_physical_contract: bool = True,
+        fit_prior_from_train: bool = True,
     ) -> None:
+        if bundle is None:
+            bundle = resolve_pinned_flow_bundle(
+                topo_lm_path=topo_lm_path, flow_dit_path=flow_dit_path, dataset_dir=dataset_dir
+            )
+        else:
+            if any(path is not None for path in (topo_lm_path, flow_dit_path, dataset_dir)):
+                raise ValueError("Cannot combine a pinned bundle with explicit path overrides")
+            bundle.verify()
+        self.bundle = bundle
+
         self.device = torch.device(device)
         self.snap_spines = snap_spines
         self.spine_tol_x = spine_tol_x
+        self.use_physical_contract = use_physical_contract
         self.exhaustion_counts: Counter[str] = Counter()
+        self.last_disposition_trace: PacketDispositionTrace = PacketDispositionTrace()
 
         self.topo_lm: TreeTopologyLM
-        self.topo_lm, _ = load_tree_topology_lm(Path(topo_lm_path), device=self.device)
+        self.topo_lm, _ = load_tree_topology_lm(bundle.topo_lm_path, device=self.device)
         self.topo_lm.eval()
 
-        ckpt = torch.load(Path(flow_dit_path), map_location=self.device, weights_only=False)
+        ckpt = torch.load(bundle.flow_dit_path, map_location=self.device, weights_only=False)
         self.flow_model = SubtreeGuillotineFlowDiT(SubtreeFlowDiTConfig(**ckpt["config"])).to(
             self.device
         )
@@ -556,13 +750,18 @@ class FlowV8PacketGenerator:
         self.flow_model.eval()
 
         self.comp_gen: Compositional4BandGenerator | None = None
-        if load_compositional:
+        self.physical_prior: PhysicalFormPrior = PhysicalFormPrior()
+        train_covers: list[Any] = []
+        if load_compositional or (use_physical_contract and fit_prior_from_train):
             train_covers = [
                 r
-                for r in load_compiled_v8_split(Path(dataset_dir), "train")
+                for r in load_compiled_v8_split(bundle.dataset_dir, "train")
                 if r.staged_role == "F"
             ]
+        if load_compositional:
             self.comp_gen = Compositional4BandGenerator(train_covers)
+        if use_physical_contract and fit_prior_from_train and train_covers:
+            self.physical_prior = fit_physical_form_prior(train_covers)
 
     def sample_cover_topology(
         self,
@@ -572,21 +771,45 @@ class FlowV8PacketGenerator:
         density_bucket: str,
         topology_mode: TopologyMode,
         seed: int,
+        trace_attempt: CoverAttempt | None = None,
     ) -> DecodedTopology:
         """Sample one valid cover topology guaranteed to carry core parties, ports, and cargo.
 
         Fails loudly with `RuntimeError` (and increments `self.exhaustion_counts`) if no candidate
         satisfies `_cover_has_required_compartments` — never silently returns a rejected cover!
         """
+
+        def observe_draw(inner: int, decoded: DecodedTopology | None, errors: list[str]) -> None:
+            if trace_attempt is None:
+                return
+            # Only grammar-valid output reaches the outer compartment check.
+            if decoded is not None and not errors:
+                errors = _cover_compartment_errors(decoded, has_freight_grid)
+            trace_attempt.topology_draws.append(
+                TopologyDraw(
+                    sample=trace_attempt.topology_samples,
+                    seed=sample_seed,
+                    decode_attempt=inner,
+                    cargo_cols=decoded.cargo_cols if decoded is not None else None,
+                    freight_cols=decoded.freight_cols if decoded is not None else None,
+                    has_freight_grid=decoded.has_freight_grid if decoded is not None else None,
+                    reject_reasons=tuple(errors),
+                )
+            )
+
         if topology_mode == "mode_b_compositional":
             if self.comp_gen is None:
                 raise RuntimeError("Compositional4BandGenerator was not loaded")
             for attempt in range(24):
+                sample_seed = seed + attempt * 7919
+                if trace_attempt is not None:
+                    trace_attempt.topology_samples = attempt + 1
                 topo = self.comp_gen.sample(
                     form_style=form_style,
                     has_freight_grid=has_freight_grid,
                     density_bucket=density_bucket,
-                    seed=seed + attempt * 7919,
+                    seed=sample_seed,
+                    observe_draw=observe_draw if trace_attempt is not None else None,
                 )
                 if _cover_has_required_compartments(topo, require_freight_owner=has_freight_grid):
                     if self.comp_gen.last_sample_exhausted_density:
@@ -599,6 +822,9 @@ class FlowV8PacketGenerator:
             )
 
         for attempt in range(32):
+            sample_seed = seed + attempt * 7919
+            if trace_attempt is not None:
+                trace_attempt.topology_samples = attempt + 1
             res = sample_topology_lm(
                 self.topo_lm,
                 page_role="cover_bl",
@@ -607,7 +833,8 @@ class FlowV8PacketGenerator:
                 density_bucket=density_bucket,
                 temperature=0.92,
                 top_p=0.95,
-                seed=seed + attempt * 7919,
+                seed=sample_seed,
+                observe_draw=observe_draw if trace_attempt is not None else None,
             )
             if _cover_has_required_compartments(
                 res.topology, require_freight_owner=has_freight_grid
@@ -679,6 +906,7 @@ class FlowV8PacketGenerator:
                 seed=seed + start,
             )
             for i in range(len(chunk_topos)):
+                f_var = derive_sub_rng(seed + start + i, "freight_schema_variant").randrange(3)
                 blueprints.append(
                     blueprint_from_flow_sample(
                         chunk_topos[i],
@@ -688,6 +916,9 @@ class FlowV8PacketGenerator:
                         page_id=chunk_ids[i],
                         snap_spines=self.snap_spines,
                         spine_tol_x=self.spine_tol_x,
+                        use_physical_contract=self.use_physical_contract,
+                        physical_prior=self.physical_prior,
+                        freight_schema_variant=f_var,
                     )
                 )
         return blueprints
@@ -716,114 +947,207 @@ class FlowV8PacketGenerator:
         )[0]
         return replace(bp, aspect_ratio=packet.aspect_ratio, form_style=packet.form_style)
 
-    def assemble_packets_batch(
+    def assemble_packets_with_trace(
         self,
         requests: Sequence[PacketRequest],
         *,
         steps: int = 24,
         batch_size: int = 64,
-    ) -> list[MultiPagePacketBlueprint]:
-        """Assemble a batch of coherent multi-page packets in one GPU pass."""
+        fail_on_exhaustion: bool = False,
+    ) -> tuple[list[MultiPagePacketBlueprint | None], PacketDispositionTrace]:
+        """Assemble coherent multi-page packets with explicit hard-vs-soft disposition accounting.
+
+        NEVER silently returns a cover that violates `audit_cover_hard_invariants`! If a packet
+        exhausts all retries, its slot is `None` (or raises `CoverGenerationExhaustedError` when
+        `fail_on_exhaustion=True`) and its exact rejection reasons are logged in `trace`.
+        """
+        trace = PacketDispositionTrace()
+        self.last_disposition_trace = trace
         if not requests:
-            return []
+            return [], trace
+
+        if batch_size <= 0:
+            raise ValueError("batch_size must be positive")
 
         all_topos: list[DecodedTopology] = []
         all_ids: list[str] = []
-        # Track (req_idx, slot_kind, sub_idx) per flat topology entry
-        manifest: list[tuple[int, str, int]] = []
+        manifest: list[tuple[int, str]] = []
+        disps = trace.records
+        base_seed = requests[0].seed
 
-        for r_idx, req in enumerate(requests):
-            c_topo = self.sample_cover_topology(
-                form_style=req.form_style,
-                has_freight_grid=req.has_freight_grid,
-                density_bucket=req.density_bucket,
-                topology_mode=req.topology_mode,
-                seed=req.seed,
-            )
-            all_topos.append(c_topo)
-            all_ids.append(f"{req.packet_id}_p0")
-            manifest.append((r_idx, "cover", 0))
-
-            for k in range(req.n_riders):
-                r_topo = self.sample_secondary_topology(
-                    page_role=req.rider_role,
+        def draw_cover(i: int, round_index: int) -> DecodedTopology | None:
+            req = requests[i]
+            candidate = CoverAttempt(round_index, req.seed + round_index * 104729)
+            disps[i].cover_attempts.append(candidate)
+            try:
+                topo = self.sample_cover_topology(
                     form_style=req.form_style,
-                    seed=req.seed + 1009 * (k + 1),
+                    has_freight_grid=req.has_freight_grid,
+                    density_bucket=req.density_bucket,
+                    topology_mode=req.topology_mode,
+                    seed=candidate.topology_seed,
+                    trace_attempt=candidate,
                 )
-                all_topos.append(r_topo)
-                all_ids.append(f"{req.packet_id}_r{k + 1}")
-                manifest.append((r_idx, "rider", k))
+            except torch.OutOfMemoryError:
+                raise
+            except RuntimeError as exc:
+                candidate.error = f"cover: {type(exc).__name__}: {exc}"
+                return None
+            candidate.conditioning_density = topo.density_bucket
+            return topo
 
-            n_leg = req.effective_n_legal()
-            for lk in range(n_leg):
-                l_topo = self.sample_secondary_topology(
-                    page_role="legal_terms",
-                    form_style="borderless_overlay",
-                    seed=req.seed + 9001 + 313 * lk,
-                )
-                all_topos.append(l_topo)
-                all_ids.append(f"{req.packet_id}_legal{lk + 1}")
-                manifest.append((r_idx, "legal", lk))
+        for i, req in enumerate(requests):
+            rec = PacketDispositionRecord(
+                packet_id=req.packet_id,
+                seed=req.seed,
+                topology_mode=req.topology_mode,
+                requested_form_style=req.form_style,
+                effective_form_style=None,
+                requested_density=req.density_bucket,
+                effective_density=None,
+                requested_freight_grid=req.has_freight_grid,
+            )
+            trace.add(rec)
+            cover_topo = draw_cover(i, 0)
+            if cover_topo is None:
+                rec.disposition = "rejected_topology"
+                rec.hard_reject_reasons.append("topo_exhausted:cover")
+                rec.detail = rec.cover_attempts[0].error
+                continue
 
-        base_seed = requests[0].seed if requests else 0
-        all_bps = self.sample_page_blueprints(
-            all_topos, all_ids, seed=base_seed, steps=steps, batch_size=batch_size
+            # Commit a request to the flat Flow batch only when ALL its sheets
+            # decoded. A failed secondary must leave no orphan cover or rider.
+            sheets = [("cover", f"{req.packet_id}_p0", cover_topo)]
+            try:
+                for k in range(req.n_riders):
+                    page_id = f"{req.packet_id}_r{k + 1}"
+                    role = req.rider_role
+                    topo = self.sample_secondary_topology(
+                        page_role=role,
+                        form_style=req.form_style,
+                        seed=req.seed + 1009 * (k + 1),
+                    )
+                    sheets.append(("rider", page_id, topo))
+                for k in range(req.effective_n_legal()):
+                    page_id = f"{req.packet_id}_legal{k + 1}"
+                    role = "legal_terms"
+                    topo = self.sample_secondary_topology(
+                        page_role=role,
+                        form_style="borderless_overlay",
+                        seed=req.seed + 9001 + 313 * k,
+                    )
+                    sheets.append(("legal", page_id, topo))
+            except torch.OutOfMemoryError:
+                raise
+            except RuntimeError as exc:
+                rec.disposition = "rejected_topology"
+                rec.hard_reject_reasons.append(f"topo_exhausted:{role}")
+                rec.detail = f"{page_id} ({role}): {type(exc).__name__}: {exc}"
+                continue
+            for kind, sheet_id, topo in sheets:
+                all_topos.append(topo)
+                all_ids.append(sheet_id)
+                manifest.append((i, kind))
+
+        # Track the winning hard-valid candidate separately from the last draw.
+        # Ties retain the earlier candidate, including if later decoding fails.
+        winners: dict[int, tuple[CoverAttempt, RenderPageBlueprint]] = {}
+
+        def score(i: int, bp: RenderPageBlueprint, wave_seed: int, offset: int) -> None:
+            rec = disps[i]
+            attempt = rec.cover_attempts[-1]
+            attempt.batch_index = offset % batch_size
+            attempt.flow_seed = wave_seed + offset - attempt.batch_index
+            attempt.effective_density = density_bucket_for_leaf_count(
+                sum(rg.role != "SPACER" for rg in bp.regions), "cover_bl"
+            )
+            attempt.effective_cargo_cols = len(bp.cargo_plan.columns) if bp.cargo_plan else 0
+            attempt.effective_freight_cols = len(bp.freight_plan.columns) if bp.freight_plan else 0
+            attempt.effective_freight_grid = bp.has_freight_grid
+            attempt.hard_reject_reasons, attempt.freight_originals_above_route = _audit_cover(
+                bp, self.use_physical_contract, rec.requested_freight_grid
+            )
+            attempt.soft_warnings = audit_cover_soft_warnings(bp)
+            prev = winners.get(i)
+            if attempt.hard_reject_reasons:
+                if prev is None:
+                    rec.hard_reject_reasons = list(attempt.hard_reject_reasons)
+            elif prev is None or len(attempt.soft_warnings) < len(prev[0].soft_warnings):
+                winners[i] = (attempt, bp)
+
+        all_bps = (
+            self.sample_page_blueprints(
+                all_topos, all_ids, seed=base_seed, steps=steps, batch_size=batch_size
+            )
+            if all_topos
+            else []
         )
-
-        covers: dict[int, RenderPageBlueprint] = {}
         riders_by_req: dict[int, list[RenderPageBlueprint]] = {i: [] for i in range(len(requests))}
         legals_by_req: dict[int, list[RenderPageBlueprint]] = {i: [] for i in range(len(requests))}
 
-        for (r_idx, slot_kind, _), bp in zip(manifest, all_bps, strict=True):
-            if slot_kind == "cover":
-                covers[r_idx] = bp
-            elif slot_kind == "rider":
-                riders_by_req[r_idx].append(bp)
+        active = []
+        for offset, ((i, kind), bp) in enumerate(zip(manifest, all_bps, strict=True)):
+            if kind == "cover":
+                score(i, bp, base_seed, offset)
+                active.append(i)
+            elif kind == "rider":
+                riders_by_req[i].append(bp)
             else:
-                legals_by_req[r_idx].append(bp)
+                legals_by_req[i].append(bp)
 
-        # Post-Stage-2 cover geometric coherence guard: cleanly resample covers with cramped
-        # core party boxes, displaced B/L numbers, or stacked upper-right micro-legal strips!
-        bad_cover_idxs = [
-            i for i in range(len(requests)) if not _cover_blueprint_is_coherent(covers[i])
-        ]
-        for retry_round in range(1, 7):
-            if not bad_cover_idxs:
+        # The existing budgets are eight rounds for structural failures and
+        # three for soft preferences. An all-error wave still consumes one round.
+        for retry_round in range(1, 9):
+            todo = [i for i in active if i not in winners]
+            if retry_round <= 3:
+                todo.extend(i for i in active if i in winners and winners[i][0].soft_warnings)
+            if not todo:
                 break
-            self.exhaustion_counts["cover_coherence_resampled"] += len(bad_cover_idxs)
+            self.exhaustion_counts["cover_coherence_resampled"] += len(todo)
             retry_topos: list[DecodedTopology] = []
-            retry_ids: list[str] = []
-            for r_idx in bad_cover_idxs:
-                req = requests[r_idx]
-                retry_topos.append(
-                    self.sample_cover_topology(
-                        form_style=req.form_style,
-                        has_freight_grid=req.has_freight_grid,
-                        density_bucket=req.density_bucket,
-                        topology_mode=req.topology_mode,
-                        seed=req.seed + retry_round * 104729,
-                    )
-                )
-                retry_ids.append(f"{req.packet_id}_p0")
+            valid_todo: list[int] = []
+            for i in todo:
+                retry = draw_cover(i, retry_round)
+                if retry is not None:
+                    retry_topos.append(retry)
+                    valid_todo.append(i)
+            if not retry_topos:
+                continue
+            wave_seed = base_seed + retry_round * 31337
             retry_bps = self.sample_page_blueprints(
                 retry_topos,
-                retry_ids,
-                seed=base_seed + retry_round * 31337,
+                [f"{requests[i].packet_id}_p0" for i in valid_todo],
+                seed=wave_seed,
                 steps=steps,
                 batch_size=batch_size,
             )
-            still_bad: list[int] = []
-            for r_idx, r_bp in zip(bad_cover_idxs, retry_bps, strict=True):
-                covers[r_idx] = r_bp
-                if not _cover_blueprint_is_coherent(r_bp):
-                    still_bad.append(r_idx)
-            bad_cover_idxs = still_bad
-        if bad_cover_idxs:
-            self.exhaustion_counts["cover_coherence_exhausted"] += len(bad_cover_idxs)
+            for offset, (i, bp) in enumerate(zip(valid_todo, retry_bps, strict=True)):
+                score(i, bp, wave_seed, offset)
+            active = todo
 
-        packets: list[MultiPagePacketBlueprint] = []
+        packets_out: list[MultiPagePacketBlueprint | None] = []
         for r_idx, req in enumerate(requests):
-            cov = covers[r_idx]
+            rec = disps[r_idx]
+            if rec.disposition == "rejected_topology":
+                packets_out.append(None)
+                continue
+            chosen = winners.get(r_idx)
+            if chosen is None:
+                self.exhaustion_counts["cover_coherence_exhausted"] += 1
+                rec.disposition = "rejected_coherence"
+                rec.detail = f"no hard-valid cover after {rec.coherence_attempts} attempts"
+                if rec.cover_attempts[-1].error:
+                    rec.detail += f" (last error: {rec.cover_attempts[-1].error})"
+                packets_out.append(None)
+                continue
+            winner, cov = chosen
+            rec.selected_round = winner.round_index
+            rec.effective_density = winner.effective_density
+            rec.effective_form_style = cov.form_style
+            rec.hard_reject_reasons = []
+            rec.soft_warnings = list(winner.soft_warnings)
+            rec.disposition = "accepted"
+
             shared_aspect = cov.aspect_ratio
             r_list = riders_by_req[r_idx]
             l_list = legals_by_req[r_idx]
@@ -849,7 +1173,7 @@ class FlowV8PacketGenerator:
                 )
                 for lp in l_list
             )
-            packets.append(
+            packets_out.append(
                 MultiPagePacketBlueprint(
                     packet_id=req.packet_id,
                     carrier=req.carrier,
@@ -865,17 +1189,38 @@ class FlowV8PacketGenerator:
                     populate_planned_riders=req.populate_planned_riders,
                 )
             )
-        return packets
+
+        if fail_on_exhaustion and any(p is None for p in packets_out):
+            bad_ids = [r.packet_id for r, p in zip(requests, packets_out, strict=True) if p is None]
+            raise CoverGenerationExhaustedError(
+                f"Packet topology or cover coherence failed on {len(bad_ids)}/{len(requests)} "
+                f"packets: {bad_ids[:8]}"
+            )
+        return packets_out, trace
+
+    def assemble_packets_batch(
+        self,
+        requests: Sequence[PacketRequest],
+        *,
+        steps: int = 24,
+        batch_size: int = 64,
+    ) -> list[MultiPagePacketBlueprint]:
+        """Assemble a batch of coherent multi-page packets; fails loudly on hard exhaustion."""
+        pkts_opt, _trace = self.assemble_packets_with_trace(
+            requests, steps=steps, batch_size=batch_size, fail_on_exhaustion=True
+        )
+        return [p for p in pkts_opt if p is not None]
 
 
 __all__ = [
-    "DEFAULT_FLOW_DIT_CKPT",
-    "DEFAULT_TOPO_LM_CKPT",
+    "CoverGenerationExhaustedError",
     "FlowV8PacketGenerator",
     "MultiPagePacketBlueprint",
     "PacketRequest",
     "RiderRole",
     "TopologyMode",
+    "audit_cover_hard_invariants",
+    "audit_cover_soft_warnings",
     "build_packet_request_from_r35",
     "carrier_identity_from_r35_scenario",
 ]

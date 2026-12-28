@@ -81,7 +81,7 @@ def test_tree_topology_lm_forward_and_masked_loss_no_nan_in_eval() -> None:
     model = TreeTopologyLM(cfg)
     seq = torch.randint(0, cfg.vocab_size, (4, 24))
     seq[:, 0] = 1
-    loss = model.compute_masked_loss(seq)
+    loss = model.compute_masked_loss(seq, count_constraints=torch.full((4, 2), -1))
     assert torch.isfinite(loss)
     loss.backward()
 

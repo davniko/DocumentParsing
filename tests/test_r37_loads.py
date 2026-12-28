@@ -206,6 +206,7 @@ def test_capacity_conditioning_does_not_concentrate_at_the_upper_bound() -> None
 def test_deterministic_physical_draws_and_partial_disclosure() -> None:
     levels = set()
     units = set()
+    row_weights_and_tare_without_total = 49384286
     for seed in (
         49370000,
         49370014,
@@ -217,6 +218,7 @@ def test_deterministic_physical_draws_and_partial_disclosure() -> None:
         49370487,
         49370866,
         49371097,
+        row_weights_and_tare_without_total,
     ):
         _, scenario, meta = sample_r35_document_spec(seed=seed)
         _, replay, second_meta = sample_r35_document_spec(seed=seed)
@@ -267,14 +269,14 @@ def test_deterministic_physical_draws_and_partial_disclosure() -> None:
                 gross = goods["grossWeight"]
                 kg = Decimal(str(gross["value"])) * _KG[gross["unit"]]
                 assert abs(cargo - kg) <= Decimal("0.5") * len(keys)
-        if seed == 49371097:
+        if seed == row_weights_and_tare_without_total:
             assert "grossWeight" not in goods and rows and "ctr_tare_by_id" in opts
     assert units == _KG.keys()
     assert levels == {0, 1}
 
 
 def test_dated_batch_precedes_loading_and_expiry_follows_it() -> None:
-    _, scenario, meta = sample_r35_document_spec(seed=49370124)
+    _, scenario, meta = sample_r35_document_spec(seed=49370182)
     target = scenario["target"]
     batch = target["goodsItemDetails"][0]["marksAndNumbers"]
     production = datetime.strptime(batch[1], "PROD DATE: %d/%m/%Y").date()

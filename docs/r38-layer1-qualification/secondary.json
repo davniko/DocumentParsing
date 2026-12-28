@@ -1,0 +1,3188 @@
+{
+  "train": {
+    "overall": {
+      "n": 1624,
+      "shipments": 1080,
+      "groups": 150,
+      "largest": 1282,
+      "weight": 1912.535
+    },
+    "grid": {
+      "n": 544,
+      "shipments": 333,
+      "groups": 12,
+      "largest": 523,
+      "weight": 626.6397,
+      "body": {
+        "none": 263,
+        "canvas": 250,
+        "schedule": 31
+      },
+      "ev": 519,
+      "billing": 79,
+      "granted": 156,
+      "owner": 541
+    },
+    "numeric": {
+      "n": 448,
+      "shipments": 266,
+      "groups": 9,
+      "largest": 430,
+      "weight": 503.7332,
+      "body": {
+        "none": 214,
+        "canvas": 203,
+        "schedule": 31
+      },
+      "ev": 426,
+      "billing": 1,
+      "granted": 156,
+      "owner": 445
+    },
+    "strong": {
+      "n": 252,
+      "shipments": 169,
+      "groups": 7,
+      "largest": 246,
+      "weight": 271.8561,
+      "body": {
+        "none": 99,
+        "canvas": 128,
+        "schedule": 25
+      },
+      "ev": 243,
+      "billing": 0,
+      "granted": 153,
+      "owner": 250
+    },
+    "continuation_rider": {
+      "n": 661,
+      "style": {
+        "semi_ruled_horiz": 289,
+        "full_ruled": 338,
+        "borderless_overlay": 34
+      },
+      "density": {
+        "medium": 258,
+        "sparse": 387,
+        "dense": 16
+      },
+      "body": {
+        "none": 200,
+        "canvas": 426,
+        "schedule": 35
+      },
+      "grid": 378,
+      "route": 37,
+      "role_counts": {
+        "bl_number": 625,
+        "page_number": 561,
+        "brand_logo": 229,
+        "legal_prose": 256,
+        "delivery_agent": 40,
+        "movement_or_service_type": 122,
+        "freight_charges": 375,
+        "other_static_box": 175,
+        "[OCCUPIED_UNKNOWN]": 368,
+        "other_ref_box": 121,
+        "freight_payable": 160,
+        "cargo_canvas": 426,
+        "container_schedule_band": 95,
+        "cargo_header": 217,
+        "sob_stamp": 80,
+        "final_dest": 19,
+        "shipper": 6,
+        "carrier_header_info": 100,
+        "document_title": 163,
+        "scac_code": 31,
+        "signature": 163,
+        "issue_place_date": 90,
+        "booking_ref": 23,
+        "export_refs": 33,
+        "container_header": 17,
+        "also_notify": 47,
+        "vessel_only": 74,
+        "other_route_box": 18,
+        "vessel_voyage": 66,
+        "voyage_only": 74,
+        "num_originals": 19,
+        "carrier_receipt": 1,
+        "port_loading": 39,
+        "port_discharge": 38,
+        "total_pkgs_or_ctrs_words": 9,
+        "consignee_ref": 11,
+        "pre_carriage": 12,
+        "place_receipt": 15,
+        "legal_col_1": 11,
+        "legal_col_2": 11,
+        "place_delivery": 8,
+        "consignee": 8,
+        "freight_totals": 1,
+        "date_of_issue": 5,
+        "place_of_issue": 3,
+        "notify": 3,
+        "service_contract": 1
+      },
+      "leaves": 5641,
+      "inventory": 453,
+      "K": 8,
+      "canvas_wh_area": [
+        0.8991,
+        0.443,
+        0.3764
+      ],
+      "legal_area": 0,
+      "static_on": 2696,
+      "entry_on": 2217,
+      "static_placement": {
+        "beside": 272,
+        "null": 5251,
+        "full_panel": 47,
+        "above": 40,
+        "none": 31
+      },
+      "chrome": {
+        "caption_only": 329,
+        "null": 5106,
+        "brand_chrome": 68,
+        "freight_col_hdrs": 46,
+        "legal_prose": 43,
+        "cargo_col_hdrs": 18,
+        "none": 31
+      },
+      "active_headers": 223,
+      "active_canvas": 401,
+      "page": {
+        "full": {
+          "chars": 1295,
+          "lines": 38,
+          "maxy": 0.7268,
+          "box_area": 0.1014,
+          "box_height": 0.0103,
+          "words": 126
+        },
+        "kept": {
+          "chars": 1295,
+          "lines": 38,
+          "maxy": 0.7268,
+          "box_area": 0.1014,
+          "box_height": 0.0103,
+          "words": 126
+        },
+        "clipped": 0,
+        "tokens": 452
+      },
+      "shipments": 494,
+      "groups": 74,
+      "largest": 535,
+      "weight": 985.5926,
+      "pair": {
+        "continuation_rider": 612,
+        "legal_terms": 30,
+        "hybrid_rider": 16,
+        "other": 1,
+        "null": 2
+      },
+      "granted": 97,
+      "printed": {
+        "true": 873,
+        "null": 4737,
+        "false": 31
+      },
+      "role_grants": {
+        "v2_granted": 1227,
+        "reader_agreed": 2846,
+        "unverified": 1062,
+        "conflicted": 506
+      },
+      "placement": 390,
+      "kind": 1171,
+      "chrome_grants": 535,
+      "border_sides": 3598,
+      "masks": {
+        "box": 1354,
+        "alloc": 1354,
+        "cap": 572,
+        "anchor": 307,
+        "weak": 3
+      },
+      "cargo": {
+        "count": {
+          "null": 518,
+          "1": 9,
+          "5": 34,
+          "4": 62,
+          "6": 24,
+          "2": 6,
+          "3": 5,
+          "0": 2,
+          "7": 1
+        },
+        "activated": 132,
+        "at_least_two": 132,
+        "confirmed": 52,
+        "cut_mask": 7,
+        "clr_sup_mask": 4,
+        "gap_mask": 48,
+        "div_mask": 13
+      },
+      "freight": {
+        "count": {
+          "6": 307,
+          "0": 283,
+          "null": 70,
+          "5": 1
+        },
+        "activated": 308,
+        "at_least_two": 308,
+        "confirmed": 209,
+        "cut_mask": 64,
+        "clr_sup_mask": 57,
+        "gap_mask": 152,
+        "div_mask": 64
+      }
+    },
+    "continuation_rider_matched": {
+      "n": 97,
+      "style": {
+        "semi_ruled_horiz": 76,
+        "full_ruled": 8,
+        "borderless_overlay": 13
+      },
+      "density": {
+        "sparse": 97
+      },
+      "body": {
+        "canvas": 97
+      },
+      "grid": 0,
+      "route": 2,
+      "role_counts": {
+        "[OCCUPIED_UNKNOWN]": 42,
+        "other_ref_box": 10,
+        "vessel_only": 24,
+        "other_route_box": 7,
+        "cargo_header": 73,
+        "cargo_canvas": 97,
+        "bl_number": 79,
+        "page_number": 62,
+        "other_static_box": 20,
+        "brand_logo": 31,
+        "vessel_voyage": 32,
+        "signature": 37,
+        "voyage_only": 25,
+        "num_originals": 4,
+        "document_title": 46,
+        "booking_ref": 5,
+        "scac_code": 6,
+        "container_schedule_band": 6,
+        "container_header": 1,
+        "issue_place_date": 6,
+        "port_loading": 2,
+        "port_discharge": 4,
+        "delivery_agent": 1,
+        "carrier_header_info": 2,
+        "total_pkgs_or_ctrs_words": 4,
+        "legal_prose": 3,
+        "export_refs": 1,
+        "place_delivery": 2
+      },
+      "leaves": 661,
+      "inventory": 71,
+      "K": 7,
+      "canvas_wh_area": [
+        0.899,
+        0.343,
+        0.2828
+      ],
+      "legal_area": 0,
+      "static_on": 259,
+      "entry_on": 288,
+      "static_placement": {
+        "null": 607,
+        "beside": 42,
+        "none": 9,
+        "above": 3
+      },
+      "chrome": {
+        "null": 586,
+        "caption_only": 48,
+        "cargo_col_hdrs": 13,
+        "brand_chrome": 5,
+        "none": 9
+      },
+      "active_headers": 73,
+      "active_canvas": 95,
+      "page": {
+        "full": {
+          "chars": 610,
+          "lines": 33,
+          "maxy": 0.8363,
+          "box_area": 0.0602,
+          "box_height": 0.0103,
+          "words": 69
+        },
+        "kept": {
+          "chars": 610,
+          "lines": 33,
+          "maxy": 0.8363,
+          "box_area": 0.0602,
+          "box_height": 0.0103,
+          "words": 69
+        },
+        "clipped": 0,
+        "tokens": 324
+      },
+      "shipments": 93,
+      "groups": 33,
+      "largest": 53,
+      "weight": 213.6274,
+      "pair": {
+        "continuation_rider": 96,
+        "hybrid_rider": 1
+      },
+      "granted": 26,
+      "printed": {
+        "null": 517,
+        "true": 135,
+        "false": 9
+      },
+      "role_grants": {
+        "unverified": 185,
+        "reader_agreed": 222,
+        "conflicted": 45,
+        "v2_granted": 209
+      },
+      "placement": 54,
+      "kind": 208,
+      "chrome_grants": 75,
+      "border_sides": 550,
+      "masks": {
+        "box": 224,
+        "alloc": 224,
+        "cap": 91,
+        "anchor": 45,
+        "weak": 1
+      },
+      "cargo": {
+        "count": {
+          "null": 46,
+          "1": 8,
+          "5": 21,
+          "6": 11,
+          "4": 3,
+          "2": 5,
+          "3": 2,
+          "7": 1
+        },
+        "activated": 43,
+        "at_least_two": 43,
+        "confirmed": 22,
+        "cut_mask": 4,
+        "clr_sup_mask": 3,
+        "gap_mask": 19,
+        "div_mask": 9
+      },
+      "freight": {
+        "count": {
+          "0": 97
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "style_activated": {
+        "semi_ruled_horiz": 34,
+        "full_ruled": 7,
+        "borderless_overlay": 2
+      },
+      "pair_activated": {
+        "continuation_rider": 43
+      }
+    },
+    "full_match_cont": {
+      "n": 8,
+      "style": {
+        "full_ruled": 8
+      },
+      "density": {
+        "sparse": 8
+      },
+      "body": {
+        "canvas": 8
+      },
+      "grid": 0,
+      "route": 0,
+      "role_counts": {
+        "other_static_box": 3,
+        "vessel_only": 2,
+        "voyage_only": 2,
+        "bl_number": 5,
+        "page_number": 5,
+        "cargo_header": 7,
+        "cargo_canvas": 8,
+        "document_title": 2,
+        "[OCCUPIED_UNKNOWN]": 4,
+        "total_pkgs_or_ctrs_words": 1,
+        "container_schedule_band": 1,
+        "vessel_voyage": 3,
+        "signature": 3,
+        "legal_prose": 1,
+        "brand_logo": 1
+      },
+      "leaves": 50,
+      "inventory": 8,
+      "K": 7.0,
+      "canvas_wh_area": [
+        0.9195,
+        0.5043,
+        0.4692
+      ],
+      "legal_area": 0.0,
+      "static_on": 15,
+      "entry_on": 19,
+      "static_placement": {
+        "null": 49,
+        "beside": 1
+      },
+      "chrome": {
+        "null": 48,
+        "caption_only": 1,
+        "cargo_col_hdrs": 1
+      },
+      "active_headers": 7,
+      "active_canvas": 7,
+      "page": {
+        "full": {
+          "chars": 680.5,
+          "lines": 32.0,
+          "maxy": 0.6275,
+          "box_area": 0.0687,
+          "box_height": 0.0103,
+          "words": 83.0
+        },
+        "kept": {
+          "chars": 680.5,
+          "lines": 32.0,
+          "maxy": 0.6275,
+          "box_area": 0.0687,
+          "box_height": 0.0103,
+          "words": 83.0
+        },
+        "clipped": 0,
+        "tokens": 350.5
+      },
+      "shipments": 8,
+      "groups": 4,
+      "largest": 5,
+      "weight": 10.5346,
+      "pair": {
+        "continuation_rider": 8
+      },
+      "granted": 1,
+      "printed": {
+        "null": 45,
+        "true": 5
+      },
+      "role_grants": {
+        "unverified": 4,
+        "reader_agreed": 37,
+        "conflicted": 3,
+        "v2_granted": 6
+      },
+      "placement": 1,
+      "kind": 6,
+      "chrome_grants": 2,
+      "border_sides": 18,
+      "masks": {
+        "box": 5,
+        "alloc": 5,
+        "cap": 3,
+        "anchor": 1,
+        "weak": 0
+      },
+      "cargo": {
+        "count": {
+          "5": 4,
+          "6": 3,
+          "null": 1
+        },
+        "activated": 7,
+        "at_least_two": 7,
+        "confirmed": 1,
+        "cut_mask": 1,
+        "clr_sup_mask": 1,
+        "gap_mask": 0,
+        "div_mask": 1
+      },
+      "freight": {
+        "count": {
+          "0": 8
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      }
+    },
+    "hybrid_rider": {
+      "n": 815,
+      "style": {
+        "full_ruled": 554,
+        "semi_ruled_horiz": 249,
+        "borderless_overlay": 12
+      },
+      "density": {
+        "dense": 382,
+        "medium": 253,
+        "sparse": 180
+      },
+      "body": {
+        "canvas": 680,
+        "none": 123,
+        "schedule": 12
+      },
+      "grid": 152,
+      "route": 428,
+      "role_counts": {
+        "voyage_only": 426,
+        "brand_logo": 623,
+        "document_title": 542,
+        "bl_number": 801,
+        "pre_carriage": 399,
+        "place_receipt": 395,
+        "freight_payable": 421,
+        "num_originals": 402,
+        "vessel_only": 436,
+        "port_loading": 417,
+        "port_discharge": 419,
+        "[OCCUPIED_UNKNOWN]": 392,
+        "cargo_header": 652,
+        "cargo_canvas": 680,
+        "legal_col_1": 305,
+        "legal_col_2": 305,
+        "issue_place_date": 452,
+        "signature": 594,
+        "other_static_box": 312,
+        "page_number": 550,
+        "legal_prose": 471,
+        "movement_or_service_type": 54,
+        "other_ref_box": 120,
+        "freight_charges": 166,
+        "carrier_header_info": 153,
+        "other_route_box": 51,
+        "booking_ref": 63,
+        "vessel_voyage": 115,
+        "final_dest": 272,
+        "shipper": 52,
+        "export_refs": 33,
+        "forwarding_agent": 24,
+        "consignee": 53,
+        "delivery_agent": 49,
+        "notify": 51,
+        "place_delivery": 60,
+        "total_pkgs_or_ctrs_words": 37,
+        "declared_value": 22,
+        "freight_totals": 11,
+        "carrier_receipt": 20,
+        "scac_code": 24,
+        "sob_stamp": 80,
+        "container_header": 15,
+        "also_notify": 24,
+        "container_schedule_band": 38,
+        "date_of_issue": 29,
+        "consignee_ref": 6,
+        "place_of_issue": 8,
+        "service_contract": 1
+      },
+      "leaves": 12822,
+      "inventory": 472,
+      "K": 16,
+      "canvas_wh_area": [
+        0.9429,
+        0.5721,
+        0.548
+      ],
+      "legal_area": 0.0835,
+      "static_on": 10343,
+      "entry_on": 6091,
+      "static_placement": {
+        "above": 906,
+        "null": 11569,
+        "beside": 138,
+        "full_panel": 202,
+        "none": 7
+      },
+      "chrome": {
+        "caption_only": 1965,
+        "brand_chrome": 278,
+        "null": 10209,
+        "cargo_col_hdrs": 113,
+        "legal_prose": 239,
+        "freight_col_hdrs": 11,
+        "none": 7
+      },
+      "active_headers": 663,
+      "active_canvas": 579,
+      "page": {
+        "full": {
+          "chars": 2030,
+          "lines": 60,
+          "maxy": 0.9774,
+          "box_area": 0.1249,
+          "box_height": 0.0098,
+          "words": 206
+        },
+        "kept": {
+          "chars": 2030,
+          "lines": 60,
+          "maxy": 0.9774,
+          "box_area": 0.1249,
+          "box_height": 0.0098,
+          "words": 206
+        },
+        "clipped": 0,
+        "tokens": 637
+      },
+      "shipments": 591,
+      "groups": 54,
+      "largest": 682,
+      "weight": 711.8534,
+      "pair": {
+        "hybrid_rider": 402,
+        "continuation_rider": 361,
+        "null": 3,
+        "legal_terms": 49
+      },
+      "granted": 128,
+      "printed": {
+        "true": 3636,
+        "null": 9179,
+        "false": 7
+      },
+      "role_grants": {
+        "v2_granted": 4095,
+        "conflicted": 697,
+        "reader_agreed": 3014,
+        "unverified": 5016
+      },
+      "placement": 1253,
+      "kind": 3996,
+      "chrome_grants": 2613,
+      "border_sides": 10363,
+      "masks": {
+        "box": 4143,
+        "alloc": 4143,
+        "cap": 3545,
+        "anchor": 699,
+        "weak": 514
+      },
+      "cargo": {
+        "count": {
+          "6": 394,
+          "null": 243,
+          "5": 110,
+          "7": 1,
+          "4": 59,
+          "1": 3,
+          "2": 1,
+          "3": 4
+        },
+        "activated": 569,
+        "at_least_two": 569,
+        "confirmed": 241,
+        "cut_mask": 101,
+        "clr_sup_mask": 23,
+        "gap_mask": 218,
+        "div_mask": 99
+      },
+      "freight": {
+        "count": {
+          "0": 663,
+          "null": 26,
+          "5": 7,
+          "6": 115,
+          "3": 4
+        },
+        "activated": 126,
+        "at_least_two": 126,
+        "confirmed": 43,
+        "cut_mask": 11,
+        "clr_sup_mask": 9,
+        "gap_mask": 34,
+        "div_mask": 11
+      }
+    },
+    "hybrid_rider_matched": {
+      "n": 57,
+      "style": {
+        "semi_ruled_horiz": 29,
+        "full_ruled": 27,
+        "borderless_overlay": 1
+      },
+      "density": {
+        "sparse": 57
+      },
+      "body": {
+        "canvas": 57
+      },
+      "grid": 0,
+      "route": 2,
+      "role_counts": {
+        "page_number": 52,
+        "other_static_box": 13,
+        "vessel_voyage": 38,
+        "bl_number": 56,
+        "cargo_header": 54,
+        "cargo_canvas": 57,
+        "signature": 40,
+        "brand_logo": 24,
+        "document_title": 25,
+        "vessel_only": 15,
+        "voyage_only": 15,
+        "num_originals": 7,
+        "booking_ref": 1,
+        "[OCCUPIED_UNKNOWN]": 10,
+        "port_loading": 2,
+        "port_discharge": 2,
+        "container_schedule_band": 3,
+        "carrier_header_info": 1,
+        "sob_stamp": 2,
+        "issue_place_date": 4,
+        "movement_or_service_type": 1
+      },
+      "leaves": 425,
+      "inventory": 23,
+      "K": 8,
+      "canvas_wh_area": [
+        0.9245,
+        0.7425,
+        0.6821
+      ],
+      "legal_area": 0,
+      "static_on": 198,
+      "entry_on": 189,
+      "static_placement": {
+        "null": 394,
+        "beside": 30,
+        "above": 1
+      },
+      "chrome": {
+        "null": 372,
+        "caption_only": 35,
+        "cargo_col_hdrs": 8,
+        "brand_chrome": 10
+      },
+      "active_headers": 54,
+      "active_canvas": 58,
+      "page": {
+        "full": {
+          "chars": 899,
+          "lines": 37,
+          "maxy": 0.9624,
+          "box_area": 0.0914,
+          "box_height": 0.0103,
+          "words": 123
+        },
+        "kept": {
+          "chars": 899,
+          "lines": 37,
+          "maxy": 0.9624,
+          "box_area": 0.0914,
+          "box_height": 0.0103,
+          "words": 123
+        },
+        "clipped": 0,
+        "tokens": 360
+      },
+      "shipments": 56,
+      "groups": 9,
+      "largest": 49,
+      "weight": 68.0681,
+      "pair": {
+        "continuation_rider": 48,
+        "null": 2,
+        "hybrid_rider": 7
+      },
+      "granted": 8,
+      "printed": {
+        "null": 343,
+        "true": 82
+      },
+      "role_grants": {
+        "unverified": 194,
+        "reader_agreed": 99,
+        "v2_granted": 122,
+        "conflicted": 10
+      },
+      "placement": 31,
+      "kind": 114,
+      "chrome_grants": 53,
+      "border_sides": 297,
+      "masks": {
+        "box": 137,
+        "alloc": 137,
+        "cap": 65,
+        "anchor": 31,
+        "weak": 0
+      },
+      "cargo": {
+        "count": {
+          "6": 36,
+          "5": 12,
+          "null": 8,
+          "4": 1
+        },
+        "activated": 49,
+        "at_least_two": 49,
+        "confirmed": 23,
+        "cut_mask": 5,
+        "clr_sup_mask": 2,
+        "gap_mask": 21,
+        "div_mask": 5
+      },
+      "freight": {
+        "count": {
+          "0": 57
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "style_activated": {
+        "semi_ruled_horiz": 25,
+        "full_ruled": 24
+      },
+      "pair_activated": {
+        "continuation_rider": 40,
+        "null": 2,
+        "hybrid_rider": 7
+      }
+    },
+    "pair_both": {
+      "n": 402,
+      "style": {
+        "full_ruled": 295,
+        "semi_ruled_horiz": 107
+      },
+      "density": {
+        "dense": 346,
+        "medium": 44,
+        "sparse": 12
+      },
+      "body": {
+        "canvas": 379,
+        "none": 22,
+        "schedule": 1
+      },
+      "grid": 14,
+      "route": 364,
+      "role_counts": {
+        "voyage_only": 339,
+        "brand_logo": 384,
+        "document_title": 373,
+        "bl_number": 399,
+        "pre_carriage": 358,
+        "place_receipt": 354,
+        "freight_payable": 345,
+        "num_originals": 356,
+        "vessel_only": 342,
+        "port_loading": 362,
+        "port_discharge": 362,
+        "[OCCUPIED_UNKNOWN]": 209,
+        "cargo_header": 389,
+        "cargo_canvas": 379,
+        "legal_col_1": 280,
+        "legal_col_2": 280,
+        "issue_place_date": 352,
+        "signature": 393,
+        "other_static_box": 132,
+        "page_number": 166,
+        "legal_prose": 324,
+        "final_dest": 253,
+        "carrier_header_info": 38,
+        "booking_ref": 31,
+        "shipper": 34,
+        "export_refs": 15,
+        "forwarding_agent": 17,
+        "consignee": 34,
+        "other_route_box": 26,
+        "delivery_agent": 23,
+        "notify": 34,
+        "vessel_voyage": 32,
+        "place_delivery": 47,
+        "total_pkgs_or_ctrs_words": 35,
+        "declared_value": 16,
+        "freight_charges": 28,
+        "freight_totals": 11,
+        "carrier_receipt": 14,
+        "other_ref_box": 42,
+        "container_header": 5,
+        "sob_stamp": 16,
+        "container_schedule_band": 5,
+        "date_of_issue": 13,
+        "place_of_issue": 8,
+        "movement_or_service_type": 7,
+        "service_contract": 1,
+        "also_notify": 3
+      },
+      "leaves": 8484,
+      "inventory": 220,
+      "K": 21.0,
+      "canvas_wh_area": [
+        0.9619,
+        0.5684,
+        0.542
+      ],
+      "legal_area": 0.1294,
+      "static_on": 7683,
+      "entry_on": 4320,
+      "static_placement": {
+        "above": 827,
+        "null": 7462,
+        "full_panel": 173,
+        "beside": 21,
+        "none": 1
+      },
+      "chrome": {
+        "caption_only": 1649,
+        "brand_chrome": 195,
+        "null": 6344,
+        "cargo_col_hdrs": 89,
+        "legal_prose": 204,
+        "freight_col_hdrs": 2,
+        "none": 1
+      },
+      "active_headers": 392,
+      "active_canvas": 293,
+      "page": {
+        "full": {
+          "chars": 2887.0,
+          "lines": 71.0,
+          "maxy": 0.9929,
+          "box_area": 0.1537,
+          "box_height": 0.0086,
+          "words": 286.0
+        },
+        "kept": {
+          "chars": 2887.0,
+          "lines": 71.0,
+          "maxy": 0.9929,
+          "box_area": 0.1537,
+          "box_height": 0.0086,
+          "words": 286.0
+        },
+        "clipped": 0,
+        "tokens": 810.0
+      },
+      "shipments": 261,
+      "groups": 22,
+      "largest": 347,
+      "weight": 181.7344,
+      "pair": {
+        "hybrid_rider": 402
+      },
+      "granted": 125,
+      "printed": {
+        "true": 2949,
+        "null": 5534,
+        "false": 1
+      },
+      "role_grants": {
+        "v2_granted": 3243,
+        "conflicted": 425,
+        "reader_agreed": 1752,
+        "unverified": 3064
+      },
+      "placement": 1022,
+      "kind": 3195,
+      "chrome_grants": 2140,
+      "border_sides": 8275,
+      "masks": {
+        "box": 3258,
+        "alloc": 3258,
+        "cap": 2948,
+        "anchor": 503,
+        "weak": 462
+      },
+      "cargo": {
+        "count": {
+          "6": 315,
+          "5": 39,
+          "null": 38,
+          "7": 1,
+          "2": 1,
+          "4": 6,
+          "3": 1,
+          "1": 1
+        },
+        "activated": 363,
+        "at_least_two": 363,
+        "confirmed": 178,
+        "cut_mask": 80,
+        "clr_sup_mask": 21,
+        "gap_mask": 157,
+        "div_mask": 78
+      },
+      "freight": {
+        "count": {
+          "0": 388,
+          "5": 7,
+          "3": 4,
+          "6": 3
+        },
+        "activated": 14,
+        "at_least_two": 14,
+        "confirmed": 5,
+        "cut_mask": 2,
+        "clr_sup_mask": 2,
+        "gap_mask": 3,
+        "div_mask": 2
+      }
+    },
+    "hybrid_plus_route": {
+      "n": 428,
+      "style": {
+        "full_ruled": 296,
+        "semi_ruled_horiz": 123,
+        "borderless_overlay": 9
+      },
+      "density": {
+        "dense": 381,
+        "medium": 44,
+        "sparse": 3
+      },
+      "body": {
+        "canvas": 405,
+        "none": 22,
+        "schedule": 1
+      },
+      "grid": 11,
+      "route": 428,
+      "role_counts": {
+        "voyage_only": 367,
+        "brand_logo": 398,
+        "document_title": 407,
+        "bl_number": 421,
+        "pre_carriage": 397,
+        "place_receipt": 389,
+        "freight_payable": 370,
+        "num_originals": 390,
+        "vessel_only": 375,
+        "port_loading": 416,
+        "port_discharge": 416,
+        "[OCCUPIED_UNKNOWN]": 229,
+        "cargo_header": 409,
+        "cargo_canvas": 405,
+        "legal_col_1": 305,
+        "legal_col_2": 305,
+        "issue_place_date": 375,
+        "signature": 403,
+        "other_static_box": 128,
+        "page_number": 175,
+        "legal_prose": 338,
+        "final_dest": 272,
+        "carrier_header_info": 28,
+        "booking_ref": 20,
+        "shipper": 51,
+        "export_refs": 22,
+        "forwarding_agent": 24,
+        "consignee": 51,
+        "other_route_box": 20,
+        "delivery_agent": 21,
+        "notify": 51,
+        "vessel_voyage": 45,
+        "place_delivery": 51,
+        "total_pkgs_or_ctrs_words": 37,
+        "declared_value": 21,
+        "freight_charges": 24,
+        "freight_totals": 11,
+        "carrier_receipt": 16,
+        "other_ref_box": 39,
+        "container_header": 4,
+        "sob_stamp": 16,
+        "container_schedule_band": 7,
+        "date_of_issue": 28,
+        "place_of_issue": 8,
+        "movement_or_service_type": 4,
+        "service_contract": 1,
+        "also_notify": 1
+      },
+      "leaves": 9193,
+      "inventory": 226,
+      "K": 21.0,
+      "canvas_wh_area": [
+        0.9682,
+        0.5684,
+        0.5416
+      ],
+      "legal_area": 0.1304,
+      "static_on": 8371,
+      "entry_on": 4708,
+      "static_placement": {
+        "above": 880,
+        "null": 8103,
+        "full_panel": 190,
+        "beside": 19,
+        "none": 1
+      },
+      "chrome": {
+        "caption_only": 1808,
+        "brand_chrome": 207,
+        "null": 6855,
+        "cargo_col_hdrs": 97,
+        "legal_prose": 224,
+        "none": 1,
+        "freight_col_hdrs": 1
+      },
+      "active_headers": 412,
+      "active_canvas": 305,
+      "page": {
+        "full": {
+          "chars": 3108.0,
+          "lines": 72.0,
+          "maxy": 0.9936,
+          "box_area": 0.154,
+          "box_height": 0.0086,
+          "words": 302.0
+        },
+        "kept": {
+          "chars": 3108.0,
+          "lines": 72.0,
+          "maxy": 0.9936,
+          "box_area": 0.154,
+          "box_height": 0.0086,
+          "words": 302.0
+        },
+        "clipped": 0,
+        "tokens": 876.0
+      },
+      "shipments": 250,
+      "groups": 26,
+      "largest": 368,
+      "weight": 203.5734,
+      "pair": {
+        "hybrid_rider": 364,
+        "continuation_rider": 39,
+        "legal_terms": 25
+      },
+      "granted": 114,
+      "printed": {
+        "true": 3217,
+        "null": 5975,
+        "false": 1
+      },
+      "role_grants": {
+        "v2_granted": 3503,
+        "conflicted": 476,
+        "reader_agreed": 1880,
+        "unverified": 3334
+      },
+      "placement": 1090,
+      "kind": 3450,
+      "chrome_grants": 2338,
+      "border_sides": 9096,
+      "masks": {
+        "box": 3528,
+        "alloc": 3528,
+        "cap": 3229,
+        "anchor": 554,
+        "weak": 512
+      },
+      "cargo": {
+        "count": {
+          "6": 334,
+          "5": 30,
+          "null": 49,
+          "7": 1,
+          "4": 13,
+          "3": 1
+        },
+        "activated": 379,
+        "at_least_two": 379,
+        "confirmed": 183,
+        "cut_mask": 87,
+        "clr_sup_mask": 17,
+        "gap_mask": 166,
+        "div_mask": 84
+      },
+      "freight": {
+        "count": {
+          "0": 417,
+          "5": 7,
+          "3": 4
+        },
+        "activated": 11,
+        "at_least_two": 11,
+        "confirmed": 3,
+        "cut_mask": 1,
+        "clr_sup_mask": 1,
+        "gap_mask": 2,
+        "div_mask": 1
+      }
+    },
+    "legal_terms": {
+      "n": 148,
+      "style": {
+        "borderless_overlay": 127,
+        "semi_ruled_horiz": 9,
+        "full_ruled": 12
+      },
+      "density": {
+        "dense": 4,
+        "sparse": 138,
+        "medium": 6
+      },
+      "body": {
+        "none": 148
+      },
+      "grid": 14,
+      "route": 0,
+      "role_counts": {
+        "legal_prose": 46,
+        "legal_col_1": 119,
+        "legal_col_2": 118,
+        "legal_col_3": 82,
+        "brand_logo": 49,
+        "page_number": 50,
+        "other_ref_box": 10,
+        "other_static_box": 69,
+        "bl_number": 16,
+        "voyage_only": 2,
+        "vessel_only": 2,
+        "document_title": 76,
+        "signature": 3,
+        "[OCCUPIED_UNKNOWN]": 38,
+        "carrier_header_info": 26,
+        "freight_payable": 4,
+        "movement_or_service_type": 4,
+        "freight_charges": 14,
+        "delivery_agent": 2,
+        "scac_code": 1
+      },
+      "leaves": 858,
+      "inventory": 81,
+      "K": 5.0,
+      "canvas_wh_area": [
+        null,
+        null,
+        null
+      ],
+      "legal_area": 0.7603,
+      "static_on": 746,
+      "entry_on": 115,
+      "static_placement": {
+        "null": 711,
+        "full_panel": 147
+      },
+      "chrome": {
+        "null": 693,
+        "legal_prose": 146,
+        "brand_chrome": 19
+      },
+      "active_headers": 0,
+      "active_canvas": 0,
+      "page": {
+        "full": {
+          "chars": 33387.5,
+          "lines": 414.0,
+          "maxy": 0.951,
+          "box_area": 0.5957,
+          "box_height": 0.006,
+          "words": 1538.0
+        },
+        "kept": {
+          "chars": 24498.5,
+          "lines": 277.5,
+          "maxy": 0.6462,
+          "box_area": 0.4543,
+          "box_height": 0.006,
+          "words": 1232.5
+        },
+        "clipped": 98,
+        "tokens": 8161.0
+      },
+      "shipments": 129,
+      "groups": 60,
+      "largest": 65,
+      "weight": 215.089,
+      "pair": {
+        "legal_terms": 142,
+        "continuation_rider": 6
+      },
+      "granted": 76,
+      "printed": {
+        "null": 597,
+        "true": 261
+      },
+      "role_grants": {
+        "unverified": 377,
+        "reader_agreed": 125,
+        "conflicted": 57,
+        "v2_granted": 299
+      },
+      "placement": 147,
+      "kind": 291,
+      "chrome_grants": 165,
+      "border_sides": 350,
+      "masks": {
+        "box": 318,
+        "alloc": 318,
+        "cap": 256,
+        "anchor": 0,
+        "weak": 0
+      },
+      "cargo": {
+        "count": {
+          "0": 148
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "freight": {
+        "count": {
+          "0": 134,
+          "6": 14
+        },
+        "activated": 14,
+        "at_least_two": 14,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      }
+    },
+    "legal_terms_matched": {
+      "n": 121,
+      "style": {
+        "borderless_overlay": 121
+      },
+      "density": {
+        "sparse": 121
+      },
+      "body": {
+        "none": 121
+      },
+      "grid": 0,
+      "route": 0,
+      "role_counts": {
+        "legal_col_1": 106,
+        "legal_col_2": 105,
+        "legal_prose": 26,
+        "document_title": 68,
+        "legal_col_3": 69,
+        "[OCCUPIED_UNKNOWN]": 33,
+        "brand_logo": 34,
+        "carrier_header_info": 21,
+        "other_static_box": 52,
+        "page_number": 28,
+        "signature": 1,
+        "scac_code": 1,
+        "other_ref_box": 1
+      },
+      "leaves": 587,
+      "inventory": 65,
+      "K": 5,
+      "canvas_wh_area": [
+        null,
+        null,
+        null
+      ],
+      "legal_area": 0.7731,
+      "static_on": 553,
+      "entry_on": 14,
+      "static_placement": {
+        "null": 448,
+        "full_panel": 139
+      },
+      "chrome": {
+        "null": 433,
+        "legal_prose": 138,
+        "brand_chrome": 16
+      },
+      "active_headers": 0,
+      "active_canvas": 0,
+      "page": {
+        "full": {
+          "chars": 34463,
+          "lines": 420,
+          "maxy": 0.9611,
+          "box_area": 0.6397,
+          "box_height": 0.006,
+          "words": 1548
+        },
+        "kept": {
+          "chars": 24969,
+          "lines": 288,
+          "maxy": 0.6712,
+          "box_area": 0.4728,
+          "box_height": 0.006,
+          "words": 1243
+        },
+        "clipped": 86,
+        "tokens": 8229
+      },
+      "shipments": 106,
+      "groups": 59,
+      "largest": 40,
+      "weight": 186.943,
+      "pair": {
+        "legal_terms": 121
+      },
+      "granted": 73,
+      "printed": {
+        "null": 342,
+        "true": 245
+      },
+      "role_grants": {
+        "unverified": 198,
+        "v2_granted": 283,
+        "reader_agreed": 55,
+        "conflicted": 51
+      },
+      "placement": 139,
+      "kind": 274,
+      "chrome_grants": 154,
+      "border_sides": 346,
+      "masks": {
+        "box": 302,
+        "alloc": 302,
+        "cap": 240,
+        "anchor": 0,
+        "weak": 0
+      },
+      "cargo": {
+        "count": {
+          "0": 121
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "freight": {
+        "count": {
+          "0": 121
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "style_activated": {},
+      "pair_activated": {}
+    }
+  },
+  "val": {
+    "overall": {
+      "n": 79,
+      "shipments": 60,
+      "groups": 31,
+      "largest": 15,
+      "weight": 79.0
+    },
+    "grid": {
+      "n": 3,
+      "shipments": 2,
+      "groups": 2,
+      "largest": 2,
+      "weight": 3.0,
+      "body": {
+        "none": 1,
+        "canvas": 2
+      },
+      "ev": 0,
+      "billing": 0,
+      "granted": 1,
+      "owner": 3
+    },
+    "numeric": {
+      "n": 2,
+      "shipments": 1,
+      "groups": 1,
+      "largest": 2,
+      "weight": 2.0,
+      "body": {
+        "canvas": 2
+      },
+      "ev": 0,
+      "billing": 0,
+      "granted": 1,
+      "owner": 2
+    },
+    "strong": {
+      "n": 1,
+      "shipments": 1,
+      "groups": 1,
+      "largest": 1,
+      "weight": 1.0,
+      "body": {
+        "canvas": 1
+      },
+      "ev": 0,
+      "billing": 0,
+      "granted": 1,
+      "owner": 1
+    },
+    "continuation_rider": {
+      "n": 32,
+      "style": {
+        "full_ruled": 1,
+        "semi_ruled_horiz": 24,
+        "borderless_overlay": 7
+      },
+      "density": {
+        "medium": 11,
+        "sparse": 21
+      },
+      "body": {
+        "canvas": 20,
+        "none": 8,
+        "schedule": 4
+      },
+      "grid": 1,
+      "route": 7,
+      "role_counts": {
+        "[OCCUPIED_UNKNOWN]": 17,
+        "carrier_header_info": 6,
+        "brand_logo": 9,
+        "cargo_header": 21,
+        "cargo_canvas": 20,
+        "sob_stamp": 2,
+        "signature": 11,
+        "issue_place_date": 1,
+        "other_static_box": 13,
+        "other_ref_box": 8,
+        "page_number": 17,
+        "document_title": 12,
+        "vessel_voyage": 20,
+        "bl_number": 25,
+        "booking_ref": 3,
+        "port_loading": 7,
+        "export_refs": 2,
+        "final_dest": 1,
+        "port_discharge": 6,
+        "container_header": 7,
+        "container_schedule_band": 6,
+        "place_receipt": 2,
+        "place_delivery": 2,
+        "vessel_only": 4,
+        "voyage_only": 4,
+        "consignee": 1,
+        "shipper": 1,
+        "notify": 1,
+        "freight_charges": 1,
+        "legal_prose": 1,
+        "total_pkgs_or_ctrs_words": 2,
+        "also_notify": 1
+      },
+      "leaves": 258,
+      "inventory": 29,
+      "K": 7.0,
+      "canvas_wh_area": [
+        0.772,
+        0.2565,
+        0.1698
+      ],
+      "legal_area": 0.0,
+      "static_on": 108,
+      "entry_on": 104,
+      "static_placement": {
+        "null": 245,
+        "above": 2,
+        "beside": 10,
+        "none": 1
+      },
+      "chrome": {
+        "null": 240,
+        "brand_chrome": 5,
+        "caption_only": 12,
+        "none": 1
+      },
+      "active_headers": 21,
+      "active_canvas": 20,
+      "page": {
+        "full": {
+          "chars": 751.0,
+          "lines": 37.0,
+          "maxy": 0.8782,
+          "box_area": 0.0768,
+          "box_height": 0.0121,
+          "words": 79.0
+        },
+        "kept": {
+          "chars": 751.0,
+          "lines": 37.0,
+          "maxy": 0.8782,
+          "box_area": 0.0768,
+          "box_height": 0.0121,
+          "words": 79.0
+        },
+        "clipped": 0,
+        "tokens": 343.5
+      },
+      "shipments": 26,
+      "groups": 18,
+      "largest": 5,
+      "weight": 32.0,
+      "pair": {
+        "continuation_rider": 29,
+        "legal_terms": 2,
+        "other": 1
+      },
+      "granted": 4,
+      "printed": {
+        "null": 221,
+        "true": 36,
+        "false": 1
+      },
+      "role_grants": {
+        "conflicted": 25,
+        "reader_agreed": 109,
+        "unverified": 65,
+        "v2_granted": 59
+      },
+      "placement": 13,
+      "kind": 52,
+      "chrome_grants": 18,
+      "border_sides": 181,
+      "masks": {
+        "box": 71,
+        "alloc": 71,
+        "cap": 17,
+        "anchor": 12,
+        "weak": 0
+      },
+      "cargo": {
+        "count": {
+          "4": 6,
+          "null": 21,
+          "1": 4,
+          "2": 1
+        },
+        "activated": 7,
+        "at_least_two": 7,
+        "confirmed": 1,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 1,
+        "div_mask": 0
+      },
+      "freight": {
+        "count": {
+          "0": 31,
+          "null": 1
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      }
+    },
+    "continuation_rider_matched": {
+      "n": 13,
+      "style": {
+        "semi_ruled_horiz": 10,
+        "borderless_overlay": 3
+      },
+      "density": {
+        "sparse": 13
+      },
+      "body": {
+        "canvas": 13
+      },
+      "grid": 0,
+      "route": 1,
+      "role_counts": {
+        "document_title": 6,
+        "vessel_voyage": 11,
+        "bl_number": 11,
+        "booking_ref": 2,
+        "cargo_header": 10,
+        "cargo_canvas": 13,
+        "[OCCUPIED_UNKNOWN]": 5,
+        "page_number": 4,
+        "signature": 3,
+        "other_static_box": 5,
+        "final_dest": 1,
+        "other_ref_box": 2,
+        "brand_logo": 1,
+        "carrier_header_info": 1,
+        "port_loading": 1,
+        "port_discharge": 1
+      },
+      "leaves": 79,
+      "inventory": 12,
+      "K": 6,
+      "canvas_wh_area": [
+        0.773,
+        0.2374,
+        0.1378
+      ],
+      "legal_area": 0,
+      "static_on": 32,
+      "entry_on": 30,
+      "static_placement": {
+        "null": 75,
+        "above": 2,
+        "beside": 2
+      },
+      "chrome": {
+        "null": 75,
+        "caption_only": 4
+      },
+      "active_headers": 10,
+      "active_canvas": 13,
+      "page": {
+        "full": {
+          "chars": 830,
+          "lines": 34,
+          "maxy": 0.8778,
+          "box_area": 0.0705,
+          "box_height": 0.0128,
+          "words": 78
+        },
+        "kept": {
+          "chars": 830,
+          "lines": 34,
+          "maxy": 0.8778,
+          "box_area": 0.0705,
+          "box_height": 0.0128,
+          "words": 78
+        },
+        "clipped": 0,
+        "tokens": 349
+      },
+      "shipments": 11,
+      "groups": 7,
+      "largest": 4,
+      "weight": 13.0,
+      "pair": {
+        "legal_terms": 1,
+        "continuation_rider": 12
+      },
+      "granted": 3,
+      "printed": {
+        "null": 65,
+        "true": 14
+      },
+      "role_grants": {
+        "unverified": 35,
+        "conflicted": 5,
+        "v2_granted": 21,
+        "reader_agreed": 18
+      },
+      "placement": 4,
+      "kind": 19,
+      "chrome_grants": 4,
+      "border_sides": 72,
+      "masks": {
+        "box": 23,
+        "alloc": 23,
+        "cap": 7,
+        "anchor": 4,
+        "weak": 0
+      },
+      "cargo": {
+        "count": {
+          "null": 9,
+          "1": 3,
+          "4": 1
+        },
+        "activated": 1,
+        "at_least_two": 1,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "freight": {
+        "count": {
+          "0": 13
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "style_activated": {
+        "semi_ruled_horiz": 1
+      },
+      "pair_activated": {
+        "continuation_rider": 1
+      }
+    },
+    "full_match_cont": {
+      "n": 0
+    },
+    "hybrid_rider": {
+      "n": 27,
+      "style": {
+        "full_ruled": 8,
+        "semi_ruled_horiz": 19
+      },
+      "density": {
+        "dense": 4,
+        "sparse": 7,
+        "medium": 16
+      },
+      "body": {
+        "canvas": 25,
+        "schedule": 1,
+        "none": 1
+      },
+      "grid": 2,
+      "route": 12,
+      "role_counts": {
+        "brand_logo": 13,
+        "page_number": 19,
+        "other_static_box": 16,
+        "vessel_only": 18,
+        "voyage_only": 17,
+        "bl_number": 24,
+        "cargo_header": 23,
+        "cargo_canvas": 25,
+        "freight_payable": 2,
+        "carrier_receipt": 2,
+        "legal_prose": 4,
+        "other_ref_box": 4,
+        "shipper": 8,
+        "signature": 17,
+        "document_title": 11,
+        "[OCCUPIED_UNKNOWN]": 8,
+        "export_refs": 3,
+        "forwarding_agent": 4,
+        "consignee": 7,
+        "notify": 7,
+        "pre_carriage": 3,
+        "place_receipt": 7,
+        "vessel_voyage": 5,
+        "port_loading": 9,
+        "port_discharge": 8,
+        "place_delivery": 7,
+        "movement_or_service_type": 2,
+        "total_pkgs_or_ctrs_words": 1,
+        "num_originals": 3,
+        "service_contract": 1,
+        "issue_place_date": 3,
+        "sob_stamp": 2,
+        "other_route_box": 3,
+        "container_header": 4,
+        "container_schedule_band": 3,
+        "booking_ref": 2,
+        "delivery_agent": 2,
+        "declared_value": 2,
+        "freight_charges": 2,
+        "freight_totals": 2,
+        "carrier_header_info": 2
+      },
+      "leaves": 342,
+      "inventory": 20,
+      "K": 10,
+      "canvas_wh_area": [
+        0.936,
+        0.6898,
+        0.6498
+      ],
+      "legal_area": 0,
+      "static_on": 198,
+      "entry_on": 149,
+      "static_placement": {
+        "null": 308,
+        "beside": 20,
+        "above": 12,
+        "none": 2
+      },
+      "chrome": {
+        "null": 302,
+        "caption_only": 34,
+        "brand_chrome": 3,
+        "cargo_col_hdrs": 1,
+        "none": 2
+      },
+      "active_headers": 23,
+      "active_canvas": 25,
+      "page": {
+        "full": {
+          "chars": 1001,
+          "lines": 54,
+          "maxy": 0.9222,
+          "box_area": 0.1089,
+          "box_height": 0.0098,
+          "words": 111
+        },
+        "kept": {
+          "chars": 1001,
+          "lines": 54,
+          "maxy": 0.9222,
+          "box_area": 0.1089,
+          "box_height": 0.0098,
+          "words": 111
+        },
+        "clipped": 0,
+        "tokens": 513
+      },
+      "shipments": 23,
+      "groups": 11,
+      "largest": 12,
+      "weight": 27.0,
+      "pair": {
+        "hybrid_rider": 4,
+        "continuation_rider": 22,
+        "null": 1
+      },
+      "granted": 2,
+      "printed": {
+        "null": 280,
+        "true": 60,
+        "false": 2
+      },
+      "role_grants": {
+        "unverified": 128,
+        "reader_agreed": 116,
+        "conflicted": 21,
+        "v2_granted": 77
+      },
+      "placement": 34,
+      "kind": 71,
+      "chrome_grants": 40,
+      "border_sides": 230,
+      "masks": {
+        "box": 98,
+        "alloc": 98,
+        "cap": 41,
+        "anchor": 32,
+        "weak": 1
+      },
+      "cargo": {
+        "count": {
+          "6": 10,
+          "5": 5,
+          "null": 9,
+          "7": 1,
+          "2": 1,
+          "1": 1
+        },
+        "activated": 17,
+        "at_least_two": 17,
+        "confirmed": 6,
+        "cut_mask": 1,
+        "clr_sup_mask": 0,
+        "gap_mask": 6,
+        "div_mask": 1
+      },
+      "freight": {
+        "count": {
+          "0": 25,
+          "5": 2
+        },
+        "activated": 2,
+        "at_least_two": 2,
+        "confirmed": 1,
+        "cut_mask": 1,
+        "clr_sup_mask": 1,
+        "gap_mask": 0,
+        "div_mask": 1
+      }
+    },
+    "hybrid_rider_matched": {
+      "n": 7,
+      "style": {
+        "full_ruled": 4,
+        "semi_ruled_horiz": 3
+      },
+      "density": {
+        "sparse": 7
+      },
+      "body": {
+        "canvas": 7
+      },
+      "grid": 0,
+      "route": 0,
+      "role_counts": {
+        "document_title": 3,
+        "page_number": 7,
+        "vessel_only": 7,
+        "voyage_only": 7,
+        "bl_number": 7,
+        "cargo_header": 7,
+        "cargo_canvas": 7,
+        "signature": 7,
+        "other_static_box": 4
+      },
+      "leaves": 56,
+      "inventory": 2,
+      "K": 8,
+      "canvas_wh_area": [
+        0.942,
+        0.7131,
+        0.6715
+      ],
+      "legal_area": 0,
+      "static_on": 15,
+      "entry_on": 18,
+      "static_placement": {
+        "null": 50,
+        "beside": 6
+      },
+      "chrome": {
+        "null": 50,
+        "caption_only": 6
+      },
+      "active_headers": 7,
+      "active_canvas": 7,
+      "page": {
+        "full": {
+          "chars": 956,
+          "lines": 38,
+          "maxy": 0.923,
+          "box_area": 0.0812,
+          "box_height": 0.0094,
+          "words": 117
+        },
+        "kept": {
+          "chars": 956,
+          "lines": 38,
+          "maxy": 0.923,
+          "box_area": 0.0812,
+          "box_height": 0.0094,
+          "words": 117
+        },
+        "clipped": 0,
+        "tokens": 369
+      },
+      "shipments": 5,
+      "groups": 1,
+      "largest": 7,
+      "weight": 7.0,
+      "pair": {
+        "continuation_rider": 7
+      },
+      "granted": 0,
+      "printed": {
+        "null": 48,
+        "true": 8
+      },
+      "role_grants": {
+        "reader_agreed": 13,
+        "v2_granted": 11,
+        "unverified": 32
+      },
+      "placement": 6,
+      "kind": 11,
+      "chrome_grants": 6,
+      "border_sides": 35,
+      "masks": {
+        "box": 11,
+        "alloc": 11,
+        "cap": 6,
+        "anchor": 6,
+        "weak": 0
+      },
+      "cargo": {
+        "count": {
+          "6": 6,
+          "null": 1
+        },
+        "activated": 6,
+        "at_least_two": 6,
+        "confirmed": 2,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 2,
+        "div_mask": 0
+      },
+      "freight": {
+        "count": {
+          "0": 7
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "style_activated": {
+        "full_ruled": 3,
+        "semi_ruled_horiz": 3
+      },
+      "pair_activated": {
+        "continuation_rider": 6
+      }
+    },
+    "pair_both": {
+      "n": 4,
+      "style": {
+        "full_ruled": 3,
+        "semi_ruled_horiz": 1
+      },
+      "density": {
+        "dense": 4
+      },
+      "body": {
+        "canvas": 4
+      },
+      "grid": 2,
+      "route": 3,
+      "role_counts": {
+        "brand_logo": 3,
+        "page_number": 2,
+        "other_static_box": 1,
+        "vessel_only": 1,
+        "voyage_only": 1,
+        "bl_number": 4,
+        "cargo_header": 4,
+        "cargo_canvas": 4,
+        "freight_payable": 2,
+        "carrier_receipt": 2,
+        "legal_prose": 2,
+        "other_ref_box": 1,
+        "shipper": 4,
+        "signature": 4,
+        "document_title": 3,
+        "[OCCUPIED_UNKNOWN]": 3,
+        "export_refs": 3,
+        "forwarding_agent": 3,
+        "consignee": 3,
+        "notify": 3,
+        "pre_carriage": 3,
+        "place_receipt": 3,
+        "vessel_voyage": 3,
+        "port_loading": 3,
+        "port_discharge": 3,
+        "place_delivery": 3,
+        "movement_or_service_type": 1,
+        "total_pkgs_or_ctrs_words": 1,
+        "num_originals": 3,
+        "service_contract": 1,
+        "issue_place_date": 3,
+        "sob_stamp": 1,
+        "booking_ref": 2,
+        "delivery_agent": 2,
+        "other_route_box": 2,
+        "declared_value": 2,
+        "freight_charges": 2,
+        "freight_totals": 2,
+        "carrier_header_info": 1
+      },
+      "leaves": 108,
+      "inventory": 4,
+      "K": 29.0,
+      "canvas_wh_area": [
+        0.928,
+        0.2476,
+        0.2344
+      ],
+      "legal_area": 0.0123,
+      "static_on": 88,
+      "entry_on": 62,
+      "static_placement": {
+        "null": 96,
+        "above": 12
+      },
+      "chrome": {
+        "null": 94,
+        "caption_only": 14
+      },
+      "active_headers": 4,
+      "active_canvas": 4,
+      "page": {
+        "full": {
+          "chars": 2794.5,
+          "lines": 94.0,
+          "maxy": 0.9065,
+          "box_area": 0.165,
+          "box_height": 0.009,
+          "words": 312.5
+        },
+        "kept": {
+          "chars": 2794.5,
+          "lines": 94.0,
+          "maxy": 0.9065,
+          "box_area": 0.165,
+          "box_height": 0.009,
+          "words": 312.5
+        },
+        "clipped": 0,
+        "tokens": 1028.0
+      },
+      "shipments": 3,
+      "groups": 3,
+      "largest": 2,
+      "weight": 4.0,
+      "pair": {
+        "hybrid_rider": 4
+      },
+      "granted": 1,
+      "printed": {
+        "null": 92,
+        "true": 16
+      },
+      "role_grants": {
+        "unverified": 20,
+        "reader_agreed": 66,
+        "conflicted": 6,
+        "v2_granted": 16
+      },
+      "placement": 12,
+      "kind": 16,
+      "chrome_grants": 14,
+      "border_sides": 65,
+      "masks": {
+        "box": 29,
+        "alloc": 29,
+        "cap": 16,
+        "anchor": 12,
+        "weak": 1
+      },
+      "cargo": {
+        "count": {
+          "6": 1,
+          "5": 3
+        },
+        "activated": 4,
+        "at_least_two": 4,
+        "confirmed": 1,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 1,
+        "div_mask": 0
+      },
+      "freight": {
+        "count": {
+          "0": 2,
+          "5": 2
+        },
+        "activated": 2,
+        "at_least_two": 2,
+        "confirmed": 1,
+        "cut_mask": 1,
+        "clr_sup_mask": 1,
+        "gap_mask": 0,
+        "div_mask": 1
+      }
+    },
+    "hybrid_plus_route": {
+      "n": 12,
+      "style": {
+        "semi_ruled_horiz": 10,
+        "full_ruled": 2
+      },
+      "density": {
+        "dense": 3,
+        "medium": 9
+      },
+      "body": {
+        "canvas": 11,
+        "schedule": 1
+      },
+      "grid": 2,
+      "route": 12,
+      "role_counts": {
+        "document_title": 7,
+        "[OCCUPIED_UNKNOWN]": 6,
+        "bl_number": 9,
+        "page_number": 4,
+        "shipper": 7,
+        "export_refs": 3,
+        "forwarding_agent": 4,
+        "consignee": 7,
+        "legal_prose": 2,
+        "notify": 7,
+        "pre_carriage": 3,
+        "place_receipt": 5,
+        "vessel_voyage": 4,
+        "port_loading": 8,
+        "port_discharge": 8,
+        "place_delivery": 5,
+        "movement_or_service_type": 1,
+        "cargo_header": 8,
+        "cargo_canvas": 11,
+        "total_pkgs_or_ctrs_words": 1,
+        "num_originals": 3,
+        "service_contract": 1,
+        "freight_payable": 1,
+        "signature": 4,
+        "issue_place_date": 3,
+        "sob_stamp": 1,
+        "brand_logo": 6,
+        "other_ref_box": 3,
+        "vessel_only": 4,
+        "voyage_only": 3,
+        "other_static_box": 7,
+        "other_route_box": 3,
+        "container_header": 3,
+        "container_schedule_band": 2,
+        "booking_ref": 2,
+        "delivery_agent": 2,
+        "declared_value": 2,
+        "freight_charges": 2,
+        "freight_totals": 2,
+        "carrier_header_info": 1,
+        "carrier_receipt": 1
+      },
+      "leaves": 191,
+      "inventory": 12,
+      "K": 11.5,
+      "canvas_wh_area": [
+        0.912,
+        0.2751,
+        0.2432
+      ],
+      "legal_area": 0.0,
+      "static_on": 139,
+      "entry_on": 98,
+      "static_placement": {
+        "null": 173,
+        "above": 12,
+        "beside": 6
+      },
+      "chrome": {
+        "null": 169,
+        "caption_only": 20,
+        "brand_chrome": 1,
+        "cargo_col_hdrs": 1
+      },
+      "active_headers": 8,
+      "active_canvas": 11,
+      "page": {
+        "full": {
+          "chars": 1009.5,
+          "lines": 70.0,
+          "maxy": 0.9061,
+          "box_area": 0.118,
+          "box_height": 0.0099,
+          "words": 107.5
+        },
+        "kept": {
+          "chars": 1009.5,
+          "lines": 70.0,
+          "maxy": 0.9061,
+          "box_area": 0.118,
+          "box_height": 0.0099,
+          "words": 107.5
+        },
+        "clipped": 0,
+        "tokens": 613.0
+      },
+      "shipments": 10,
+      "groups": 7,
+      "largest": 3,
+      "weight": 12.0,
+      "pair": {
+        "hybrid_rider": 3,
+        "continuation_rider": 9
+      },
+      "granted": 0,
+      "printed": {
+        "null": 159,
+        "true": 32
+      },
+      "role_grants": {
+        "reader_agreed": 86,
+        "conflicted": 13,
+        "unverified": 59,
+        "v2_granted": 33
+      },
+      "placement": 18,
+      "kind": 32,
+      "chrome_grants": 22,
+      "border_sides": 103,
+      "masks": {
+        "box": 34,
+        "alloc": 34,
+        "cap": 20,
+        "anchor": 18,
+        "weak": 1
+      },
+      "cargo": {
+        "count": {
+          "5": 4,
+          "null": 6,
+          "7": 1,
+          "2": 1
+        },
+        "activated": 6,
+        "at_least_two": 6,
+        "confirmed": 2,
+        "cut_mask": 1,
+        "clr_sup_mask": 0,
+        "gap_mask": 2,
+        "div_mask": 1
+      },
+      "freight": {
+        "count": {
+          "0": 10,
+          "5": 2
+        },
+        "activated": 2,
+        "at_least_two": 2,
+        "confirmed": 1,
+        "cut_mask": 1,
+        "clr_sup_mask": 1,
+        "gap_mask": 0,
+        "div_mask": 1
+      }
+    },
+    "legal_terms": {
+      "n": 20,
+      "style": {
+        "borderless_overlay": 18,
+        "semi_ruled_horiz": 2
+      },
+      "density": {
+        "sparse": 18,
+        "medium": 2
+      },
+      "body": {
+        "none": 20
+      },
+      "grid": 0,
+      "route": 0,
+      "role_counts": {
+        "document_title": 14,
+        "legal_col_1": 18,
+        "legal_col_2": 18,
+        "legal_col_3": 17,
+        "[OCCUPIED_UNKNOWN]": 7,
+        "legal_prose": 3,
+        "other_static_box": 8,
+        "page_number": 6,
+        "voyage_only": 2,
+        "bl_number": 2,
+        "vessel_only": 2,
+        "signature": 3,
+        "carrier_header_info": 1
+      },
+      "leaves": 108,
+      "inventory": 11,
+      "K": 4.0,
+      "canvas_wh_area": [
+        null,
+        null,
+        null
+      ],
+      "legal_area": 0.7012,
+      "static_on": 91,
+      "entry_on": 8,
+      "static_placement": {
+        "null": 88,
+        "full_panel": 20
+      },
+      "chrome": {
+        "null": 85,
+        "legal_prose": 23
+      },
+      "active_headers": 0,
+      "active_canvas": 0,
+      "page": {
+        "full": {
+          "chars": 31994.0,
+          "lines": 463.0,
+          "maxy": 0.9301,
+          "box_area": 0.4937,
+          "box_height": 0.006,
+          "words": 1420.5
+        },
+        "kept": {
+          "chars": 26400.5,
+          "lines": 353.0,
+          "maxy": 0.7613,
+          "box_area": 0.455,
+          "box_height": 0.006,
+          "words": 1209.0
+        },
+        "clipped": 13,
+        "tokens": 7282.5
+      },
+      "shipments": 20,
+      "groups": 14,
+      "largest": 4,
+      "weight": 20.0,
+      "pair": {
+        "legal_terms": 20
+      },
+      "granted": 12,
+      "printed": {
+        "true": 42,
+        "null": 66
+      },
+      "role_grants": {
+        "v2_granted": 47,
+        "conflicted": 12,
+        "reader_agreed": 37,
+        "unverified": 12
+      },
+      "placement": 20,
+      "kind": 50,
+      "chrome_grants": 23,
+      "border_sides": 127,
+      "masks": {
+        "box": 50,
+        "alloc": 50,
+        "cap": 42,
+        "anchor": 0,
+        "weak": 0
+      },
+      "cargo": {
+        "count": {
+          "0": 20
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "freight": {
+        "count": {
+          "0": 20
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      }
+    },
+    "legal_terms_matched": {
+      "n": 18,
+      "style": {
+        "borderless_overlay": 18
+      },
+      "density": {
+        "sparse": 18
+      },
+      "body": {
+        "none": 18
+      },
+      "grid": 0,
+      "route": 0,
+      "role_counts": {
+        "document_title": 13,
+        "legal_col_1": 16,
+        "legal_col_2": 16,
+        "legal_col_3": 15,
+        "[OCCUPIED_UNKNOWN]": 5,
+        "legal_prose": 2,
+        "other_static_box": 6,
+        "page_number": 4,
+        "signature": 1
+      },
+      "leaves": 81,
+      "inventory": 9,
+      "K": 4.0,
+      "canvas_wh_area": [
+        null,
+        null,
+        null
+      ],
+      "legal_area": 0.6795,
+      "static_on": 79,
+      "entry_on": 1,
+      "static_placement": {
+        "null": 61,
+        "full_panel": 20
+      },
+      "chrome": {
+        "null": 58,
+        "legal_prose": 23
+      },
+      "active_headers": 0,
+      "active_canvas": 0,
+      "page": {
+        "full": {
+          "chars": 29103.0,
+          "lines": 445.5,
+          "maxy": 0.9211,
+          "box_area": 0.5098,
+          "box_height": 0.006,
+          "words": 1353.0
+        },
+        "kept": {
+          "chars": 26203.5,
+          "lines": 356.5,
+          "maxy": 0.7706,
+          "box_area": 0.476,
+          "box_height": 0.006,
+          "words": 1196.0
+        },
+        "clipped": 11,
+        "tokens": 6675.5
+      },
+      "shipments": 18,
+      "groups": 14,
+      "largest": 4,
+      "weight": 18.0,
+      "pair": {
+        "legal_terms": 18
+      },
+      "granted": 12,
+      "printed": {
+        "true": 42,
+        "null": 39
+      },
+      "role_grants": {
+        "v2_granted": 47,
+        "conflicted": 7,
+        "reader_agreed": 15,
+        "unverified": 12
+      },
+      "placement": 20,
+      "kind": 50,
+      "chrome_grants": 23,
+      "border_sides": 127,
+      "masks": {
+        "box": 50,
+        "alloc": 50,
+        "cap": 42,
+        "anchor": 0,
+        "weak": 0
+      },
+      "cargo": {
+        "count": {
+          "0": 18
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "freight": {
+        "count": {
+          "0": 18
+        },
+        "activated": 0,
+        "at_least_two": 0,
+        "confirmed": 0,
+        "cut_mask": 0,
+        "clr_sup_mask": 0,
+        "gap_mask": 0,
+        "div_mask": 0
+      },
+      "style_activated": {},
+      "pair_activated": {}
+    }
+  },
+  "continuation_rider": {
+    "n": 181,
+    "style": {
+      "semi_ruled_horiz": 41,
+      "full_ruled": 136,
+      "borderless_overlay": 4
+    },
+    "density": {
+      "sparse": 179,
+      "medium": 2
+    },
+    "body": {
+      "canvas": 181
+    },
+    "grid": 0,
+    "route": 7,
+    "role_counts": {
+      "document_title": 98,
+      "vessel_only": 64,
+      "voyage_only": 65,
+      "bl_number": 167,
+      "booking_ref": 7,
+      "cargo_header": 159,
+      "cargo_canvas": 181,
+      "other_ref_box": 3,
+      "page_number": 129,
+      "vessel_voyage": 81,
+      "signature": 59,
+      "other_static_box": 51,
+      "num_originals": 15,
+      "brand_logo": 39,
+      "container_schedule_band": 15,
+      "carrier_header_info": 5,
+      "port_discharge": 12,
+      "place_delivery": 4,
+      "freight_charges": 3,
+      "total_pkgs_or_ctrs_words": 3,
+      "port_loading": 7,
+      "legal_prose": 4,
+      "date_of_issue": 3,
+      "delivery_agent": 2,
+      "sob_stamp": 2,
+      "final_dest": 1,
+      "container_header": 1,
+      "issue_place_date": 1,
+      "other_route_box": 1,
+      "scac_code": 1
+    },
+    "leaves": 1194,
+    "inventory": 74,
+    "K": 7,
+    "canvas_wh_area": [
+      0.9045,
+      0.6102,
+      0.5411
+    ],
+    "legal_area": 0,
+    "static_on": 947,
+    "entry_on": 697,
+    "static_placement": {
+      "none": 68,
+      "beside": 675,
+      "above": 260,
+      "full_panel": 191
+    },
+    "chrome": {
+      "brand_chrome": 143,
+      "none": 61,
+      "caption_only": 673,
+      "cargo_col_hdrs": 251,
+      "legal_prose": 63,
+      "freight_col_hdrs": 3
+    },
+    "active_headers": 159,
+    "active_canvas": 181,
+    "page": {
+      "full": {
+        "chars": 889,
+        "lines": 27,
+        "maxy": 0.8059,
+        "box_area": 0.0674,
+        "box_height": 0.0107,
+        "words": 109
+      },
+      "kept": {
+        "chars": 889,
+        "lines": 27,
+        "maxy": 0.8059,
+        "box_area": 0.0674,
+        "box_height": 0.0107,
+        "words": 109
+      },
+      "clipped": 0,
+      "tokens": 304
+    },
+    "activated": 181,
+    "cargo_count": {
+      "2": 20,
+      "3": 18,
+      "5": 82,
+      "6": 33,
+      "4": 28
+    },
+    "hdr_ok": 159,
+    "rules": 7
+  },
+  "planned_True": {
+    "n": 109,
+    "style": {
+      "semi_ruled_horiz": 25,
+      "full_ruled": 82,
+      "borderless_overlay": 2
+    },
+    "density": {
+      "sparse": 107,
+      "medium": 2
+    },
+    "body": {
+      "canvas": 109
+    },
+    "grid": 0,
+    "route": 5,
+    "role_counts": {
+      "document_title": 55,
+      "vessel_only": 37,
+      "voyage_only": 38,
+      "bl_number": 100,
+      "booking_ref": 4,
+      "cargo_header": 98,
+      "cargo_canvas": 109,
+      "page_number": 74,
+      "vessel_voyage": 48,
+      "signature": 35,
+      "other_static_box": 30,
+      "num_originals": 9,
+      "brand_logo": 26,
+      "carrier_header_info": 5,
+      "freight_charges": 2,
+      "total_pkgs_or_ctrs_words": 2,
+      "container_schedule_band": 12,
+      "port_loading": 5,
+      "port_discharge": 8,
+      "legal_prose": 3,
+      "place_delivery": 2,
+      "delivery_agent": 2,
+      "sob_stamp": 2,
+      "final_dest": 1,
+      "container_header": 1,
+      "issue_place_date": 1,
+      "other_ref_box": 1,
+      "scac_code": 1
+    },
+    "leaves": 718,
+    "inventory": 50,
+    "K": 7,
+    "canvas_wh_area": [
+      0.908,
+      0.5868,
+      0.5312
+    ],
+    "legal_area": 0,
+    "static_on": 570,
+    "entry_on": 415,
+    "static_placement": {
+      "none": 39,
+      "beside": 403,
+      "above": 155,
+      "full_panel": 121
+    },
+    "chrome": {
+      "brand_chrome": 87,
+      "none": 35,
+      "caption_only": 397,
+      "cargo_col_hdrs": 154,
+      "legal_prose": 43,
+      "freight_col_hdrs": 2
+    },
+    "active_headers": 98,
+    "active_canvas": 109,
+    "page": {
+      "full": {
+        "chars": 900,
+        "lines": 29,
+        "maxy": 0.79,
+        "box_area": 0.0699,
+        "box_height": 0.0107,
+        "words": 106
+      },
+      "kept": {
+        "chars": 900,
+        "lines": 29,
+        "maxy": 0.79,
+        "box_area": 0.0699,
+        "box_height": 0.0107,
+        "words": 106
+      },
+      "clipped": 0,
+      "tokens": 338
+    },
+    "activated": 109,
+    "cargo_count": {
+      "2": 11,
+      "5": 53,
+      "6": 21,
+      "3": 10,
+      "4": 14
+    },
+    "hdr_ok": 98,
+    "rules": 7
+  },
+  "planned_False": {
+    "n": 72,
+    "style": {
+      "semi_ruled_horiz": 16,
+      "full_ruled": 54,
+      "borderless_overlay": 2
+    },
+    "density": {
+      "sparse": 72
+    },
+    "body": {
+      "canvas": 72
+    },
+    "grid": 0,
+    "route": 2,
+    "role_counts": {
+      "document_title": 43,
+      "vessel_only": 27,
+      "voyage_only": 27,
+      "other_ref_box": 2,
+      "bl_number": 67,
+      "booking_ref": 3,
+      "cargo_header": 61,
+      "cargo_canvas": 72,
+      "page_number": 55,
+      "vessel_voyage": 33,
+      "signature": 24,
+      "num_originals": 6,
+      "brand_logo": 13,
+      "other_static_box": 21,
+      "container_schedule_band": 3,
+      "port_discharge": 4,
+      "place_delivery": 2,
+      "date_of_issue": 3,
+      "port_loading": 2,
+      "total_pkgs_or_ctrs_words": 1,
+      "freight_charges": 1,
+      "legal_prose": 1,
+      "other_route_box": 1
+    },
+    "leaves": 476,
+    "inventory": 41,
+    "K": 7.0,
+    "canvas_wh_area": [
+      0.9035,
+      0.6132,
+      0.5521
+    ],
+    "legal_area": 0.0,
+    "static_on": 377,
+    "entry_on": 282,
+    "static_placement": {
+      "above": 105,
+      "beside": 272,
+      "none": 29,
+      "full_panel": 70
+    },
+    "chrome": {
+      "brand_chrome": 56,
+      "none": 26,
+      "caption_only": 276,
+      "cargo_col_hdrs": 97,
+      "legal_prose": 20,
+      "freight_col_hdrs": 1
+    },
+    "active_headers": 61,
+    "active_canvas": 72,
+    "page": {
+      "full": {
+        "chars": 877.0,
+        "lines": 25.0,
+        "maxy": 0.8213,
+        "box_area": 0.0673,
+        "box_height": 0.0107,
+        "words": 110.0
+      },
+      "kept": {
+        "chars": 877.0,
+        "lines": 25.0,
+        "maxy": 0.8213,
+        "box_area": 0.0673,
+        "box_height": 0.0107,
+        "words": 110.0
+      },
+      "clipped": 0,
+      "tokens": 278.5
+    },
+    "activated": 72,
+    "cargo_count": {
+      "3": 8,
+      "6": 12,
+      "4": 14,
+      "5": 29,
+      "2": 9
+    },
+    "hdr_ok": 61,
+    "rules": 5.0
+  },
+  "hybrid_rider": {
+    "n": 49,
+    "style": {
+      "full_ruled": 34,
+      "semi_ruled_horiz": 12,
+      "borderless_overlay": 3
+    },
+    "density": {
+      "sparse": 47,
+      "medium": 2
+    },
+    "body": {
+      "canvas": 49
+    },
+    "grid": 0,
+    "route": 0,
+    "role_counts": {
+      "page_number": 47,
+      "num_originals": 14,
+      "vessel_voyage": 39,
+      "bl_number": 49,
+      "cargo_header": 47,
+      "cargo_canvas": 49,
+      "brand_logo": 25,
+      "signature": 38,
+      "document_title": 14,
+      "other_static_box": 18,
+      "vessel_only": 9,
+      "voyage_only": 9,
+      "delivery_agent": 1,
+      "port_discharge": 2,
+      "place_delivery": 1,
+      "scac_code": 1,
+      "freight_payable": 1
+    },
+    "leaves": 367,
+    "inventory": 20,
+    "K": 8,
+    "canvas_wh_area": [
+      0.9031,
+      0.6988,
+      0.6279
+    ],
+    "legal_area": 0,
+    "static_on": 286,
+    "entry_on": 196,
+    "static_placement": {
+      "beside": 204,
+      "above": 108,
+      "full_panel": 55
+    },
+    "chrome": {
+      "caption_only": 231,
+      "cargo_col_hdrs": 84,
+      "brand_chrome": 41,
+      "legal_prose": 11
+    },
+    "active_headers": 47,
+    "active_canvas": 49,
+    "page": {
+      "full": {
+        "chars": 939,
+        "lines": 37,
+        "maxy": 0.8767,
+        "box_area": 0.0716,
+        "box_height": 0.0103,
+        "words": 111
+      },
+      "kept": {
+        "chars": 939,
+        "lines": 37,
+        "maxy": 0.8767,
+        "box_area": 0.0716,
+        "box_height": 0.0103,
+        "words": 111
+      },
+      "clipped": 0,
+      "tokens": 383
+    },
+    "activated": 49,
+    "cargo_count": {
+      "6": 25,
+      "5": 18,
+      "3": 3,
+      "4": 3
+    },
+    "hdr_ok": 47,
+    "rules": 10
+  },
+  "legal_terms": {
+    "n": 104,
+    "style": {
+      "borderless_overlay": 104
+    },
+    "density": {
+      "sparse": 104
+    },
+    "body": {
+      "none": 104
+    },
+    "grid": 0,
+    "route": 0,
+    "role_counts": {
+      "brand_logo": 23,
+      "document_title": 91,
+      "legal_col_1": 98,
+      "legal_col_2": 97,
+      "other_static_box": 43,
+      "legal_col_3": 42,
+      "page_number": 14,
+      "legal_prose": 6,
+      "carrier_header_info": 11,
+      "freight_charges": 1,
+      "signature": 1
+    },
+    "leaves": 432,
+    "inventory": 33,
+    "K": 4.0,
+    "canvas_wh_area": [
+      null,
+      null,
+      null
+    ],
+    "legal_area": 0.7313,
+    "static_on": 383,
+    "entry_on": 9,
+    "static_placement": {
+      "full_panel": 270,
+      "beside": 151,
+      "none": 11
+    },
+    "chrome": {
+      "brand_chrome": 115,
+      "legal_prose": 245,
+      "caption_only": 69,
+      "freight_col_hdrs": 1,
+      "none": 2
+    },
+    "active_headers": 0,
+    "active_canvas": 0,
+    "page": {
+      "full": {
+        "chars": 11446.5,
+        "lines": 125.0,
+        "maxy": 0.5968,
+        "box_area": 0.2784,
+        "box_height": 0.007,
+        "words": 761.0
+      },
+      "kept": {
+        "chars": 11446.5,
+        "lines": 125.0,
+        "maxy": 0.5968,
+        "box_area": 0.2784,
+        "box_height": 0.007,
+        "words": 761.0
+      },
+      "clipped": 0,
+      "tokens": 2456.0
+    },
+    "activated": 0,
+    "cargo_count": {
+      "0": 104
+    },
+    "hdr_ok": 0,
+    "rules": 0.0
+  },
+  "scope": {
+    "real": "Stage C retained secondary pages",
+    "generated": "Mode A release shipments, all final secondary pages before OCR selection",
+    "headers": "all OCR source groups: two or more RATE, UNIT, CURRENCY plus PREPAID or COLLECT",
+    "metric": "per-page medians, leaf geometry by leaf, slot counts in masks, one per active table page for each table measurement, null = unresolved",
+    "cap": 6140
+  }
+}

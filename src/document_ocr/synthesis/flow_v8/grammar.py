@@ -23,6 +23,7 @@ from document_ocr.synthesis.flow_v8.schema import (
     SEMANTIC_ROLES,
     CompiledPageRecord,
     GuillotineNode,
+    TableTrackEvidence,
 )
 from document_ocr.synthesis.flow_v8.tree_codec import canonicalize_tree
 
@@ -147,44 +148,99 @@ def build_conditioning_prefix(
     density_bucket: str,
 ) -> list[int]:
     """Build the 5-token prompt prefix `[<BOS>, PR, STYLE, FRGRID, DENS]`."""
-    pr = page_role if page_role in PAGE_ROLES else "cover_bl"
-    st = form_style if form_style in FORM_STYLES else "unknown"
+    if page_role not in PAGE_ROLES or density_bucket not in DENSITY_BUCKETS:
+        raise ValueError(f"Unknown topology controls {page_role=}, {density_bucket=}")
+    if form_style is not None and form_style not in FORM_STYLES:
+        raise ValueError(f"Unknown form style {form_style!r}")
+    if has_freight_grid is not None and not isinstance(has_freight_grid, bool):
+        raise ValueError(f"Invalid grid control {has_freight_grid!r}")
+    st = "unknown" if form_style is None else form_style
     fg = "unknown" if has_freight_grid is None else ("1" if has_freight_grid else "0")
-    db = density_bucket if density_bucket in DENSITY_BUCKETS else "medium"
     return [
         BOS_ID,
-        TOKEN_TO_ID[f"PR:{pr}"],
+        TOKEN_TO_ID[f"PR:{page_role}"],
         TOKEN_TO_ID[f"STYLE:{st}"],
         TOKEN_TO_ID[f"FRGRID:{fg}"],
-        TOKEN_TO_ID[f"DENS:{db}"],
+        TOKEN_TO_ID[f"DENS:{density_bucket}"],
     ]
 
 
-def _resolve_table_count_token(
-    exact_count: int | None,
-    lower_bound_count: int | None,
-    proposal_count: int,
-    *,
-    is_freight: bool,
-    has_freight_grid: bool | None,
-    page_role: str,
-) -> int:
-    """Pick table column count token; emits `UNK` when unobserved so LM loss masks it cleanly."""
-    if exact_count is not None:
-        k = max(0, min(7, int(exact_count)))
-        return TOKEN_TO_ID[f"{'FCOL' if is_freight else 'CCOL'}:{k}"]
-    if is_freight and has_freight_grid is False:
-        return TOKEN_TO_ID["FCOL:0"]
-    if not is_freight and page_role == "legal_terms":
-        return TOKEN_TO_ID["CCOL:0"]
-    # When exact terminal count is unknown, use verified lower bound if >= 2 else proposal count
-    # ONLY when corroborated; otherwise mark UNK so loss stays clean.
-    if lower_bound_count is not None and lower_bound_count >= 2:
-        k = max(2, min(7, int(lower_bound_count)))
-        return TOKEN_TO_ID[f"{'FCOL' if is_freight else 'CCOL'}:{k}"]
-    if 2 <= proposal_count <= 7:
-        return TOKEN_TO_ID[f"{'FCOL' if is_freight else 'CCOL'}:{proposal_count}"]
-    return FCOL_UNK_ID if is_freight else CCOL_UNK_ID
+@dataclass(frozen=True, slots=True)
+class CountCondition:
+    """The structural size for conditioning and the independent observation used for loss.
+
+    constraint = -1 ignores the target, 0 scores a point, m > 0 scores the event K >= m.
+    A proposal can supply an input shape without acquiring a terminal count label.
+    """
+
+    count: int | None
+    constraint: int
+    source: str
+
+    @property
+    def lower_bound(self) -> int | None:
+        return self.constraint if self.constraint > 0 else None
+
+
+@dataclass(frozen=True, slots=True)
+class RecordConditions:
+    form_style: str | None
+    has_freight_grid: bool | None
+    cargo: CountCondition
+    freight: CountCondition
+
+
+def resolve_count(
+    track: TableTrackEvidence, *, absent: bool = False, absence_certified: bool = False
+) -> CountCondition:
+    """Keep provenance even when a count and a lower bound have the same numeral."""
+    exact = track.exact_count
+    lower = track.lower_bound_count
+    agreed = track.corroborated_count
+    proposed = track.proposal_col_count
+    max_count = len(CCOL_TOKEN_IDS) - 2  # zero and unknown also have tokens
+    for value, minimum in ((exact, 0), (lower, 1), (agreed, 1)):
+        if value is not None and not (minimum <= value <= max_count):
+            raise ValueError(f"Unsupported {track.name} observation {value}")
+    if proposed < 0:
+        raise ValueError(f"Negative {track.name} proposal size")
+    if lower is not None and any(k is not None and k < lower for k in (exact, agreed)):
+        raise ValueError(f"{track.name} count below observed prefix")
+    if exact is not None and agreed is not None and exact != agreed:
+        raise ValueError(f"{track.name} terminal and grouped counts disagree")
+    if absent and (exact or lower or agreed):
+        raise ValueError(f"Absent {track.name} contradicts positive table evidence")
+    if exact is not None:
+        return CountCondition(exact, 0, "terminal")
+    if absent:
+        return CountCondition(0, 0 if absence_certified else -1, "control_absent")
+    if lower is not None:
+        return CountCondition(agreed if agreed is not None else lower, lower, "censored")
+    if agreed is not None:
+        return CountCondition(agreed, 0, "corroborated")
+    if 2 <= proposed <= max_count:
+        return CountCondition(proposed, -1, "proposal")
+    return CountCondition(None, -1, "unsupported" if proposed else "unknown")
+
+
+def resolve_record_conditions(
+    record: CompiledPageRecord, *, use_v2_only_controls: bool = False
+) -> RecordConditions:
+    """One conditioning contract for both packers, distinct from certified head targets."""
+    style = record.form_style_v2
+    freight = record.has_freight_table_v2
+    if not use_v2_only_controls:
+        if style is None:
+            style = record.form_style_proposal
+        if freight is None:
+            freight = record.has_freight_table_proposal
+    cargo = resolve_count(record.cargo_table, absent=record.effective_page_role == "legal_terms")
+    ledger = resolve_count(
+        record.freight_table,
+        absent=freight is False,
+        absence_certified=record.has_freight_table_v2 is False,
+    )
+    return RecordConditions(style, freight, cargo, ledger)
 
 
 def encode_tree_body_tokens(
@@ -225,40 +281,19 @@ def encode_record_to_tokens(
     use_v2_only_controls: bool = False,
 ) -> list[int]:
     """Encode a `CompiledPageRecord` into `[PREFIX(5), CCOL, FCOL, ...TREE..., <EOS>]`."""
-    page_role = record.effective_page_role
-    form_style = (
-        record.form_style_v2
-        if use_v2_only_controls
-        else (record.form_style_v2 or record.form_style_proposal)
-    )
-    has_fr = (
-        record.has_freight_table_v2
-        if use_v2_only_controls
-        else (
-            record.has_freight_table_v2
-            if record.has_freight_table_v2 is not None
-            else record.has_freight_table_proposal
-        )
-    )
-    dens = density_bucket_for_leaf_count(len(record.leaves), page_role)
-    prefix = build_conditioning_prefix(page_role, form_style, has_fr, dens)
+    controls = resolve_record_conditions(record, use_v2_only_controls=use_v2_only_controls)
+    return encode_conditioned_record(record, controls)
 
-    ccol_id = _resolve_table_count_token(
-        record.cargo_table.exact_count,
-        record.cargo_table.lower_bound_count,
-        record.cargo_table.proposal_col_count,
-        is_freight=False,
-        has_freight_grid=has_fr,
-        page_role=page_role,
+
+def encode_conditioned_record(record: CompiledPageRecord, controls: RecordConditions) -> list[int]:
+    page_role = record.effective_page_role
+    dens = density_bucket_for_leaf_count(len(record.leaves), page_role)
+    prefix = build_conditioning_prefix(
+        page_role, controls.form_style, controls.has_freight_grid, dens
     )
-    fcol_id = _resolve_table_count_token(
-        record.freight_table.exact_count,
-        record.freight_table.lower_bound_count,
-        record.freight_table.proposal_col_count,
-        is_freight=True,
-        has_freight_grid=has_fr,
-        page_role=page_role,
-    )
+    cc, fc = controls.cargo.count, controls.freight.count
+    ccol_id = CCOL_UNK_ID if cc is None else CCOL_TOKEN_IDS[cc]
+    fcol_id = FCOL_UNK_ID if fc is None else FCOL_TOKEN_IDS[fc]
 
     # Preserve exact V2 role grants and explicit [OCCUPIED_UNKNOWN] on conflicted leaves!
     leaf_roles = {idx: leaf.structural_role for idx, leaf in enumerate(record.leaves)}
@@ -767,15 +802,20 @@ __all__ = [
     "VOCAB",
     "VOCAB_SIZE",
     "CanonicalTreeSyntaxFSM",
+    "CountCondition",
     "DecodedTopology",
+    "RecordConditions",
     "build_conditioning_prefix",
     "canonical_tree_signature",
     "decode_tokens_to_topology",
     "density_bucket_for_leaf_count",
+    "encode_conditioned_record",
     "encode_record_to_tokens",
     "encode_tree_body_tokens",
     "extract_subtree_motifs",
     "has_attached_cargo_header",
+    "resolve_count",
+    "resolve_record_conditions",
     "validate_generated_topology",
     "verify_syntax_reachability",
 ]

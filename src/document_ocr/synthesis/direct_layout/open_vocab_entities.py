@@ -23,7 +23,10 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from document_ocr.synthesis.direct_layout.package_policy import validate_commodity_package
+from document_ocr.synthesis.direct_layout.package_policy import (
+    package_declaration,
+    validate_commodity_package,
+)
 from document_ocr.synthesis.direct_layout.party_language import (
     OFFICE_SERVICES,
     address_start,
@@ -536,6 +539,28 @@ _R35_ALL_FAMILY_CATALOG: tuple[
     # Safety-valve OTHER_PACKAGE_TYPE (~0.25-0.30%, matching REAL-149's 0.0% while keeping schema coverage)
     ("OTHER_PACKAGE_TYPE", 0.18, ("15", "20", "22", "28", "32", "38", "70"), (12, 180), (18.0, 85.0), (0.04, 0.18), False, False),
 )
+
+_DEMAND_BY_FAMILY = {
+    family: (quantity, mass, volume)
+    for family, _, _, quantity, mass, volume, _, _ in _R35_ALL_FAMILY_CATALOG
+}
+
+
+def replace_commodity_package(commodity: dict[str, Any], family: str) -> None:
+    """A replacement unit has its own mass, cube and demand, not the old unit's."""
+    quantity, mass, volume = _DEMAND_BY_FAMILY[family]
+    if family == "OTHER_PACKAGE_TYPE":
+        raise ValueError("A replacement package requires a concrete family")
+    commodity.update(
+        package_family=family,
+        package_material=None,
+        package_qualifiers=[],
+        type_of_packages=None,
+        typical_qty_range=list(quantity),
+        unit_gross_kg_range=list(mass),
+        unit_cbm_range=list(volume),
+    )
+
 
 _CARRIER_PREFIXES: tuple[str, ...] = (
     "ATLANTIC", "PACIFIC", "NORDIC", "BALTIC", "LEVANT", "AEGEAN", "ADRIATIC", "CASPIAN",
@@ -1801,9 +1826,12 @@ def sample_open_vocab_commodity(
         # Direct callers can bypass the file loader. Never repair a missing
         # noun at draw time or erase conflicting source evidence.
         validate_commodity_package(base)
-        if base["package_family"] != "OTHER_PACKAGE_TYPE" and rng.random() < 0.78:
-            base["package_material"] = None
-            base["package_qualifiers"] = []
+        base["declared_package"] = package_declaration(base)
+        # Sample optional detail separately. The source axes stay intact because
+        # the supplied wording can already declare a modifier or a second level.
+        base["sample_optional_modifiers"] = (
+            base["package_family"] == "OTHER_PACKAGE_TYPE" or rng.random() >= 0.78
+        )
         base["package_qualifiers"] = sorted(set(base.get("package_qualifiers") or []))
         desc_s = str(base["description"]).upper()
         if rng.random() < 0.09:

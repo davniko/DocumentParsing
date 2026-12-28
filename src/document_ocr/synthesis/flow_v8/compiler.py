@@ -24,17 +24,20 @@ import hashlib
 import json
 import math
 from collections import Counter, defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from dataclasses import replace
+from functools import lru_cache
+from io import BytesIO
 from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
+from pydantic_core import from_json, to_json
 
 from document_ocr.synthesis.flow_v7.dataset import (
     build_group_disjoint_split,
     iter_v2_records_checked,
-    load_v2_pages,
+    parse_v2_page,
 )
 from document_ocr.synthesis.flow_v8.schema import (
     DEFAULT_V2_DIR,
@@ -54,6 +57,7 @@ from document_ocr.synthesis.flow_v8.schema import (
     TableGapInterval,
     TableTrackEvidence,
 )
+from document_ocr.synthesis.flow_v8.table_semantics import parse_heading_order
 from document_ocr.synthesis.flow_v8.tree_codec import (
     canonicalize_tree,
     flatten_tree_unbounded,
@@ -67,6 +71,7 @@ DEFAULT_OUTPUT_DIR: Path = Path("artifacts/flow_v8/dataset_r38_v8")
 DEFAULT_OUTPUT_DIR_V8_1: Path = Path("artifacts/flow_v8/dataset_r38_v8_1")
 DEFAULT_OUTPUT_DIR_V8_2: Path = Path("artifacts/flow_v8/dataset_r38_v8_2")
 DEFAULT_OUTPUT_DIR_V8_3: Path = Path("artifacts/flow_v8/dataset_r38_v8_3")
+DEFAULT_OUTPUT_DIR_STAGE_B: Path = Path("artifacts/flow_v8/dataset_r38_stage_b")
 
 # Coarse-grid-first cascade (`tol = 0.012 -> 0.009 -> 0.006 -> 0.003`, fixed `min_spacer = 0.014`):
 # Preserves 100% of V8.0's clean, row-aligned canonical trees on all pages solvable at `0.012`,
@@ -552,12 +557,88 @@ def _merge_region_evidence(
     )
 
 
+def _bound_pages(
+    index: Sequence[dict[str, Any]],
+    proposals: dict[tuple[str, int], bytes],
+    native_dir: Path,
+) -> Iterator[tuple[dict[str, Any], dict[str, Any] | None, dict[str, Any] | None]]:
+    """Bind each physical record without retaining the decoded proposal corpus."""
+
+    # R38 interleaves up to four live shards. Four keeps each of the 68
+    # eligible native shards to one read without retaining the 100 MB corpus.
+    @lru_cache(maxsize=4)
+    def shard(path: str) -> bytes:
+        if Path(path).is_absolute() or ".." in Path(path).parts:
+            raise ValueError("Invalid native observation path")
+        return (native_dir / path).read_bytes()
+
+    for row in index:
+        address = (row["sha256"], row["page_index"])
+        line = proposals.pop(address, None)
+        if line is None:
+            yield row, None, None
+            continue
+        proposal = from_json(line, cache_strings="keys")
+        ref = proposal["native_ref"]
+        start = ref["offset"]
+        raw = shard(ref["file"])[start : start + ref["length"]]
+        if len(raw) != ref["length"] or hashlib.sha256(raw).hexdigest() != ref["record_sha256"]:
+            raise ValueError("Native OCR record digest mismatch")
+        page = from_json(raw)
+        if (
+            page["source_sha256"] != row["sha256"]
+            or page["source_page_index"] != row["page_index"]
+            or page["page_index"] != row["logical_index"]
+            or ref["logical_index"] != row["logical_index"]
+            or ref["pdf_id"] != row["pdf_id"]
+            or page["raster_sha256"] != ref["raster_sha256"]
+            or page["raster_sha256"] != proposal["raster_sha256"]
+        ):
+            raise ValueError("Native OCR record does not match the proposal and V2 page")
+        yield row, proposal, page
+
+
+def _confirmed_headings(
+    name: Literal["cargo", "freight"],
+    proposal: dict[str, Any],
+    attr_row: dict[str, Any] | None,
+    owner_header_id: str | None,
+    slot_count: int,
+    native_text: dict[int, str],
+) -> tuple[str, ...] | None:
+    """Bind the two independent ordered partitions to the same owner and OCR lines."""
+    if not owner_header_id or not 2 <= slot_count <= TABLE_SLOTS or attr_row is None:
+        return None
+    if attr_row["binding"]["proposal_sha256"] != proposal["proposal_sha256"]:
+        return None
+    decisions = attr_row.get("decisions") or {}
+    review = (decisions.get("tables") or {}).get(name) or {}
+    groups = review.get("groups")
+    if (
+        review.get("present") is not True
+        or review.get("headings") is not True
+        or review.get("region_id") != owner_header_id
+        or not groups
+        or len(groups) != slot_count
+        or not all(groups)
+    ):
+        return None
+    header = next((r for r in proposal["regions"] if r["id"] == owner_header_id), None)
+    if header is None or header.get("table_column_headers") != groups:
+        return None
+    ids = [idx for group in groups for idx in group]
+    if len(set(ids)) != len(ids) or any(idx not in native_text for idx in ids):
+        return None
+    return tuple(" ".join(native_text[idx] for idx in group) for group in groups)
+
+
 def _extract_table_track(
     name: Literal["cargo", "freight"],
     proposal: dict[str, Any],
     v2_row: dict[str, Any] | None,
     attr_row: dict[str, Any] | None,
     merged_by_id: dict[str, RegionEvidence],
+    native_text: dict[int, str],
 ) -> TableTrackEvidence:
     """Extract exact/censored counts, owner-relative interior cuts, and heading gap intervals."""
     # 1. Identify table owner header & body from merged regions (preferring V2 grants).
@@ -692,22 +773,23 @@ def _extract_table_track(
 
     # 5. Extract verified heading gap intervals from `pixel_audit.table_evidence[name]`!
     prop_cols = proposal.get(f"{name}_columns") or []
-    prop_x_starts = tuple(float(c["x_start"]) for c in prop_cols if c.get("x_start") is not None)
+    if any(c["k"] != k for k, c in enumerate(prop_cols)):
+        raise ValueError(f"{name} proposal slots are not in contiguous index order")
+    prop_x_starts = tuple(None if c["x_start"] is None else float(c["x_start"]) for c in prop_cols)
     deskew_wh = proposal.get("deskew_wh") or [0, 0]
     deskew_w = float(deskew_wh[0]) if deskew_wh else 0.0
 
-    # Check whether independent attribute review explicitly agrees on ordered heading groups
-    attr_groups_agreed = False
-    if attr_row is not None and attr_row.get("decisions") is not None:
-        attr_tbl = (attr_row["decisions"].get("tables") or {}).get(name) or {}
-        attr_groups = attr_tbl.get("groups")
-        attr_rid = attr_tbl.get("region_id")
-        if attr_groups and attr_rid:
-            prop_hdr = next(
-                (r for r in proposal.get("regions", []) if r.get("id") == attr_rid), None
-            )
-            if prop_hdr is not None and prop_hdr.get("table_column_headers") == attr_groups:
-                attr_groups_agreed = True
+    headings = _confirmed_headings(
+        name, proposal, attr_row, owner_header_id, len(prop_cols), native_text
+    )
+    # A terminal negative or a larger observed prefix takes precedence over a
+    # purported heading count. Never borrow gaps or names from a different owner.
+    if headings is not None and (
+        (exact_count is not None and len(headings) != exact_count)
+        or (lower_bound_count is not None and len(headings) < lower_bound_count)
+    ):
+        headings = None
+    attr_groups_agreed = headings is not None
 
     gap_intervals: list[TableGapInterval] = []
     tbl_ev = (proposal.get("pixel_audit") or {}).get("table_evidence", {}).get(name) or []
@@ -747,7 +829,7 @@ def _extract_table_track(
                     x_hi_norm=x_hi,
                     owner_rel_lo=rel_lo,
                     owner_rel_hi=rel_hi,
-                    attr_agreed=attr_groups_agreed,
+                    attr_agreed=attr_groups_agreed and k_val < len(prop_cols),
                 )
             )
 
@@ -775,6 +857,8 @@ def _extract_table_track(
         proposal_x_starts=prop_x_starts,
         proposal_col_count=len(prop_x_starts),
         attr_groups_agreed=attr_groups_agreed,
+        corroborated_count=len(headings) if headings is not None else None,
+        semantic_order=parse_heading_order(name, headings) if headings is not None else None,
     )
 
 
@@ -868,20 +952,21 @@ def _assign_visual_cluster_weights(
 
 def _compute_explicit_splits(
     eligible_index_rows: list[dict[str, Any]],
-    v2_dir: Path,
-    v2_summary_sha256: str,
+    authenticated_records: Sequence[dict[str, Any]],
     *,
     val_group_fraction: float = 0.20,
     seed: int = 20261224,
 ) -> tuple[dict[str, tuple[SplitName, SplitOrigin]], dict[str, Any]]:
     """Reproduce V7's exact train/val isolation groups AND explicitly assign all new groups."""
-    v7_pages = load_v2_pages(
-        v2_dir,
-        v2_summary_sha256,
-        lanes=ELIGIBLE_LANES,
-        min_active_boxes=1,
-        include_types_only=False,
-    )
+    # Match the V7 loader's min_active_boxes=1 cohort using the exact same
+    # authenticated records as the compiler, avoiding a second read of the release.
+    v7_pages = [
+        page
+        for row in authenticated_records
+        if row["scope"] != "types_only"
+        and (page := parse_v2_page(row)) is not None
+        and page.n_fully_boxed >= 1
+    ]
     v7_train, v7_val, v7_stats = build_group_disjoint_split(
         v7_pages, val_group_fraction=val_group_fraction, seed=seed
     )
@@ -970,12 +1055,12 @@ def _index_jsonl_by_physical_address(
     path: Path,
     binding_key: str,
     target_keys: set[tuple[str, int]],
-) -> dict[tuple[str, int], dict[str, Any]]:
+) -> dict[tuple[str, int], bytes]:
     """Load records in `target_keys` keyed strictly by physical `(sha256, page_index)`."""
-    result: dict[tuple[str, int], dict[str, Any]] = {}
-    with path.open("r", encoding="utf-8") as fh:
+    result: dict[tuple[str, int], bytes] = {}
+    with path.open("rb", buffering=1024 * 1024) as fh:
         for line in fh:
-            row = json.loads(line)
+            row = from_json(line, cache_strings="keys")
             ref = row[binding_key]
             addr = (str(ref["sha256"]), int(ref["page_index"]))
             if addr not in target_keys:
@@ -988,7 +1073,7 @@ def _index_jsonl_by_physical_address(
                     raise ValueError(
                         f"Mismatched native_ref {addr} vs source address {src_addr} in {path.name}"
                     )
-            result[addr] = row
+            result[addr] = line
     return result
 
 
@@ -997,7 +1082,7 @@ def compile_r38_flow_v8_dataset(
     v2_dir: Path = Path(DEFAULT_V2_DIR),
     v2_summary_sha256: str = DEFAULT_V2_SUMMARY_SHA256,
     extraction_dir: Path = DEFAULT_EXTRACTION_DIR,
-    output_dir: Path | None = DEFAULT_OUTPUT_DIR,
+    output_dir: Path | None = DEFAULT_OUTPUT_DIR_STAGE_B,
     verify_roundtrip_all: bool = True,
     roundtrip_atol: float = 1e-5,
     use_guarded_cascade: bool = False,
@@ -1007,6 +1092,14 @@ def compile_r38_flow_v8_dataset(
     Strictly read-only on `v2_dir` and `extraction_dir`. Emits de-identified JSONL files and
     a checksummed `manifest.json` when `output_dir` is provided.
     """
+    from document_ocr.synthesis.flow_v8.caption_anchor import (
+        apply_caption_anchor,
+        compute_caption_anchors,
+        load_caption_anchors,
+    )
+
+    if output_dir is not None and Path(output_dir).exists() and any(Path(output_dir).iterdir()):
+        raise FileExistsError(f"Compilation requires a new or empty directory: {output_dir}")
     # 1. Authenticate V2 index + all V2 certified field records.
     actual_receipt_sha = hashlib.sha256((v2_dir / "summary.json").read_bytes()).hexdigest()
     if actual_receipt_sha != v2_summary_sha256:
@@ -1045,7 +1138,7 @@ def compile_r38_flow_v8_dataset(
         raise ValueError("Duplicate physical addresses inside eligible_rows")
 
     # 2. Compute explicit leak-free train/val isolation group splits.
-    iso_assignment, split_meta = _compute_explicit_splits(eligible_rows, v2_dir, v2_summary_sha256)
+    iso_assignment, split_meta = _compute_explicit_splits(eligible_rows, v2_records_list)
 
     # 3. Load proposals, cell reviews, and attribute reviews strictly by physical address!
     proposals_by_addr = _index_jsonl_by_physical_address(
@@ -1057,6 +1150,7 @@ def compile_r38_flow_v8_dataset(
     attrs_by_addr = _index_jsonl_by_physical_address(
         extraction_dir / "attribute_reviews.jsonl", "binding", eligible_addrs
     )
+    anchors = load_caption_anchors(extraction_dir, eligible_rows)
 
     # 4. Compile every eligible page with full disposition accounting (zero silent drops!).
     compiled: list[CompiledPageRecord] = []
@@ -1068,11 +1162,12 @@ def compile_r38_flow_v8_dataset(
     max_roundtrip_drift = 0.0
     roundtrip_verified_count = 0
 
-    for idx_row in eligible_rows:
+    for idx_row, prop, native_page in _bound_pages(
+        eligible_rows, proposals_by_addr, extraction_dir.parent / "native"
+    ):
         addr = (str(idx_row["sha256"]), int(idx_row["page_index"]))
         staged_role: Literal["F", "R", "L"] = idx_row["role"]
-        prop = proposals_by_addr.get(addr)
-        if prop is None:
+        if prop is None or native_page is None:
             dispositions["no_proposal"] += 1
             dispositions_by_role[staged_role]["no_proposal"] += 1
             continue
@@ -1089,13 +1184,15 @@ def compile_r38_flow_v8_dataset(
         if v2_row is not None and str(v2_row["proposal_sha256"]) != str(idx_row["proposal_sha256"]):
             raise ValueError(f"V2 field record proposal_sha256 mismatch at {addr}")
 
-        cell_row = cells_by_addr.get(addr)
+        cell_line = cells_by_addr.pop(addr, None)
+        cell_row = from_json(cell_line) if cell_line is not None else None
         if cell_row is not None and str(cell_row["binding"].get("proposal_sha256")) != str(
             idx_row["proposal_sha256"]
         ):
             cell_row = None
 
-        attr_row = attrs_by_addr.get(addr)
+        attr_line = attrs_by_addr.pop(addr, None)
+        attr_row = from_json(attr_line) if attr_line is not None else None
         if attr_row is not None and str(attr_row["binding"].get("proposal_sha256")) != str(
             idx_row["proposal_sha256"]
         ):
@@ -1127,18 +1224,23 @@ def compile_r38_flow_v8_dataset(
             for ar in attr_row["decisions"].get("regions") or []:
                 attr_reg_by_id[str(ar["id"])] = ar
 
+        native_text = {line["native_idx"]: line["text"] for line in native_page["ocr_lines"]}
+        if len(native_text) != len(native_page["ocr_lines"]):
+            raise ValueError("Duplicate native OCR line index")
+        page_anchors = compute_caption_anchors(
+            native_page, prop, cell_row, attr_row, anchors.get(addr)
+        )
         merged_regions: list[RegionEvidence] = []
         for prop_reg in raw_regions:
             rid = str(prop_reg["id"])
-            merged_regions.append(
-                _merge_region_evidence(
-                    prop_reg,
-                    v2_reg_by_id.get(rid),
-                    v2_scope,
-                    cell_reg_by_id.get(rid),
-                    attr_reg_by_id.get(rid),
-                )
+            region = _merge_region_evidence(
+                prop_reg,
+                v2_reg_by_id.get(rid),
+                v2_scope,
+                cell_reg_by_id.get(rid),
+                attr_reg_by_id.get(rid),
             )
+            merged_regions.append(apply_caption_anchor(region, page_anchors))
         merged_by_id = {r.region_id: r for r in merged_regions}
 
         # Separate explicit margin sidebars FIRST (always preserved in overlays[]!)
@@ -1317,8 +1419,12 @@ def compile_r38_flow_v8_dataset(
         prop_form_style = prop.get("form_style")
         prop_has_freight = prop.get("has_freight_table")
 
-        cargo_table = _extract_table_track("cargo", prop, v2_row, attr_row, merged_by_id)
-        freight_table = _extract_table_track("freight", prop, v2_row, attr_row, merged_by_id)
+        cargo_table = _extract_table_track(
+            "cargo", prop, v2_row, attr_row, merged_by_id, native_text
+        )
+        freight_table = _extract_table_track(
+            "freight", prop, v2_row, attr_row, merged_by_id, native_text
+        )
 
         assigned_split, split_origin = iso_assignment[idx_row["isolation_group_id"]]
         geom_tier: GeomTier = "strict" if max_disp <= STRICT_MAX_COORD_DISP else "soft"
@@ -1469,6 +1575,28 @@ def compile_r38_flow_v8_dataset(
             "by_effective_page_role": dict(Counter(r.effective_page_role for r in compiled)),
         },
         "supervision_counts": {
+            "caption_anchors": dict(
+                Counter(leaf.caption_anchor or "unobserved" for r in compiled for leaf in r.leaves)
+            ),
+            "caption_anchor_sources": dict(
+                Counter(leaf.caption_anchor_source for r in compiled for leaf in r.leaves)
+            ),
+            "table_evidence": {
+                name: {
+                    "nullable_slots": sum(t.proposal_x_starts.count(None) for t in tracks),
+                    "corroborated_counts": sum(t.corroborated_count is not None for t in tracks),
+                    "semantic_orders": sum(t.semantic_order is not None for t in tracks),
+                    "corroborated_intervals": sum(
+                        g.attr_agreed and g.owner_rel_lo is not None and g.owner_rel_hi is not None
+                        for t in tracks
+                        for g in t.gap_intervals
+                    ),
+                }
+                for name, tracks in (
+                    ("cargo", [r.cargo_table for r in compiled]),
+                    ("freight", [r.freight_table for r in compiled]),
+                )
+            },
             "total_leaves": sum(len(r.leaves) for r in compiled),
             "cover_leaves": sum(len(r.leaves) for r in covers),
             "cover_v2_border_sides": sum(r.n_v2_border_sides for r in covers),
@@ -1535,31 +1663,17 @@ def compile_r38_flow_v8_dataset(
         train_path = out / "train_pages.jsonl"
         val_path = out / "val_pages.jsonl"
 
-        train_bytes = "".join(
-            json.dumps(r.to_dict(include_source_identity=False), sort_keys=True) + "\n"
-            for r in train_pages
-        ).encode("utf-8")
-        val_bytes = "".join(
-            json.dumps(r.to_dict(include_source_identity=False), sort_keys=True) + "\n"
-            for r in val_pages
-        ).encode("utf-8")
-
-        train_path.write_bytes(train_bytes)
-        val_path.write_bytes(val_bytes)
-
-        manifest["files"] = {
-            "train_pages.jsonl": {
-                "rows": len(train_pages),
-                "sha256": hashlib.sha256(train_bytes).hexdigest(),
-            },
-            "val_pages.jsonl": {
-                "rows": len(val_pages),
-                "sha256": hashlib.sha256(val_bytes).hexdigest(),
-            },
-        }
-        (out / "manifest.json").write_text(
-            json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-        )
+        manifest["files"] = {}
+        for path, records in ((train_path, train_pages), (val_path, val_pages)):
+            digest = hashlib.sha256()
+            with path.open("xb") as fh:
+                for record in records:
+                    encoded = to_json(record.to_dict(include_source_identity=False)) + b"\n"
+                    fh.write(encoded)
+                    digest.update(encoded)
+            manifest["files"][path.name] = {"rows": len(records), "sha256": digest.hexdigest()}
+        with (out / "manifest.json").open("x", encoding="utf-8") as manifest_file:
+            manifest_file.write(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
 
     return compiled, manifest
 
@@ -1578,9 +1692,16 @@ def load_compiled_v8_split(
     actual_sha = hashlib.sha256(raw).hexdigest()
     if actual_sha != expected_sha:
         raise ValueError(f"SHA-256 mismatch on {fpath}: expected {expected_sha}, got {actual_sha}")
-    return [
-        CompiledPageRecord.from_dict(json.loads(line)) for line in raw.decode("utf-8").splitlines()
-    ]
+    protocol = manifest["protocol"].removesuffix("_v8_1_cascade")
+    records: list[CompiledPageRecord] = []
+    for line in BytesIO(raw):
+        data = from_json(line, cache_strings="keys")
+        if data["protocol"] != protocol or data["assigned_split"] != split:
+            raise ValueError(f"Mixed protocol or assignment in {fname}")
+        records.append(CompiledPageRecord.from_dict(data))
+    if len(records) != manifest["files"][fname]["rows"]:
+        raise ValueError(f"Manifest row count mismatch in {fname}")
+    return records
 
 
 __all__ = [
@@ -1588,6 +1709,7 @@ __all__ = [
     "DEFAULT_CORPUS_ROOT",
     "DEFAULT_EXTRACTION_DIR",
     "DEFAULT_OUTPUT_DIR",
+    "DEFAULT_OUTPUT_DIR_STAGE_B",
     "DEFAULT_OUTPUT_DIR_V8_1",
     "STRICT_MAX_COORD_DISP",
     "compile_r38_flow_v8_dataset",

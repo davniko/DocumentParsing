@@ -44,7 +44,18 @@ def _sha256_file(path: Path) -> str:
 
 def _rasterize_and_degrade_worker(task: tuple[Any, ...]) -> tuple[str, list[dict[str, Any]]]:
     """Rasterize one PDF byte payload to RGB PNGs + calibrated scan degradation in a worker."""
-    doc_id, pdf_bytes, dpi, scan_profile, seed, png_dir_str, gallery_dir_str, save_gallery = task
+    (
+        doc_id,
+        pdf_bytes,
+        dpi,
+        scan_profile,
+        seed,
+        png_dir_str,
+        gallery_dir_str,
+        save_gallery,
+        blank_pdf_bytes,
+        blank_dir_str,
+    ) = task
     import pypdfium2 as pdfium
 
     from document_ocr.synthesis.vector_pdf.scan_profiles import apply_calibrated_scan_profile
@@ -52,7 +63,21 @@ def _rasterize_and_degrade_worker(task: tuple[Any, ...]) -> tuple[str, list[dict
 
     png_dir = Path(png_dir_str)
     gallery_dir = Path(gallery_dir_str) if save_gallery else None
+    blank_dir = Path(blank_dir_str) if (blank_pdf_bytes and blank_dir_str) else None
     scale = float(dpi) / 72.0
+
+    if blank_dir is not None and blank_pdf_bytes is not None:
+        blank_doc = pdfium.PdfDocument(blank_pdf_bytes)
+        try:
+            if len(blank_doc) > 0:
+                b_page = blank_doc[0]
+                try:
+                    b_img = b_page.render(scale=200.0 / 72.0).to_pil().convert("RGB")
+                finally:
+                    b_page.close()
+                b_img.save(blank_dir / f"{doc_id}_p0_blank.png", format="PNG")
+        finally:
+            blank_doc.close()
 
     pdf_doc = pdfium.PdfDocument(pdf_bytes)
     page_infos: list[dict[str, Any]] = []
@@ -78,6 +103,7 @@ def _rasterize_and_degrade_worker(task: tuple[Any, ...]) -> tuple[str, list[dict
                 {
                     "page_index": p_idx,
                     "png_path": str(out_png),
+                    "png_sha256": _sha256_file(out_png),
                     "width": img.width,
                     "height": img.height,
                     "scan_profile": receipt.profile,
@@ -162,6 +188,32 @@ def run_phase_enrich(args: argparse.Namespace) -> None:
         raise ValueError("--phase enrich requires a non-empty --linguistics-model (not 'none')")
 
 
+def _validate_form_options(args: argparse.Namespace) -> None:
+    if (args.stationery_evidence is None) != (args.stationery_registry is None):
+        raise ValueError(
+            "--stationery-evidence and --stationery-registry must be provided together"
+        )
+    if args.measured_print or args.stationery_evidence is not None:
+        if args.stationery_bank is None:
+            raise ValueError("Measured print and layout-based selection require --stationery-bank")
+        if args.untouched_control:
+            raise ValueError("An untouched control cannot enable experimental form options")
+
+
+def _table_receipt(page: Any) -> dict[str, Any]:
+    """Record the plan before any text is entered or the Clerk allocates extra sheets."""
+    return {
+        plan.table_name: {
+            "source": plan.order_source,
+            "support": plan.order_support,
+            "functions": [col.semantic_function for col in plan.columns],
+            "x_cuts": [plan.columns[0].x_left, *(col.x_right for col in plan.columns)],
+        }
+        for plan in (page.cargo_plan, page.freight_plan)
+        if plan is not None
+    }
+
+
 def run_phase_generate(args: argparse.Namespace) -> None:
     """Phase 1: Generate multi-page Flow V8 packets + R35 Clerk PDFs + degraded rasters."""
     from document_ocr.synthesis.direct_layout.r35_scenario_sampler import (
@@ -175,33 +227,66 @@ def run_phase_generate(args: argparse.Namespace) -> None:
         PacketRequest,
         build_packet_request_from_r35,
     )
-    from document_ocr.synthesis.vector_pdf.renderer import render_vector_document_pdf_bytes
+    from document_ocr.synthesis.flow_v8.print_receipt import intent_digest, print_receipt
+    from document_ocr.synthesis.flow_v8.repro import resolve_pinned_flow_bundle
+    from document_ocr.synthesis.flow_v8.stationery import (
+        load_stationery_bank,
+        sample_from_stationery_bank,
+    )
+    from document_ocr.synthesis.vector_pdf.renderer import (
+        normalize_target_winansi,
+        render_vector_document_pdf_bytes,
+    )
 
     t0 = time.perf_counter()
     out_dir = Path(args.out_dir)
+    if any(
+        (out_dir / f).exists()
+        for f in ("generated_manifest.jsonl", "raw_ocr_pages.jsonl", "flow_v8_r35_train.jsonl")
+    ):
+        raise FileExistsError(f"Generate in a new build directory. To resume, run OCR on {out_dir}")
+    _validate_form_options(args)
     png_dir = out_dir / "png"
     gallery_dir = out_dir / "gallery"
     png_dir.mkdir(parents=True, exist_ok=True)
     if args.gallery_limit > 0:
         gallery_dir.mkdir(parents=True, exist_ok=True)
+    blank_dir: Path | None = Path(args.save_blank_dir) if args.save_blank_dir is not None else None
+    if blank_dir is not None:
+        blank_dir.mkdir(parents=True, exist_ok=True)
 
+    stationery_bank = (
+        load_stationery_bank(args.stationery_bank) if args.stationery_bank is not None else None
+    )
+    stationery_bank_sha = (
+        _sha256_file(args.stationery_bank) if args.stationery_bank is not None else None
+    )
+
+    pinned_bundle = resolve_pinned_flow_bundle(
+        bundle_version=args.bundle_version,
+        topo_lm_path=args.topo_ckpt,
+        flow_dit_path=args.flow_ckpt,
+        dataset_dir=args.compiled_dataset_dir,
+        repo_root=REPO_ROOT,
+    )
+    use_physical_contract = not bool(args.untouched_control)
     print(
-        f"[PHASE 1 GENERATE] Loading phrase bank & Flow V8 models on {args.gen_device}...",
+        f"[PHASE 1 GENERATE] Loading pinned bundle={pinned_bundle.bundle_version} "
+        f"(topo={pinned_bundle.topo_lm_sha256[:12]}, flow={pinned_bundle.flow_dit_sha256[:12]}, "
+        f"ds={pinned_bundle.dataset_manifest_sha256[:12]}, "
+        f"physical_contract={use_physical_contract}) "
+        f"on {args.gen_device}...",
         flush=True,
     )
     pb = load_carrier_phrase_bank()
-    pkt_gen_kwargs: dict[str, Any] = {
-        "device": args.gen_device,
-        "load_compositional": True,
-        "snap_spines": True,
-    }
-    if args.topo_ckpt is not None:
-        pkt_gen_kwargs["topo_lm_path"] = Path(args.topo_ckpt)
-    if args.flow_ckpt is not None:
-        pkt_gen_kwargs["flow_dit_path"] = Path(args.flow_ckpt)
-    if args.compiled_dataset_dir is not None:
-        pkt_gen_kwargs["dataset_dir"] = Path(args.compiled_dataset_dir)
-    pkt_gen = FlowV8PacketGenerator(**pkt_gen_kwargs)
+    pkt_gen = FlowV8PacketGenerator(
+        bundle=pinned_bundle,
+        device=args.gen_device,
+        load_compositional=True,
+        snap_spines=True,
+        use_physical_contract=use_physical_contract,
+        fit_prior_from_train=use_physical_contract,
+    )
 
     # 1. Sample scenarios, apply coupled LLM linguistic enrichment (if enabled), then build requests
     raw_specs: list[tuple[str, int, Any, dict[str, Any], dict[str, Any]]] = []
@@ -232,14 +317,17 @@ def run_phase_generate(args: argparse.Namespace) -> None:
         flush=True,
     )
 
-    packets = pkt_gen.assemble_packets_batch(
+    packets_opt, disp_trace = pkt_gen.assemble_packets_with_trace(
         [item[4] for item in scenarios],
         steps=args.flow_steps,
         batch_size=64,
+        fail_on_exhaustion=False,
     )
     t_flow = time.perf_counter()
+    n_valid_pkts = sum(p is not None for p in packets_opt)
     print(
-        f"  Generated {len(packets)} multi-page blueprints in {t_flow - t_scen:.1f}s; clerking...",
+        f"  Generated {n_valid_pkts}/{len(packets_opt)} valid multi-page blueprints in "
+        f"{t_flow - t_scen:.1f}s (trace={json.dumps(disp_trace.summary())}); clerking...",
         flush=True,
     )
 
@@ -249,6 +337,32 @@ def run_phase_generate(args: argparse.Namespace) -> None:
             packet=pkt, rider_role="continuation_rider", seed=sd, steps=args.flow_steps
         )
 
+    # Resolve layout-dependent editions before filling so the first batch is
+    # order-independent. Registry/evidence failures invalidate the whole run.
+    chosen = None
+    selection_receipt = None
+    if args.stationery_evidence is not None:
+        from document_ocr.synthesis.flow_v8.stationery_selector import select_stationery_batch
+
+        assert stationery_bank is not None
+        chosen, selection_receipt = select_stationery_batch(
+            stationery_bank,
+            evidence_path=args.stationery_evidence,
+            registry_path=args.stationery_registry,
+            requests=[
+                (doc_id, seed, packet, str(scenario["target"]["documentType"]))
+                for (doc_id, seed, scenario, _, _), packet in zip(
+                    scenarios, packets_opt, strict=True
+                )
+                if packet is not None
+            ],
+        )
+        expected_ids = {
+            doc[0] for doc, packet in zip(scenarios, packets_opt, strict=True) if packet is not None
+        }
+        if chosen.keys() != expected_ids:
+            raise ValueError("Incomplete stationery assignment")
+
     clerk_records: list[dict[str, Any]] = []
     raster_tasks: list[tuple[Any, ...]] = []
     conserved_count = 0
@@ -256,10 +370,26 @@ def run_phase_generate(args: argparse.Namespace) -> None:
     overflow_docs = 0
     gallery_saved = 0
 
-    for _idx, ((doc_id, doc_seed, scen, rmeta, _req), pkt) in enumerate(
-        zip(scenarios, packets, strict=True)
+    for _idx, ((doc_id, doc_seed, scen, rmeta, _req), pkt, d_rec) in enumerate(
+        zip(scenarios, packets_opt, disp_trace.records, strict=True)
     ):
+        if pkt is None:
+            geom_fail_count += 1
+            continue
+        stat_prof = None
+        if chosen is not None:
+            stat_prof = chosen[doc_id]
+        elif stationery_bank is not None:
+            stat_prof = sample_from_stationery_bank(
+                stationery_bank,
+                doc_seed,
+                carrier=pkt.carrier,
+                form_style=pkt.form_style,
+                is_sea_waybill=(scen["target"]["documentType"] == "SEA_WAYBILL"),
+            )
+        pre_clerk_tables = [_table_receipt(page) for page in (pkt.cover, *pkt.riders)]
         try:
+            expected = intent_digest(doc_id, normalize_target_winansi(scen["target"]))
             bundle = clerk_fill_r35_packet(
                 pkt,
                 scen["target"],
@@ -269,9 +399,14 @@ def run_phase_generate(args: argparse.Namespace) -> None:
                 seed=doc_seed,
                 extra_rider_factory=_extra_rider_cb,
                 validate=True,
+                use_single_owner_strokes=use_physical_contract,
+                stationery_profile=stat_prof,
+                measured_print=args.measured_print,
             )
         except Exception as exc:
             geom_fail_count += 1
+            d_rec.disposition = "rejected_clerk"
+            d_rec.detail = f"{type(exc).__name__}: {exc}"
             print(
                 f"  [WARN] geom/clerk failure on {doc_id}: {type(exc).__name__}: {exc}", flush=True
             )
@@ -282,10 +417,17 @@ def run_phase_generate(args: argparse.Namespace) -> None:
         if bundle.overflow_riders_added > 0:
             overflow_docs += 1
         if not bundle.conservation.conservation_ok:
+            d_rec.disposition = "rejected_conservation"
+            d_rec.detail = f"missing={list(bundle.conservation.missing_facts)[:5]}"
             # Skip un-conserved records before rasterization (never pass silent drops downstream!)
             continue
 
         pdf_bytes = render_vector_document_pdf_bytes(bundle.document_spec)
+        blank_pdf_bytes = (
+            render_vector_document_pdf_bytes(bundle.blank_document_spec)
+            if blank_dir is not None
+            else None
+        )
         dpi = int(rmeta.get("dpi") or 200)
         scan_profile = str(rmeta.get("scan_profile") or "digital")
 
@@ -309,6 +451,8 @@ def run_phase_generate(args: argparse.Namespace) -> None:
                 str(png_dir),
                 str(gallery_dir),
                 save_gal,
+                blank_pdf_bytes,
+                str(blank_dir) if blank_dir is not None else "",
             )
         )
         clerk_records.append(
@@ -319,6 +463,8 @@ def run_phase_generate(args: argparse.Namespace) -> None:
                 "render_options": scen["render_options"],
                 "disjoint_verbatim_segments": bundle.disjoint_verbatim_segments,
                 "clerk_meta": bundle.clerk_meta,
+                "planned_cover_rider_tables": pre_clerk_tables,
+                "print_receipt": print_receipt(bundle, expected),
                 "conservation": {
                     "conservation_ok": bundle.conservation.conservation_ok,
                     "total_facts": bundle.conservation.total_facts,
@@ -365,18 +511,34 @@ def run_phase_generate(args: argparse.Namespace) -> None:
         for r in clerk_records
     )
     gen_stats = {
+        "pinned_bundle": pinned_bundle.to_dict(),
+        "use_physical_contract": use_physical_contract,
+        "physical_prior_provenance": pkt_gen.physical_prior.provenance,
+        "stationery_bank_path": str(args.stationery_bank)
+        if args.stationery_bank is not None
+        else None,
+        "stationery_bank_sha256": stationery_bank_sha,
+        "layout_selection": selection_receipt,
+        "measured_print": args.measured_print,
+        "stationery_bank_size": len(stationery_bank) if stationery_bank is not None else 0,
         "n_raw_requested": args.n_raw,
+        "base_seed": args.base_seed,
         "n_conserved_generated": len(clerk_records),
         "n_geom_failures": geom_fail_count,
         "n_dynamic_overflow_docs": overflow_docs,
         "total_pages_rasterized": total_pages,
         "gallery_packets_saved": gallery_saved,
+        "disposition_trace": disp_trace.summary(),
         "equipment_disclosure_modes": dict(eq_modes),
         "carrier_placement_styles": dict(car_styles),
         "doc_caption_casings": dict(casings),
         "linguistics": ling_stats,
         "elapsed_seconds": round(t_end - t0, 2),
     }
+    (out_dir / "disposition_trace.jsonl").write_text(
+        "\n".join(json.dumps(r.to_dict()) for r in disp_trace.records) + "\n",
+        encoding="utf-8",
+    )
     (out_dir / "generate_stats.json").write_text(json.dumps(gen_stats, indent=2), encoding="utf-8")
     print(f"[PHASE 1 DONE] {json.dumps(gen_stats)}", flush=True)
 
@@ -479,6 +641,43 @@ def _load_protected_eval_hashes() -> tuple[set[str], set[str]]:
     return shas, bls
 
 
+def _image_index(rows: list[dict[str, Any]]) -> dict[tuple[str, int], dict[str, Any]]:
+    images = {}
+    for rec in rows:
+        did = rec["documentId"]
+        if not rec["rendered_pages"]:
+            raise ValueError(f"{did} has no pages")
+        for idx, info in enumerate(rec["rendered_pages"]):
+            if (did, idx) in images or info["page_index"] != idx or not info.get("png_sha256"):
+                raise ValueError(f"{did} invalid or unbound image at page {idx}")
+            images[did, idx] = info
+    return images
+
+
+def _read_cached_pages(
+    path: Path, images: dict[tuple[str, int], dict[str, Any]]
+) -> dict[str, dict[int, dict[str, Any]]]:
+    """Document IDs are reused for paired experiments. Bind OCR to exact rendered bytes."""
+    found: dict[str, dict[int, dict[str, Any]]] = collections.defaultdict(dict)
+    if path.is_file():
+        with path.open(encoding="utf-8") as fh:
+            for line in fh:
+                row = json.loads(line)
+                did, page = row["doc_id"], row["page"]
+                idx = page["index"]
+                info = images.get((did, idx))
+                if not info or idx in found[did]:
+                    raise ValueError(f"{did} unexpected or duplicate OCR page {idx}")
+                if (
+                    row.get("png_sha256") != info["png_sha256"]
+                    or page["width"] != info["width"]
+                    or page["height"] != info["height"]
+                ):
+                    raise ValueError(f"{did} stale or unbound OCR page {idx}")
+                found[did][idx] = page
+    return found
+
+
 def _run_ocr_stream_to_disk(
     out_dir: Path,
     gen_rows: list[dict[str, Any]],
@@ -490,17 +689,8 @@ def _run_ocr_stream_to_disk(
     """
     t0 = time.perf_counter()
     raw_ocr_path = out_dir / "raw_ocr_pages.jsonl"
-    pages_collected: dict[str, dict[int, dict[str, Any]]] = collections.defaultdict(dict)
-
-    # Resume seamlessly from any already-persisted OCR pages
-    if raw_ocr_path.is_file():
-        with raw_ocr_path.open("r", encoding="utf-8") as fh:
-            for line in fh:
-                if not line.strip():
-                    continue
-                row = json.loads(line)
-                pg = row["page"]
-                pages_collected[str(row["doc_id"])][int(pg["index"])] = pg
+    images = _image_index(gen_rows)
+    pages_collected = _read_cached_pages(raw_ocr_path, images)
 
     pending_items: list[tuple[str, int, str, int, int]] = []
     for rec in gen_rows:
@@ -509,6 +699,8 @@ def _run_ocr_stream_to_disk(
             p_idx = int(p_info["page_index"])
             if p_idx in pages_collected.get(did, {}):
                 continue
+            if _sha256_file(Path(p_info["png_path"])) != p_info["png_sha256"]:
+                raise ValueError(f"{did} image changed after rendering page {p_idx}")
             pending_items.append(
                 (did, p_idx, p_info["png_path"], int(p_info["width"]), int(p_info["height"]))
             )
@@ -576,7 +768,15 @@ def _run_ocr_stream_to_disk(
                 }
                 pages_collected[doc_id][p_idx] = pg_obj
                 ocr_fh.write(
-                    json.dumps({"doc_id": doc_id, "page": pg_obj}, ensure_ascii=False) + "\n"
+                    json.dumps(
+                        {
+                            "doc_id": doc_id,
+                            "page": pg_obj,
+                            "png_sha256": images[doc_id, p_idx]["png_sha256"],
+                        },
+                        ensure_ascii=False,
+                    )
+                    + "\n"
                 )
                 ocr_fh.flush()
                 if done_now % 25 == 0 or done_now == len(pending_items):
@@ -626,9 +826,20 @@ def _run_ocr_stream_to_disk(
                     if status == "ok":
                         doc_id_r = payload["doc_id"]
                         pg_r = payload["page"]
-                        pages_collected[doc_id_r][pg_r["index"]] = pg_r
+                        idx = pg_r["index"]
+                        if (doc_id_r, idx) not in images or idx in pages_collected[doc_id_r]:
+                            errors.append(f"{doc_id_r} unexpected or duplicate result {idx}")
+                            break
+                        pages_collected[doc_id_r][idx] = pg_r
                         ocr_fh.write(
-                            json.dumps({"doc_id": doc_id_r, "page": pg_r}, ensure_ascii=False)
+                            json.dumps(
+                                {
+                                    "doc_id": doc_id_r,
+                                    "page": pg_r,
+                                    "png_sha256": images[doc_id_r, idx]["png_sha256"],
+                                },
+                                ensure_ascii=False,
+                            )
                             + "\n"
                         )
                         received_count += 1
@@ -734,6 +945,7 @@ def run_phase_gate0(
         audit_r35_verbatim_and_contradictions,
     )
     from document_ocr.synthesis.flow_v8.evidence_gate import audit_r35_post_ocr_evidence
+    from document_ocr.synthesis.flow_v8.print_receipt import changed_answers, intent_digest
     from document_ocr.training.tasks import get_training_task
     from scripts.run_pillar1_validation_batch import _audit_r35_leaf_matches
 
@@ -752,14 +964,7 @@ def run_phase_gate0(
         raw_ocr_path = out_dir / "raw_ocr_pages.jsonl"
         if not raw_ocr_path.is_file():
             raise FileNotFoundError(f"Missing persisted raw OCR pages: {raw_ocr_path}")
-        pages_collected = collections.defaultdict(dict)
-        with raw_ocr_path.open("r", encoding="utf-8") as fh:
-            for line in fh:
-                if not line.strip():
-                    continue
-                row = json.loads(line)
-                pg = row["page"]
-                pages_collected[str(row["doc_id"])][int(pg["index"])] = pg
+        pages_collected = _read_cached_pages(raw_ocr_path, _image_index(gen_rows))
 
     print(
         f"[PHASE 2b GATE-0] Aligning & auditing {len(gen_rows)} docs from persisted OCR...",
@@ -805,6 +1010,8 @@ def run_phase_gate0(
             reject_reasons[f"invalid_paddle:{type(exc).__name__}"] += 1
             continue
 
+        if rec["print_receipt"]["intent_sha256"] != intent_digest(doc_id, rec["target"]):
+            raise ValueError(f"{doc_id} manifest differs from pre-print shipment")
         disjoint = rec.get("disjoint_verbatim_segments") or None
         aligned, align_rep = align_r35_target_to_ocr(
             rec["target"], pages_obj, disjoint_segments=disjoint
@@ -838,6 +1045,10 @@ def run_phase_gate0(
             reject_reasons[f"schema_invalid:{type(exc).__name__}"] += 1
             continue
 
+        altered = changed_answers(rec["target"], canonical_target, align_rep.events)
+        if altered:
+            reject_reasons[f"gate0_intent:{altered[0]}"] += 1
+            continue
         text_sha = sha256_bytes(joined.encode("utf-8"))
         candidate = {
             "documentId": doc_id,
@@ -885,8 +1096,20 @@ def run_phase_gate0(
         for row in clean_records:
             fh.write(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n")
 
+    gen_stats_path = out_dir / "generate_stats.json"
+    gen_stats_meta = (
+        json.loads(gen_stats_path.read_text(encoding="utf-8")) if gen_stats_path.is_file() else {}
+    )
     visited = len(clean_records) + sum(reject_reasons.values())
     summary = {
+        "pinned_bundle": gen_stats_meta.get("pinned_bundle"),
+        "use_physical_contract": gen_stats_meta.get("use_physical_contract"),
+        "stationery_bank_path": gen_stats_meta.get("stationery_bank_path"),
+        "stationery_bank_sha256": gen_stats_meta.get("stationery_bank_sha256"),
+        "stationery_bank_size": gen_stats_meta.get("stationery_bank_size"),
+        "layout_selection": gen_stats_meta.get("layout_selection"),
+        "measured_print": gen_stats_meta.get("measured_print"),
+        "base_seed": gen_stats_meta.get("base_seed"),
         "train_jsonl": str(train_jsonl),
         "train_jsonl_sha256": _sha256_file(train_jsonl),
         "visited_docs": visited,
@@ -901,6 +1124,7 @@ def run_phase_gate0(
         "post_ocr_exact_fields": exact_fields_total,
         "post_ocr_aligned_fields": aligned_fields_total,
         "reject_reasons": dict(reject_reasons.most_common()),
+        "phase1_disposition_trace": gen_stats_meta.get("disposition_trace"),
         "ocr_elapsed_seconds": round(ocr_elapsed_s, 2),
         "total_phase2_seconds": round(ocr_elapsed_s + (time.perf_counter() - t0), 2),
     }
@@ -945,12 +1169,50 @@ def main() -> None:
         default=0.85,
         help="Fraction of packets from learned Mode A LM (remainder use Mode B compositional).",
     )
-    parser.add_argument("--legal-page-rate", type=float, default=0.22)
     parser.add_argument("--gallery-limit", type=int, default=12)
     parser.add_argument("--gen-device", type=str, default="cuda")
+    parser.add_argument(
+        "--bundle-version",
+        type=str,
+        choices=["v8.0", "v8.3"],
+        default=None,
+        help="Pinned release. Required unless supplying all three artifact paths.",
+    )
     parser.add_argument("--topo-ckpt", type=Path, default=None)
     parser.add_argument("--flow-ckpt", type=Path, default=None)
     parser.add_argument("--compiled-dataset-dir", type=Path, default=None)
+    parser.add_argument(
+        "--untouched-control",
+        action="store_true",
+        help="Disable Physical Form Contract & single-owner strokes for matched A/B control runs.",
+    )
+    parser.add_argument(
+        "--stationery-bank",
+        type=Path,
+        default=None,
+        help="Optional offline Layer 1C profiles in JSONL format.",
+    )
+    parser.add_argument(
+        "--stationery-evidence",
+        type=Path,
+        help="Train-only layout and heading evidence for edition selection.",
+    )
+    parser.add_argument(
+        "--stationery-registry",
+        type=Path,
+        help="Dedicated SQLite file for persistent issuer editions in this campaign.",
+    )
+    parser.add_argument(
+        "--measured-print",
+        action="store_true",
+        help="Use edition-specific scale, alignment and inset measurements.",
+    )
+    parser.add_argument(
+        "--save-blank-dir",
+        type=Path,
+        default=None,
+        help="Optional directory to also export 200-DPI pure blank forms+furniture cover PNGs.",
+    )
     parser.add_argument(
         "--linguistics-model",
         type=str,

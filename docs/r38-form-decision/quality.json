@@ -1,0 +1,35 @@
+{
+  "recent": {
+    "counts": {
+      "cover": 48,
+      "overlap": 0,
+      "stack": 32,
+      "step": 0,
+      "pages_valid": 109,
+      "swb_pages": 18,
+      "explicit": 2257,
+      "below_70": 0,
+      "cover_legal": 41,
+      "cover_legal_below_5p8": 0,
+      "backs": 20,
+      "below_5p8": 14
+    },
+    "tests": {
+      "blank_ocr": {
+        "tested": 2250
+      },
+      "cover_bl": {
+        "tested": 2257
+      },
+      "continuation_rider": {
+        "tested": 362
+      },
+      "legal_terms": {
+        "tested": 2586
+      },
+      "hybrid_rider": {
+        "tested": 81
+      }
+    }
+  }
+}

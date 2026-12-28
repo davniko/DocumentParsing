@@ -24,9 +24,14 @@ from __future__ import annotations
 import random
 import re
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Literal
 
+from document_ocr.synthesis.flow_v8.physical_form import (
+    NORMALIZED_SIZE_TOLERANCE,
+    primary_cargo_region,
+    resolve_page_border_segments,
+)
 from document_ocr.synthesis.flow_v8.schema import (
     ATOMIC_IDENTIFIER_ROLES,
     BoxTuple,
@@ -34,10 +39,20 @@ from document_ocr.synthesis.flow_v8.schema import (
     CompiledPageRecord,
     OverlayItem,
     TableColumnPlan,
-    TableColumnSpec,
+    TableTrackEvidence,
 )
+from document_ocr.synthesis.flow_v8.table_delivery import (
+    HEADER_MIN_TZ,
+    HEADER_SIDE_PADDING_PT,
+    HEADER_VERTICAL_PADDING_PT,
+    TABLE_MIN_FONT_PT,
+    cargo_title_width_pt,
+)
+from document_ocr.synthesis.flow_v8.table_semantics import TableOrderPrior, bind_columns
 from document_ocr.synthesis.flow_v8.tree_codec import resolve_tree_boxes
 from document_ocr.synthesis.vector_pdf.metrics import (
+    FIRST_LINE_GLYPH_RATIO,
+    OPTICAL_CLEARANCE_PT,
     CellFitResult,
     calibrate_font_size_pt,
     estimate_text_width_pt,
@@ -315,6 +330,56 @@ class RenderRegionSpec:
     orientation: str = "horizontal"
 
 
+def freight_grid_owner(
+    regions: Sequence[RenderRegionSpec],
+    *,
+    physical_contract: bool,
+    plan: TableColumnPlan | None = None,
+) -> RenderRegionSpec | None:
+    """Bind the same eligible compartment in the planner, blank form and filled form.
+
+    A payment prompt can share a role and even the same horizontal span as a grid.
+    The minimum dimensions apply only to unclassified, proposed physical grids.
+    """
+    eligible = [
+        r for r in regions
+        if r.role == "freight_charges" and r.region_kind != "freight_panel"
+        and (plan is None or (
+            abs(r.box[0] - plan.owner_x1) <= NORMALIZED_SIZE_TOLERANCE
+            and abs(r.box[2] - plan.owner_x2) <= NORMALIZED_SIZE_TOLERANCE
+        ))
+    ]
+    table = next((r for r in eligible if r.region_kind == "freight_table"), None)
+    if table is not None:
+        return table
+    return next(
+        (
+            r
+            for r in eligible
+            if not physical_contract
+            or (
+                r.box[2] - r.box[0] + NORMALIZED_SIZE_TOLERANCE >= 0.35
+                and r.box[3] - r.box[1] + NORMALIZED_SIZE_TOLERANCE >= 0.036
+            )
+        ),
+        None,
+    )
+
+
+def cargo_header_covers_plan(
+    plan: TableColumnPlan,
+    header_box: BoxTuple,
+    page_width_pt: float = 595.28,
+) -> bool:
+    """Preflight every track. A narrow, fully overlapping strip can still exclude whole columns."""
+    left, _, right, _ = header_box
+    return all(
+        (min(c.x_right, right) - max(c.x_left, left)) * page_width_pt
+        >= cargo_title_width_pt(c.title)
+        for c in plan.columns
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class RenderPageBlueprint:
     """Renderer-ready immutable blueprint for one page (from oracle record OR Flow V8 model)."""
@@ -331,6 +396,43 @@ class RenderPageBlueprint:
     freight_plan: TableColumnPlan | None
     page_number: int = 1
     total_pages: int = 1
+
+
+def align_rider_table_header(
+    page: RenderPageBlueprint, page_width_pt: float
+) -> RenderPageBlueprint:
+    """Extend a detached rider heading only through unoccupied space above its own body."""
+    if page.page_role not in ("continuation_rider", "hybrid_rider") or page.cargo_plan is None:
+        return page
+    headers = [r for r in page.regions if r.role == "cargo_header"]
+    if not headers or any(
+        cargo_header_covers_plan(page.cargo_plan, h.box, page_width_pt) for h in headers
+    ):
+        return page
+    body = primary_cargo_region(page.regions)
+    if body is None or len(headers) != 1:
+        raise ValueError(f"{page.page_id}: ambiguous rider header owner")
+    header = headers[0]
+    x1, y1, x2, y2 = header.box
+    lo = min(x1, body.box[0])
+    hi = max(x2, body.box[2])
+    if (
+        abs(y2 - body.box[1]) > NORMALIZED_SIZE_TOLERANCE
+        or min(x2, body.box[2]) <= max(x1, body.box[0])
+        or not cargo_header_covers_plan(page.cargo_plan, body.box, page_width_pt)
+    ):
+        raise ValueError(f"{page.page_id}: disconnected rider header and cargo body")
+    for other in page.regions:
+        if other is header:
+            continue
+        left, top, right, bottom = other.box
+        if (
+            min(hi, right) - max(lo, left) > NORMALIZED_SIZE_TOLERANCE
+            and min(y2, bottom) - max(y1, top) > NORMALIZED_SIZE_TOLERANCE
+        ):
+            raise ValueError(f"{page.page_id}: occupied space beside rider heading")
+    widened = replace(header, box=(lo, y1, hi, y2))
+    return replace(page, regions=tuple(widened if r is header else r for r in page.regions))
 
 
 @dataclass(frozen=True, slots=True)
@@ -388,6 +490,7 @@ class SyntheticFreightRow:
     currency: str
     prepaid: str
     collect: str
+    rated_quantity: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -543,10 +646,10 @@ def sample_synthetic_shipment(
     )
 
     freight_rows = (
-        SyntheticFreightRow("OFT", "OCEAN FREIGHT", eq1, "2,450.00", "USD", "4,900.00", ""),
-        SyntheticFreightRow("THC", "ORIGIN THC", eq1, "215.00", "USD", "430.00", ""),
-        SyntheticFreightRow("DOC", "DOC FEE", "B/L", "65.00", "USD", "65.00", ""),
-        SyntheticFreightRow("DTH", "DEST THC", eq1, "280.00", "EUR", "", "560.00"),
+        SyntheticFreightRow("OFT", "OCEAN FREIGHT", eq1, "2,450.00", "USD", "4,900.00", "", "2"),
+        SyntheticFreightRow("THC", "ORIGIN THC", eq1, "215.00", "USD", "430.00", "", "2"),
+        SyntheticFreightRow("DOC", "DOC FEE", "B/L", "65.00", "USD", "65.00", "", "1"),
+        SyntheticFreightRow("DTH", "DEST THC", eq1, "280.00", "EUR", "", "560.00", "2"),
     )
 
     return SyntheticShipment(
@@ -593,65 +696,25 @@ def build_unified_table_column_plan(
     first_col_inset_rel: float = 0.01,
     header_dividers: Sequence[bool] | None = None,
     body_dividers: Sequence[bool] | None = None,
+    semantic_order: Sequence[str] | None = None,
+    order_prior: TableOrderPrior | None = None,
 ) -> TableColumnPlan:
-    """Build ONE unified `TableColumnPlan` shared identically by headers, rules, and body rows.
-
-    - Strictly consumes ONLY `interior_cuts_rel` (cuts strictly in `(0, 1)`); `first_col_inset_rel`
-      is NEVER mistaken for an interior column divider!
-    - For cargo tables, assigns `description` using column count + widest-column physical prior
-      (supporting 3-column first-column descriptions as observed in `tables.md`!), guaranteeing
-      the description title and description data always live in the exact same `col_id`!
-    """
-    span = owner_x2 - owner_x1
-    if span <= 1e-4:
-        raise ValueError(f"Table {table_name} owner span too small: {owner_x1}..{owner_x2}")
-
-    # Filter & deduplicate strictly interior cuts without discarding valid narrow columns
-    valid_cuts = sorted(float(c) for c in interior_cuts_rel if 0.01 < float(c) < 0.99)
-    dedup_cuts: list[float] = []
-    for c in valid_cuts:
-        if not dedup_cuts or c - dedup_cuts[-1] >= 0.015:
-            dedup_cuts.append(c)
-
-    edges_rel = [0.0, *dedup_cuts, 1.0]
-    n_cols = len(edges_rel) - 1
-    widths_rel = [edges_rel[i + 1] - edges_rel[i] for i in range(n_cols)]
-
-    h_divs = list(header_dividers) if header_dividers is not None else [True] * (n_cols - 1)
-    b_divs = list(body_dividers) if body_dividers is not None else [True] * (n_cols - 1)
-
-    if table_name == "cargo":
-        specs_meta = _assign_cargo_column_functions(widths_rel)
-    else:
-        specs_meta = _assign_freight_column_functions(widths_rel)
-
-    cols: list[TableColumnSpec] = []
-    for idx in range(n_cols):
-        fn, title, align = specs_meta[idx]
-        x_l = owner_x1 + edges_rel[idx] * span
-        x_r = owner_x1 + edges_rel[idx + 1] * span
-        h_left = bool(h_divs[idx - 1]) if idx > 0 and idx - 1 < len(h_divs) else False
-        b_left = bool(b_divs[idx - 1]) if idx > 0 and idx - 1 < len(b_divs) else False
-        cols.append(
-            TableColumnSpec(
-                col_id=idx,
-                semantic_function=fn,
-                title=title,
-                x_left=x_l,
-                x_right=x_r,
-                align=align,
-                header_divider_left=h_left,
-                body_divider_left=b_left,
-            )
-        )
-
-    inset_norm = max(0.0, min(0.15 * span, first_col_inset_rel * span))
-    return TableColumnPlan(
-        table_name=table_name,
-        owner_x1=owner_x1,
-        owner_x2=owner_x2,
-        first_col_inset_norm=inset_norm,
-        columns=tuple(cols),
+    """Bind the same ordered roles, titles and divider indices to header and body."""
+    return bind_columns(
+        table_name,
+        owner_x1,
+        owner_x2,
+        interior_cuts_rel,
+        inset=first_col_inset_rel,
+        header=header_dividers,
+        body=body_dividers,
+        authored=(
+            _assign_cargo_column_functions
+            if table_name == "cargo"
+            else _assign_freight_column_functions
+        ),
+        semantic_order=semantic_order,
+        order_prior=order_prior,
     )
 
 
@@ -667,7 +730,7 @@ def _assign_cargo_column_functions(
     if n == 2:
         return [
             ("marks_packages_description", "MARKS & NOS. / DESCRIPTION OF GOODS", "left"),
-            ("weight_and_measurement", "WEIGHT / CBM", "right"),
+            ("weight_and_measurement", "WEIGHT / MEAS", "right"),
         ]
     if n == 3:
         # Real 3-col B/Ls (345/375 in R38 audit): combined marks/pkgs/description in col 0,
@@ -681,7 +744,7 @@ def _assign_cargo_column_functions(
         return [
             ("marks_and_container", "CONTAINER / MARKS", "left"),
             ("description", "DESCRIPTION OF GOODS", "left"),
-            ("weight_and_measurement", "GROSS WT / CBM", "right"),
+            ("weight_and_measurement", "GROSS WT / MEAS", "right"),
         ]
     if n == 4:
         # Place description in widest non-last column (tables.md: col 1 in 3/3 4-col, or col 2)
@@ -697,7 +760,7 @@ def _assign_cargo_column_functions(
             ("marks_and_container", "CONTAINER / SEAL", "left"),
             ("packages", "NO. OF PKGS", "left"),
             ("description", "DESCRIPTION OF GOODS", "left"),
-            ("weight_and_measurement", "GROSS WT / CBM", "right"),
+            ("weight_and_measurement", "GROSS WT / MEAS", "right"),
         ]
     if n == 5:
         if widest_idx == 1:
@@ -755,7 +818,7 @@ def _assign_cargo_column_functions(
         ("description", "DESCRIPTION OF GOODS", "left"),
         ("gross_weight", "GROSS WT", "right"),
         ("tare_weight", "TARE WT", "right"),
-        ("measurement", "CBM", "right"),
+        ("measurement", "VOL.", "right"),
     ]
     while len(base) < n:
         base.append(("hm_flag", "HM", "center"))
@@ -849,6 +912,8 @@ def _freight_cell_value(fn: str, row: SyntheticFreightRow) -> str:
         return row.code
     if fn == "charge_description":
         return row.charge
+    if fn == "rated_quantity":
+        return row.rated_quantity
     if fn == "basis_or_rate":
         return f"{row.rate}/{row.basis}"
     if fn == "basis":
@@ -978,23 +1043,16 @@ def blueprint_from_compiled_record(record: CompiledPageRecord) -> RenderPageBlue
 
 def _plan_from_table_evidence(
     table_name: Literal["cargo", "freight"],
-    track: Any,
+    track: TableTrackEvidence,
     regions: Sequence[RenderRegionSpec],
     form_style: str,
 ) -> TableColumnPlan | None:
     if table_name == "cargo":
-        owner = next((r for r in regions if r.role == "cargo_canvas"), None) or next(
+        owner = primary_cargo_region(regions) or next(
             (r for r in regions if r.role == "cargo_header"), None
         )
     else:
-        owner = next(
-            (
-                r
-                for r in regions
-                if r.role == "freight_charges" and r.region_kind == "freight_table"
-            ),
-            None,
-        ) or next((r for r in regions if r.role == "freight_charges"), None)
+        owner = freight_grid_owner(regions, physical_contract=False)
     if owner is None:
         return None
     ox1, _, ox2, _ = owner.box
@@ -1002,48 +1060,44 @@ def _plan_from_table_evidence(
     if span < 0.10:
         return None
 
-    # Prefer own-page V2 interior cuts, then verified gap midpoints, then proposal starts!
+    # Diagnostic reconstruction requires a supported count, including an explicit
+    # zero. A missing interior cut may never turn the next column into its neighbor.
+    target_k = track.supported_count
+    if not target_k or owner.region_id not in (track.owner_body_id, track.owner_header_id):
+        return None
+    gap_by_k = {
+        g.k: g
+        for g in track.gap_intervals
+        if g.attr_agreed and g.owner_rel_lo is not None and g.owner_rel_hi is not None
+    }
     interior_rel: list[float] = []
     h_divs: list[bool] = []
     b_divs: list[bool] = []
-    target_k = track.exact_count or track.lower_bound_count or track.proposal_col_count
-    if target_k is not None and target_k >= 2:
-        gap_by_k = {
-            g.k: g
-            for g in track.gap_intervals
-            if g.owner_rel_lo is not None and g.owner_rel_hi is not None
-        }
-        for k in range(1, min(target_k, 7)):
-            c_rel: float | None = None
-            if k - 1 < len(track.interior_cut_mask) and track.interior_cut_mask[k - 1]:
-                c_rel = track.interior_cuts_rel[k - 1]
-            elif k in gap_by_k:
-                g = gap_by_k[k]
-                c_rel = 0.5 * (float(g.owner_rel_lo) + float(g.owner_rel_hi))
-            elif k < len(track.proposal_x_starts):
-                cand = (track.proposal_x_starts[k] - ox1) / span
-                if 0.02 < cand < 0.98:
-                    c_rel = cand
-            if c_rel is not None and 0.02 < c_rel < 0.98:
-                interior_rel.append(c_rel)
-                hd = (
-                    bool(track.header_dividers[k])
-                    if k < len(track.header_divider_mask) and track.header_divider_mask[k]
-                    else (form_style != "borderless_overlay")
-                )
-                bd = (
-                    bool(track.body_dividers[k])
-                    if k < len(track.body_divider_mask) and track.body_divider_mask[k]
-                    else (form_style == "full_ruled")
-                )
-                h_divs.append(hd)
-                b_divs.append(bd)
-
-    if not interior_rel:
-        # Clean canonical maritime default when no starts are observed at all
-        interior_rel = [0.22, 0.34, 0.74, 0.87] if table_name == "cargo" else [0.46, 0.62, 0.81]
-        h_divs = [form_style != "borderless_overlay"] * len(interior_rel)
-        b_divs = [form_style == "full_ruled"] * len(interior_rel)
+    for k in range(1, target_k):
+        cut = track.interior_cuts_rel[k - 1] if track.interior_cut_mask[k - 1] else None
+        if cut is None and track.corroborated_count is not None:
+            gap = gap_by_k.get(k)
+            if gap is not None:
+                assert gap.owner_rel_lo is not None and gap.owner_rel_hi is not None
+                cut = (gap.owner_rel_lo + gap.owner_rel_hi) / 2
+            else:
+                x = track.proposal_x_starts[k]
+                left, right = track.owner_x1, track.owner_x2
+                if x is not None and left is not None and right is not None and right > left:
+                    cut = (x - left) / (right - left)
+        if cut is None or not (interior_rel[-1] if interior_rel else 0.0) < cut < 1:
+            return None
+        interior_rel.append(cut)
+        h_divs.append(
+            bool(track.header_dividers[k])
+            if track.header_divider_mask[k]
+            else form_style != "borderless_overlay"
+        )
+        b_divs.append(
+            bool(track.body_dividers[k])
+            if track.body_divider_mask[k]
+            else form_style == "full_ruled"
+        )
 
     inset_rel = (
         track.first_col_inset_rel
@@ -1058,6 +1112,7 @@ def _plan_from_table_evidence(
         first_col_inset_rel=inset_rel,
         header_dividers=h_divs,
         body_dividers=b_divs,
+        semantic_order=track.semantic_order,
     )
 
 
@@ -1120,6 +1175,7 @@ def render_v8_page(
     *,
     page_width_pt: float = 595.28,
     validate: bool = True,
+    use_single_owner_strokes: bool = True,
 ) -> RenderedPageBundle:
     """Render matched `(blank_spec, filled_spec)` Vector PDF pages with zero silent truncation."""
     aspect = max(0.50, min(1.50, blueprint.aspect_ratio))
@@ -1145,16 +1201,12 @@ def render_v8_page(
     # Identify unique freight grid owner (only when blueprint has freight grid + plan).
     freight_grid_id: str | None = None
     if blueprint.has_freight_grid and blueprint.freight_plan is not None:
-        fr_owner = next(
-            (
-                r
-                for r in blueprint.regions
-                if r.role == "freight_charges" and r.region_kind == "freight_table"
-            ),
-            None,
-        ) or next((r for r in blueprint.regions if r.role == "freight_charges"), None)
-        if fr_owner is not None:
-            freight_grid_id = fr_owner.region_id
+        fr_owner = freight_grid_owner(
+            blueprint.regions, plan=blueprint.freight_plan, physical_contract=False
+        )
+        if fr_owner is None:
+            raise ValueError(f"{blueprint.page_id}: no matching freight grid owner")
+        freight_grid_id = fr_owner.region_id
 
     # Single-padding constants (NEVER subtracted twice!)
     pad_x_pt = 2.4
@@ -1163,6 +1215,19 @@ def render_v8_page(
     pad_x = pad_x_pt / page_width_pt
     pad_y = pad_y_pt / page_h_pt
 
+    if use_single_owner_strokes:
+        rules.extend(
+            resolve_page_border_segments(
+                blueprint.regions,
+                frame=blueprint.frame,
+                form_style=blueprint.form_style,
+                has_freight_grid=blueprint.has_freight_grid,
+                border_weight=border_weight,
+                stroke_rgb=stroke_rgb,
+                page_role=blueprint.page_role,
+            )
+        )
+
     for reg in blueprint.regions:
         x1, y1, x2, y2 = reg.box
         bw = x2 - x1
@@ -1170,31 +1235,44 @@ def render_v8_page(
         if bw <= 1e-4 or bh <= 1e-4:
             continue
 
-        # 1. Per-side borders (suppress dangling partial brackets on tiny bottom static strips!)
-        b_left, b_top, b_right, b_bot = reg.borders
-        if (
-            reg.role in ("legal_prose", "other_static_box")
-            and y1 > 0.88
-            and bh < 0.025
-            and (int(b_left) + int(b_top) + int(b_right) + int(b_bot)) < 4
-        ):
-            b_left = b_top = b_right = b_bot = False
-        rects.append(
-            VectorRect(
-                x1=x1,
-                y1=y1,
-                x2=x2,
-                y2=y2,
-                borders=RegionBorders(
-                    top=border_weight if b_top else "none",
-                    right=border_weight if b_right else "none",
-                    bottom=border_weight if b_bot else "none",
-                    left=border_weight if b_left else "none",
-                ),
-                stroke_rgb=stroke_rgb,
-                region_id=reg.region_id,
+        # 1. Per-side borders (single-owner edge segments eliminate doubled walls & phantom panels!)
+        if use_single_owner_strokes:
+            rects.append(
+                VectorRect(
+                    x1=x1,
+                    y1=y1,
+                    x2=x2,
+                    y2=y2,
+                    borders=RegionBorders(top="none", right="none", bottom="none", left="none"),
+                    stroke_rgb=stroke_rgb,
+                    region_id=reg.region_id,
+                )
             )
-        )
+        else:
+            b_left, b_top, b_right, b_bot = reg.borders
+            if (
+                reg.role in ("legal_prose", "other_static_box")
+                and y1 > 0.88
+                and bh < 0.025
+                and (int(b_left) + int(b_top) + int(b_right) + int(b_bot)) < 4
+            ):
+                b_left = b_top = b_right = b_bot = False
+            rects.append(
+                VectorRect(
+                    x1=x1,
+                    y1=y1,
+                    x2=x2,
+                    y2=y2,
+                    borders=RegionBorders(
+                        top=border_weight if b_top else "none",
+                        right=border_weight if b_right else "none",
+                        bottom=border_weight if b_bot else "none",
+                        left=border_weight if b_left else "none",
+                    ),
+                    stroke_rgb=stroke_rgb,
+                    region_id=reg.region_id,
+                )
+            )
 
         # 2. Static brand / title / legal / cargo header rendering (100% coherent with `carrier`!)
         if reg.role == "brand_logo":
@@ -1276,8 +1354,8 @@ def render_v8_page(
                 page_width_pt,
                 page_h_pt,
                 carrier.caption_font,
-                nom_fs=5.2,
-                min_fs=4.4,
+                nom_fs=6.0 if blueprint.page_role == "cover_bl" else 5.2,
+                min_fs=5.8 if blueprint.page_role == "cover_bl" else 4.4,
                 color_rgb=(0.24, 0.24, 0.24),
                 region_id=reg.region_id,
             )
@@ -1825,13 +1903,19 @@ def _emit_table_header_row(
     nom_fs: float = 6.4,
     title_transform: Callable[[str], str] | None = None,
     clip_x: tuple[float, float] | None = None,
-) -> set[str]:
-    """Emit table column header titles and return semantic_functions whose title actually fitted."""
-    bh_pt = max(1.0, (y2 - y1) * page_h_pt)
-    pad_x = 2.0 / page_w_pt
-    pad_y = 1.2 / page_h_pt
-    usable_h = max(1.0, bh_pt - 2.4)
-    emitted_fns: set[str] = set()
+) -> dict[str, str]:
+    """Return actual printed wording by role, including any compact form.
+
+    Decisions about omitting body units must inspect the printed title. A requested
+    unit can disappear if the longer wording does not fit the available space.
+    """
+    bh_pt = (y2 - y1) * page_h_pt
+    pad_x = HEADER_SIDE_PADDING_PT / page_w_pt
+    min_glyph = FIRST_LINE_GLYPH_RATIO * TABLE_MIN_FONT_PT + OPTICAL_CLEARANCE_PT
+    pad_pt = min(HEADER_VERTICAL_PADDING_PT, max(0.0, (bh_pt - min_glyph) / 2))
+    pad_y = pad_pt / page_h_pt
+    usable_h = bh_pt - 2 * pad_pt
+    emitted_titles: dict[str, str] = {}
     for col in plan.columns:
         raw_l = col.x_left
         raw_r = col.x_right
@@ -1862,9 +1946,6 @@ def _emit_table_header_row(
             else pad_x
         )
         cx2 = raw_r - pad_x
-        usable_w = max(0.0, (cx2 - cx1) * page_w_pt)
-        if usable_w < 10.0:
-            continue
         col_title = (
             title_overrides.get(col.semantic_function, col.title)
             if title_overrides is not None
@@ -1872,19 +1953,30 @@ def _emit_table_header_row(
         )
         if title_transform is not None:
             col_title = title_transform(col_title)
-        fit = fit_text_into_box(
-            col_title,
-            usable_w,
-            usable_h,
-            font_family=font_family,
-            font_size_pt=nom_fs,
-            min_font_size_pt=4.6,
-            min_tz_pct=72.0,
-            atomic_tokens=False,
-        )
-        if not fit.fit_ok:
+        compact = title_transform(col.title) if title_transform is not None else col.title
+        # The first column can have a substantial entry indent. Prefer it when the
+        # title fits, but use the available heading width before abbreviating.
+        candidates = [(col_title, cx1)]
+        if cx1 > raw_l + pad_x:
+            candidates.append((col_title, raw_l + pad_x))
+        if col_title != compact:
+            candidates.append((compact, min(cx1, raw_l + pad_x)))
+        for title, cx1 in candidates:
+            fit = fit_text_into_box(
+                title,
+                max(0.0, (cx2 - cx1) * page_w_pt),
+                usable_h,
+                font_family=font_family,
+                font_size_pt=nom_fs,
+                min_font_size_pt=TABLE_MIN_FONT_PT,
+                min_tz_pct=HEADER_MIN_TZ,
+                atomic_tokens=False,
+            )
+            if fit.fit_ok and fit.lines:
+                break
+        else:
             continue
-        emitted_fns.add(col.semantic_function)
+        emitted_titles[col.semantic_function] = " ".join(fit.lines)
         r_pitch = (fit.used_font_size_pt * 1.16) / page_h_pt
         r_glyph = (fit.used_font_size_pt * 0.95) / page_h_pt
         y_cur = y1 + pad_y
@@ -1906,7 +1998,7 @@ def _emit_table_header_row(
                 )
             )
             y_cur += r_pitch
-    return emitted_fns
+    return emitted_titles
 
 
 def _emit_static_centered(

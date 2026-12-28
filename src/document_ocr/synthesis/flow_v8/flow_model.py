@@ -38,6 +38,7 @@ from document_ocr.synthesis.flow_v8.table_codec import (
     censored_count_nll,
     decode_column_widths_clr_torch,
     interval_hinge_loss,
+    sample_table_path_endpoint,
 )
 from document_ocr.synthesis.flow_v8.tree_codec import vectorized_guillotine_walk
 
@@ -496,6 +497,19 @@ def _safe_frame_from_global(global_state: torch.Tensor) -> torch.Tensor:
     return torch.stack([fx1, fy1, fx2, fy2], dim=-1)
 
 
+def _masked_bce(logits: torch.Tensor, target: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    # Multiplication by zero after BCE cannot remove nonfinite targets from its backward pass.
+    loss = F.binary_cross_entropy_with_logits(
+        logits, torch.where(mask, target, 0.0), reduction="none"
+    )
+    return (loss * mask).sum() / mask.sum().clamp(min=1)
+
+
+def _masked_l1(prediction: torch.Tensor, target: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
+    """Mean over observations. A sidebar span is one observation with two coordinates."""
+    return torch.where(mask, prediction - target, 0.0).abs().sum() / mask.sum().clamp(min=1)
+
+
 def compute_flow_v8_losses(
     model: SubtreeGuillotineFlowDiT,
     batch: dict[str, torch.Tensor],
@@ -505,9 +519,10 @@ def compute_flow_v8_losses(
     """Compute OT-CFM continuous losses + table cut/interval/count + strictly masked V2 heads."""
     cfg = model.cfg
     global_1 = batch["global_target"]
-    node_clr_1 = batch["node_clr_target"]
-    cargo_1 = batch["cargo_track_target"]
-    freight_1 = batch["freight_track_target"]
+    valid_child = batch["node_mask"] & (batch["node_parent"] >= 0)
+    node_clr_1 = torch.where(valid_child, batch["node_clr_target"], 0.0)
+    cargo_observed = batch["cargo_track_target"]
+    freight_observed = batch["freight_track_target"]
 
     node_kind = batch["node_kind"]
     node_role = batch["node_role"]
@@ -547,7 +562,9 @@ def compute_flow_v8_losses(
     )
     cargo_col_mask = batch["cargo_col_mask"]
     freight_col_mask = batch["freight_col_mask"]
-    z_cargo_raw = torch.randn(cargo_1.shape, device=device, dtype=dtype, generator=rng_generator)
+    z_cargo_raw = torch.randn(
+        cargo_observed.shape, device=device, dtype=dtype, generator=rng_generator
+    )
     z_cargo = torch.cat(
         [
             center_table_clr_torch(z_cargo_raw[:, :TABLE_SLOTS], cargo_col_mask),
@@ -556,7 +573,7 @@ def compute_flow_v8_losses(
         dim=-1,
     )
     z_freight_raw = torch.randn(
-        freight_1.shape, device=device, dtype=dtype, generator=rng_generator
+        freight_observed.shape, device=device, dtype=dtype, generator=rng_generator
     )
     z_freight = torch.cat(
         [
@@ -564,6 +581,25 @@ def compute_flow_v8_losses(
             z_freight_raw[:, TABLE_SLOTS:] * freight_col_mask.any(dim=-1, keepdim=True).to(dtype),
         ],
         dim=-1,
+    )
+
+    # Masked zeros are storage only. Interpolate through feasible charts
+    # while keeping the original observation masks on every supervised loss.
+    cargo_1 = sample_table_path_endpoint(
+        batch["cargo_path_bounds"],
+        cargo_col_mask,
+        cargo_observed,
+        batch["cargo_clr_supervise_mask"],
+        batch["cargo_inset_mask"],
+        generator=rng_generator,
+    )
+    freight_1 = sample_table_path_endpoint(
+        batch["freight_path_bounds"],
+        freight_col_mask,
+        freight_observed,
+        batch["freight_clr_supervise_mask"],
+        batch["freight_inset_mask"],
+        generator=rng_generator,
     )
 
     # OT linear interpolants x_t = (1 - t) * z + t * x_1
@@ -638,7 +674,6 @@ def compute_flow_v8_losses(
 
     # 1. Global & node CLR velocity losses
     l_global = F.mse_loss(out["v_global"], global_1 - z_global)
-    valid_child = (node_mask & (node_parent >= 0)).to(dtype)
     l_node_clr = (
         ((out["v_node_clr"] - (node_clr_1 - z_node)) ** 2) * valid_child
     ).sum() / valid_child.sum().clamp(min=1.0)
@@ -656,13 +691,17 @@ def compute_flow_v8_losses(
         node_clr_hat,
         _safe_frame_from_global(global_hat),
     )
-    # Supervise ALL resolved tree leaf boxes (zero holes!) with extra exactness on V2-verified sides
-    leaf_mask = batch["leaf_node_mask"].to(dtype)  # [B, N]
-    box_err = (pred_boxes - batch["node_box_target"]).abs().mean(dim=-1)  # [B, N]
+    # This is dense supervision of the resolved tree, with equal weights for all four sides.
+    leaf_mask = batch["leaf_node_mask"]
+    box_err = (
+        torch.where(leaf_mask.unsqueeze(-1), pred_boxes - batch["node_box_target"], 0.0)
+        .abs()
+        .mean(dim=-1)
+    )
     t_weight = (0.25 + 0.75 * t).unsqueeze(-1)
-    l_box = (box_err * leaf_mask * t_weight).sum() / leaf_mask.sum().clamp(min=1.0)
+    l_box = (box_err * t_weight).sum() / leaf_mask.sum().clamp(min=1)
 
-    # 3. Reversible table column CLR + point cut L1 + heading gap interval hinge + inset + count!
+    # 3. Direct CLR requires a supported count and all measured cuts.
     cargo_hat = cargo_t + one_minus_t * out["v_cargo_track"]
     freight_hat = freight_t + one_minus_t * out["v_freight_track"]
 
@@ -671,7 +710,7 @@ def compute_flow_v8_losses(
         freight_hat[:, :TABLE_SLOTS], freight_col_mask
     )
 
-    c_clr_m = batch["cargo_clr_supervise_mask"].to(dtype)  # [B, 7] complete tables only
+    c_clr_m = batch["cargo_clr_supervise_mask"].to(dtype)
     f_clr_m = batch["freight_clr_supervise_mask"].to(dtype)
     l_tbl_clr = (
         (
@@ -694,13 +733,9 @@ def compute_flow_v8_losses(
     ).sum() / f_clr_m.sum().clamp(min=1.0)
 
     # Point L1 on individually observed V2 interior cuts (even on partial tables!)
-    c_cut_m = batch["cargo_cut_mask"].to(dtype)
-    f_cut_m = batch["freight_cut_mask"].to(dtype)
-    l_tbl_cut = (
-        (cargo_cuts_hat - batch["cargo_cut_target"]).abs() * c_cut_m
-    ).sum() / c_cut_m.sum().clamp(min=1.0) + (
-        (freight_cuts_hat - batch["freight_cut_target"]).abs() * f_cut_m
-    ).sum() / f_cut_m.sum().clamp(min=1.0)
+    l_tbl_cut = _masked_l1(
+        cargo_cuts_hat, batch["cargo_cut_target"], batch["cargo_cut_mask"]
+    ) + _masked_l1(freight_cuts_hat, batch["freight_cut_target"], batch["freight_cut_mask"])
 
     # Interval hinge loss on attr_agreed heading gaps without V2 x!
     l_tbl_gap = interval_hinge_loss(
@@ -713,13 +748,11 @@ def compute_flow_v8_losses(
     )
 
     # First-column inset L1
-    c_in_m = batch["cargo_inset_mask"].to(dtype)
-    f_in_m = batch["freight_inset_mask"].to(dtype)
-    l_tbl_inset = (
-        (cargo_hat[:, TABLE_SLOTS] - cargo_1[:, TABLE_SLOTS]).abs() * c_in_m
-    ).sum() / c_in_m.sum().clamp(min=1.0) + (
-        (freight_hat[:, TABLE_SLOTS] - freight_1[:, TABLE_SLOTS]).abs() * f_in_m
-    ).sum() / f_in_m.sum().clamp(min=1.0)
+    l_tbl_inset = _masked_l1(
+        cargo_hat[:, TABLE_SLOTS], cargo_observed[:, TABLE_SLOTS], batch["cargo_inset_mask"]
+    ) + _masked_l1(
+        freight_hat[:, TABLE_SLOTS], freight_observed[:, TABLE_SLOTS], batch["freight_inset_mask"]
+    )
 
     # Exact + right-censored table count NLL
     l_tbl_cnt = censored_count_nll(
@@ -729,13 +762,7 @@ def compute_flow_v8_losses(
     )
 
     # 4. Strictly masked certified V2 discrete heads (ZERO uncertified proposal contamination!)
-    b_mask = batch["v2_border_mask"].to(dtype)
-    l_border = (
-        F.binary_cross_entropy_with_logits(
-            out["border_logits"], batch["v2_border_target"], reduction="none"
-        )
-        * b_mask
-    ).sum() / b_mask.sum().clamp(min=1.0)
+    l_border = _masked_bce(out["border_logits"], batch["v2_border_target"], batch["v2_border_mask"])
 
     l_kind = _masked_ce(out["kind_logits"], batch["v2_kind_target"], batch["v2_kind_mask"])
     l_place = _masked_ce(
@@ -743,31 +770,19 @@ def compute_flow_v8_losses(
     )
     l_chrome = _masked_ce(out["chrome_logits"], batch["v2_chrome_target"], batch["v2_chrome_mask"])
 
-    ch_m = batch["v2_caption_h_mask"].to(dtype)
-    l_caph = (
-        (out["caption_h_pred"] - batch["v2_caption_h_target"]).abs() * ch_m
-    ).sum() / ch_m.sum().clamp(min=1.0)
-
-    cd_m = batch["cargo_div_mask"].to(dtype)
-    fd_m = batch["freight_div_mask"].to(dtype)
-    l_div = (
-        F.binary_cross_entropy_with_logits(
-            out["cargo_div_logits"], batch["cargo_div_target"], reduction="none"
-        )
-        * cd_m
-    ).sum() / cd_m.sum().clamp(min=1.0) + (
-        F.binary_cross_entropy_with_logits(
-            out["freight_div_logits"], batch["freight_div_target"], reduction="none"
-        )
-        * fd_m
-    ).sum() / fd_m.sum().clamp(min=1.0)
+    l_caph = _masked_l1(
+        out["caption_h_pred"], batch["v2_caption_h_target"], batch["v2_caption_h_mask"]
+    )
+    l_div = _masked_bce(
+        out["cargo_div_logits"], batch["cargo_div_target"], batch["cargo_div_mask"]
+    ) + _masked_bce(
+        out["freight_div_logits"], batch["freight_div_target"], batch["freight_div_mask"]
+    )
 
     # Explicit margin sidebar overlay supervision
     l_sb_side = F.cross_entropy(out["sidebar_side_logits"], batch["sidebar_side_target"])
-    sb_has = (batch["sidebar_side_target"] > 0).to(dtype).unsqueeze(-1)
-    l_sb_y = (
-        (out["sidebar_yspan_pred"] - batch["sidebar_yspan_target"]).abs() * sb_has
-    ).sum() / sb_has.sum().clamp(min=1.0)
+    sb_has = (batch["sidebar_side_target"] > 0).unsqueeze(-1)
+    l_sb_y = _masked_l1(out["sidebar_yspan_pred"], batch["sidebar_yspan_target"], sb_has)
     l_sidebar = l_sb_side + 2.0 * l_sb_y
 
     total = (
@@ -796,6 +811,7 @@ def compute_flow_v8_losses(
         "tbl_clr": float(l_tbl_clr.item()),
         "tbl_cut": float(l_tbl_cut.item()),
         "tbl_gap": float(l_tbl_gap.item()),
+        "tbl_inset": float(l_tbl_inset.item()),
         "tbl_cnt": float(l_tbl_cnt.item()),
         "border": float(l_border.item()),
         "kind": float(l_kind.item()),

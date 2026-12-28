@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Mapping
-from typing import get_args
+from copy import deepcopy
+from functools import cache
+from pathlib import Path
+from typing import Any, get_args
 
 from document_ocr.label_schemas.bill_of_lading_r35 import (
     PackageFamilyR35,
@@ -94,6 +98,55 @@ def validate_commodity_package(item: Mapping[str, object]) -> None:
             )
     if noun != noun.strip().upper():
         raise ValueError(f"Expected uppercase type_of_packages, got {noun!r}")
+
+
+@cache
+def _reviewed_packages() -> dict[str, dict[str, Any]]:
+    path = Path(__file__).with_name("pillar1_v2_package_declarations.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def package_declaration(item: Mapping[str, Any]) -> dict[str, Any]:
+    """Bind the wording to its typed obligations before random case or package draws.
+
+    A caller can supply a private phrase bank. Require an explicit annotation for
+    unfamiliar text so we never erase a stated fact on an unreviewed draw.
+    """
+    reviewed = _reviewed_packages().get(item["description"])
+    declared = item.get("declared_package", reviewed)
+    if not isinstance(declared, dict):
+        raise ValueError("A new commodity phrase requires a reviewed declared_package")
+    if reviewed is not None and reviewed != declared:
+        raise ValueError("Conflicting package declarations for the same commercial phrase")
+    fields = {"package_family", "package_material", "package_qualifiers", "type_of_packages"}
+    unknown = declared.keys() - fields - {"inner"}
+    if unknown:
+        raise ValueError(f"Unknown declaration fields {unknown}")
+    validate_commodity_package(declared)
+    for key in ("package_family", "type_of_packages", "package_material"):
+        if declared.get(key) is not None and declared[key] != item.get(key):
+            raise ValueError(f"Declared {key} {declared[key]!r} conflicts with {item.get(key)!r}")
+    if not set(declared.get("package_qualifiers", ())).issubset(item.get("package_qualifiers", ())):
+        raise ValueError("Declared qualifiers conflict with the source package")
+    if "inner" in declared:
+        inner = declared["inner"]
+        if not isinstance(inner, dict) or inner.keys() - fields:
+            raise ValueError("Invalid nested package declaration")
+        validate_commodity_package(inner)
+        if inner["package_family"] == item["package_family"]:
+            raise ValueError("Indistinguishable outer and inner package families")
+    return deepcopy(declared)
+
+
+def attach_reviewed_package_declarations(bank: dict[str, Any]) -> None:
+    """Bind the independently reviewed v2 descriptions before sampling or changing case."""
+    declarations = _reviewed_packages()
+    rows = bank["commodities"]
+    descriptions = {row["description"] for row in rows}
+    if len(descriptions) != len(rows) or descriptions != declarations.keys():
+        raise ValueError("Review package declarations when changing the v2 commodity bank")
+    for row in rows:
+        row["declared_package"] = package_declaration(row)
 
 
 def validate_phrase_bank_packages(bank: Mapping[str, object]) -> None:

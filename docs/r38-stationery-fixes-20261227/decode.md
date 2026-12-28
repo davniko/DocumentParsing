@@ -1,0 +1,97 @@
+# R38 stationery repairs | Gate-0 OCR witnesses
+
+## What changed at the admission boundary
+
+The [previous independent replay](../r38-stationery-review-20261227/decode.md) showed two opposite failure modes. Missing answers could pass because a validator only looked up fields in the proposed answer. Correct answers could fail because consecutive OCR regions in memory belonged to different cells. That affected the integrity and the composition of synthetic training sets.
+
+I changed [the two-argument evidence gate](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L1216) and tested it separately from the other admission checks. The audit uses the proposed answer plus exactly the OCR regions available to the extractor. It does not repair OCR, change serialization order, infer the target from an internal clerk label, or modify any source file. Geometric joins exist only inside the witness check. The separate builder contract remains essential for omissions that cannot be reconstructed reliably from a raw string or an unlabeled column.
+
+The previous benchmark could call the function with the two arguments reversed. Passing the page list in the target position, or a pages wrapper there, now raises a type error. An empty set of pages in the correct argument position remains an ordinary evidence failure. A test harness still needs unchanged positive controls for every intervention.
+
+### Decisions and counterexamples
+
+* [Original count](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L873). The earlier search stopped at the first successful declaration and discarded an entire OCR line containing legal text. The new check retains explicit count spans even beside neutral surrender prose. It compares all explicit declarations, reads the denominator in a ratio and distinguishes adjacent page fractions from a signed count. It handles a count before its heading, double spelling, the letter O corroborated by the word ZERO, signed originals followed by a separate copy count, and a surviving spelled-out denominator with a local originals caption. A bare uncaptioned numeric fraction is ambiguous. The omission check runs even if the answer drops the key.
+* [Local OCR spans](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L969). An aligned continuation may be interrupted in native reading order by another column. Use the closest physical continuation within one line height and at most half a line-height of normalized horizontal drift. The vertical test accommodates a quarter-height overlap from recognition boxes. A tie is ambiguous. Touching same-line fragments can also join. Ordinary intervening text stops continuation. A party address alone can step over a typed phone line or a line ending in that party's own identifier. This solved a real pattern in which a phone was placed between two parts of the address. These engineering tolerances were tested on this corpus. OCR precision still needs independent validation.
+* [Party and country ownership](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L1114). A country elsewhere in a port field was enough to support the wrong party. The new check uses the owner’s address and bounded aliases, the matching party slot where available, and local OCR support. ISO suffixes use the existing trading-country mapping and the local address context, including a separate parenthesized PO box. This accommodates destination agents listed on a continuation. Long parenthesized consignee and notify instructions no longer silently disable role checks. A country concatenated to the start of an unrelated word remains uncertain. This is still a consistency test against the address supplied in the answer. It cannot certify every wholesale reassignment of a party block.
+* [Identifiers](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L2570). The old reverse scan covered a small caption vocabulary inside three cover slots. Additional cues include VAT registration variants, exporter/importer IDs, passport, national company registration formats, punctuation and typed declarations in the cargo. A prefix starting NO inside an identifier must stay part of the value. A conflicting explicit exporter country code suppresses attribution of that declaration to the shipper in accordance with the [R35 attachment rule](../../src/document_ocr/labeling_agents/r35_validation_gold.py#L1305). Independent in-box evidence still applies. The OCR-only detector does not try to turn every plausible number into a missing identifier.
+* [Seals](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L1766). Reverse checks accept a printed seal number after a caption with or without a colon and with an issuing-party word. An initial narrowing lost five previously correct catches on wrapped declarations. The final implementation also joins a terminal seal cue to an aligned continuation in its own equipment row band. A neighboring decimal weight, even immediately after the cue in Paddle order, must stay a weight. The new regression exercises both directions.
+* [Packages and dangerous goods](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L1166). A missing or optional quantity no longer disables checking of family and material. A material must modify a package noun, including across locally wrapped segments. A material in a commodity name or an unrelated tax identifier cannot prove package construction. A packaging disclosure such as solvent in 200-litre steel drums still counts inside a verbatim description. The omission check looks at the matching level in nested packaging. It does not erase the entire description or globally exempt a document carrying a wood-treatment disclaimer. The R35 [package policy](../../src/document_ocr/labeling_agents/r35_validation_gold.py#L1400) distinguishes the package from its contents. Flash point now needs the cue, signed numeric value and correct temperature scale together. A reefer temperature alone fails. The check compares sets of printed values, so it cannot prove the binding of two identical values to separate dangerous-goods records.
+* [Booking and B/L](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L1959). A blank booking caption cannot borrow a following unrelated OCR region. Keep separate payloads under merged headings, compare nearby captions, require a distinct second witness for equal values and check nested references in both directions. Competing beside and below placements are scored in the same comparison. A caption fully below a value cannot claim it as a side-by-side value. A carrier code now needs an explicit SCAC cue per [R35](../../src/document_ocr/labeling_agents/r35_validation_gold.py#L1331).
+* [Dates](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L2157). Prefer the physically closer date caption when the previous OCR line is an on-board declaration belonging to another column. A date split across physical lines must actually span the join. A two-date merged OCR region is accepted under the narrow pattern of two adjacent horizontal captions, an on-board prefix, the on-board date and then the distinct issue date, in that order. Reversing the dates or deleting the issue heading fails the focused controls.
+* [Attached vessel](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py#L1061). R35 asks for the main vessel stripped of its prefix and separate voyage. The normal witness is on the cover. The exception requires an explicit SEE ATTACHED entry under the vessel heading, a matching token-bounded bill reference on a shipment rider and the corresponding exact value immediately below a vessel heading there. A claimed voyage must agree with the slash-delimited value. A generic attachment, different bill, arbitrary occurrence of the vessel, missing role or wrong voyage cannot satisfy that path.
+
+## Controlled replay on archived OCR
+
+The source populations are the three training JSONL files under the repaired steps 1–3 V8.0 and V8.3 screens and the original Layer 1c v5 screen. They have 132, 131 and 104 rows, respectively. Their seeds overlap. Counts are observation-level and include related examples.
+
+The original snapshot admitted all 367. The revised OCR-only gate admitted 129, 127 and 100 respectively, for **356**. Eleven earlier positives now warrant withholding or repair.
+
+| Reason | Occurrences |
+|---|---:|
+| Explicit material in the package disclosure missing in the target | 4 |
+| No signed and cued flash-point witness | 4 |
+| Carrier code without the required SCAC heading | 1 |
+| A material merged with text from the adjacent commodity column | 1 |
+| A country concatenated with the next role or reference word | 1 |
+
+The first two groups corroborate [the prior content audit](../r38-stationery-review-20261227/parties.md). The last two examples are uncertain OCR support. Their presence does not establish that the source document itself was wrong.
+
+I then kept only the **356 unchanged controls accepted by both versions**. For each applicable control I changed one claim or related pair of claims, preserved the original OCR and compared old and new gate results. No test receives credit for an already-rejected control. The omission mutations remove the key, avoiding an artificial empty array. A name swap preserves the original party structures. This exercise measures the two-argument OCR function only. A forced package-family change, for instance, may also violate schema rules in some rows. The table therefore cannot estimate end-to-end admission or production error prevalence.
+
+| Challenge | Applicable | Old detected | Revised detected |
+|---|---:|---:|---:|
+| Delete seals of first equipment record | 288 | 74 | 103 |
+| Delete IDs of first populated shipper or consignee | 329 | 45 | 261 |
+| Delete vessel name | 348 | 0 | 274 |
+| Change original count | 279 | 276 | 279 |
+| Delete original count | 279 | 0 | 279 |
+| Force first package family to CASK | 353 | 322 | 353 |
+| Fill absent booking with B/L | 149 | 148 | 149 |
+| Swap distinct consignee and first notify names | 106 | 104 | 106 |
+| Transfer distinct consignee country to shipper | 211 | 0 | 211 |
+| Swap distinct issue and shipped-on-board dates | 94 | 93 | 94 |
+| Swap nested B/L and booking identifiers | 59 | 55 | 59 |
+| **Total** | **2,495** | **1,117** | **2,168** |
+
+Every previously detected challenge remained detected. The **327 residuals** are 185 seal omissions, 68 party-ID omissions and 74 vessel omissions. Many seal values are bare codes without a label on that line. A candidate identifier in isolation may instead be a shipment reference. A vessel slot may carry only a voyage, a cross-reference or no entry. Inferring every missing role from token shape would place unsupported restrictions on legitimate examples. For these cases compare the independent pre-alignment disclosure record with the final owner and value at the builder boundary. Such a receipt establishes intended disclosure. It cannot reconstruct text lost in OCR.
+
+I also repeated the previous independent 82-record originals conflict test. Contradictions inserted first, last or merged with neutral legal text each produced 82/82 original-count contradictions. The neutral string alone produced zero original-count contradictions. Three unchanged controls also had independent defects, so they cannot be counted as newly rejected by the neutral string.
+
+## Recovery audit
+
+1. **Earlier candidate projection.** The previous 32 projected candidates had preserved the original model input. They included proposed package schema corrections. Without adding the temporary merged OCR regions used by the earlier feasibility probe, the new gate accepted 8/11, 8/10 and 9/11. All seven remaining cases lacked independent flash-point evidence. These are 25 plausible recoveries at this boundary, subject to all remaining release checks. No archived row was overwritten.
+2. **New pre-freeze candidate.** On the fresh manifest and raw OCR, I investigated 14 holds. Four issue dates sat under the correct caption immediately after a neighboring on-board region in Paddle order. One more region fused both dates under aligned labels. Four vessels were explicitly deferred to the attached sheet. Three countries involved a short alias, ISO suffix before a PO box or an owner-ID interruption. One booking was below its actual caption but close to a B/L caption on a later line. One originals denominator survived as the words OF THREE in the captioned value cell. All 14 passed the revised raw gate. Reversing the five date pairs, deleting the four face referrals, changing the three countries, replacing the booking with the B/L and changing the original count all failed. The same replay retained two vessel holds, including a recognition mismatch. These results concern the raw OCR function before final alignment and the other screens. They cannot be added to a released document count.
+3. **Historical direct arm.** I separately tested the 53 direct records from the earlier private training baseline. Fifteen passed both versions, three were recovered, 34 failed both and one acquired a hold. The changed hold concerns an exporter declaration with a shorter local ID also appearing as a suffix of a longer target ID. That requires policy adjudication or independent owner evidence. No baseline file or acceptance decision was changed. The discrepancy cautions against applying this synthetic-specific check mechanically to natural OCR.
+
+## Reproducibility and performance
+
+The pre-change SHA-256 was `dcf7bbe78eb056e513a166d8c20a68d87cb38d6de827ea995e88152d2b458b19`. The repaired module was `c113263e9ef7f275bd6b1b4350e0fba18b4405bd4f0a8ec40ee850d1427449e6`. The [standalone regression suite](../../tests/test_flow_v8_evidence_regressions.py) contains 27 independent cases including split and negative controls. Two existing [Stage 3 fixtures](../../tests/synthesis/test_flow_v8_stage3.py) specified party names absent from the alleged positive OCR and one expected a stale SCAC error code. I supplied the names in the fixture regions and checked the actual missing-heading code. All original corruption assertions remain. Wrapped date support also restored positive fixtures without changing their intended outputs.
+
+I profiled the old gate on all 367 archived rows before editing. Regex matching, substitution and repeated numeric normalization were prominent. The revised implementation reuses the non-legal page selection, avoids decimal normalization when no comma exists and avoids repeating the same numeric view. The extra relational checks are local and consume the original region stream.
+
+Five alternating passes of the old and new implementations used identical, preloaded native spatial page objects, excluding disk reads, OCR and training. Median elapsed time per 367 rows was 2.47545 seconds before and 2.12990 seconds after, or **148.3 to 172.3 documents per second**. Peak RSS of the paired process was 96,976 KiB. This is CPU evidence-validation throughput only.
+
+In three fresh processes per version, with the shared trading-country vocabulary preloaded and the same 367 JSONL records streamed one at a time, median peak RSS was 41,816 KiB before and 49,608 KiB after. The revised process already reached that high-water mark at import. The standalone gate now imports the existing trading-country vocabulary and its dependencies. The normal clerk process already uses that vocabulary. The trade-off is a higher cold-start memory footprint to avoid a second country mapping that could silently drift.
+
+The final dedicated regressions and Stage 3 tests passed. Ruff reported no violations on the two evidence files. An interim broader run reported 105/107 and caught two separate stationery caption fixture failures in the concurrently changing validation code. The enclosing report covers the final combined run.
+
+The local receipts in the private checkpoint directory include `measure.py` and `before.log` for the original profile, `pairedmut.py` and `pairedmut10.log` for the common-control comparison, `transport.py` and `transport10.log` for timing, `rss.py` for independent-process memory, `recover4.py` and `recovery10.log` for projected cases, `direct.py` and `direct10.log` for direct-arm outcomes, and `cand.py` and `confirm8.py` for the candidate witness checks. These scripts consume archived rows, private paths or held cases and stay outside source control. The deterministic unit controls can be run from the project root using the project’s combined training and synthesis environment.
+
+```bash
+python -m pytest -q tests/test_flow_v8_evidence_regressions.py tests/test_r38_baseline_validation.py tests/test_flow_v8_physical_contract_and_hygiene.py tests/synthesis/test_flow_v8_stage3.py
+ruff check src/document_ocr/synthesis/flow_v8/evidence_gate.py tests/test_flow_v8_evidence_regressions.py
+```
+
+All results here concern supervision consistency, safety and local recovery. They establish neither visual equivalence to real documents nor a downstream KIE gain.
+
+## Additional replay on the newly generated screen
+
+After the first repair, four apparent misses warranted checking against the actual OCR regions. The [evidence gate](../../src/document_ocr/synthesis/flow_v8/evidence_gate.py) now checks whether a port name wraps into physically aligned cover fragments, even when OCR emits another column in between. The two examples split after “KING ABDULLAH” and “ABU DHABI (NORTH”. Swapping the two ports still raises both ownership complaints on each example. A genuine missing vessel and loading port on the cover remain held when they occur only on a rider without a cover referral.
+
+The originals reader previously missed plural forms of a caption and separate rider lines. It now resolves each caption against a local count on its own page and rejects conflicting counts across pages. It admits the fraction 0/0 after a caption and the word ZERO corroborating a parenthesized letter O with mixed-width parentheses. Bare O, 0/O and incomplete fractions stay unresolved. The [regressions](../../tests/test_flow_v8_evidence_regressions.py) also exercise contradictions, missing targets, cross-column joins and cross-page port fragments.
+
+On the fresh raw OCR before alignment, the four proposed witnesses now succeed. Two examples clear the gate. The others still lack either a captioned count of three, or a discharge port on the cover and a shipped-on-board cue. A separate ambiguous 0/O remains unresolved. Final admission depends on the full builder.
+
+For the comparison I froze the earlier gate at SHA-256 prefix `c113263e9ef7` and compared it with `be3860857242`. Archived raw gate decisions remained identical across 367 admissions, with 356 clear and 11 flagged in both versions. Replaying 2,495 paired mutations on the 356 common clear controls preserved all 2,168 gate detections. Earlier residual gaps still require the builder checks. On 82 originals controls, a contradictory count was detected 82/82 times in each placement before, after and merged with prose. Neutral insertions caused zero count contradictions.
+
+Five alternating CPU runs per revision on the 367 in-memory examples took median 1.901 s before and 1.897 s after. Peak RSS was 92,832 KiB for the paired process. The focused run of baseline validation, physical contract and hygiene, stage 3 and evidence regressions passed 116 tests in 16.91 s. Ruff passed for the two edited files.

@@ -9,6 +9,7 @@ from document_ocr.synthesis.vector_pdf._font_widths import (
     calibrate_font_size_pt,
     compute_horizontal_scale_tz,
     estimate_text_width_pt,
+    text_vertical_extents_pt,
 )
 
 BorderWeight = Literal["none", "hairline", "thin", "medium", "dashed"]
@@ -132,71 +133,76 @@ class ScanDegradationSpec:
     seed: int = 0
 
 
+def _position_text_line(
+    line: VectorTextLine,
+    txt: str,
+    page_width_pt: float,
+    page_height_pt: float,
+) -> tuple[float, float, float, float, float, float, float]:
+    """Resolve the writer's font, scale, baseline origin, advance, ascent and descent."""
+    bw = max(2.0, (line.x2 - line.x1) * page_width_pt)
+    bh = max(2.0, (line.y2 - line.y1) * page_height_pt)
+    rotated = line.rotated_ccw_90
+    fs = line.font_size_pt
+    if fs is None:
+        fs = (
+            calibrate_font_size_pt(bw, line.font_family, max_pt=14.0)
+            if rotated
+            else calibrate_font_size_pt(bh, line.font_family)
+        )
+    # Precision of the Tf, Tz and Tm operands in the PDF content stream.
+    fs = round(fs, 2)
+    if line.explicit_tz_pct is not None:
+        tz = float(line.explicit_tz_pct)
+    elif line.match_box_width_tz:
+        tz = compute_horizontal_scale_tz(txt, bh if rotated else bw, line.font_family, fs)
+    else:
+        tz = 100.0
+    tz = round(tz, 1)
+    advance = estimate_text_width_pt(txt, line.font_family, fs) * (tz / 100.0)
+    ascent, descent = text_vertical_extents_pt(txt, line.font_family, fs)
+    if rotated:
+        px = line.x1 * page_width_pt + bw * 0.78
+        py = page_height_pt * (1.0 - line.y2)
+    else:
+        px = line.x1 * page_width_pt
+        if line.align == "right":
+            px = line.x2 * page_width_pt - advance
+        elif line.align == "center":
+            px += max(0.0, (bw - advance) * 0.5)
+        # Keep the existing baseline grid when it fits. A descender or accent
+        # escaping the line allocation needs the actual ink centered instead.
+        offset = 0.34 * fs
+        half_height = (line.y2 - line.y1) * page_height_pt * 0.5
+        if offset + descent > half_height or ascent - offset > half_height:
+            offset = 0.5 * (ascent - descent)
+        py = page_height_pt * (1.0 - 0.5 * (line.y1 + line.y2)) - offset
+    return fs, tz, round(px, 2), round(py, 2), advance, ascent, descent
+
+
 def compute_text_line_ink_box_norm(
     line: VectorTextLine,
     page_width_pt: float,
     page_height_pt: float,
 ) -> tuple[float, float, float, float]:
-    """Compute actual rendered ink bounds `(x1, y1, x2, y2)` in normalized top-down coords.
-
-    Critically accounts for `rotated_ccw_90=True` upward text advance (`0 1 -1 0 Tm`) and
-    explicit/automatic `Tz` horizontal scaling so rotated sidebars cannot silently paint over
-    adjacent form compartments.
-    """
+    """Union of allocated box and transformed advance and vertical ink extents."""
     txt = line.text.strip()
     if not txt:
         return (line.x1, line.y1, line.x2, line.y2)
-
-    bw_pt = max(2.0, (line.x2 - line.x1) * page_width_pt)
-    bh_pt = max(2.0, (line.y2 - line.y1) * page_height_pt)
-
-    if line.rotated_ccw_90:
-        fs = (
-            line.font_size_pt
-            if line.font_size_pt is not None
-            else calibrate_font_size_pt(bw_pt, line.font_family, max_pt=14.0)
-        )
-        if line.explicit_tz_pct is not None:
-            tz = float(line.explicit_tz_pct)
-        elif line.match_box_width_tz:
-            tz = compute_horizontal_scale_tz(txt, bh_pt, line.font_family, fs)
-        else:
-            tz = 100.0
-        drawn_len_pt = estimate_text_width_pt(txt, line.font_family, fs) * (tz / 100.0)
-        px = line.x1 * page_width_pt + bw_pt * 0.78
-        ink_x1 = min(line.x1, (px - 0.80 * fs) / page_width_pt)
-        ink_x2 = max(line.x2, (px + 0.22 * fs) / page_width_pt)
-        ink_y2 = line.y2
-        ink_y1 = min(line.y1, line.y2 - drawn_len_pt / page_height_pt)
-        return (ink_x1, ink_y1, ink_x2, ink_y2)
-
-    fs = (
-        line.font_size_pt
-        if line.font_size_pt is not None
-        else calibrate_font_size_pt(bh_pt, line.font_family)
+    _, _, px, py, advance, ascent, descent = _position_text_line(
+        line, txt, page_width_pt, page_height_pt
     )
-    if line.explicit_tz_pct is not None:
-        tz = float(line.explicit_tz_pct)
-    elif line.match_box_width_tz:
-        tz = compute_horizontal_scale_tz(txt, bw_pt, line.font_family, fs)
+    if line.rotated_ccw_90:
+        left, right = px - ascent, px + descent
+        bottom, top = py, py + advance
     else:
-        tz = 100.0
-    drawn_w_pt = estimate_text_width_pt(txt, line.font_family, fs) * (tz / 100.0)
-    if line.align == "right":
-        px_left = line.x2 * page_width_pt - drawn_w_pt
-        px_right = line.x2 * page_width_pt
-    elif line.align == "center":
-        mid = 0.5 * (line.x1 + line.x2) * page_width_pt
-        px_left = mid - 0.5 * drawn_w_pt
-        px_right = mid + 0.5 * drawn_w_pt
-    else:
-        px_left = line.x1 * page_width_pt
-        px_right = px_left + drawn_w_pt
+        left, right = px, px + advance
+        bottom, top = py - descent, py + ascent
     return (
-        min(line.x1, px_left / page_width_pt),
-        line.y1,
-        max(line.x2, px_right / page_width_pt),
-        line.y2,
+        min(line.x1, left / page_width_pt),
+        min(line.y1, 1.0 - top / page_height_pt),
+        max(line.x2, right / page_width_pt),
+        max(line.y2, 1.0 - bottom / page_height_pt),
     )
 
 
@@ -256,6 +262,14 @@ def validate_page_geometry(
                 f"text_line[{idx}] {line.text[:30]!r} ink box out of page bounds: "
                 f"{(round(ex1, 4), round(ey1, 4), round(ex2, 4), round(ey2, 4))}"
             )
+        if check_horizontal_ink_bounds and not line.rotated_ccw_90 and not line.allow_overlap:
+            box_bleed_tol = 0.008
+            if ex2 > line.x2 + box_bleed_tol or ex1 < line.x1 - box_bleed_tol:
+                raise PageGeometryValidationError(
+                    f"text_line[{idx}] {line.text[:30]!r} ink bleeds outside compartment x-bounds: "
+                    f"({round(ex1, 4)}..{round(ex2, 4)}) vs "
+                    f"({round(line.x1, 4)}..{round(line.x2, 4)})"
+                )
         if check_text_overlaps and not line.allow_overlap:
             active_boxes.append((idx, line, eff_box))
 

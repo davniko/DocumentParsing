@@ -56,7 +56,8 @@ from document_ocr.synthesis.flow_v7.schema import (
 )
 from document_ocr.synthesis.vector_pdf.schema import PdfFontFamily, TextAlign
 
-FLOW_V8_PROTOCOL: str = "flow_v8_guillotine_r38_v1"
+FLOW_V8_CONTROL_PROTOCOL: str = "flow_v8_guillotine_r38_v1"
+FLOW_V8_PROTOCOL: str = "flow_v8_guillotine_r38_v2"
 
 # Strictly genuine non-partition overlay roles. Structural roles such as `cargo_header`,
 # `vessel_voyage`, `signature`, or `container_schedule_band` must NEVER be silently peeled.
@@ -109,6 +110,8 @@ CargoColumnFunction = Literal[
     "container_id",
     "seal_number",
     "equipment_type",
+    "tare_weight",
+    "hm_flag",
     "packages",
     "description",
     "gross_weight",
@@ -119,6 +122,7 @@ CargoColumnFunction = Literal[
 FreightColumnFunction = Literal[
     "charge_code",
     "charge_description",
+    "rated_quantity",
     "basis_or_rate",
     "basis",
     "rate",
@@ -172,6 +176,8 @@ class RegionEvidence:
     reader_explicit_kind_conflict: bool
     reader_adverse_instance: bool
     attr_adverse_basis: bool
+    caption_anchor: Literal["left", "center"] | None = None
+    caption_anchor_source: str = "unobserved"
 
     @property
     def role_provenance_tier(self) -> RoleProvenanceTier:
@@ -214,6 +220,8 @@ class RegionEvidence:
             "proposal_kind": self.proposal_kind,
             "kind_family": self.kind_family,
             "caption_placement": self.caption_placement,
+            "caption_anchor": self.caption_anchor,
+            "caption_anchor_source": self.caption_anchor_source,
             "static_chrome_kind": self.static_chrome_kind,
             "n_static_lines_bucket": self.n_static_lines_bucket,
             "orientation": self.orientation,
@@ -255,6 +263,8 @@ class RegionEvidence:
             proposal_kind=data["proposal_kind"],
             kind_family=data["kind_family"],
             caption_placement=data["caption_placement"],
+            caption_anchor=data["caption_anchor"],
+            caption_anchor_source=data["caption_anchor_source"],
             static_chrome_kind=data["static_chrome_kind"],
             n_static_lines_bucket=data["n_static_lines_bucket"],
             orientation=str(data["orientation"]),
@@ -374,9 +384,34 @@ class TableTrackEvidence:
     body_dividers: tuple[bool | None, ...]
     body_divider_mask: tuple[bool, ...]
     gap_intervals: tuple[TableGapInterval, ...]
-    proposal_x_starts: tuple[float, ...]
+    proposal_x_starts: tuple[float | None, ...]
     proposal_col_count: int
     attr_groups_agreed: bool
+    corroborated_count: int | None = None
+    semantic_order: tuple[str, ...] | None = None
+
+    @property
+    def supported_count(self) -> int | None:
+        """Terminal V2 and separately confirmed heading counts, including explicit zero."""
+        return self.exact_count if self.exact_count is not None else self.corroborated_count
+
+    def __post_init__(self) -> None:
+        if self.proposal_col_count != len(self.proposal_x_starts):
+            raise ValueError("Proposed column count does not match the indexed slots")
+        if self.exact_count is not None and self.lower_bound_count is not None:
+            raise ValueError("A V2 count cannot be both terminal and right-censored")
+        k = self.corroborated_count
+        if k is not None and (
+            not self.attr_groups_agreed
+            or not self.owner_header_id
+            or not 2 <= k <= TABLE_SLOTS
+            or k != self.proposal_col_count
+            or (self.exact_count is not None and k != self.exact_count)
+            or (self.lower_bound_count is not None and k < self.lower_bound_count)
+        ):
+            raise ValueError("Corroborated heading count conflicts with its owner or slots")
+        if self.semantic_order is not None and len(self.semantic_order) != k:
+            raise ValueError("Semantic order requires a corroborated count of matching length")
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -404,9 +439,15 @@ class TableTrackEvidence:
             "body_dividers": list(self.body_dividers),
             "body_divider_mask": list(self.body_divider_mask),
             "gap_intervals": [g.to_dict() for g in self.gap_intervals],
-            "proposal_x_starts": [round(v, 6) for v in self.proposal_x_starts],
+            "proposal_x_starts": [
+                None if v is None else round(v, 6) for v in self.proposal_x_starts
+            ],
             "proposal_col_count": self.proposal_col_count,
             "attr_groups_agreed": self.attr_groups_agreed,
+            "corroborated_count": self.corroborated_count,
+            "semantic_order": (
+                list(self.semantic_order) if self.semantic_order is not None else None
+            ),
         }
 
     @classmethod
@@ -438,7 +479,13 @@ class TableTrackEvidence:
             body_dividers=tuple(data["body_dividers"]),
             body_divider_mask=tuple(bool(v) for v in data["body_divider_mask"]),
             gap_intervals=tuple(TableGapInterval.from_dict(g) for g in data["gap_intervals"]),
-            proposal_x_starts=tuple(float(v) for v in data["proposal_x_starts"]),
+            proposal_x_starts=tuple(
+                None if v is None else float(v) for v in data["proposal_x_starts"]
+            ),
+            corroborated_count=data["corroborated_count"],
+            semantic_order=(
+                None if data["semantic_order"] is None else tuple(data["semantic_order"])
+            ),
             proposal_col_count=int(data["proposal_col_count"]),
             attr_groups_agreed=bool(data["attr_groups_agreed"]),
         )
@@ -547,6 +594,7 @@ class CompiledPageRecord:
     n_v2_border_sides: int
     visual_cluster_id: int = -1
     cluster_sampling_weight: float = 1.0
+    protocol: str = FLOW_V8_PROTOCOL
 
     @property
     def effective_page_role(self) -> str:
@@ -558,7 +606,7 @@ class CompiledPageRecord:
 
     def to_dict(self, *, include_source_identity: bool = False) -> dict[str, Any]:
         payload: dict[str, Any] = {
-            "protocol": FLOW_V8_PROTOCOL,
+            "protocol": self.protocol,
             "page_key": self.page_key,
             "logical_index": self.logical_index,
             "annotation_lane": self.annotation_lane,
@@ -589,6 +637,11 @@ class CompiledPageRecord:
             "visual_cluster_id": self.visual_cluster_id,
             "cluster_sampling_weight": round(self.cluster_sampling_weight, 8),
         }
+        if self.protocol == FLOW_V8_CONTROL_PROTOCOL:
+            for item in payload["leaves"] + [ov["evidence"] for ov in payload["overlays"]]:
+                del item["caption_anchor"], item["caption_anchor_source"]
+            for name in ("cargo_table", "freight_table"):
+                del payload[name]["corroborated_count"], payload[name]["semantic_order"]
         if include_source_identity:
             payload["source_sha256"] = self.source_sha256
             payload["source_page_index"] = self.source_page_index
@@ -598,11 +651,24 @@ class CompiledPageRecord:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> CompiledPageRecord:
-        if data.get("protocol") != FLOW_V8_PROTOCOL:
-            raise ValueError(
-                f"Expected protocol {FLOW_V8_PROTOCOL!r}, got {data.get('protocol')!r}"
-            )
+        protocol = data.get("protocol")
+        if protocol == FLOW_V8_CONTROL_PROTOCOL:
+            # Frozen V8.3 controls lack registered anchors and header consensus.
+            # Preserve their original count and coordinates verbatim on replay.
+            def control_region(item: dict[str, Any]) -> dict[str, Any]:
+                return dict(item, caption_anchor=None, caption_anchor_source="unobserved")
+
+            data = dict(data)
+            data["leaves"] = [control_region(item) for item in data["leaves"]]
+            data["overlays"] = [
+                dict(ov, evidence=control_region(ov["evidence"])) for ov in data["overlays"]
+            ]
+            for name in ("cargo_table", "freight_table"):
+                data[name] = dict(data[name], corroborated_count=None, semantic_order=None)
+        elif protocol != FLOW_V8_PROTOCOL:
+            raise ValueError(f"Unrecognized Flow V8 protocol {protocol!r}")
         return cls(
+            protocol=protocol,
             page_key=str(data["page_key"]),
             source_sha256=str(data.get("source_sha256", "")),
             source_page_index=int(data.get("source_page_index", -1)),
@@ -690,6 +756,8 @@ class TableColumnPlan:
     owner_x2: float
     first_col_inset_norm: float
     columns: tuple[TableColumnSpec, ...] = field(default_factory=tuple)
+    order_source: str = "authored"
+    order_support: int = 0
 
     def __post_init__(self) -> None:
         if self.owner_x2 <= self.owner_x1:
@@ -725,6 +793,7 @@ __all__ = [
     "CORE_COVER_ROLES",
     "DEFAULT_V2_DIR",
     "DEFAULT_V2_SUMMARY_SHA256",
+    "FLOW_V8_CONTROL_PROTOCOL",
     "FLOW_V8_PROTOCOL",
     "FORM_STYLES",
     "FORM_STYLE_TO_ID",

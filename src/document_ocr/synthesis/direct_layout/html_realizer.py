@@ -142,7 +142,10 @@ DEFAULT_PHRASE_BANK_PATH: Path = (
 @functools.lru_cache(maxsize=4)
 def load_carrier_phrase_bank(path: str | Path | None = None) -> dict[str, Any]:
     """Load and validate the donor-free LLM carrier phrase bank JSON (cached)."""
-    from document_ocr.synthesis.direct_layout.package_policy import validate_phrase_bank_packages
+    from document_ocr.synthesis.direct_layout.package_policy import (
+        attach_reviewed_package_declarations,
+        validate_phrase_bank_packages,
+    )
 
     target = Path(path) if path is not None else DEFAULT_PHRASE_BANK_PATH
     if not target.exists():
@@ -154,6 +157,8 @@ def load_carrier_phrase_bank(path: str | Path | None = None) -> dict[str, Any]:
     if not isinstance(data, dict) or "box_captions" not in data:
         raise ValueError(f"Malformed carrier phrase bank at {target}")
     validate_phrase_bank_packages(data)
+    if target.resolve() == DEFAULT_PHRASE_BANK_PATH.resolve():
+        attach_reviewed_package_declarations(data)
     return data
 
 
@@ -1983,8 +1988,11 @@ def _format_party_id_line(
     if cap == "ID#" and not role_prefix:
         return f"ID#{val}"
     if role_prefix:
-        if (cap.upper().startswith("EXPORTER") and "EXPORTER" in rp_up) or (
-            cap.upper().startswith("IMPORTER") and "IMPORTER" in rp_up
+        if (
+            (cap.upper().startswith("EXPORTER") and "EXPORTER" in rp_up)
+            or (cap.upper().startswith("IMPORTER") and "IMPORTER" in rp_up)
+            or (cap.upper().startswith("SHIPPER") and "SHIPPER" in rp_up)
+            or (cap.upper().startswith("CONSIGNEE") and "CONSIGNEE" in rp_up)
         ):
             if "FOREIGN" in rp_up and cap.upper().startswith("EXPORTER"):
                 return f"FOREIGN {cap}: {val}"

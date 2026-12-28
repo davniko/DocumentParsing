@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R38 · Which forms survive?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;padding:32px 5%;max-width:1090px;font:16px/1.53 system-ui,sans-serif;background:#f6f7f3;color:#19303b}
+header{display:flex;justify-content:space-between;font-size:.81rem;font-weight:650;letter-spacing:.07em;color:#35515a;border-bottom:1px solid #c8d1cf;padding-bottom:14px}
+h1,h2{line-height:1.13;font-weight:630;letter-spacing:-.03em}h1{font-size:clamp(2rem,4vw,3rem);margin-bottom:0}
+h2{font-size:1.48rem;margin-top:8px}p{max-width:78ch}section{margin:24px 0;padding:24px;background:white;border:1px solid #d5deda;border-radius:12px}
+.filters{display:flex;flex-wrap:wrap;gap:12px 19px;margin:18px 0 22px;align-items:center;font-size:.94rem}
+label{cursor:pointer}select{font:inherit;border:1px solid #b1c6c6;background:white;padding:7px;border-radius:5px;color:#18323c}
+input{width:17px;height:17px;vertical-align:-3px;accent-color:#176e64}
+.row{display:grid;grid-template-columns:110px 1fr 148px;gap:8px;align-items:center;font-variant-numeric:tabular-nums;margin:11px 0;font-size:.94rem}
+.bar{background:#edf1f0;height:20px;overflow:hidden;border-radius:3px}
+.bar>div{background:#136e67;height:100%}.base .bar>div{background:#526e83}
+.num{text-align:right;font-size:.88rem}.note{font-size:.87rem;color:#48616b;margin:18px 0 2px}
+table{width:100%;text-align:right;font-variant-numeric:tabular-nums;border-collapse:collapse;font-size:.92rem}
+td,th{padding:10px 6px;border-bottom:1px solid #e4e9e9}
+td:first-child,th:first-child{text-align:left}th{font-size:.82rem;color:#35505d}
+a{color:#05665e}footer{font-size:.92rem}
+@media(max-width:640px){.row{grid-template-columns:1fr 1.4fr}.bar{grid-area:2/1/3/3;height:13px}section{padding:16px}td,th{font-size:.78rem;padding:8px 2px}header{font-size:.72rem}body{padding:16px 3%}}
+</style>
+<header><span>R38 &nbsp; / &nbsp; STAGE C</span><span>FORM GENERATION &nbsp; · &nbsp; 27 DEC 2026</span></header>
+<h1>Which forms survive?</h1>
+<p>Choose what counts as success in the first chart. The same 255 bill requests underlie each row there. Each experimental topology was fitted three times. The released model contributes one replay.</p>
+<section><h2>After placement and shipment entry</h2>
+<p>All outcomes require shipment conservation. A density match means the number of fields is in the requested range. Keeping to the plan excludes any extra continuation sheet.</p>
+<div class="filters"><label>Budget <select id="attempt"><option value="1">One attempt</option><option value="2" selected>Up to two attempts</option></select></label>
+<label><input type="checkbox" id="density" checked> Match density</label>
+<label><input type="checkbox" id="planned"> Only planned pages</label></div>
+<div id="bars" aria-live="polite"></div>
+<p class="note">Direct uses a density category. Count adds the field total and the remaining number. Depth also tracks the open groups. Owner state adds outstanding required roles. All four use the same 1,200-update budget and the existing legal prose limit. The released model uses its original decoder.</p></section>
+<section><h2>After rendering and OCR</h2>
+<p>A separate first-attempt comparison on a fixed subset of 85 requests. This uses one fit per arm. Unprintable packets remain in the denominator.</p>
+<table><thead><tr><th>Model</th><th>Rendered</th><th>Pass</th><th>+ Density</th><th>+ Plan</th></tr></thead><tbody id="evidence"></tbody></table>
+<p class="note">Each column adds the next requirement. Read across to see how much of a gain depends on adding pages. The observation checks catch many inconsistencies, but a passing packet can still carry redundant headings or atypical structure.</p>
+<p><a href="../../artifacts/flow_v8/r38_stage_c_20261227/index.html">Inspect the paired synthetic covers</a></p></section>
+<section><h2>What did geometry pretraining add?</h2>
+<p>Each row changes only the geometry model. Overlap and edge error use 94 real cover structures with 12 draws each. The two right columns use 255 requests with three fixed sources of generated trees, two attempts, before OCR.</p>
+<table><thead><tr><th>Geometry</th><th>Overlap ↑</th><th>Edge error ↓</th><th>Kept + density</th><th>+ Plan</th></tr></thead>
+<tbody id="geometry">
+<tr><td>Release</td><td>.2257</td><td>.0435</td><td>626</td><td>455</td></tr>
+<tr><td>Direct</td><td>.2234</td><td>.0428</td><td>637</td><td>460</td></tr>
+<tr><td>Restart</td><td>.2313</td><td>.0429</td><td>634</td><td>462</td></tr>
+<tr><td>Local</td><td><b>.2465</b></td><td>.0416</td><td>634</td><td>464</td></tr>
+<tr><td>Two restarts</td><td>.2308</td><td>.0429</td><td>632</td><td>461</td></tr>
+<tr><td>Public → local</td><td>.2406</td><td><b>.0406</b></td><td><b>638</b></td><td><b>466</b></td></tr>
+</tbody></table>
+<p class="note">One full fit per arm. Restart controls spend the extra updates on supervised bills. Both pretrained models drew less varied layouts than direct training. The one-packet difference between public → local and direct is inconclusive. <a href="geometry.md">Methods and uncertainty</a></p></section>
+<footer>These are development comparisons. The scores cover form and packet quality. They do not measure extraction F1 on real documents. <a href="../r38-flow-stage-c-2026-12-27.md">Read the report</a>.</footer>
+<script>
+const comparison= {"Release": {"1": {"requests": 255, "physical": 190, "conserved": 189, "joint": 142, "joint_planned_only": 105, "planned_only": 140}, "2": {"requests": 255, "physical": 235, "conserved": 234, "joint": 171, "joint_planned_only": 130, "planned_only": 177}}, "Direct": {"1": {"requests": 765, "physical": 570, "conserved": 567, "joint": 401, "joint_planned_only": 298, "planned_only": 430}, "2": {"requests": 765, "physical": 709, "conserved": 706, "joint": 498, "joint_planned_only": 368, "planned_only": 528}}, "Count": {"1": {"requests": 765, "physical": 530, "conserved": 529, "joint": 510, "joint_planned_only": 353, "planned_only": 363}, "2": {"requests": 765, "physical": 698, "conserved": 696, "joint": 675, "joint_planned_only": 473, "planned_only": 484}}, "Depth": {"1": {"requests": 765, "physical": 551, "conserved": 549, "joint": 549, "joint_planned_only": 393, "planned_only": 393}, "2": {"requests": 765, "physical": 694, "conserved": 692, "joint": 692, "joint_planned_only": 494, "planned_only": 494}}, "Owner state": {"1": {"requests": 765, "physical": 593, "conserved": 590, "joint": 588, "joint_planned_only": 402, "planned_only": 404}, "2": {"requests": 765, "physical": 712, "conserved": 708, "joint": 705, "joint_planned_only": 494, "planned_only": 497}}}, evidence= {"Release": [64, 52, 37, 26], "Depth": [52, 45, 45, 32], "Owner state": [60, 47, 47, 27]};
+const elt=id=>document.getElementById(id);
+function update(){
+ const key=elt('density').checked?(elt('planned').checked?'joint_planned_only':'joint'):(elt('planned').checked?'planned_only':'conserved');
+ elt('bars').replaceChildren();
+ for(const [name,arms] of Object.entries(comparison)){
+  const item=arms[elt('attempt').value],n=item[key],ratio=100*n/item.requests;
+  const row=document.createElement('div');row.className='row'+(name==='Release'?' base':'');
+  row.innerHTML='<span>'+name+'</span><div class="bar"><div style="width:'+ratio+'%"></div></div><div class="num">'+n+' / '+item.requests+' &nbsp; <b>'+ratio.toFixed(1)+'%</b></div>';
+  elt('bars').append(row);
+ }
+}
+for(const [name,values] of Object.entries(evidence)){
+ const row=document.createElement('tr');
+ for(const item of [name,...values]){const cell=document.createElement('td');cell.textContent=item;row.append(cell)}
+ elt('evidence').append(row);
+}
+document.querySelectorAll('input,select').forEach(el=>el.addEventListener('change',update));
+update();
+</script></html>

@@ -1,0 +1,135 @@
+{
+  "sha": {
+    "scripts/clerk_v2_stage23_certify.py": "456bfaec197befb4a303c91a6d17b0ab25c7591c5ece3cb92aa126fa7deaee3a",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/__init__.py": "1fe6e02adc4834932e344306238a7d80e3b4f2b5617b111ff4a37b17eea50de4",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/auditor.py": "17ec655a57010114b0c2a8d654e94402e912763dcbd66f3f6b640b9f66f52033",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/dspy_clerk.py": "8dc015c09fd18ff376d2c138a869b208949c7504f73aeb0b67b51e35e11f471b",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/empirical_clerk.py": "b11ae5d2936b89e53a5b66a1404c18c5ee565a0463cf9b0f39e8e47ba856a006",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/executor.py": "553da3921fb03317e4c4ffebabf3c1f3d35a6f330d2d8781d3a75ddeb34beb95",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/openrouter_engine.py": "05a44a12ba366cdb00191c7974397cc045e35eb52e1713927d5ea5c3139124a0",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/real_projector.py": "6d8092931b7705655db9d2563702afa70990c5423e6239f68c88d09101abc83b",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/schema.py": "b9e6bed14b5f1a45031bb8710b853d87c4a7c762cb3232a46b8e4e6f8cc8bf30",
+    "src/document_ocr/synthesis/flow_v8/clerk_v2/synthetic_adapter.py": "0c44e4f6a35e53a156a77f5258d4b7ef944fef255c01e0a52cad042d1051a662"
+  },
+  "stats": {
+    "step48": {
+      "pages": 41,
+      "emptyStaticLines": 41,
+      "emptySameWalls": 41,
+      "emptyExtra": 35,
+      "emptyNoRemainder": 41,
+      "emptyValid": 41,
+      "oneStaticLines": 41,
+      "oneSameWalls": 41,
+      "oneExtra": 41,
+      "oneNoRemainder": 41,
+      "oneValid": 41
+    },
+    "current": {
+      "pages": 83,
+      "emptyStaticLines": 83,
+      "emptySameWalls": 83,
+      "emptyExtra": 66,
+      "emptyNoRemainder": 83,
+      "emptyValid": 83,
+      "oneStaticLines": 83,
+      "oneSameWalls": 83,
+      "oneExtra": 83,
+      "oneNoRemainder": 83,
+      "oneValid": 83
+    },
+    "depth": {
+      "pages": 82,
+      "emptyStaticLines": 82,
+      "emptySameWalls": 82,
+      "emptyExtra": 67,
+      "emptyNoRemainder": 82,
+      "emptyValid": 82,
+      "oneStaticLines": 82,
+      "oneSameWalls": 82,
+      "oneExtra": 82,
+      "oneNoRemainder": 82,
+      "oneValid": 82
+    },
+    "local": {
+      "pages": 86,
+      "emptyStaticLines": 86,
+      "emptySameWalls": 86,
+      "emptyExtra": 71,
+      "emptyNoRemainder": 86,
+      "emptyValid": 86,
+      "oneStaticLines": 86,
+      "oneSameWalls": 86,
+      "oneExtra": 86,
+      "oneNoRemainder": 86,
+      "oneValid": 86
+    },
+    "old_release": {
+      "pages": 120,
+      "emptyStaticLines": 120,
+      "emptySameWalls": 120,
+      "emptyExtra": 87,
+      "emptyNoRemainder": 120,
+      "emptyValid": 119,
+      "oneStaticLines": 120,
+      "oneSameWalls": 120,
+      "oneExtra": 120,
+      "oneNoRemainder": 120,
+      "oneValid": 119,
+      "emptyInvalid": 1,
+      "oneInvalid": 1
+    },
+    "old_depth": {
+      "pages": 129,
+      "emptyStaticLines": 129,
+      "emptySameWalls": 129,
+      "emptyExtra": 94,
+      "emptyNoRemainder": 129,
+      "emptyValid": 129,
+      "oneStaticLines": 129,
+      "oneSameWalls": 129,
+      "oneExtra": 129,
+      "oneNoRemainder": 129,
+      "oneValid": 129
+    },
+    "old_local": {
+      "pages": 126,
+      "emptyStaticLines": 126,
+      "emptySameWalls": 126,
+      "emptyExtra": 89,
+      "emptyNoRemainder": 126,
+      "emptyValid": 126,
+      "oneStaticLines": 126,
+      "oneSameWalls": 126,
+      "oneExtra": 126,
+      "oneNoRemainder": 126,
+      "oneValid": 126
+    }
+  },
+  "pooled": {
+    "pages": 667,
+    "emptyStaticLines": 667,
+    "emptySameWalls": 667,
+    "emptyExtra": 509,
+    "emptyNoRemainder": 667,
+    "emptyValid": 666,
+    "oneStaticLines": 667,
+    "oneSameWalls": 667,
+    "oneExtra": 667,
+    "oneNoRemainder": 667,
+    "oneValid": 666,
+    "emptyInvalid": 1,
+    "oneInvalid": 1
+  },
+  "errors": {
+    "PageGeometryValidationError": 2
+  },
+  "empirical": {
+    "completed": 48,
+    "matched_plan": 47,
+    "matched_audit": 41,
+    "new_reject": 6,
+    "MISSING_ISSUE_DATE_CUE": 6,
+    "new_passes": 1
+  }
+}

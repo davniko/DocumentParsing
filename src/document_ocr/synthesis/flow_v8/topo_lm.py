@@ -1,8 +1,8 @@
 """Stage 1 Mode A: Compact Multi-Page Causal `TreeTopologyLM` (PyTorch 2.13 SDPA-safe).
 
 Trained across all 4 page roles (`cover_bl`, `continuation_rider`, `hybrid_rider`, `legal_terms`)
-using visual-template cluster balancing (`cluster_sampling_weight`), strictly masking loss on
-`<PAD>`, prompt prefix tokens, `<CCOL:UNK>`, `<FCOL:UNK>`, and `LEAF:[OCCUPIED_UNKNOWN]`.
+using visual-template cluster balancing, structural likelihood for unnamed leaves and
+count evidence distinct from the shape used for teacher forcing.
 Uses native `F.scaled_dot_product_attention(..., is_causal=True)` blocks (100% immune to
 PyTorch 2.13's `nn.TransformerEncoderLayer` eval+no_grad NaN bug).
 """
@@ -10,7 +10,7 @@ PyTorch 2.13's `nn.TransformerEncoderLayer` eval+no_grad NaN bug).
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -21,9 +21,12 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from document_ocr.synthesis.flow_v8.grammar import (
+    CCOL_TOKEN_IDS,
     CCOL_UNK_ID,
     EOS_ID,
+    FCOL_TOKEN_IDS,
     FCOL_UNK_ID,
+    LEAF_KNOWN_IDS,
     LEAF_UNK_ID,
     MAX_SEQ_LEN,
     PAD_ID,
@@ -33,7 +36,8 @@ from document_ocr.synthesis.flow_v8.grammar import (
     DecodedTopology,
     build_conditioning_prefix,
     decode_tokens_to_topology,
-    encode_record_to_tokens,
+    encode_conditioned_record,
+    resolve_record_conditions,
     validate_generated_topology,
 )
 from document_ocr.synthesis.flow_v8.schema import CompiledPageRecord
@@ -147,48 +151,139 @@ class TreeTopologyLM(nn.Module):
         self,
         seq_ids: torch.Tensor,
         *,
+        count_constraints: torch.Tensor,
         label_smoothing: float = 0.0,
     ) -> torch.Tensor:
-        """Cross-entropy strictly over valid target positions (masking prefix, PAD, and UNK)."""
-        inp = seq_ids[:, :-1]
-        tgt = seq_ids[:, 1:].clone()
-        # Mask prompt prefix tokens (positions 0..PREFIX_LEN-2 in shifted target -> original 1..4)
-        tgt[:, : PREFIX_LEN - 1] = -100
-        # Mask PAD and genuinely unobserved count/unknown-role tokens
-        ignore = (
-            (tgt == PAD_ID) | (tgt == CCOL_UNK_ID) | (tgt == FCOL_UNK_ID) | (tgt == LEAF_UNK_ID)
-        )
-        tgt = tgt.masked_fill(ignore, -100)
-        logits = self.forward(inp)
-        return F.cross_entropy(
-            logits.reshape(-1, self.cfg.vocab_size),
-            tgt.reshape(-1),
-            ignore_index=-100,
+        """Score each observed token or censored count event exactly once."""
+        return topology_loss(
+            self(seq_ids[:, :-1]),
+            seq_ids[:, 1:],
+            count_constraints,
             label_smoothing=label_smoothing,
         )
+
+
+def topology_loss(
+    logits: torch.Tensor,
+    targets: torch.Tensor,
+    count_constraints: torch.Tensor,
+    *,
+    label_smoothing: float = 0.0,
+) -> torch.Tensor:
+    """Compute NLL per observed event, including censored counts and unnamed leaves."""
+    total, events = _topology_terms(logits, targets, count_constraints, label_smoothing)
+    return total / events
+
+
+def _topology_terms(
+    logits: torch.Tensor,
+    targets: torch.Tensor,
+    count_constraints: torch.Tensor,
+    label_smoothing: float,
+) -> tuple[torch.Tensor, torch.Tensor]:
+    """Full-vocabulary likelihood, marginalizing the suffix of each censored table.
+
+    The same prefix count can occur as an exact observation, a tentative input shape
+    or a lower bound. Only explicit count evidence distinguishes these three cases.
+    """
+    if count_constraints.shape != (len(targets), 2) or targets.shape != logits.shape[:-1]:
+        raise ValueError("Expected two count constraints per page and one target per logit")
+    ignore = (
+        (targets == PAD_ID)
+        | (targets == CCOL_UNK_ID)
+        | (targets == FCOL_UNK_ID)
+        | (targets == LEAF_UNK_ID)
+    )
+    start = PREFIX_LEN - 1
+    ignore[:, :start] = True
+    ignore[:, start : start + 2] |= count_constraints != 0
+    point = F.cross_entropy(
+        logits.flatten(0, 1),
+        targets.masked_fill(ignore, -100).flatten(),
+        ignore_index=-100,
+        label_smoothing=label_smoothing,
+        reduction="sum",
+    )
+    # Each count vocabulary is a contiguous range in increasing order, then UNK.
+    header = logits[:, start : start + 2].float()
+    support = torch.stack(
+        (
+            header[:, 0, CCOL_TOKEN_IDS[0] : CCOL_UNK_ID],
+            header[:, 1, FCOL_TOKEN_IDS[0] : FCOL_UNK_ID],
+        ),
+        dim=1,
+    )
+    lower = count_constraints.unsqueeze(-1)
+    below = torch.arange(support.size(-1), device=header.device) < lower
+    log_mass = torch.logsumexp(support.masked_fill(below, -torch.inf), dim=-1)
+    censored = count_constraints > 0
+    event_nll = (torch.logsumexp(header, dim=-1) - log_mass).masked_fill(~censored, 0)
+    # An occupied leaf with a disputed identity still teaches the grammar.
+    # Marginalize over all deployable roles, never reward emitting UNK itself.
+    occupied = targets == LEAF_UNK_ID
+    occupied[:, : start + 2] = False
+    role_mass = torch.logsumexp(logits[..., LEAF_KNOWN_IDS[0] : LEAF_UNK_ID], dim=-1)
+    occupied_nll = (torch.logsumexp(logits, dim=-1) - role_mass).masked_fill(~occupied, 0)
+    n_terms = (~ignore).sum() + censored.sum() + occupied.sum()
+    return point + event_nll.sum() + occupied_nll.sum(), n_terms
+
+
+@torch.no_grad()
+def _validation_nll(
+    model: TreeTopologyLM, tokens: torch.Tensor, constraints: torch.Tensor, batch_size: int
+) -> float:
+    """Aggregate over observed events, independent of how pages are batched."""
+    numerator = tokens.new_zeros((), dtype=torch.float64)
+    denominator = tokens.new_zeros(())
+    for start in range(0, len(tokens), batch_size):
+        batch = tokens[start : start + batch_size]
+        total, events = _topology_terms(
+            model(batch[:, :-1]), batch[:, 1:], constraints[start : start + len(batch)], 0.0
+        )
+        numerator.add_(total)
+        denominator.add_(events)
+    result = float((numerator / denominator).item())
+    if not math.isfinite(result):
+        raise ValueError("Topology validation requires finite likelihood and observed events")
+    return result
+
+
+@dataclass(frozen=True, slots=True)
+class TopologyTensors:
+    tokens: torch.Tensor
+    count_constraints: torch.Tensor
+    sampling_probs: np.ndarray
 
 
 def prepare_topology_tensors(
     records: Sequence[CompiledPageRecord],
     *,
     max_seq_len: int = MAX_SEQ_LEN,
-) -> tuple[torch.Tensor, np.ndarray]:
-    """Encode records into padded `[N, max_seq_len]` int64 tensor + normalized sampling weights."""
-    seqs: list[list[int]] = []
-    weights: list[float] = []
-    for rec in records:
-        toks = encode_record_to_tokens(rec)
+) -> TopologyTensors:
+    """Keep structural controls and count labels together through minibatch sampling."""
+    tokens = np.full((len(records), max_seq_len), PAD_ID, dtype=np.int64)
+    constraints = np.empty((len(records), 2), dtype=np.int64)
+    longest = 0
+    weights = np.empty(len(records), dtype=np.float64)
+    for i, rec in enumerate(records):
+        controls = resolve_record_conditions(rec)
+        toks = encode_conditioned_record(rec, controls)
         if len(toks) > max_seq_len:
             raise ValueError(
                 f"Encoded record {rec.page_key} length {len(toks)} > max_seq_len {max_seq_len}"
             )
-        padded = toks + [PAD_ID] * (max_seq_len - len(toks))
-        seqs.append(padded)
-        weights.append(float(rec.cluster_sampling_weight))
-    arr = torch.tensor(seqs, dtype=torch.long)
-    w = np.asarray(weights, dtype=np.float64)
-    w = w / float(w.sum()) if len(w) > 0 else w
-    return arr, w
+        longest = max(longest, len(toks))
+        tokens[i, : len(toks)] = toks
+        constraints[i] = (controls.cargo.constraint, controls.freight.constraint)
+        weights[i] = rec.cluster_sampling_weight
+    if not len(records) or not np.isfinite(weights).all() or np.any(weights <= 0):
+        raise ValueError("Topology training requires records with finite positive weights")
+    # Never run attention on columns that are padding for the entire split.
+    return TopologyTensors(
+        torch.from_numpy(tokens[:, :longest].copy()),
+        torch.from_numpy(constraints),
+        weights / weights.sum(),
+    )
 
 
 def train_tree_topology_lm(
@@ -204,10 +299,12 @@ def train_tree_topology_lm(
     np.random.seed(cfg.seed)
     dev = torch.device(device)
 
-    train_seqs, train_probs = prepare_topology_tensors(train_records, max_seq_len=cfg.max_seq_len)
-    val_seqs, _ = prepare_topology_tensors(val_records, max_seq_len=cfg.max_seq_len)
-    train_seqs = train_seqs.to(dev)
-    val_seqs = val_seqs.to(dev)
+    train = prepare_topology_tensors(train_records, max_seq_len=cfg.max_seq_len)
+    valid = prepare_topology_tensors(val_records, max_seq_len=cfg.max_seq_len)
+    train_seqs = train.tokens.to(dev)
+    train_constraints = train.count_constraints.to(dev)
+    val_seqs = valid.tokens.to(dev)
+    val_constraints = valid.count_constraints.to(dev)
 
     model = TreeTopologyLM(cfg).to(dev)
     n_params = sum(p.numel() for p in model.parameters())
@@ -234,11 +331,14 @@ def train_tree_topology_lm(
     n_train = len(train_records)
     for step in range(1, cfg.max_steps + 1):
         model.train()
-        batch_idx = rng.choice(n_train, size=cfg.batch_size, replace=True, p=train_probs)
-        batch = train_seqs[torch.from_numpy(batch_idx).to(dev)]
+        batch_idx = rng.choice(n_train, size=cfg.batch_size, replace=True, p=train.sampling_probs)
+        idx = torch.from_numpy(batch_idx).to(dev)
+        batch = train_seqs[idx]
 
         optimizer.zero_grad(set_to_none=True)
-        loss = model.compute_masked_loss(batch, label_smoothing=cfg.label_smoothing)
+        loss = model.compute_masked_loss(
+            batch, count_constraints=train_constraints[idx], label_smoothing=cfg.label_smoothing
+        )
         if not torch.isfinite(loss):
             raise RuntimeError(f"Non-finite training loss at step {step}: {float(loss.item())}")
         loss.backward()
@@ -248,13 +348,7 @@ def train_tree_topology_lm(
 
         if step % cfg.eval_every == 0 or step == cfg.max_steps:
             model.eval()
-            with torch.no_grad():
-                val_losses: list[float] = []
-                for start in range(0, len(val_seqs), cfg.batch_size):
-                    vb = val_seqs[start : start + cfg.batch_size]
-                    vl = model.compute_masked_loss(vb, label_smoothing=0.0)
-                    val_losses.append(float(vl.item()) * len(vb))
-                val_loss = sum(val_losses) / max(1, len(val_seqs))
+            val_loss = _validation_nll(model, val_seqs, val_constraints, cfg.batch_size)
 
             history.append(
                 {
@@ -336,8 +430,9 @@ def sample_topology_lm(
     top_p: float = 0.92,
     max_attempts: int = 8,
     seed: int | None = None,
+    observe_draw: Callable[[int, DecodedTopology | None, list[str]], None] | None = None,
 ) -> SampledTopologyResult:
-    """Autoregressively sample a strictly valid canonical topology with explicit attempt logging."""
+    """Report each completed draw before retrying or returning its validated topology."""
     model.eval()
     device = next(model.parameters()).device
     gen = torch.Generator(device=device)
@@ -389,6 +484,8 @@ def sample_topology_lm(
             topo = decode_tokens_to_topology(seq)
         except ValueError as exc:
             last_errors = [f"parse_error:{exc}"]
+            if observe_draw is not None:
+                observe_draw(attempt, None, last_errors)
             continue
 
         ok, errs = validate_generated_topology(
@@ -396,6 +493,8 @@ def sample_topology_lm(
             expected_page_role=page_role,
             expected_has_freight_grid=has_freight_grid,
         )
+        if observe_draw is not None:
+            observe_draw(attempt, topo, errs)
         if ok:
             return SampledTopologyResult(
                 topology=topo,
@@ -414,10 +513,12 @@ def sample_topology_lm(
 __all__ = [
     "CausalTransformerBlock",
     "SampledTopologyResult",
+    "TopologyTensors",
     "TreeTopologyLM",
     "TreeTopologyLMConfig",
     "load_tree_topology_lm",
     "prepare_topology_tensors",
     "sample_topology_lm",
+    "topology_loss",
     "train_tree_topology_lm",
 ]

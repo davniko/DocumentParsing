@@ -1,0 +1,2107 @@
+{
+  "adapter": {
+    "depth": {
+      "banner": 22,
+      "banner_intro": 22,
+      "cargo_mismatch": 24,
+      "cargo_pages_mismatch": 24,
+      "cargo_trunc_only": 2,
+      "controlled_cargo_remaining": 2,
+      "description_lost": 21,
+      "freight_pages_mismatch": 0,
+      "full_title_lost": 22
+    },
+    "local": {
+      "banner": 26,
+      "banner_intro": 26,
+      "cargo_mismatch": 27,
+      "cargo_pages_mismatch": 27,
+      "cargo_trunc_only": 1,
+      "controlled_cargo_remaining": 1,
+      "description_lost": 25,
+      "freight_pages_mismatch": 0,
+      "full_title_lost": 26
+    },
+    "release": {
+      "banner": 28,
+      "banner_intro": 28,
+      "cargo_mismatch": 29,
+      "cargo_pages_mismatch": 29,
+      "cargo_trunc_only": 1,
+      "controlled_cargo_remaining": 1,
+      "description_lost": 27,
+      "freight_mismatch": 1,
+      "freight_pages_mismatch": 1,
+      "freight_trunc_only": 1,
+      "full_title_lost": 28
+    }
+  },
+  "bank": {
+    "basis_literal": 500,
+    "combined_with_seal": 2,
+    "combined_without_description": 9,
+    "freight_explicit": 19,
+    "has_rated_quantity": 0,
+    "n": 500
+  },
+  "depth": {
+    "cargo": {
+      "allmatched": 147,
+      "changed": 0,
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 58,
+          "n": 60
+        },
+        "description": {
+          "groups": 146,
+          "n": 150
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "cut_changed": 0,
+      "div": {
+        "body_clear_absent": 132,
+        "body_flag_absent": 398,
+        "header_clear_absent": 25,
+        "header_flag_absent": 7,
+        "header_flag_found": 498
+      },
+      "fits": [
+        26,
+        26
+      ],
+      "free_pt": [
+        86.649,
+        138.974,
+        203.949,
+        270.43,
+        362.97
+      ],
+      "gap_pt": [
+        -0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "groups": 146,
+      "inside": 0,
+      "matched": 674,
+      "min_font_pt": [
+        4.95,
+        5.0,
+        6.95,
+        8.01,
+        10.0
+      ],
+      "n": 150,
+      "ncolumns": 680,
+      "order": {
+        "marks_and_container|description|gross_weight|measurement": 20,
+        "marks_and_container|description|weight_and_measurement": 3,
+        "marks_and_container|packages|description|gross_weight|measurement": 65,
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 22,
+        "marks_and_container|packages|description|weight_and_measurement": 6,
+        "marks_and_container|packages|hm_flag|description|gross_weight|measurement": 4,
+        "marks_packages_description|gross_weight|measurement": 26,
+        "marks_packages_description|weight_and_measurement": 4
+      },
+      "out_of_bounds": 0,
+      "roundtrip": 150,
+      "short_volume": {
+        "GROSSMEASUREMENT": 12,
+        "GROSSMEASUREMENTCBM": 6,
+        "MEASUREMENT": 99,
+        "MEASUREMENTCBM": 16,
+        "VOLUME": 3,
+        "VOLUMECBM": 1
+      },
+      "units": {
+        "both": 23,
+        "volume": 26,
+        "weight": 41
+      }
+    },
+    "cargo3": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 26,
+          "n": 26
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 26,
+      "n": 26,
+      "order": {
+        "marks_packages_description|gross_weight|measurement": 26
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 1,
+        "GROSSMEASUREMENTCBM": 2,
+        "MEASUREMENT": 18,
+        "MEASUREMENTCBM": 3,
+        "VOLUME": 2
+      },
+      "units": {
+        "both": 4,
+        "volume": 5,
+        "weight": 9
+      }
+    },
+    "cargo5": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 35,
+          "n": 36
+        },
+        "description": {
+          "groups": 64,
+          "n": 65
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 64,
+      "n": 65,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|measurement": 65
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 5,
+        "GROSSMEASUREMENTCBM": 3,
+        "MEASUREMENT": 47,
+        "MEASUREMENTCBM": 9,
+        "VOLUMECBM": 1
+      },
+      "units": {
+        "both": 13,
+        "volume": 13,
+        "weight": 19
+      }
+    },
+    "cargo6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 11,
+          "n": 11
+        },
+        "description": {
+          "groups": 22,
+          "n": 22
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 22,
+      "n": 22,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 22
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 3,
+        "MEASUREMENT": 15,
+        "MEASUREMENTCBM": 4
+      },
+      "units": {
+        "both": 3,
+        "volume": 4,
+        "weight": 5
+      }
+    },
+    "extra": {
+      "body_div_pages": 121,
+      "mismatch_character_inventory_same": 3,
+      "mismatch_total": 3,
+      "missing_QTY_key": 17,
+      "tare_KGS_possible": 22,
+      "under_five_rows": 2,
+      "unit_possible": 20
+    },
+    "freight": {
+      "allmatched": 65,
+      "changed": 22,
+      "cue": {
+        "basis_literal": {
+          "groups": 50,
+          "n": 50
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 64,
+          "n": 64
+        },
+        "freight": {
+          "groups": 1,
+          "n": 1
+        },
+        "quantity_literal": {
+          "groups": 17,
+          "n": 17
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "cut_changed": 5,
+      "div": {
+        "body_clear_absent": 14,
+        "body_flag_absent": 4,
+        "body_flag_found": 260,
+        "header_flag_absent": 4,
+        "header_flag_found": 274
+      },
+      "fits": [
+        20,
+        20
+      ],
+      "free_pt": [
+        21.984,
+        44.041,
+        69.16,
+        106.98,
+        169.21
+      ],
+      "gap_pt": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "groups": 65,
+      "inside": 0,
+      "matched": 343,
+      "min_font_pt": [
+        4.64,
+        5.546,
+        6.44,
+        7.322,
+        8.16
+      ],
+      "n": 65,
+      "ncolumns": 343,
+      "order": {
+        "charge_code|charge_description|basis|rate|prepaid|collect": 3,
+        "charge_code|charge_description|rated_quantity|basis|rate|prepaid|collect": 4,
+        "charge_description|basis|rate|prepaid|collect": 10,
+        "charge_description|prepaid|collect": 11,
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 13,
+        "charge_description|rate|basis|currency|prepaid|collect": 20,
+        "charge_description|rate|prepaid|collect": 4
+      },
+      "out_of_bounds": 0,
+      "roundtrip": 32,
+      "short_volume": {},
+      "units": {}
+    },
+    "freight6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 20,
+          "n": 20
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 20,
+          "n": 20
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 20,
+      "n": 20,
+      "order": {
+        "charge_description|rate|basis|currency|prepaid|collect": 20
+      },
+      "short_volume": {},
+      "units": {}
+    },
+    "rated": {
+      "cue": {
+        "basis_literal": {
+          "groups": 17,
+          "n": 17
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 17,
+          "n": 17
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 17,
+          "n": 17
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 17,
+      "n": 17,
+      "order": {
+        "charge_code|charge_description|rated_quantity|basis|rate|prepaid|collect": 4,
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 13
+      },
+      "short_volume": {},
+      "units": {}
+    }
+  },
+  "freight_local_ablation": {
+    "real_new": [
+      0,
+      81
+    ],
+    "real_original": [
+      511,
+      511
+    ],
+    "syn_monitor": [
+      195,
+      195
+    ]
+  },
+  "legend": "Real groups are source isolation groups, synthetic groups are stationery profile IDs. Percentile arrays are min,p10,p50,p90,max. fits=[passed,eligible]. cargo3, cargo5, cargo6 and freight6 are specific ordered subsets, see tables.md. Parsed freight summary requires both settlement sides and charge description.",
+  "local": {
+    "cargo": {
+      "allmatched": 144,
+      "changed": 0,
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 63,
+          "n": 64
+        },
+        "description": {
+          "groups": 145,
+          "n": 149
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "cut_changed": 0,
+      "div": {
+        "body_clear_absent": 166,
+        "body_flag_absent": 373,
+        "header_clear_absent": 37,
+        "header_flag_absent": 6,
+        "header_flag_found": 496
+      },
+      "fits": [
+        24,
+        24
+      ],
+      "free_pt": [
+        85.985,
+        147.781,
+        203.602,
+        261.66,
+        370.734
+      ],
+      "gap_pt": [
+        -0.0,
+        -0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "groups": 146,
+      "inside": 0,
+      "matched": 677,
+      "min_font_pt": [
+        5.0,
+        5.0,
+        6.95,
+        8.01,
+        10.0
+      ],
+      "n": 150,
+      "ncolumns": 689,
+      "order": {
+        "marks_and_container|description|gross_weight|measurement": 20,
+        "marks_and_container|description|weight_and_measurement": 4,
+        "marks_and_container|packages|description|gross_weight|measurement": 69,
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 22,
+        "marks_and_container|packages|description|weight_and_measurement": 5,
+        "marks_and_container|packages|hm_flag|description|gross_weight|measurement": 4,
+        "marks_packages_description|gross_weight|measurement": 24,
+        "marks_packages_description|weight_and_measurement": 2
+      },
+      "out_of_bounds": 0,
+      "roundtrip": 149,
+      "short_volume": {
+        "GROSSMEASUREMENT": 15,
+        "GROSSMEASUREMENTCBM": 6,
+        "MEASUREMENT": 91,
+        "MEASUREMENTCBM": 23,
+        "VOLUME": 3,
+        "VOLUMECBM": 1
+      },
+      "units": {
+        "both": 28,
+        "volume": 31,
+        "weight": 41
+      }
+    },
+    "cargo3": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 23,
+          "n": 23
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 24,
+      "n": 24,
+      "order": {
+        "marks_packages_description|gross_weight|measurement": 24
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 2,
+        "GROSSMEASUREMENTCBM": 1,
+        "MEASUREMENT": 13,
+        "MEASUREMENTCBM": 5,
+        "VOLUME": 2,
+        "VOLUMECBM": 1
+      },
+      "units": {
+        "both": 6,
+        "volume": 7,
+        "weight": 9
+      }
+    },
+    "cargo5": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 38,
+          "n": 39
+        },
+        "description": {
+          "groups": 67,
+          "n": 69
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 67,
+      "n": 69,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|measurement": 69
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 8,
+        "GROSSMEASUREMENTCBM": 4,
+        "MEASUREMENT": 46,
+        "MEASUREMENTCBM": 11
+      },
+      "units": {
+        "both": 15,
+        "volume": 15,
+        "weight": 19
+      }
+    },
+    "cargo6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 12,
+          "n": 12
+        },
+        "description": {
+          "groups": 22,
+          "n": 22
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 22,
+      "n": 22,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 22
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 3,
+        "MEASUREMENT": 14,
+        "MEASUREMENTCBM": 5
+      },
+      "units": {
+        "both": 4,
+        "volume": 5,
+        "weight": 5
+      }
+    },
+    "extra": {
+      "body_div_pages": 113,
+      "mismatch_character_inventory_same": 6,
+      "mismatch_total": 6,
+      "missing_QTY_key": 17,
+      "tare_KGS_possible": 22,
+      "unit_possible": 17
+    },
+    "freight": {
+      "allmatched": 65,
+      "changed": 17,
+      "cue": {
+        "basis_literal": {
+          "groups": 50,
+          "n": 50
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 64,
+          "n": 64
+        },
+        "freight": {
+          "groups": 1,
+          "n": 1
+        },
+        "quantity_literal": {
+          "groups": 17,
+          "n": 17
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "cut_changed": 4,
+      "div": {
+        "body_clear_absent": 10,
+        "body_flag_absent": 4,
+        "body_flag_found": 262,
+        "header_flag_absent": 4,
+        "header_flag_found": 272
+      },
+      "fits": [
+        17,
+        17
+      ],
+      "free_pt": [
+        31.72,
+        39.494,
+        71.711,
+        107.702,
+        194.739
+      ],
+      "gap_pt": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "groups": 65,
+      "inside": 0,
+      "matched": 341,
+      "min_font_pt": [
+        5.1,
+        5.742,
+        6.44,
+        7.336,
+        8.16
+      ],
+      "n": 65,
+      "ncolumns": 341,
+      "order": {
+        "charge_code|charge_description|basis|rate|prepaid|collect": 4,
+        "charge_code|charge_description|rated_quantity|basis|rate|prepaid|collect": 4,
+        "charge_description|basis|rate|prepaid|collect": 12,
+        "charge_description|prepaid|collect": 11,
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 13,
+        "charge_description|rate|basis|currency|prepaid|collect": 17,
+        "charge_description|rate|prepaid|collect": 4
+      },
+      "out_of_bounds": 0,
+      "roundtrip": 27,
+      "short_volume": {},
+      "units": {}
+    },
+    "freight6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 17,
+          "n": 17
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 17,
+          "n": 17
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 17,
+      "n": 17,
+      "order": {
+        "charge_description|rate|basis|currency|prepaid|collect": 17
+      },
+      "short_volume": {},
+      "units": {}
+    },
+    "rated": {
+      "cue": {
+        "basis_literal": {
+          "groups": 17,
+          "n": 17
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 17,
+          "n": 17
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 17,
+          "n": 17
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 17,
+      "n": 17,
+      "order": {
+        "charge_code|charge_description|rated_quantity|basis|rate|prepaid|collect": 4,
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 13
+      },
+      "short_volume": {},
+      "units": {}
+    }
+  },
+  "pooled": {
+    "cargo": {
+      "allmatched": 438,
+      "changed": 0,
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 88,
+          "n": 180
+        },
+        "description": {
+          "groups": 198,
+          "n": 449
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "cut_changed": 0,
+      "div": {
+        "body_clear_absent": 380,
+        "body_flag_absent": 1196,
+        "header_clear_absent": 80,
+        "header_flag_absent": 19,
+        "header_flag_found": 1477
+      },
+      "fits": [
+        86,
+        86
+      ],
+      "free_pt": [
+        85.985,
+        148.884,
+        204.548,
+        269.824,
+        370.734
+      ],
+      "gap_pt": [
+        -0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "groups": 198,
+      "inside": 0,
+      "matched": 2001,
+      "min_font_pt": [
+        4.81,
+        5.0,
+        6.95,
+        8.01,
+        10.0
+      ],
+      "n": 450,
+      "ncolumns": 2026,
+      "order": {
+        "marks_and_container|description|gross_weight|measurement": 57,
+        "marks_and_container|description|weight_and_measurement": 7,
+        "marks_and_container|packages|description|gross_weight|measurement": 205,
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 59,
+        "marks_and_container|packages|description|weight_and_measurement": 12,
+        "marks_and_container|packages|hm_flag|description|gross_weight|measurement": 11,
+        "marks_packages_description|gross_weight|measurement": 86,
+        "marks_packages_description|weight_and_measurement": 13
+      },
+      "out_of_bounds": 0,
+      "roundtrip": 449,
+      "short_volume": {
+        "GROSSMEASUREMENT": 47,
+        "GROSSMEASUREMENTCBM": 13,
+        "MEASUREMENT": 289,
+        "MEASUREMENTCBM": 58,
+        "VOLUME": 8,
+        "VOLUMECBM": 3
+      },
+      "units": {
+        "both": 72,
+        "volume": 80,
+        "weight": 120
+      }
+    },
+    "cargo3": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 54,
+          "n": 85
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 55,
+      "n": 86,
+      "order": {
+        "marks_packages_description|gross_weight|measurement": 86
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 6,
+        "GROSSMEASUREMENTCBM": 3,
+        "MEASUREMENT": 60,
+        "MEASUREMENTCBM": 10,
+        "VOLUME": 6,
+        "VOLUMECBM": 1
+      },
+      "units": {
+        "both": 12,
+        "volume": 14,
+        "weight": 25
+      }
+    },
+    "cargo5": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 62,
+          "n": 115
+        },
+        "description": {
+          "groups": 116,
+          "n": 205
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 116,
+      "n": 205,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|measurement": 205
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 28,
+        "GROSSMEASUREMENTCBM": 7,
+        "MEASUREMENT": 138,
+        "MEASUREMENTCBM": 30,
+        "VOLUMECBM": 2
+      },
+      "units": {
+        "both": 38,
+        "volume": 39,
+        "weight": 57
+      }
+    },
+    "cargo6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 18,
+          "n": 31
+        },
+        "description": {
+          "groups": 33,
+          "n": 59
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 33,
+      "n": 59,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 59
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 7,
+        "GROSSMEASUREMENTCBM": 1,
+        "MEASUREMENT": 38,
+        "MEASUREMENTCBM": 13
+      },
+      "units": {
+        "both": 11,
+        "volume": 14,
+        "weight": 15
+      }
+    },
+    "freight": {
+      "allmatched": 195,
+      "changed": 55,
+      "cue": {
+        "basis_literal": {
+          "groups": 87,
+          "n": 156
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 107,
+          "n": 193
+        },
+        "freight": {
+          "groups": 2,
+          "n": 3
+        },
+        "quantity_literal": {
+          "groups": 33,
+          "n": 46
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "cut_changed": 11,
+      "div": {
+        "body_clear_absent": 31,
+        "body_flag_absent": 13,
+        "body_flag_found": 797,
+        "header_flag_absent": 13,
+        "header_flag_found": 828
+      },
+      "fits": [
+        68,
+        68
+      ],
+      "free_pt": [
+        21.984,
+        44.653,
+        71.203,
+        115.813,
+        194.739
+      ],
+      "gap_pt": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "groups": 108,
+      "inside": 0,
+      "matched": 1036,
+      "min_font_pt": [
+        4.64,
+        5.71,
+        6.54,
+        7.336,
+        8.16
+      ],
+      "n": 195,
+      "ncolumns": 1036,
+      "order": {
+        "charge_code|charge_description|basis|rate|prepaid|collect": 7,
+        "charge_code|charge_description|rated_quantity|basis|rate|prepaid|collect": 8,
+        "charge_description|basis|rate|prepaid|collect": 35,
+        "charge_description|prepaid|collect": 29,
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 38,
+        "charge_description|rate|basis|currency|prepaid|collect": 68,
+        "charge_description|rate|prepaid|collect": 10
+      },
+      "out_of_bounds": 0,
+      "roundtrip": 91,
+      "short_volume": {},
+      "units": {}
+    },
+    "freight6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 41,
+          "n": 68
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 41,
+          "n": 68
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 41,
+      "n": 68,
+      "order": {
+        "charge_description|rate|basis|currency|prepaid|collect": 68
+      },
+      "short_volume": {},
+      "units": {}
+    },
+    "rated": {
+      "cue": {
+        "basis_literal": {
+          "groups": 33,
+          "n": 46
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 33,
+          "n": 46
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 33,
+          "n": 46
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 33,
+      "n": 46,
+      "order": {
+        "charge_code|charge_description|rated_quantity|basis|rate|prepaid|collect": 8,
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 38
+      },
+      "short_volume": {},
+      "units": {}
+    }
+  },
+  "real_train_all": {
+    "cargo": 1165,
+    "freight": 592
+  },
+  "real_train_parsed": {
+    "cargo": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 61,
+          "n": 622
+        },
+        "description": {
+          "groups": 161,
+          "n": 986
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 3,
+          "n": 95
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 162,
+      "n": 990,
+      "order": {
+        "container_id|description|gross_weight|measurement": 1,
+        "container_id|marks_and_container|packages|description|gross_weight|measurement": 1,
+        "container_id|seal_number|description|gross_weight|measurement": 1,
+        "description|gross_weight": 82,
+        "description|gross_weight|measurement": 2,
+        "description|marks_and_container|packages|gross_weight|measurement": 2,
+        "marks_and_container|description|gross_weight": 3,
+        "marks_and_container|description|gross_weight|measurement": 74,
+        "marks_and_container|description|weight_and_measurement": 9,
+        "marks_and_container|equipment_type|packages|description|gross_weight|tare_weight|measurement": 1,
+        "marks_and_container|gross_weight|packages|description|measurement": 1,
+        "marks_and_container|packages|description|gross_weight": 2,
+        "marks_and_container|packages|description|gross_weight|measurement": 247,
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 136,
+        "marks_and_container|packages|description|measurement": 7,
+        "marks_and_container|packages|description|weight_and_measurement": 37,
+        "marks_and_container|packages|gross_weight|measurement": 4,
+        "marks_and_container|packages|hm_flag|description|gross_weight|measurement": 39,
+        "marks_packages_description|gross_weight|measurement": 328,
+        "packages|marks_and_container|description|gross_weight|measurement": 13
+      },
+      "short_volume": {
+        "15MEASUREMENT": 4,
+        "15MEASUREMENTCBM": 1,
+        "17MEASUREMENTCBM": 4,
+        "18MEASUREMENT": 1,
+        "21MEASUREMENT": 2,
+        "GROSSMEASUREMENT": 42,
+        "LSMEASUREMENT": 3,
+        "MEASUREMENT": 577,
+        "MEASUREMENT20": 8,
+        "MEASUREMENT21": 1,
+        "MEASUREMENT22": 1,
+        "MEASUREMENTCB": 1,
+        "MEASUREMENTCBM": 160,
+        "MEASUREMENTCBN": 1,
+        "MEASUREMENTINCUBICMETERS": 9,
+        "MEASUREMENTINCUBLCMETERS": 1,
+        "MEASUREMENTLLERI": 1,
+        "MEASUREMENTM": 4,
+        "MEASUREMENTM3": 21,
+        "MEASUREMENTMGROSSWELCHTKGS": 1,
+        "MEASUREMENTMGROSSWELGHTKGS": 6,
+        "MEASUREMENTMSAIDTOMEASURE": 1,
+        "MEASUREMENTS": 2,
+        "MEASUREMENTSAIDTOMEASURE": 1,
+        "VOLUME": 3,
+        "VOLUMEM": 1
+      },
+      "units": {
+        "both": 197,
+        "tare": 95,
+        "volume": 224,
+        "weight": 230
+      }
+    },
+    "cargo3": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 11,
+          "n": 325
+        },
+        "description": {
+          "groups": 11,
+          "n": 328
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 11,
+      "n": 328,
+      "order": {
+        "marks_packages_description|gross_weight|measurement": 328
+      },
+      "short_volume": {
+        "15MEASUREMENT": 4,
+        "MEASUREMENT": 324
+      },
+      "units": {}
+    },
+    "cargo5": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 26,
+          "n": 97
+        },
+        "description": {
+          "groups": 83,
+          "n": 247
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 83,
+      "n": 247,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|measurement": 247
+      },
+      "short_volume": {
+        "15MEASUREMENTCBM": 1,
+        "17MEASUREMENTCBM": 4,
+        "18MEASUREMENT": 1,
+        "21MEASUREMENT": 2,
+        "GROSSMEASUREMENT": 4,
+        "LSMEASUREMENT": 3,
+        "MEASUREMENT": 146,
+        "MEASUREMENT20": 8,
+        "MEASUREMENT21": 1,
+        "MEASUREMENT22": 1,
+        "MEASUREMENTCB": 1,
+        "MEASUREMENTCBM": 60,
+        "MEASUREMENTCBN": 1,
+        "MEASUREMENTM": 1,
+        "MEASUREMENTM3": 9,
+        "MEASUREMENTS": 2,
+        "MEASUREMENTSAIDTOMEASURE": 1,
+        "VOLUME": 1
+      },
+      "units": {
+        "both": 70,
+        "volume": 75,
+        "weight": 80
+      }
+    },
+    "cargo6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 3,
+          "n": 136
+        },
+        "description": {
+          "groups": 3,
+          "n": 136
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 2,
+          "n": 94
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 3,
+      "n": 136,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 136
+      },
+      "short_volume": {
+        "MEASUREMENT": 41,
+        "MEASUREMENTCBM": 95
+      },
+      "units": {
+        "both": 95,
+        "tare": 94,
+        "volume": 95,
+        "weight": 95
+      }
+    },
+    "freight": {
+      "cue": {
+        "basis_literal": {
+          "groups": 6,
+          "n": 68
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 3,
+          "n": 3
+        },
+        "freight": {
+          "groups": 47,
+          "n": 469
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 6,
+          "n": 273
+        }
+      },
+      "groups": 56,
+      "n": 503,
+      "order": {
+        "charge_code|charge_description|basis|rate|prepaid|collect": 65,
+        "charge_code|charge_description|rated_quantity|basis|rate|prepaid|collect": 31,
+        "charge_description|basis|rate|prepaid|collect": 68,
+        "charge_description|prepaid|collect": 36,
+        "charge_description|rated_quantity|rate|basis|amount|prepaid|collect": 1,
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 20,
+        "charge_description|rated_quantity|rate|prepaid|collect": 2,
+        "charge_description|rate|basis|currency|prepaid|collect": 269,
+        "charge_description|rate|basis|prepaid|collect": 5,
+        "charge_description|rate|prepaid|collect": 5,
+        "rate|currency|charge_description|prepaid|collect": 1
+      },
+      "short_volume": {},
+      "units": {}
+    },
+    "freight6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 0,
+          "n": 0
+        },
+        "freight": {
+          "groups": 6,
+          "n": 269
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 6,
+          "n": 269
+        }
+      },
+      "groups": 6,
+      "n": 269,
+      "order": {
+        "charge_description|rate|basis|currency|prepaid|collect": 269
+      },
+      "short_volume": {},
+      "units": {}
+    },
+    "rated": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 0,
+          "n": 0
+        },
+        "freight": {
+          "groups": 15,
+          "n": 23
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 21,
+      "n": 54,
+      "order": {
+        "charge_code|charge_description|rated_quantity|basis|rate|prepaid|collect": 31,
+        "charge_description|rated_quantity|rate|basis|amount|prepaid|collect": 1,
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 20,
+        "charge_description|rated_quantity|rate|prepaid|collect": 2
+      },
+      "short_volume": {},
+      "units": {}
+    }
+  },
+  "release": {
+    "cargo": {
+      "allmatched": 147,
+      "changed": 0,
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 55,
+          "n": 56
+        },
+        "description": {
+          "groups": 146,
+          "n": 150
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "cut_changed": 0,
+      "div": {
+        "body_clear_absent": 82,
+        "body_flag_absent": 425,
+        "header_clear_absent": 18,
+        "header_flag_absent": 6,
+        "header_flag_found": 483
+      },
+      "fits": [
+        36,
+        36
+      ],
+      "free_pt": [
+        104.746,
+        164.103,
+        205.149,
+        271.103,
+        342.582
+      ],
+      "gap_pt": [
+        -0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "groups": 146,
+      "inside": 0,
+      "matched": 650,
+      "min_font_pt": [
+        4.81,
+        5.0,
+        6.95,
+        8.01,
+        10.0
+      ],
+      "n": 150,
+      "ncolumns": 657,
+      "order": {
+        "marks_and_container|description|gross_weight|measurement": 17,
+        "marks_and_container|packages|description|gross_weight|measurement": 71,
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 15,
+        "marks_and_container|packages|description|weight_and_measurement": 1,
+        "marks_and_container|packages|hm_flag|description|gross_weight|measurement": 3,
+        "marks_packages_description|gross_weight|measurement": 36,
+        "marks_packages_description|weight_and_measurement": 7
+      },
+      "out_of_bounds": 0,
+      "roundtrip": 150,
+      "short_volume": {
+        "GROSSMEASUREMENT": 20,
+        "GROSSMEASUREMENTCBM": 1,
+        "MEASUREMENT": 99,
+        "MEASUREMENTCBM": 19,
+        "VOLUME": 2,
+        "VOLUMECBM": 1
+      },
+      "units": {
+        "both": 21,
+        "volume": 23,
+        "weight": 38
+      }
+    },
+    "cargo3": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 36,
+          "n": 36
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 36,
+      "n": 36,
+      "order": {
+        "marks_packages_description|gross_weight|measurement": 36
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 3,
+        "MEASUREMENT": 29,
+        "MEASUREMENTCBM": 2,
+        "VOLUME": 2
+      },
+      "units": {
+        "both": 2,
+        "volume": 2,
+        "weight": 7
+      }
+    },
+    "cargo5": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 39,
+          "n": 40
+        },
+        "description": {
+          "groups": 70,
+          "n": 71
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 70,
+      "n": 71,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|measurement": 71
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 15,
+        "MEASUREMENT": 45,
+        "MEASUREMENTCBM": 10,
+        "VOLUMECBM": 1
+      },
+      "units": {
+        "both": 10,
+        "volume": 11,
+        "weight": 19
+      }
+    },
+    "cargo6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "container_seal": {
+          "groups": 8,
+          "n": 8
+        },
+        "description": {
+          "groups": 15,
+          "n": 15
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 15,
+      "n": 15,
+      "order": {
+        "marks_and_container|packages|description|gross_weight|tare_weight|measurement": 15
+      },
+      "short_volume": {
+        "GROSSMEASUREMENT": 1,
+        "GROSSMEASUREMENTCBM": 1,
+        "MEASUREMENT": 9,
+        "MEASUREMENTCBM": 4
+      },
+      "units": {
+        "both": 4,
+        "volume": 5,
+        "weight": 5
+      }
+    },
+    "extra": {
+      "body_div_pages": 131,
+      "mismatch_character_inventory_same": 3,
+      "mismatch_total": 3,
+      "missing_QTY_key": 12,
+      "tare_KGS_possible": 15,
+      "unit_possible": 31
+    },
+    "freight": {
+      "allmatched": 65,
+      "changed": 16,
+      "cue": {
+        "basis_literal": {
+          "groups": 56,
+          "n": 56
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 65,
+          "n": 65
+        },
+        "freight": {
+          "groups": 1,
+          "n": 1
+        },
+        "quantity_literal": {
+          "groups": 12,
+          "n": 12
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "cut_changed": 2,
+      "div": {
+        "body_clear_absent": 7,
+        "body_flag_absent": 5,
+        "body_flag_found": 275,
+        "header_flag_absent": 5,
+        "header_flag_found": 282
+      },
+      "fits": [
+        31,
+        31
+      ],
+      "free_pt": [
+        31.72,
+        48.923,
+        72.498,
+        128.154,
+        163.4
+      ],
+      "gap_pt": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "groups": 65,
+      "inside": 0,
+      "matched": 352,
+      "min_font_pt": [
+        5.1,
+        5.794,
+        6.62,
+        7.336,
+        8.16
+      ],
+      "n": 65,
+      "ncolumns": 352,
+      "order": {
+        "charge_description|basis|rate|prepaid|collect": 13,
+        "charge_description|prepaid|collect": 7,
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 12,
+        "charge_description|rate|basis|currency|prepaid|collect": 31,
+        "charge_description|rate|prepaid|collect": 2
+      },
+      "out_of_bounds": 0,
+      "roundtrip": 32,
+      "short_volume": {},
+      "units": {}
+    },
+    "freight6": {
+      "cue": {
+        "basis_literal": {
+          "groups": 31,
+          "n": 31
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 31,
+          "n": 31
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 0,
+          "n": 0
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 31,
+      "n": 31,
+      "order": {
+        "charge_description|rate|basis|currency|prepaid|collect": 31
+      },
+      "short_volume": {},
+      "units": {}
+    },
+    "rated": {
+      "cue": {
+        "basis_literal": {
+          "groups": 12,
+          "n": 12
+        },
+        "container_seal": {
+          "groups": 0,
+          "n": 0
+        },
+        "description": {
+          "groups": 12,
+          "n": 12
+        },
+        "freight": {
+          "groups": 0,
+          "n": 0
+        },
+        "quantity_literal": {
+          "groups": 12,
+          "n": 12
+        },
+        "tare_unit": {
+          "groups": 0,
+          "n": 0
+        },
+        "unit_literal": {
+          "groups": 0,
+          "n": 0
+        }
+      },
+      "groups": 12,
+      "n": 12,
+      "order": {
+        "charge_description|rated_quantity|rate|basis|prepaid|collect": 12
+      },
+      "short_volume": {},
+      "units": {}
+    }
+  },
+  "training_body_dividers": {
+    "cargo": {
+      "neg": 182,
+      "pos": 282,
+      "with_evidence": 199,
+      "with_pos": 119
+    },
+    "freight": {
+      "neg": 8,
+      "pos": 441,
+      "with_evidence": 102,
+      "with_pos": 98
+    }
+  }
+}

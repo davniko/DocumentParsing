@@ -1,0 +1,8113 @@
+{
+  "train": {
+    "covers": 1564,
+    "all": {
+      "n": 1476,
+      "documents": 1082,
+      "components": 112,
+      "largest": 1217,
+      "bl_number": 1426,
+      "printed_bl_number": 626,
+      "page_number": 1111,
+      "printed_page_number": 112,
+      "cargo_header": 869,
+      "printed_cargo_header": 868,
+      "cargo_canvas": 1106,
+      "printed_cargo_canvas": 393,
+      "container_header": 32,
+      "printed_container_header": 32,
+      "container_schedule_band": 133,
+      "printed_container_schedule_band": 5,
+      "brand_logo": 852,
+      "printed_brand_logo": 842,
+      "signature": 757,
+      "printed_signature": 661,
+      "document_title": 705,
+      "printed_document_title": 667,
+      "vessel_voyage": 181,
+      "printed_vessel_voyage": 59,
+      "port_loading": 456,
+      "printed_port_loading": 430,
+      "port_discharge": 457,
+      "printed_port_discharge": 430,
+      "shipper": 58,
+      "printed_shipper": 55,
+      "notify": 54,
+      "printed_notify": 54,
+      "grid": 530,
+      "retained": 465,
+      "printed_retained": 431,
+      "body_and_retained": 432,
+      "retained_groups": {
+        "n": 465,
+        "documents": 275,
+        "components": 33,
+        "largest": 381
+      },
+      "ncols": 293,
+      "order": 267,
+      "titles": 292,
+      "same_page_role": 1014,
+      "positive_pair": 992,
+      "pair_says_legal": 79,
+      "legal_without_body": 24,
+      "legal_with_monetary_headings": 36,
+      "money": 505,
+      "legal_with_numbered_cols": 15
+    },
+    "front": {
+      "n": 1301,
+      "documents": 945,
+      "components": 101,
+      "largest": 1077,
+      "style": 805,
+      "same_aspect_1pct": 1294,
+      "same_inventory": 1,
+      "same_kind": 0,
+      "cargo_n": [
+        192,
+        199,
+        19
+      ],
+      "cargo_order": [
+        174,
+        175,
+        12
+      ],
+      "cargo_titles": [
+        137,
+        198,
+        19
+      ],
+      "freight_n": [
+        227,
+        227,
+        4
+      ],
+      "freight_order": [
+        158,
+        158,
+        3
+      ],
+      "freight_titles": [
+        158,
+        227,
+        4
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        146,
+        340,
+        427,
+        1158
+      ],
+      "bl_number_text": [
+        429,
+        470
+      ],
+      "cargo_canvas_box": [
+        9,
+        15,
+        27,
+        917
+      ],
+      "cargo_canvas_text": [
+        144,
+        227
+      ],
+      "cargo_header_box": [
+        21,
+        24,
+        30,
+        707
+      ],
+      "cargo_header_text": [
+        252,
+        706
+      ],
+      "signature_box": [
+        22,
+        55,
+        129,
+        321
+      ],
+      "signature_text": [
+        141,
+        262
+      ],
+      "page_number_box": [
+        34,
+        91,
+        127,
+        298
+      ],
+      "page_number_text": [
+        48,
+        53
+      ]
+    },
+    "repeat": {
+      "n": 394,
+      "documents": 346,
+      "components": 23,
+      "largest": 367,
+      "style": 242,
+      "same_aspect_1pct": 393,
+      "same_inventory": 29,
+      "same_kind": 312,
+      "cargo_n": [
+        38,
+        38,
+        1
+      ],
+      "cargo_order": [
+        34,
+        34,
+        1
+      ],
+      "cargo_titles": [
+        22,
+        38,
+        1
+      ],
+      "freight_n": [
+        49,
+        49,
+        1
+      ],
+      "freight_order": [
+        28,
+        28,
+        1
+      ],
+      "freight_titles": [
+        28,
+        49,
+        1
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        267,
+        321,
+        362,
+        370
+      ],
+      "bl_number_text": [
+        196,
+        198
+      ],
+      "cargo_canvas_box": [
+        56,
+        101,
+        131,
+        236
+      ],
+      "cargo_canvas_text": [
+        61,
+        78
+      ],
+      "cargo_header_box": [
+        92,
+        183,
+        212,
+        213
+      ],
+      "cargo_header_text": [
+        100,
+        212
+      ],
+      "signature_box": [
+        39,
+        44,
+        53,
+        54
+      ],
+      "signature_text": [
+        32,
+        41
+      ],
+      "page_number_box": [
+        151,
+        189,
+        219,
+        238
+      ],
+      "page_number_text": [
+        6,
+        9
+      ]
+    },
+    "same_role_repeat": {
+      "n": 312,
+      "documents": 287,
+      "components": 20,
+      "largest": 288,
+      "style": 195,
+      "same_aspect_1pct": 311,
+      "same_inventory": 26,
+      "same_kind": 312,
+      "cargo_n": [
+        34,
+        34,
+        1
+      ],
+      "cargo_order": [
+        32,
+        32,
+        1
+      ],
+      "cargo_titles": [
+        20,
+        34,
+        1
+      ],
+      "freight_n": [
+        42,
+        42,
+        1
+      ],
+      "freight_order": [
+        26,
+        26,
+        1
+      ],
+      "freight_titles": [
+        26,
+        42,
+        1
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        215,
+        261,
+        289,
+        294
+      ],
+      "bl_number_text": [
+        174,
+        175
+      ],
+      "cargo_canvas_box": [
+        48,
+        87,
+        110,
+        206
+      ],
+      "cargo_canvas_text": [
+        57,
+        73
+      ],
+      "cargo_header_box": [
+        83,
+        166,
+        185,
+        186
+      ],
+      "cargo_header_text": [
+        90,
+        186
+      ],
+      "signature_box": [
+        26,
+        31,
+        38,
+        38
+      ],
+      "signature_text": [
+        26,
+        30
+      ],
+      "page_number_box": [
+        104,
+        135,
+        155,
+        168
+      ],
+      "page_number_text": [
+        3,
+        6
+      ]
+    },
+    "manifest": {
+      "kw": {
+        "n": 83,
+        "documents": 74,
+        "components": 29,
+        "largest": 29
+      },
+      "kw_static": {
+        "n": 65,
+        "documents": 59,
+        "components": 22,
+        "largest": 24
+      },
+      "n2": {
+        "n": 20,
+        "documents": 20,
+        "components": 9,
+        "largest": 8
+      },
+      "n3": {
+        "n": 20,
+        "documents": 20,
+        "components": 9,
+        "largest": 8
+      },
+      "chead": {
+        "n": 25,
+        "documents": 25,
+        "components": 12,
+        "largest": 8
+      },
+      "broad": {
+        "n": 647,
+        "documents": 447,
+        "components": 36,
+        "largest": 589
+      },
+      "cue": {
+        "n": 82,
+        "documents": 81,
+        "components": 17,
+        "largest": 53
+      },
+      "vtype": {
+        "n": 19,
+        "documents": 19,
+        "components": 10,
+        "largest": 8
+      },
+      "vgm": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "cue_kw": {
+        "n": 1,
+        "documents": 1,
+        "components": 1,
+        "largest": 1
+      },
+      "vtype_kw": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "vtype_n3": {
+        "n": 13,
+        "documents": 13,
+        "components": 6,
+        "largest": 8
+      },
+      "cue_chead": {
+        "n": 22,
+        "documents": 22,
+        "components": 10,
+        "largest": 8
+      }
+    },
+    "both_qualified_repeat": {
+      "n": 225,
+      "documents": 213,
+      "components": 12,
+      "largest": 213,
+      "style": 138,
+      "same_aspect_1pct": 225,
+      "same_inventory": 16,
+      "same_kind": 224,
+      "cargo_n": [
+        25,
+        25,
+        1
+      ],
+      "cargo_order": [
+        25,
+        25,
+        1
+      ],
+      "cargo_titles": [
+        15,
+        25,
+        1
+      ],
+      "freight_n": [
+        40,
+        40,
+        1
+      ],
+      "freight_order": [
+        25,
+        25,
+        1
+      ],
+      "freight_titles": [
+        25,
+        40,
+        1
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        167,
+        203,
+        219,
+        221
+      ],
+      "bl_number_text": [
+        133,
+        134
+      ],
+      "cargo_canvas_box": [
+        35,
+        63,
+        74,
+        148
+      ],
+      "cargo_canvas_text": [
+        50,
+        65
+      ],
+      "cargo_header_box": [
+        58,
+        127,
+        136,
+        136
+      ],
+      "cargo_header_text": [
+        59,
+        136
+      ],
+      "signature_box": [
+        14,
+        15,
+        19,
+        19
+      ],
+      "signature_text": [
+        13,
+        15
+      ],
+      "page_number_box": [
+        70,
+        89,
+        99,
+        106
+      ],
+      "page_number_text": [
+        1,
+        3
+      ]
+    },
+    "missing_front": {
+      "n": 175,
+      "documents": 137,
+      "components": 26,
+      "largest": 140,
+      "bl_number": 168,
+      "printed_bl_number": 90,
+      "page_number": 128,
+      "printed_page_number": 18,
+      "cargo_header": 128,
+      "printed_cargo_header": 128,
+      "cargo_canvas": 144,
+      "printed_cargo_canvas": 52,
+      "container_header": 4,
+      "printed_container_header": 4,
+      "container_schedule_band": 11,
+      "printed_container_schedule_band": 1,
+      "brand_logo": 122,
+      "printed_brand_logo": 122,
+      "signature": 106,
+      "printed_signature": 81,
+      "document_title": 92,
+      "printed_document_title": 86,
+      "vessel_voyage": 21,
+      "printed_vessel_voyage": 6,
+      "port_loading": 58,
+      "printed_port_loading": 56,
+      "port_discharge": 60,
+      "printed_port_discharge": 56,
+      "shipper": 8,
+      "printed_shipper": 8,
+      "notify": 7,
+      "printed_notify": 7,
+      "grid": 35,
+      "retained": 58,
+      "printed_retained": 54,
+      "body_and_retained": 55,
+      "retained_groups": {
+        "n": 58,
+        "documents": 36,
+        "components": 7,
+        "largest": 49
+      },
+      "ncols": 36,
+      "order": 34,
+      "titles": 36,
+      "same_page_role": 127,
+      "positive_pair": 123,
+      "pair_says_legal": 5,
+      "legal_without_body": 1,
+      "legal_with_monetary_headings": 2,
+      "money": 33,
+      "legal_with_numbered_cols": 3
+    },
+    "positive_front": {
+      "n": 869,
+      "documents": 661,
+      "components": 77,
+      "largest": 734,
+      "style": 534,
+      "same_aspect_1pct": 865,
+      "same_inventory": 1,
+      "same_kind": 0,
+      "cargo_n": [
+        147,
+        151,
+        17
+      ],
+      "cargo_order": [
+        137,
+        137,
+        11
+      ],
+      "cargo_titles": [
+        111,
+        151,
+        17
+      ],
+      "freight_n": [
+        190,
+        190,
+        3
+      ],
+      "freight_order": [
+        133,
+        133,
+        3
+      ],
+      "freight_titles": [
+        133,
+        190,
+        3
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        128,
+        291,
+        334,
+        787
+      ],
+      "bl_number_text": [
+        343,
+        366
+      ],
+      "cargo_canvas_box": [
+        9,
+        13,
+        20,
+        624
+      ],
+      "cargo_canvas_text": [
+        125,
+        181
+      ],
+      "cargo_header_box": [
+        17,
+        19,
+        23,
+        467
+      ],
+      "cargo_header_text": [
+        193,
+        466
+      ],
+      "signature_box": [
+        18,
+        36,
+        74,
+        151
+      ],
+      "signature_text": [
+        65,
+        116
+      ],
+      "page_number_box": [
+        18,
+        42,
+        58,
+        149
+      ],
+      "page_number_text": [
+        14,
+        18
+      ]
+    },
+    "continuation_rider": {
+      "all": {
+        "n": 661,
+        "documents": 541,
+        "components": 74,
+        "largest": 535,
+        "bl_number": 625,
+        "printed_bl_number": 135,
+        "page_number": 561,
+        "printed_page_number": 34,
+        "cargo_header": 217,
+        "printed_cargo_header": 216,
+        "cargo_canvas": 426,
+        "printed_cargo_canvas": 76,
+        "container_header": 17,
+        "printed_container_header": 17,
+        "container_schedule_band": 95,
+        "printed_container_schedule_band": 2,
+        "brand_logo": 229,
+        "printed_brand_logo": 225,
+        "signature": 163,
+        "printed_signature": 94,
+        "document_title": 163,
+        "printed_document_title": 145,
+        "vessel_voyage": 66,
+        "printed_vessel_voyage": 16,
+        "port_loading": 39,
+        "printed_port_loading": 26,
+        "port_discharge": 38,
+        "printed_port_discharge": 26,
+        "shipper": 6,
+        "printed_shipper": 3,
+        "notify": 3,
+        "printed_notify": 3,
+        "grid": 378,
+        "retained": 37,
+        "printed_retained": 18,
+        "body_and_retained": 26,
+        "retained_groups": {
+          "n": 37,
+          "documents": 34,
+          "components": 12,
+          "largest": 13
+        },
+        "ncols": 52,
+        "order": 38,
+        "titles": 52,
+        "same_page_role": 612,
+        "positive_pair": 593,
+        "pair_says_legal": 30,
+        "legal_without_body": 16,
+        "legal_with_monetary_headings": 22,
+        "money": 367,
+        "legal_with_numbered_cols": 2
+      },
+      "front": {
+        "n": 581,
+        "documents": 469,
+        "components": 64,
+        "largest": 479,
+        "style": 332,
+        "same_aspect_1pct": 576,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          23,
+          27,
+          10
+        ],
+        "cargo_order": [
+          16,
+          16,
+          4
+        ],
+        "cargo_titles": [
+          12,
+          27,
+          10
+        ],
+        "freight_n": [
+          188,
+          188,
+          2
+        ],
+        "freight_order": [
+          131,
+          131,
+          2
+        ],
+        "freight_titles": [
+          131,
+          188,
+          2
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          5,
+          12,
+          27,
+          496
+        ],
+        "bl_number_text": [
+          47,
+          69
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          357
+        ],
+        "cargo_canvas_text": [
+          8,
+          30
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          161
+        ],
+        "cargo_header_text": [
+          10,
+          160
+        ],
+        "signature_box": [
+          2,
+          14,
+          50,
+          104
+        ],
+        "signature_text": [
+          34,
+          67
+        ],
+        "page_number_box": [
+          6,
+          14,
+          22,
+          72
+        ],
+        "page_number_text": [
+          7,
+          8
+        ]
+      },
+      "repeat": {
+        "n": 114,
+        "documents": 101,
+        "components": 11,
+        "largest": 103,
+        "style": 64,
+        "same_aspect_1pct": 114,
+        "same_inventory": 6,
+        "same_kind": 114,
+        "cargo_n": [
+          3,
+          3,
+          1
+        ],
+        "cargo_order": [
+          3,
+          3,
+          1
+        ],
+        "cargo_titles": [
+          3,
+          3,
+          1
+        ],
+        "freight_n": [
+          40,
+          40,
+          1
+        ],
+        "freight_order": [
+          26,
+          26,
+          1
+        ],
+        "freight_titles": [
+          26,
+          40,
+          1
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          82,
+          98,
+          105,
+          107
+        ],
+        "bl_number_text": [
+          12,
+          12
+        ],
+        "cargo_canvas_box": [
+          9,
+          13,
+          16,
+          44
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          7,
+          9,
+          11,
+          11
+        ],
+        "cargo_header_text": [
+          9,
+          11
+        ],
+        "signature_box": [
+          11,
+          11,
+          13,
+          13
+        ],
+        "signature_text": [
+          8,
+          8
+        ],
+        "page_number_box": [
+          78,
+          98,
+          102,
+          104
+        ],
+        "page_number_text": [
+          1,
+          2
+        ]
+      },
+      "matched": {
+        "n": 97,
+        "documents": 94,
+        "components": 33,
+        "largest": 53,
+        "bl_number": 79,
+        "printed_bl_number": 23,
+        "page_number": 62,
+        "printed_page_number": 10,
+        "cargo_header": 73,
+        "printed_cargo_header": 73,
+        "cargo_canvas": 97,
+        "printed_cargo_canvas": 19,
+        "container_header": 1,
+        "printed_container_header": 1,
+        "container_schedule_band": 6,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 31,
+        "printed_brand_logo": 31,
+        "signature": 37,
+        "printed_signature": 11,
+        "document_title": 46,
+        "printed_document_title": 34,
+        "vessel_voyage": 32,
+        "printed_vessel_voyage": 7,
+        "port_loading": 2,
+        "printed_port_loading": 2,
+        "port_discharge": 4,
+        "printed_port_discharge": 4,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 2,
+        "printed_retained": 1,
+        "body_and_retained": 2,
+        "retained_groups": {
+          "n": 2,
+          "documents": 2,
+          "components": 2,
+          "largest": 1
+        },
+        "ncols": 22,
+        "order": 14,
+        "titles": 22,
+        "same_page_role": 96,
+        "positive_pair": 90,
+        "pair_says_legal": 0,
+        "legal_without_body": 0,
+        "legal_with_monetary_headings": 0,
+        "money": 0,
+        "legal_with_numbered_cols": 0
+      },
+      "positive": {
+        "n": 593,
+        "documents": 497,
+        "components": 68,
+        "largest": 486,
+        "bl_number": 566,
+        "printed_bl_number": 114,
+        "page_number": 511,
+        "printed_page_number": 33,
+        "cargo_header": 185,
+        "printed_cargo_header": 184,
+        "cargo_canvas": 381,
+        "printed_cargo_canvas": 56,
+        "container_header": 17,
+        "printed_container_header": 17,
+        "container_schedule_band": 93,
+        "printed_container_schedule_band": 2,
+        "brand_logo": 185,
+        "printed_brand_logo": 182,
+        "signature": 137,
+        "printed_signature": 76,
+        "document_title": 137,
+        "printed_document_title": 119,
+        "vessel_voyage": 61,
+        "printed_vessel_voyage": 16,
+        "port_loading": 27,
+        "printed_port_loading": 15,
+        "port_discharge": 26,
+        "printed_port_discharge": 15,
+        "shipper": 5,
+        "printed_shipper": 3,
+        "notify": 3,
+        "printed_notify": 3,
+        "grid": 350,
+        "retained": 25,
+        "printed_retained": 7,
+        "body_and_retained": 14,
+        "retained_groups": {
+          "n": 25,
+          "documents": 22,
+          "components": 11,
+          "largest": 7
+        },
+        "ncols": 49,
+        "order": 35,
+        "titles": 49,
+        "same_page_role": 593,
+        "positive_pair": 593,
+        "pair_says_legal": 0,
+        "legal_without_body": 0,
+        "legal_with_monetary_headings": 0,
+        "money": 341,
+        "legal_with_numbered_cols": 0
+      },
+      "positive_front": {
+        "n": 521,
+        "documents": 431,
+        "components": 58,
+        "largest": 436,
+        "style": 297,
+        "same_aspect_1pct": 519,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          21,
+          25,
+          10
+        ],
+        "cargo_order": [
+          14,
+          14,
+          4
+        ],
+        "cargo_titles": [
+          12,
+          25,
+          10
+        ],
+        "freight_n": [
+          187,
+          187,
+          2
+        ],
+        "freight_order": [
+          130,
+          130,
+          2
+        ],
+        "freight_titles": [
+          130,
+          187,
+          2
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          4,
+          14,
+          450
+        ],
+        "bl_number_text": [
+          34,
+          55
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          318
+        ],
+        "cargo_canvas_text": [
+          1,
+          18
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          138
+        ],
+        "cargo_header_text": [
+          7,
+          137
+        ],
+        "signature_box": [
+          1,
+          12,
+          47,
+          89
+        ],
+        "signature_text": [
+          27,
+          59
+        ],
+        "page_number_box": [
+          6,
+          14,
+          22,
+          63
+        ],
+        "page_number_text": [
+          7,
+          8
+        ]
+      }
+    },
+    "hybrid_rider": {
+      "all": {
+        "n": 815,
+        "documents": 612,
+        "components": 54,
+        "largest": 682,
+        "bl_number": 801,
+        "printed_bl_number": 491,
+        "page_number": 550,
+        "printed_page_number": 78,
+        "cargo_header": 652,
+        "printed_cargo_header": 652,
+        "cargo_canvas": 680,
+        "printed_cargo_canvas": 317,
+        "container_header": 15,
+        "printed_container_header": 15,
+        "container_schedule_band": 38,
+        "printed_container_schedule_band": 3,
+        "brand_logo": 623,
+        "printed_brand_logo": 617,
+        "signature": 594,
+        "printed_signature": 567,
+        "document_title": 542,
+        "printed_document_title": 522,
+        "vessel_voyage": 115,
+        "printed_vessel_voyage": 43,
+        "port_loading": 417,
+        "printed_port_loading": 404,
+        "port_discharge": 419,
+        "printed_port_discharge": 404,
+        "shipper": 52,
+        "printed_shipper": 52,
+        "notify": 51,
+        "printed_notify": 51,
+        "grid": 152,
+        "retained": 428,
+        "printed_retained": 413,
+        "body_and_retained": 406,
+        "retained_groups": {
+          "n": 428,
+          "documents": 252,
+          "components": 26,
+          "largest": 368
+        },
+        "ncols": 241,
+        "order": 229,
+        "titles": 240,
+        "same_page_role": 402,
+        "positive_pair": 399,
+        "pair_says_legal": 49,
+        "legal_without_body": 8,
+        "legal_with_monetary_headings": 14,
+        "money": 138,
+        "legal_with_numbered_cols": 13
+      },
+      "front": {
+        "n": 720,
+        "documents": 541,
+        "components": 51,
+        "largest": 598,
+        "style": 473,
+        "same_aspect_1pct": 718,
+        "same_inventory": 1,
+        "same_kind": 0,
+        "cargo_n": [
+          169,
+          172,
+          11
+        ],
+        "cargo_order": [
+          158,
+          159,
+          9
+        ],
+        "cargo_titles": [
+          125,
+          171,
+          11
+        ],
+        "freight_n": [
+          39,
+          39,
+          3
+        ],
+        "freight_order": [
+          27,
+          27,
+          2
+        ],
+        "freight_titles": [
+          27,
+          39,
+          3
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          141,
+          328,
+          400,
+          662
+        ],
+        "bl_number_text": [
+          382,
+          401
+        ],
+        "cargo_canvas_box": [
+          9,
+          15,
+          27,
+          560
+        ],
+        "cargo_canvas_text": [
+          136,
+          197
+        ],
+        "cargo_header_box": [
+          21,
+          24,
+          30,
+          546
+        ],
+        "cargo_header_text": [
+          242,
+          546
+        ],
+        "signature_box": [
+          20,
+          41,
+          79,
+          217
+        ],
+        "signature_text": [
+          107,
+          195
+        ],
+        "page_number_box": [
+          28,
+          77,
+          105,
+          226
+        ],
+        "page_number_text": [
+          41,
+          45
+        ]
+      },
+      "repeat": {
+        "n": 198,
+        "documents": 187,
+        "components": 10,
+        "largest": 185,
+        "style": 131,
+        "same_aspect_1pct": 197,
+        "same_inventory": 20,
+        "same_kind": 198,
+        "cargo_n": [
+          31,
+          31,
+          1
+        ],
+        "cargo_order": [
+          29,
+          29,
+          1
+        ],
+        "cargo_titles": [
+          17,
+          31,
+          1
+        ],
+        "freight_n": [
+          2,
+          2,
+          1
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          2,
+          1
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          133,
+          163,
+          184,
+          187
+        ],
+        "bl_number_text": [
+          162,
+          163
+        ],
+        "cargo_canvas_box": [
+          39,
+          74,
+          94,
+          162
+        ],
+        "cargo_canvas_text": [
+          57,
+          73
+        ],
+        "cargo_header_box": [
+          76,
+          157,
+          174,
+          175
+        ],
+        "cargo_header_text": [
+          81,
+          175
+        ],
+        "signature_box": [
+          15,
+          20,
+          25,
+          25
+        ],
+        "signature_text": [
+          18,
+          22
+        ],
+        "page_number_box": [
+          26,
+          37,
+          53,
+          64
+        ],
+        "page_number_text": [
+          2,
+          4
+        ]
+      },
+      "matched": {
+        "n": 57,
+        "documents": 56,
+        "components": 9,
+        "largest": 49,
+        "bl_number": 56,
+        "printed_bl_number": 4,
+        "page_number": 52,
+        "printed_page_number": 26,
+        "cargo_header": 54,
+        "printed_cargo_header": 54,
+        "cargo_canvas": 57,
+        "printed_cargo_canvas": 17,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 3,
+        "printed_container_schedule_band": 1,
+        "brand_logo": 24,
+        "printed_brand_logo": 24,
+        "signature": 40,
+        "printed_signature": 38,
+        "document_title": 25,
+        "printed_document_title": 17,
+        "vessel_voyage": 38,
+        "printed_vessel_voyage": 1,
+        "port_loading": 2,
+        "printed_port_loading": 2,
+        "port_discharge": 2,
+        "printed_port_discharge": 2,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 2,
+        "printed_retained": 2,
+        "body_and_retained": 2,
+        "retained_groups": {
+          "n": 2,
+          "documents": 2,
+          "components": 2,
+          "largest": 1
+        },
+        "ncols": 23,
+        "order": 18,
+        "titles": 22,
+        "same_page_role": 7,
+        "positive_pair": 7,
+        "pair_says_legal": 0,
+        "legal_without_body": 0,
+        "legal_with_monetary_headings": 0,
+        "money": 0,
+        "legal_with_numbered_cols": 0
+      },
+      "positive": {
+        "n": 399,
+        "documents": 265,
+        "components": 22,
+        "largest": 344,
+        "bl_number": 396,
+        "printed_bl_number": 367,
+        "page_number": 165,
+        "printed_page_number": 17,
+        "cargo_header": 386,
+        "printed_cargo_header": 386,
+        "cargo_canvas": 376,
+        "printed_cargo_canvas": 245,
+        "container_header": 5,
+        "printed_container_header": 5,
+        "container_schedule_band": 5,
+        "printed_container_schedule_band": 1,
+        "brand_logo": 381,
+        "printed_brand_logo": 380,
+        "signature": 390,
+        "printed_signature": 385,
+        "document_title": 371,
+        "printed_document_title": 367,
+        "vessel_voyage": 32,
+        "printed_vessel_voyage": 22,
+        "port_loading": 359,
+        "printed_port_loading": 354,
+        "port_discharge": 359,
+        "printed_port_discharge": 353,
+        "shipper": 34,
+        "printed_shipper": 34,
+        "notify": 34,
+        "printed_notify": 34,
+        "grid": 14,
+        "retained": 361,
+        "printed_retained": 355,
+        "body_and_retained": 344,
+        "retained_groups": {
+          "n": 361,
+          "documents": 227,
+          "components": 19,
+          "largest": 324
+        },
+        "ncols": 177,
+        "order": 175,
+        "titles": 177,
+        "same_page_role": 399,
+        "positive_pair": 399,
+        "pair_says_legal": 0,
+        "legal_without_body": 0,
+        "legal_with_monetary_headings": 0,
+        "money": 3,
+        "legal_with_numbered_cols": 0
+      },
+      "positive_front": {
+        "n": 348,
+        "documents": 231,
+        "components": 20,
+        "largest": 298,
+        "style": 237,
+        "same_aspect_1pct": 346,
+        "same_inventory": 1,
+        "same_kind": 0,
+        "cargo_n": [
+          126,
+          126,
+          8
+        ],
+        "cargo_order": [
+          123,
+          123,
+          8
+        ],
+        "cargo_titles": [
+          99,
+          126,
+          8
+        ],
+        "freight_n": [
+          3,
+          3,
+          2
+        ],
+        "freight_order": [
+          3,
+          3,
+          2
+        ],
+        "freight_titles": [
+          3,
+          3,
+          2
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          128,
+          287,
+          320,
+          337
+        ],
+        "bl_number_text": [
+          309,
+          311
+        ],
+        "cargo_canvas_box": [
+          9,
+          13,
+          20,
+          306
+        ],
+        "cargo_canvas_text": [
+          124,
+          163
+        ],
+        "cargo_header_box": [
+          17,
+          19,
+          23,
+          329
+        ],
+        "cargo_header_text": [
+          186,
+          329
+        ],
+        "signature_box": [
+          17,
+          24,
+          27,
+          62
+        ],
+        "signature_text": [
+          38,
+          57
+        ],
+        "page_number_box": [
+          12,
+          28,
+          36,
+          86
+        ],
+        "page_number_text": [
+          7,
+          10
+        ]
+      }
+    },
+    "condition": {
+      "all": {
+        "n": {
+          "n": 199,
+          "eq": 192,
+          "docs": 173,
+          "alternative": [
+            199,
+            192,
+            130.89
+          ],
+          "ig": 19,
+          "largest": 178,
+          "within": [
+            181,
+            180,
+            135.29
+          ],
+          "outside": [
+            199,
+            192,
+            52.49
+          ]
+        },
+        "order": {
+          "n": 175,
+          "eq": 174,
+          "docs": 151,
+          "alternative": [
+            175,
+            174,
+            109.55
+          ],
+          "ig": 12,
+          "largest": 162,
+          "within": [
+            165,
+            165,
+            113.71
+          ],
+          "outside": [
+            175,
+            174,
+            39.87
+          ]
+        },
+        "proposed": {
+          "n": 604,
+          "eq": 550,
+          "docs": 440,
+          "alternative": [
+            604,
+            550,
+            283.27
+          ],
+          "ig": 57,
+          "largest": 486,
+          "within": [
+            554,
+            516,
+            349.49
+          ],
+          "outside": [
+            604,
+            550,
+            118.03
+          ]
+        }
+      },
+      "matched": {
+        "n": {
+          "n": 28,
+          "eq": 26,
+          "docs": 27,
+          "alternative": [
+            28,
+            26,
+            13.62
+          ],
+          "ig": 6,
+          "largest": 23,
+          "within": [
+            23,
+            22,
+            11.12
+          ],
+          "outside": [
+            12,
+            10,
+            4.95
+          ]
+        },
+        "order": {
+          "n": 17,
+          "eq": 17,
+          "docs": 17,
+          "alternative": [
+            17,
+            17,
+            8.11
+          ],
+          "ig": 3,
+          "largest": 15,
+          "within": [
+            15,
+            15,
+            6.44
+          ],
+          "outside": [
+            7,
+            7,
+            4.33
+          ]
+        },
+        "proposed": {
+          "n": 85,
+          "eq": 68,
+          "docs": 83,
+          "alternative": [
+            85,
+            68,
+            36.82
+          ],
+          "ig": 20,
+          "largest": 63,
+          "within": [
+            69,
+            58,
+            35.96
+          ],
+          "outside": [
+            85,
+            68,
+            23.02
+          ]
+        }
+      },
+      "other_groups": {
+        "n": {
+          "n": 21,
+          "eq": 15,
+          "docs": 21,
+          "alternative": [
+            21,
+            15,
+            7.01
+          ],
+          "ig": 18,
+          "largest": 3,
+          "within": [
+            3,
+            3,
+            3
+          ],
+          "outside": [
+            21,
+            15,
+            6.65
+          ]
+        },
+        "order": {
+          "n": 13,
+          "eq": 12,
+          "docs": 13,
+          "alternative": [
+            13,
+            12,
+            5.67
+          ],
+          "ig": 11,
+          "largest": 3,
+          "within": [
+            3,
+            3,
+            3
+          ],
+          "outside": [
+            13,
+            12,
+            5.19
+          ]
+        },
+        "proposed": {
+          "n": 118,
+          "eq": 91,
+          "docs": 113,
+          "alternative": [
+            118,
+            91,
+            49.95
+          ],
+          "ig": 56,
+          "largest": 37,
+          "within": [
+            68,
+            57,
+            57
+          ],
+          "outside": [
+            118,
+            91,
+            41.86
+          ]
+        }
+      },
+      "positive": {
+        "n": {
+          "n": 151,
+          "eq": 147,
+          "docs": 135,
+          "alternative": [
+            151,
+            147,
+            115.83
+          ],
+          "ig": 17,
+          "largest": 135,
+          "within": [
+            135,
+            134,
+            115.59
+          ],
+          "outside": [
+            151,
+            147,
+            43.67
+          ]
+        },
+        "order": {
+          "n": 137,
+          "eq": 137,
+          "docs": 121,
+          "alternative": [
+            137,
+            137,
+            108.92
+          ],
+          "ig": 11,
+          "largest": 127,
+          "within": [
+            127,
+            127,
+            109.63
+          ],
+          "outside": [
+            137,
+            137,
+            40.36
+          ]
+        },
+        "proposed": {
+          "n": 404,
+          "eq": 367,
+          "docs": 302,
+          "alternative": [
+            404,
+            367,
+            259.81
+          ],
+          "ig": 41,
+          "largest": 334,
+          "within": [
+            371,
+            342,
+            302.87
+          ],
+          "outside": [
+            404,
+            367,
+            75.29
+          ]
+        }
+      },
+      "unclear_legal": {
+        "n": 1,
+        "documents": 1,
+        "components": 1,
+        "largest": 1
+      },
+      "strong_mismatch": {
+        "n": 1,
+        "documents": 1,
+        "components": 1,
+        "largest": 1
+      },
+      "has_exact": {
+        "n": 1442,
+        "documents": 1061,
+        "components": 107,
+        "largest": 1195
+      }
+    },
+    "audit": {
+      "container_seal_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "equipment_type_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "missing_supported_body": {
+        "n": 323,
+        "documents": 301,
+        "components": 26,
+        "largest": 287
+      },
+      "body_in_proposal": {
+        "n": 175,
+        "documents": 166,
+        "components": 12,
+        "largest": 162
+      },
+      "disputed_legal_body_in_proposal": {
+        "n": 1,
+        "documents": 1,
+        "components": 1,
+        "largest": 1
+      },
+      "positive_legal_dispute": {
+        "n": 79,
+        "documents": 75,
+        "components": 7,
+        "largest": 59
+      }
+    }
+  },
+  "val": {
+    "covers": 94,
+    "all": {
+      "n": 59,
+      "documents": 48,
+      "components": 24,
+      "largest": 12,
+      "bl_number": 49,
+      "printed_bl_number": 8,
+      "page_number": 36,
+      "printed_page_number": 9,
+      "cargo_header": 44,
+      "printed_cargo_header": 44,
+      "cargo_canvas": 45,
+      "printed_cargo_canvas": 9,
+      "container_header": 11,
+      "printed_container_header": 11,
+      "container_schedule_band": 9,
+      "printed_container_schedule_band": 0,
+      "brand_logo": 22,
+      "printed_brand_logo": 22,
+      "signature": 28,
+      "printed_signature": 18,
+      "document_title": 23,
+      "printed_document_title": 14,
+      "vessel_voyage": 25,
+      "printed_vessel_voyage": 8,
+      "port_loading": 16,
+      "printed_port_loading": 4,
+      "port_discharge": 14,
+      "printed_port_discharge": 4,
+      "shipper": 9,
+      "printed_shipper": 7,
+      "notify": 8,
+      "printed_notify": 8,
+      "grid": 3,
+      "retained": 19,
+      "printed_retained": 8,
+      "body_and_retained": 17,
+      "retained_groups": {
+        "n": 19,
+        "documents": 16,
+        "components": 9,
+        "largest": 4
+      },
+      "ncols": 7,
+      "order": 2,
+      "titles": 7,
+      "same_page_role": 33,
+      "positive_pair": 29,
+      "pair_says_legal": 2,
+      "legal_without_body": 1,
+      "legal_with_monetary_headings": 0,
+      "money": 0,
+      "legal_with_numbered_cols": 0
+    },
+    "front": {
+      "n": 47,
+      "documents": 36,
+      "components": 21,
+      "largest": 9,
+      "style": 23,
+      "same_aspect_1pct": 47,
+      "same_inventory": 0,
+      "same_kind": 0,
+      "cargo_n": [
+        3,
+        4,
+        2
+      ],
+      "cargo_order": [
+        1,
+        1,
+        1
+      ],
+      "cargo_titles": [
+        3,
+        4,
+        2
+      ],
+      "freight_n": [
+        1,
+        1,
+        1
+      ],
+      "freight_order": [
+        1,
+        1,
+        1
+      ],
+      "freight_titles": [
+        1,
+        1,
+        1
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        2,
+        2,
+        11,
+        31
+      ],
+      "bl_number_text": [
+        2,
+        5
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        1,
+        36
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        2,
+        2,
+        2,
+        34
+      ],
+      "cargo_header_text": [
+        2,
+        34
+      ],
+      "signature_box": [
+        0,
+        1,
+        2,
+        15
+      ],
+      "signature_text": [
+        4,
+        9
+      ],
+      "page_number_box": [
+        0,
+        1,
+        1,
+        7
+      ],
+      "page_number_text": [
+        0,
+        2
+      ]
+    },
+    "repeat": {
+      "n": 11,
+      "documents": 7,
+      "components": 6,
+      "largest": 4,
+      "style": 9,
+      "same_aspect_1pct": 11,
+      "same_inventory": 2,
+      "same_kind": 10,
+      "cargo_n": [
+        0,
+        0,
+        0
+      ],
+      "cargo_order": [
+        0,
+        0,
+        0
+      ],
+      "cargo_titles": [
+        0,
+        0,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "bl_number_text": [
+        1,
+        1
+      ],
+      "cargo_canvas_box": [
+        3,
+        3,
+        4,
+        8
+      ],
+      "cargo_canvas_text": [
+        0,
+        1
+      ],
+      "cargo_header_box": [
+        4,
+        4,
+        5,
+        5
+      ],
+      "cargo_header_text": [
+        5,
+        5
+      ],
+      "signature_box": [
+        1,
+        3,
+        4,
+        4
+      ],
+      "signature_text": [
+        1,
+        2
+      ],
+      "page_number_box": [
+        4,
+        4,
+        5,
+        5
+      ],
+      "page_number_text": [
+        0,
+        0
+      ]
+    },
+    "same_role_repeat": {
+      "n": 10,
+      "documents": 6,
+      "components": 6,
+      "largest": 4,
+      "style": 8,
+      "same_aspect_1pct": 10,
+      "same_inventory": 2,
+      "same_kind": 10,
+      "cargo_n": [
+        0,
+        0,
+        0
+      ],
+      "cargo_order": [
+        0,
+        0,
+        0
+      ],
+      "cargo_titles": [
+        0,
+        0,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        7,
+        8,
+        9,
+        10
+      ],
+      "bl_number_text": [
+        1,
+        1
+      ],
+      "cargo_canvas_box": [
+        3,
+        3,
+        4,
+        7
+      ],
+      "cargo_canvas_text": [
+        0,
+        1
+      ],
+      "cargo_header_box": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "cargo_header_text": [
+        4,
+        4
+      ],
+      "signature_box": [
+        1,
+        3,
+        4,
+        4
+      ],
+      "signature_text": [
+        1,
+        2
+      ],
+      "page_number_box": [
+        3,
+        3,
+        4,
+        4
+      ],
+      "page_number_text": [
+        0,
+        0
+      ]
+    },
+    "manifest": {
+      "kw": {
+        "n": 11,
+        "documents": 10,
+        "components": 7,
+        "largest": 4
+      },
+      "kw_static": {
+        "n": 9,
+        "documents": 9,
+        "components": 6,
+        "largest": 4
+      },
+      "n2": {
+        "n": 9,
+        "documents": 9,
+        "components": 7,
+        "largest": 2
+      },
+      "n3": {
+        "n": 9,
+        "documents": 9,
+        "components": 7,
+        "largest": 2
+      },
+      "chead": {
+        "n": 10,
+        "documents": 10,
+        "components": 8,
+        "largest": 2
+      },
+      "broad": {
+        "n": 23,
+        "documents": 21,
+        "components": 10,
+        "largest": 12
+      },
+      "cue": {
+        "n": 8,
+        "documents": 8,
+        "components": 6,
+        "largest": 3
+      },
+      "vtype": {
+        "n": 8,
+        "documents": 8,
+        "components": 6,
+        "largest": 3
+      },
+      "vgm": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "cue_kw": {
+        "n": 1,
+        "documents": 1,
+        "components": 1,
+        "largest": 1
+      },
+      "vtype_kw": {
+        "n": 1,
+        "documents": 1,
+        "components": 1,
+        "largest": 1
+      },
+      "vtype_n3": {
+        "n": 7,
+        "documents": 7,
+        "components": 6,
+        "largest": 2
+      },
+      "cue_chead": {
+        "n": 7,
+        "documents": 7,
+        "components": 6,
+        "largest": 2
+      }
+    },
+    "both_qualified_repeat": {
+      "n": 6,
+      "documents": 3,
+      "components": 3,
+      "largest": 4,
+      "style": 5,
+      "same_aspect_1pct": 6,
+      "same_inventory": 0,
+      "same_kind": 6,
+      "cargo_n": [
+        0,
+        0,
+        0
+      ],
+      "cargo_order": [
+        0,
+        0,
+        0
+      ],
+      "cargo_titles": [
+        0,
+        0,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        3,
+        4,
+        5,
+        6
+      ],
+      "bl_number_text": [
+        1,
+        1
+      ],
+      "cargo_canvas_box": [
+        1,
+        1,
+        2,
+        4
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "cargo_header_text": [
+        1,
+        1
+      ],
+      "signature_box": [
+        0,
+        1,
+        1,
+        1
+      ],
+      "signature_text": [
+        0,
+        1
+      ],
+      "page_number_box": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "page_number_text": [
+        0,
+        0
+      ]
+    },
+    "missing_front": {
+      "n": 12,
+      "documents": 12,
+      "components": 7,
+      "largest": 3,
+      "bl_number": 10,
+      "printed_bl_number": 3,
+      "page_number": 11,
+      "printed_page_number": 3,
+      "cargo_header": 10,
+      "printed_cargo_header": 10,
+      "cargo_canvas": 9,
+      "printed_cargo_canvas": 1,
+      "container_header": 3,
+      "printed_container_header": 3,
+      "container_schedule_band": 2,
+      "printed_container_schedule_band": 0,
+      "brand_logo": 4,
+      "printed_brand_logo": 4,
+      "signature": 11,
+      "printed_signature": 7,
+      "document_title": 5,
+      "printed_document_title": 3,
+      "vessel_voyage": 5,
+      "printed_vessel_voyage": 1,
+      "port_loading": 2,
+      "printed_port_loading": 1,
+      "port_discharge": 2,
+      "printed_port_discharge": 1,
+      "shipper": 1,
+      "printed_shipper": 0,
+      "notify": 1,
+      "printed_notify": 1,
+      "grid": 0,
+      "retained": 2,
+      "printed_retained": 1,
+      "body_and_retained": 2,
+      "retained_groups": {
+        "n": 2,
+        "documents": 2,
+        "components": 2,
+        "largest": 1
+      },
+      "ncols": 0,
+      "order": 0,
+      "titles": 0,
+      "same_page_role": 8,
+      "positive_pair": 8,
+      "pair_says_legal": 0,
+      "legal_without_body": 0,
+      "legal_with_monetary_headings": 0,
+      "money": 0,
+      "legal_with_numbered_cols": 0
+    },
+    "positive_front": {
+      "n": 21,
+      "documents": 15,
+      "components": 13,
+      "largest": 5,
+      "style": 12,
+      "same_aspect_1pct": 21,
+      "same_inventory": 0,
+      "same_kind": 0,
+      "cargo_n": [
+        1,
+        1,
+        1
+      ],
+      "cargo_order": [
+        1,
+        1,
+        1
+      ],
+      "cargo_titles": [
+        1,
+        1,
+        1
+      ],
+      "freight_n": [
+        1,
+        1,
+        1
+      ],
+      "freight_order": [
+        1,
+        1,
+        1
+      ],
+      "freight_titles": [
+        1,
+        1,
+        1
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        2,
+        2,
+        2,
+        13
+      ],
+      "bl_number_text": [
+        2,
+        2
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        1,
+        15
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        2,
+        2,
+        2,
+        15
+      ],
+      "cargo_header_text": [
+        2,
+        15
+      ],
+      "signature_box": [
+        0,
+        0,
+        1,
+        3
+      ],
+      "signature_text": [
+        1,
+        1
+      ],
+      "page_number_box": [
+        0,
+        1,
+        1,
+        3
+      ],
+      "page_number_text": [
+        0,
+        1
+      ]
+    },
+    "continuation_rider": {
+      "all": {
+        "n": 32,
+        "documents": 26,
+        "components": 18,
+        "largest": 5,
+        "bl_number": 25,
+        "printed_bl_number": 0,
+        "page_number": 17,
+        "printed_page_number": 5,
+        "cargo_header": 21,
+        "printed_cargo_header": 21,
+        "cargo_canvas": 20,
+        "printed_cargo_canvas": 4,
+        "container_header": 7,
+        "printed_container_header": 7,
+        "container_schedule_band": 6,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 9,
+        "printed_brand_logo": 9,
+        "signature": 11,
+        "printed_signature": 5,
+        "document_title": 12,
+        "printed_document_title": 9,
+        "vessel_voyage": 20,
+        "printed_vessel_voyage": 5,
+        "port_loading": 7,
+        "printed_port_loading": 0,
+        "port_discharge": 6,
+        "printed_port_discharge": 0,
+        "shipper": 1,
+        "printed_shipper": 1,
+        "notify": 1,
+        "printed_notify": 1,
+        "grid": 1,
+        "retained": 7,
+        "printed_retained": 1,
+        "body_and_retained": 5,
+        "retained_groups": {
+          "n": 7,
+          "documents": 7,
+          "components": 5,
+          "largest": 3
+        },
+        "ncols": 1,
+        "order": 0,
+        "titles": 1,
+        "same_page_role": 29,
+        "positive_pair": 26,
+        "pair_says_legal": 2,
+        "legal_without_body": 1,
+        "legal_with_monetary_headings": 0,
+        "money": 0,
+        "legal_with_numbered_cols": 0
+      },
+      "front": {
+        "n": 25,
+        "documents": 19,
+        "components": 15,
+        "largest": 5,
+        "style": 12,
+        "same_aspect_1pct": 25,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          0,
+          0,
+          0
+        ],
+        "cargo_order": [
+          0,
+          0,
+          0
+        ],
+        "cargo_titles": [
+          0,
+          0,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          14
+        ],
+        "bl_number_text": [
+          0,
+          0
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          16
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          16
+        ],
+        "cargo_header_text": [
+          0,
+          16
+        ],
+        "signature_box": [
+          0,
+          1,
+          2,
+          5
+        ],
+        "signature_text": [
+          1,
+          1
+        ],
+        "page_number_box": [
+          0,
+          1,
+          1,
+          5
+        ],
+        "page_number_text": [
+          0,
+          1
+        ]
+      },
+      "repeat": {
+        "n": 6,
+        "documents": 3,
+        "components": 3,
+        "largest": 4,
+        "style": 5,
+        "same_aspect_1pct": 6,
+        "same_inventory": 0,
+        "same_kind": 6,
+        "cargo_n": [
+          0,
+          0,
+          0
+        ],
+        "cargo_order": [
+          0,
+          0,
+          0
+        ],
+        "cargo_titles": [
+          0,
+          0,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "bl_number_text": [
+          0,
+          0
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          1,
+          1,
+          1,
+          1
+        ],
+        "cargo_header_text": [
+          1,
+          1
+        ],
+        "signature_box": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "signature_text": [
+          0,
+          0
+        ],
+        "page_number_box": [
+          1,
+          1,
+          2,
+          2
+        ],
+        "page_number_text": [
+          0,
+          0
+        ]
+      },
+      "matched": {
+        "n": 13,
+        "documents": 11,
+        "components": 7,
+        "largest": 4,
+        "bl_number": 11,
+        "printed_bl_number": 0,
+        "page_number": 4,
+        "printed_page_number": 1,
+        "cargo_header": 10,
+        "printed_cargo_header": 10,
+        "cargo_canvas": 13,
+        "printed_cargo_canvas": 3,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 1,
+        "printed_brand_logo": 1,
+        "signature": 3,
+        "printed_signature": 2,
+        "document_title": 6,
+        "printed_document_title": 5,
+        "vessel_voyage": 11,
+        "printed_vessel_voyage": 3,
+        "port_loading": 1,
+        "printed_port_loading": 0,
+        "port_discharge": 1,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 1,
+        "printed_retained": 0,
+        "body_and_retained": 1,
+        "retained_groups": {
+          "n": 1,
+          "documents": 1,
+          "components": 1,
+          "largest": 1
+        },
+        "ncols": 0,
+        "order": 0,
+        "titles": 0,
+        "same_page_role": 12,
+        "positive_pair": 10,
+        "pair_says_legal": 1,
+        "legal_without_body": 0,
+        "legal_with_monetary_headings": 0,
+        "money": 0,
+        "legal_with_numbered_cols": 0
+      },
+      "positive": {
+        "n": 26,
+        "documents": 21,
+        "components": 15,
+        "largest": 5,
+        "bl_number": 21,
+        "printed_bl_number": 0,
+        "page_number": 14,
+        "printed_page_number": 4,
+        "cargo_header": 18,
+        "printed_cargo_header": 18,
+        "cargo_canvas": 17,
+        "printed_cargo_canvas": 4,
+        "container_header": 7,
+        "printed_container_header": 7,
+        "container_schedule_band": 6,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 6,
+        "printed_brand_logo": 6,
+        "signature": 9,
+        "printed_signature": 5,
+        "document_title": 8,
+        "printed_document_title": 6,
+        "vessel_voyage": 18,
+        "printed_vessel_voyage": 5,
+        "port_loading": 6,
+        "printed_port_loading": 0,
+        "port_discharge": 5,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 5,
+        "printed_retained": 0,
+        "body_and_retained": 4,
+        "retained_groups": {
+          "n": 5,
+          "documents": 5,
+          "components": 4,
+          "largest": 2
+        },
+        "ncols": 1,
+        "order": 0,
+        "titles": 1,
+        "same_page_role": 26,
+        "positive_pair": 26,
+        "pair_says_legal": 0,
+        "legal_without_body": 0,
+        "legal_with_monetary_headings": 0,
+        "money": 0,
+        "legal_with_numbered_cols": 0
+      },
+      "positive_front": {
+        "n": 19,
+        "documents": 14,
+        "components": 12,
+        "largest": 5,
+        "style": 10,
+        "same_aspect_1pct": 19,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          0,
+          0,
+          0
+        ],
+        "cargo_order": [
+          0,
+          0,
+          0
+        ],
+        "cargo_titles": [
+          0,
+          0,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          11
+        ],
+        "bl_number_text": [
+          0,
+          0
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          13
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          13
+        ],
+        "cargo_header_text": [
+          0,
+          13
+        ],
+        "signature_box": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "signature_text": [
+          1,
+          1
+        ],
+        "page_number_box": [
+          0,
+          1,
+          1,
+          3
+        ],
+        "page_number_text": [
+          0,
+          1
+        ]
+      }
+    },
+    "hybrid_rider": {
+      "all": {
+        "n": 27,
+        "documents": 23,
+        "components": 11,
+        "largest": 12,
+        "bl_number": 24,
+        "printed_bl_number": 8,
+        "page_number": 19,
+        "printed_page_number": 4,
+        "cargo_header": 23,
+        "printed_cargo_header": 23,
+        "cargo_canvas": 25,
+        "printed_cargo_canvas": 5,
+        "container_header": 4,
+        "printed_container_header": 4,
+        "container_schedule_band": 3,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 13,
+        "printed_brand_logo": 13,
+        "signature": 17,
+        "printed_signature": 13,
+        "document_title": 11,
+        "printed_document_title": 5,
+        "vessel_voyage": 5,
+        "printed_vessel_voyage": 3,
+        "port_loading": 9,
+        "printed_port_loading": 4,
+        "port_discharge": 8,
+        "printed_port_discharge": 4,
+        "shipper": 8,
+        "printed_shipper": 6,
+        "notify": 7,
+        "printed_notify": 7,
+        "grid": 2,
+        "retained": 12,
+        "printed_retained": 7,
+        "body_and_retained": 12,
+        "retained_groups": {
+          "n": 12,
+          "documents": 10,
+          "components": 7,
+          "largest": 3
+        },
+        "ncols": 6,
+        "order": 2,
+        "titles": 6,
+        "same_page_role": 4,
+        "positive_pair": 3,
+        "pair_says_legal": 0,
+        "legal_without_body": 0,
+        "legal_with_monetary_headings": 0,
+        "money": 0,
+        "legal_with_numbered_cols": 0
+      },
+      "front": {
+        "n": 22,
+        "documents": 18,
+        "components": 9,
+        "largest": 9,
+        "style": 11,
+        "same_aspect_1pct": 22,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          3,
+          4,
+          2
+        ],
+        "cargo_order": [
+          1,
+          1,
+          1
+        ],
+        "cargo_titles": [
+          3,
+          4,
+          2
+        ],
+        "freight_n": [
+          1,
+          1,
+          1
+        ],
+        "freight_order": [
+          1,
+          1,
+          1
+        ],
+        "freight_titles": [
+          1,
+          1,
+          1
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          2,
+          2,
+          11,
+          17
+        ],
+        "bl_number_text": [
+          2,
+          5
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          1,
+          20
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          2,
+          2,
+          2,
+          18
+        ],
+        "cargo_header_text": [
+          2,
+          18
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          10
+        ],
+        "signature_text": [
+          3,
+          8
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          2
+        ],
+        "page_number_text": [
+          0,
+          1
+        ]
+      },
+      "repeat": {
+        "n": 4,
+        "documents": 3,
+        "components": 3,
+        "largest": 2,
+        "style": 3,
+        "same_aspect_1pct": 4,
+        "same_inventory": 2,
+        "same_kind": 4,
+        "cargo_n": [
+          0,
+          0,
+          0
+        ],
+        "cargo_order": [
+          0,
+          0,
+          0
+        ],
+        "cargo_titles": [
+          0,
+          0,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          4,
+          4,
+          4,
+          4
+        ],
+        "bl_number_text": [
+          1,
+          1
+        ],
+        "cargo_canvas_box": [
+          3,
+          3,
+          3,
+          4
+        ],
+        "cargo_canvas_text": [
+          0,
+          1
+        ],
+        "cargo_header_box": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "cargo_header_text": [
+          3,
+          3
+        ],
+        "signature_box": [
+          1,
+          3,
+          3,
+          3
+        ],
+        "signature_text": [
+          1,
+          2
+        ],
+        "page_number_box": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "page_number_text": [
+          0,
+          0
+        ]
+      },
+      "matched": {
+        "n": 7,
+        "documents": 5,
+        "components": 1,
+        "largest": 7,
+        "bl_number": 7,
+        "printed_bl_number": 2,
+        "page_number": 7,
+        "printed_page_number": 0,
+        "cargo_header": 7,
+        "printed_cargo_header": 7,
+        "cargo_canvas": 7,
+        "printed_cargo_canvas": 1,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 0,
+        "printed_brand_logo": 0,
+        "signature": 7,
+        "printed_signature": 5,
+        "document_title": 3,
+        "printed_document_title": 0,
+        "vessel_voyage": 0,
+        "printed_vessel_voyage": 0,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 2,
+        "order": 0,
+        "titles": 2,
+        "same_page_role": 0,
+        "positive_pair": 0,
+        "pair_says_legal": 0,
+        "legal_without_body": 0,
+        "legal_with_monetary_headings": 0,
+        "money": 0,
+        "legal_with_numbered_cols": 0
+      },
+      "positive": {
+        "n": 3,
+        "documents": 2,
+        "components": 2,
+        "largest": 2,
+        "bl_number": 3,
+        "printed_bl_number": 3,
+        "page_number": 1,
+        "printed_page_number": 0,
+        "cargo_header": 3,
+        "printed_cargo_header": 3,
+        "cargo_canvas": 3,
+        "printed_cargo_canvas": 1,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 2,
+        "printed_brand_logo": 2,
+        "signature": 3,
+        "printed_signature": 3,
+        "document_title": 3,
+        "printed_document_title": 3,
+        "vessel_voyage": 3,
+        "printed_vessel_voyage": 3,
+        "port_loading": 3,
+        "printed_port_loading": 3,
+        "port_discharge": 3,
+        "printed_port_discharge": 3,
+        "shipper": 3,
+        "printed_shipper": 2,
+        "notify": 3,
+        "printed_notify": 3,
+        "grid": 2,
+        "retained": 3,
+        "printed_retained": 3,
+        "body_and_retained": 3,
+        "retained_groups": {
+          "n": 3,
+          "documents": 2,
+          "components": 2,
+          "largest": 2
+        },
+        "ncols": 1,
+        "order": 1,
+        "titles": 1,
+        "same_page_role": 3,
+        "positive_pair": 3,
+        "pair_says_legal": 0,
+        "legal_without_body": 0,
+        "legal_with_monetary_headings": 0,
+        "money": 0,
+        "legal_with_numbered_cols": 0
+      },
+      "positive_front": {
+        "n": 2,
+        "documents": 1,
+        "components": 1,
+        "largest": 2,
+        "style": 2,
+        "same_aspect_1pct": 2,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          1,
+          1,
+          1
+        ],
+        "cargo_order": [
+          1,
+          1,
+          1
+        ],
+        "cargo_titles": [
+          1,
+          1,
+          1
+        ],
+        "freight_n": [
+          1,
+          1,
+          1
+        ],
+        "freight_order": [
+          1,
+          1,
+          1
+        ],
+        "freight_titles": [
+          1,
+          1,
+          1
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "bl_number_text": [
+          2,
+          2
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          1,
+          2
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "cargo_header_text": [
+          2,
+          2
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "signature_text": [
+          0,
+          0
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "page_number_text": [
+          0,
+          0
+        ]
+      }
+    },
+    "condition": {
+      "all": {
+        "n": {
+          "n": 4,
+          "eq": 3,
+          "docs": 4,
+          "alternative": [
+            4,
+            3,
+            1.67
+          ],
+          "ig": 2,
+          "largest": 3,
+          "within": [
+            3,
+            2,
+            2
+          ],
+          "outside": [
+            4,
+            3,
+            1
+          ]
+        },
+        "order": {
+          "n": 1,
+          "eq": 1,
+          "docs": 1,
+          "alternative": [
+            0,
+            0,
+            0
+          ],
+          "ig": 1,
+          "largest": 1,
+          "within": [
+            0,
+            0,
+            0
+          ],
+          "outside": [
+            0,
+            0,
+            0
+          ]
+        },
+        "proposed": {
+          "n": 18,
+          "eq": 12,
+          "docs": 15,
+          "alternative": [
+            18,
+            12,
+            7.26
+          ],
+          "ig": 10,
+          "largest": 7,
+          "within": [
+            7,
+            6,
+            6
+          ],
+          "outside": [
+            18,
+            12,
+            4.01
+          ]
+        }
+      },
+      "matched": {
+        "n": {
+          "n": 1,
+          "eq": 1,
+          "docs": 1,
+          "alternative": [
+            0,
+            0,
+            0
+          ],
+          "ig": 1,
+          "largest": 1,
+          "within": [
+            0,
+            0,
+            0
+          ],
+          "outside": [
+            0,
+            0,
+            0
+          ]
+        },
+        "order": {
+          "n": 0,
+          "eq": 0,
+          "docs": 0,
+          "alternative": [
+            0,
+            0,
+            0
+          ],
+          "ig": 0,
+          "largest": 0,
+          "within": [
+            0,
+            0,
+            0
+          ],
+          "outside": [
+            0,
+            0,
+            0
+          ]
+        },
+        "proposed": {
+          "n": 6,
+          "eq": 4,
+          "docs": 5,
+          "alternative": [
+            6,
+            4,
+            3.5
+          ],
+          "ig": 4,
+          "largest": 3,
+          "within": [
+            3,
+            3,
+            3
+          ],
+          "outside": [
+            3,
+            1,
+            0.5
+          ]
+        }
+      },
+      "other_groups": {
+        "n": {
+          "n": 1,
+          "eq": 1,
+          "docs": 1,
+          "alternative": [
+            0,
+            0,
+            0
+          ],
+          "ig": 1,
+          "largest": 1,
+          "within": [
+            0,
+            0,
+            0
+          ],
+          "outside": [
+            0,
+            0,
+            0
+          ]
+        },
+        "order": {
+          "n": 1,
+          "eq": 1,
+          "docs": 1,
+          "alternative": [
+            0,
+            0,
+            0
+          ],
+          "ig": 1,
+          "largest": 1,
+          "within": [
+            0,
+            0,
+            0
+          ],
+          "outside": [
+            0,
+            0,
+            0
+          ]
+        },
+        "proposed": {
+          "n": 11,
+          "eq": 6,
+          "docs": 9,
+          "alternative": [
+            11,
+            6,
+            4.76
+          ],
+          "ig": 9,
+          "largest": 2,
+          "within": [
+            0,
+            0,
+            0
+          ],
+          "outside": [
+            11,
+            6,
+            4.76
+          ]
+        }
+      },
+      "positive": {
+        "n": {
+          "n": 1,
+          "eq": 1,
+          "docs": 1,
+          "alternative": [
+            0,
+            0,
+            0
+          ],
+          "ig": 1,
+          "largest": 1,
+          "within": [
+            0,
+            0,
+            0
+          ],
+          "outside": [
+            0,
+            0,
+            0
+          ]
+        },
+        "order": {
+          "n": 1,
+          "eq": 1,
+          "docs": 1,
+          "alternative": [
+            0,
+            0,
+            0
+          ],
+          "ig": 1,
+          "largest": 1,
+          "within": [
+            0,
+            0,
+            0
+          ],
+          "outside": [
+            0,
+            0,
+            0
+          ]
+        },
+        "proposed": {
+          "n": 8,
+          "eq": 4,
+          "docs": 7,
+          "alternative": [
+            6,
+            2,
+            1.2
+          ],
+          "ig": 7,
+          "largest": 2,
+          "within": [
+            0,
+            0,
+            0
+          ],
+          "outside": [
+            6,
+            2,
+            1.2
+          ]
+        }
+      },
+      "unclear_legal": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "strong_mismatch": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "has_exact": {
+        "n": 52,
+        "documents": 41,
+        "components": 24,
+        "largest": 8
+      }
+    },
+    "audit": {
+      "container_seal_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "equipment_type_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "missing_supported_body": {
+        "n": 9,
+        "documents": 9,
+        "components": 8,
+        "largest": 2
+      },
+      "body_in_proposal": {
+        "n": 5,
+        "documents": 5,
+        "components": 5,
+        "largest": 1
+      },
+      "disputed_legal_body_in_proposal": {
+        "n": 1,
+        "documents": 1,
+        "components": 1,
+        "largest": 1
+      },
+      "positive_legal_dispute": {
+        "n": 2,
+        "documents": 2,
+        "components": 2,
+        "largest": 1
+      }
+    }
+  },
+  "recent": {
+    "covers": 100,
+    "all": {
+      "n": 83,
+      "documents": 75,
+      "components": 0,
+      "largest": 0,
+      "bl_number": 82,
+      "printed_bl_number": 80,
+      "page_number": 67,
+      "printed_page_number": 57,
+      "cargo_header": 75,
+      "printed_cargo_header": 75,
+      "cargo_canvas": 83,
+      "printed_cargo_canvas": 0,
+      "container_header": 0,
+      "printed_container_header": 0,
+      "container_schedule_band": 4,
+      "printed_container_schedule_band": 0,
+      "brand_logo": 20,
+      "printed_brand_logo": 15,
+      "signature": 30,
+      "printed_signature": 30,
+      "document_title": 37,
+      "printed_document_title": 36,
+      "vessel_voyage": 39,
+      "printed_vessel_voyage": 39,
+      "port_loading": 1,
+      "printed_port_loading": 1,
+      "port_discharge": 2,
+      "printed_port_discharge": 2,
+      "shipper": 0,
+      "printed_shipper": 0,
+      "notify": 0,
+      "printed_notify": 0,
+      "grid": 0,
+      "retained": 1,
+      "printed_retained": 1,
+      "body_and_retained": 1,
+      "retained_groups": {
+        "n": 1,
+        "documents": 1,
+        "components": 0,
+        "largest": 0
+      },
+      "ncols": 83,
+      "order": 83,
+      "titles": 75
+    },
+    "front": {
+      "n": 83,
+      "documents": 75,
+      "components": 0,
+      "largest": 0,
+      "style": 83,
+      "same_aspect_1pct": 83,
+      "same_inventory": 0,
+      "same_kind": 0,
+      "cargo_n": [
+        26,
+        83,
+        0
+      ],
+      "cargo_order": [
+        24,
+        83,
+        0
+      ],
+      "cargo_titles": [
+        23,
+        75,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        1,
+        79
+      ],
+      "bl_number_text": [
+        73,
+        77
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        0,
+        83
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        0,
+        0,
+        75
+      ],
+      "cargo_header_text": [
+        17,
+        75
+      ],
+      "signature_box": [
+        0,
+        0,
+        1,
+        20
+      ],
+      "signature_text": [
+        12,
+        20
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        24
+      ],
+      "page_number_text": [
+        20,
+        20
+      ]
+    },
+    "repeat": {
+      "n": 8,
+      "documents": 8,
+      "components": 0,
+      "largest": 0,
+      "style": 8,
+      "same_aspect_1pct": 8,
+      "same_inventory": 0,
+      "same_kind": 8,
+      "cargo_n": [
+        1,
+        8,
+        0
+      ],
+      "cargo_order": [
+        1,
+        8,
+        0
+      ],
+      "cargo_titles": [
+        1,
+        7,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        0,
+        7
+      ],
+      "bl_number_text": [
+        7,
+        7
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        1,
+        8
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        0,
+        4,
+        7
+      ],
+      "cargo_header_text": [
+        1,
+        7
+      ],
+      "signature_box": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "signature_text": [
+        1,
+        1
+      ],
+      "page_number_box": [
+        0,
+        0,
+        1,
+        4
+      ],
+      "page_number_text": [
+        3,
+        3
+      ]
+    },
+    "same_role_repeat": {
+      "n": 8,
+      "documents": 8,
+      "components": 0,
+      "largest": 0,
+      "style": 8,
+      "same_aspect_1pct": 8,
+      "same_inventory": 0,
+      "same_kind": 8,
+      "cargo_n": [
+        1,
+        8,
+        0
+      ],
+      "cargo_order": [
+        1,
+        8,
+        0
+      ],
+      "cargo_titles": [
+        1,
+        7,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        0,
+        7
+      ],
+      "bl_number_text": [
+        7,
+        7
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        1,
+        8
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        0,
+        4,
+        7
+      ],
+      "cargo_header_text": [
+        1,
+        7
+      ],
+      "signature_box": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "signature_text": [
+        1,
+        1
+      ],
+      "page_number_box": [
+        0,
+        0,
+        1,
+        4
+      ],
+      "page_number_text": [
+        3,
+        3
+      ]
+    },
+    "continuation_rider": {
+      "all": {
+        "n": 72,
+        "documents": 65,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 71,
+        "printed_bl_number": 69,
+        "page_number": 56,
+        "printed_page_number": 49,
+        "cargo_header": 64,
+        "printed_cargo_header": 64,
+        "cargo_canvas": 72,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 4,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 12,
+        "printed_brand_logo": 8,
+        "signature": 22,
+        "printed_signature": 22,
+        "document_title": 33,
+        "printed_document_title": 32,
+        "vessel_voyage": 29,
+        "printed_vessel_voyage": 29,
+        "port_loading": 1,
+        "printed_port_loading": 1,
+        "port_discharge": 2,
+        "printed_port_discharge": 2,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 1,
+        "printed_retained": 1,
+        "body_and_retained": 1,
+        "retained_groups": {
+          "n": 1,
+          "documents": 1,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 72,
+        "order": 72,
+        "titles": 64
+      },
+      "front": {
+        "n": 72,
+        "documents": 65,
+        "components": 0,
+        "largest": 0,
+        "style": 72,
+        "same_aspect_1pct": 72,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          22,
+          72,
+          0
+        ],
+        "cargo_order": [
+          21,
+          72,
+          0
+        ],
+        "cargo_titles": [
+          20,
+          64,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          1,
+          68
+        ],
+        "bl_number_text": [
+          62,
+          66
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          72
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          64
+        ],
+        "cargo_header_text": [
+          15,
+          64
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          14
+        ],
+        "signature_text": [
+          8,
+          14
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          21
+        ],
+        "page_number_text": [
+          17,
+          17
+        ]
+      },
+      "repeat": {
+        "n": 7,
+        "documents": 7,
+        "components": 0,
+        "largest": 0,
+        "style": 7,
+        "same_aspect_1pct": 7,
+        "same_inventory": 0,
+        "same_kind": 7,
+        "cargo_n": [
+          1,
+          7,
+          0
+        ],
+        "cargo_order": [
+          1,
+          7,
+          0
+        ],
+        "cargo_titles": [
+          1,
+          6,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          6
+        ],
+        "bl_number_text": [
+          6,
+          6
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          1,
+          7
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          3,
+          6
+        ],
+        "cargo_header_text": [
+          1,
+          6
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "signature_text": [
+          1,
+          1
+        ],
+        "page_number_box": [
+          0,
+          0,
+          1,
+          3
+        ],
+        "page_number_text": [
+          2,
+          2
+        ]
+      },
+      "planned": {
+        "n": 43,
+        "documents": 39,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 43,
+        "printed_bl_number": 42,
+        "page_number": 33,
+        "printed_page_number": 30,
+        "cargo_header": 38,
+        "printed_cargo_header": 38,
+        "cargo_canvas": 43,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 2,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 10,
+        "printed_brand_logo": 7,
+        "signature": 14,
+        "printed_signature": 14,
+        "document_title": 19,
+        "printed_document_title": 19,
+        "vessel_voyage": 19,
+        "printed_vessel_voyage": 19,
+        "port_loading": 1,
+        "printed_port_loading": 1,
+        "port_discharge": 1,
+        "printed_port_discharge": 1,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 1,
+        "printed_retained": 1,
+        "body_and_retained": 1,
+        "retained_groups": {
+          "n": 1,
+          "documents": 1,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 43,
+        "order": 43,
+        "titles": 38
+      },
+      "extra": {
+        "n": 29,
+        "documents": 29,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 28,
+        "printed_bl_number": 27,
+        "page_number": 23,
+        "printed_page_number": 19,
+        "cargo_header": 26,
+        "printed_cargo_header": 26,
+        "cargo_canvas": 29,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 2,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 2,
+        "printed_brand_logo": 1,
+        "signature": 8,
+        "printed_signature": 8,
+        "document_title": 14,
+        "printed_document_title": 13,
+        "vessel_voyage": 10,
+        "printed_vessel_voyage": 10,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 1,
+        "printed_port_discharge": 1,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 29,
+        "order": 29,
+        "titles": 26
+      }
+    },
+    "hybrid_rider": {
+      "all": {
+        "n": 11,
+        "documents": 10,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 11,
+        "printed_bl_number": 11,
+        "page_number": 11,
+        "printed_page_number": 8,
+        "cargo_header": 11,
+        "printed_cargo_header": 11,
+        "cargo_canvas": 11,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 8,
+        "printed_brand_logo": 7,
+        "signature": 8,
+        "printed_signature": 8,
+        "document_title": 4,
+        "printed_document_title": 4,
+        "vessel_voyage": 10,
+        "printed_vessel_voyage": 10,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 11,
+        "order": 11,
+        "titles": 11
+      },
+      "front": {
+        "n": 11,
+        "documents": 10,
+        "components": 0,
+        "largest": 0,
+        "style": 11,
+        "same_aspect_1pct": 11,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          4,
+          11,
+          0
+        ],
+        "cargo_order": [
+          3,
+          11,
+          0
+        ],
+        "cargo_titles": [
+          3,
+          11,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          11
+        ],
+        "bl_number_text": [
+          11,
+          11
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          11
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          11
+        ],
+        "cargo_header_text": [
+          2,
+          11
+        ],
+        "signature_box": [
+          0,
+          0,
+          1,
+          6
+        ],
+        "signature_text": [
+          4,
+          6
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          3
+        ],
+        "page_number_text": [
+          3,
+          3
+        ]
+      },
+      "repeat": {
+        "n": 1,
+        "documents": 1,
+        "components": 0,
+        "largest": 0,
+        "style": 1,
+        "same_aspect_1pct": 1,
+        "same_inventory": 0,
+        "same_kind": 1,
+        "cargo_n": [
+          0,
+          1,
+          0
+        ],
+        "cargo_order": [
+          0,
+          1,
+          0
+        ],
+        "cargo_titles": [
+          0,
+          1,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "bl_number_text": [
+          1,
+          1
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          1,
+          1
+        ],
+        "cargo_header_text": [
+          0,
+          1
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "signature_text": [
+          0,
+          0
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "page_number_text": [
+          1,
+          1
+        ]
+      },
+      "planned": {
+        "n": 11,
+        "documents": 10,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 11,
+        "printed_bl_number": 11,
+        "page_number": 11,
+        "printed_page_number": 8,
+        "cargo_header": 11,
+        "printed_cargo_header": 11,
+        "cargo_canvas": 11,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 8,
+        "printed_brand_logo": 7,
+        "signature": 8,
+        "printed_signature": 8,
+        "document_title": 4,
+        "printed_document_title": 4,
+        "vessel_voyage": 10,
+        "printed_vessel_voyage": 10,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 11,
+        "order": 11,
+        "titles": 11
+      },
+      "extra": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 0,
+        "printed_bl_number": 0,
+        "page_number": 0,
+        "printed_page_number": 0,
+        "cargo_header": 0,
+        "printed_cargo_header": 0,
+        "cargo_canvas": 0,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 0,
+        "printed_brand_logo": 0,
+        "signature": 0,
+        "printed_signature": 0,
+        "document_title": 0,
+        "printed_document_title": 0,
+        "vessel_voyage": 0,
+        "printed_vessel_voyage": 0,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 0,
+        "order": 0,
+        "titles": 0
+      }
+    },
+    "condition": {
+      "all": {
+        "n": {
+          "n": 83,
+          "eq": 26,
+          "docs": 75,
+          "alternative": [
+            83,
+            26,
+            23.65
+          ]
+        },
+        "order": {
+          "n": 83,
+          "eq": 24,
+          "docs": 75,
+          "alternative": [
+            83,
+            24,
+            21.99
+          ]
+        }
+      },
+      "header": {
+        "n": {
+          "n": 75,
+          "eq": 24,
+          "docs": 68,
+          "alternative": [
+            75,
+            24,
+            23.0
+          ]
+        },
+        "order": {
+          "n": 75,
+          "eq": 23,
+          "docs": 68,
+          "alternative": [
+            75,
+            23,
+            22.44
+          ]
+        }
+      },
+      "planned": {
+        "n": {
+          "n": 54,
+          "eq": 17,
+          "docs": 49,
+          "alternative": [
+            54,
+            17,
+            16.37
+          ]
+        },
+        "order": {
+          "n": 54,
+          "eq": 15,
+          "docs": 49,
+          "alternative": [
+            54,
+            15,
+            15.05
+          ]
+        }
+      }
+    },
+    "rebind": {
+      "n": 83,
+      "states": {
+        "pass": 75,
+        "no_header": 8
+      },
+      "different_count_rebound": 51,
+      "verified_headers": 336
+    },
+    "audit": {
+      "container_seal_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "equipment_type_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      }
+    }
+  },
+  "release": {
+    "covers": 150,
+    "all": {
+      "n": 120,
+      "documents": 112,
+      "components": 0,
+      "largest": 0,
+      "bl_number": 111,
+      "printed_bl_number": 111,
+      "page_number": 87,
+      "printed_page_number": 66,
+      "cargo_header": 114,
+      "printed_cargo_header": 114,
+      "cargo_canvas": 120,
+      "printed_cargo_canvas": 0,
+      "container_header": 1,
+      "printed_container_header": 1,
+      "container_schedule_band": 5,
+      "printed_container_schedule_band": 2,
+      "brand_logo": 22,
+      "printed_brand_logo": 20,
+      "signature": 40,
+      "printed_signature": 40,
+      "document_title": 59,
+      "printed_document_title": 59,
+      "vessel_voyage": 58,
+      "printed_vessel_voyage": 58,
+      "port_loading": 2,
+      "printed_port_loading": 2,
+      "port_discharge": 3,
+      "printed_port_discharge": 3,
+      "shipper": 0,
+      "printed_shipper": 0,
+      "notify": 0,
+      "printed_notify": 0,
+      "grid": 0,
+      "retained": 2,
+      "printed_retained": 2,
+      "body_and_retained": 2,
+      "retained_groups": {
+        "n": 2,
+        "documents": 2,
+        "components": 0,
+        "largest": 0
+      },
+      "ncols": 120,
+      "order": 120,
+      "titles": 114
+    },
+    "front": {
+      "n": 120,
+      "documents": 112,
+      "components": 0,
+      "largest": 0,
+      "style": 120,
+      "same_aspect_1pct": 120,
+      "same_inventory": 0,
+      "same_kind": 0,
+      "cargo_n": [
+        38,
+        120,
+        0
+      ],
+      "cargo_order": [
+        36,
+        120,
+        0
+      ],
+      "cargo_titles": [
+        35,
+        114,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        1,
+        105
+      ],
+      "bl_number_text": [
+        89,
+        105
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        0,
+        120
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        0,
+        0,
+        114
+      ],
+      "cargo_header_text": [
+        25,
+        114
+      ],
+      "signature_box": [
+        0,
+        0,
+        2,
+        31
+      ],
+      "signature_text": [
+        8,
+        31
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        31
+      ],
+      "page_number_text": [
+        18,
+        18
+      ]
+    },
+    "repeat": {
+      "n": 8,
+      "documents": 8,
+      "components": 0,
+      "largest": 0,
+      "style": 8,
+      "same_aspect_1pct": 8,
+      "same_inventory": 0,
+      "same_kind": 7,
+      "cargo_n": [
+        4,
+        8,
+        0
+      ],
+      "cargo_order": [
+        4,
+        8,
+        0
+      ],
+      "cargo_titles": [
+        4,
+        8,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        0,
+        7
+      ],
+      "bl_number_text": [
+        7,
+        7
+      ],
+      "cargo_canvas_box": [
+        0,
+        1,
+        1,
+        8
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        4,
+        4,
+        8
+      ],
+      "cargo_header_text": [
+        4,
+        8
+      ],
+      "signature_box": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "signature_text": [
+        0,
+        0
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        4
+      ],
+      "page_number_text": [
+        2,
+        2
+      ]
+    },
+    "same_role_repeat": {
+      "n": 7,
+      "documents": 7,
+      "components": 0,
+      "largest": 0,
+      "style": 7,
+      "same_aspect_1pct": 7,
+      "same_inventory": 0,
+      "same_kind": 7,
+      "cargo_n": [
+        3,
+        7,
+        0
+      ],
+      "cargo_order": [
+        3,
+        7,
+        0
+      ],
+      "cargo_titles": [
+        3,
+        7,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        0,
+        7
+      ],
+      "bl_number_text": [
+        7,
+        7
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        0,
+        7
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        3,
+        3,
+        7
+      ],
+      "cargo_header_text": [
+        3,
+        7
+      ],
+      "signature_box": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "signature_text": [
+        0,
+        0
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        3
+      ],
+      "page_number_text": [
+        1,
+        1
+      ]
+    },
+    "continuation_rider": {
+      "all": {
+        "n": 99,
+        "documents": 92,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 90,
+        "printed_bl_number": 90,
+        "page_number": 67,
+        "printed_page_number": 55,
+        "cargo_header": 93,
+        "printed_cargo_header": 93,
+        "cargo_canvas": 99,
+        "printed_cargo_canvas": 0,
+        "container_header": 1,
+        "printed_container_header": 1,
+        "container_schedule_band": 5,
+        "printed_container_schedule_band": 2,
+        "brand_logo": 13,
+        "printed_brand_logo": 13,
+        "signature": 27,
+        "printed_signature": 27,
+        "document_title": 48,
+        "printed_document_title": 48,
+        "vessel_voyage": 40,
+        "printed_vessel_voyage": 40,
+        "port_loading": 2,
+        "printed_port_loading": 2,
+        "port_discharge": 3,
+        "printed_port_discharge": 3,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 2,
+        "printed_retained": 2,
+        "body_and_retained": 2,
+        "retained_groups": {
+          "n": 2,
+          "documents": 2,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 99,
+        "order": 99,
+        "titles": 93
+      },
+      "front": {
+        "n": 99,
+        "documents": 92,
+        "components": 0,
+        "largest": 0,
+        "style": 99,
+        "same_aspect_1pct": 99,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          31,
+          99,
+          0
+        ],
+        "cargo_order": [
+          30,
+          99,
+          0
+        ],
+        "cargo_titles": [
+          29,
+          93,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          85
+        ],
+        "bl_number_text": [
+          74,
+          85
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          99
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          93
+        ],
+        "cargo_header_text": [
+          21,
+          93
+        ],
+        "signature_box": [
+          0,
+          0,
+          1,
+          21
+        ],
+        "signature_text": [
+          6,
+          21
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          25
+        ],
+        "page_number_text": [
+          16,
+          16
+        ]
+      },
+      "repeat": {
+        "n": 7,
+        "documents": 7,
+        "components": 0,
+        "largest": 0,
+        "style": 7,
+        "same_aspect_1pct": 7,
+        "same_inventory": 0,
+        "same_kind": 7,
+        "cargo_n": [
+          3,
+          7,
+          0
+        ],
+        "cargo_order": [
+          3,
+          7,
+          0
+        ],
+        "cargo_titles": [
+          3,
+          7,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          7
+        ],
+        "bl_number_text": [
+          7,
+          7
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          7
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          3,
+          3,
+          7
+        ],
+        "cargo_header_text": [
+          3,
+          7
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "signature_text": [
+          0,
+          0
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          3
+        ],
+        "page_number_text": [
+          1,
+          1
+        ]
+      },
+      "planned": {
+        "n": 55,
+        "documents": 53,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 50,
+        "printed_bl_number": 50,
+        "page_number": 38,
+        "printed_page_number": 30,
+        "cargo_header": 52,
+        "printed_cargo_header": 52,
+        "cargo_canvas": 55,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 3,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 7,
+        "printed_brand_logo": 7,
+        "signature": 14,
+        "printed_signature": 14,
+        "document_title": 27,
+        "printed_document_title": 27,
+        "vessel_voyage": 20,
+        "printed_vessel_voyage": 20,
+        "port_loading": 1,
+        "printed_port_loading": 1,
+        "port_discharge": 1,
+        "printed_port_discharge": 1,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 1,
+        "printed_retained": 1,
+        "body_and_retained": 1,
+        "retained_groups": {
+          "n": 1,
+          "documents": 1,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 55,
+        "order": 55,
+        "titles": 52
+      },
+      "extra": {
+        "n": 44,
+        "documents": 43,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 40,
+        "printed_bl_number": 40,
+        "page_number": 29,
+        "printed_page_number": 25,
+        "cargo_header": 41,
+        "printed_cargo_header": 41,
+        "cargo_canvas": 44,
+        "printed_cargo_canvas": 0,
+        "container_header": 1,
+        "printed_container_header": 1,
+        "container_schedule_band": 2,
+        "printed_container_schedule_band": 2,
+        "brand_logo": 6,
+        "printed_brand_logo": 6,
+        "signature": 13,
+        "printed_signature": 13,
+        "document_title": 21,
+        "printed_document_title": 21,
+        "vessel_voyage": 20,
+        "printed_vessel_voyage": 20,
+        "port_loading": 1,
+        "printed_port_loading": 1,
+        "port_discharge": 2,
+        "printed_port_discharge": 2,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 1,
+        "printed_retained": 1,
+        "body_and_retained": 1,
+        "retained_groups": {
+          "n": 1,
+          "documents": 1,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 44,
+        "order": 44,
+        "titles": 41
+      }
+    },
+    "hybrid_rider": {
+      "all": {
+        "n": 21,
+        "documents": 21,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 21,
+        "printed_bl_number": 21,
+        "page_number": 20,
+        "printed_page_number": 11,
+        "cargo_header": 21,
+        "printed_cargo_header": 21,
+        "cargo_canvas": 21,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 9,
+        "printed_brand_logo": 7,
+        "signature": 13,
+        "printed_signature": 13,
+        "document_title": 11,
+        "printed_document_title": 11,
+        "vessel_voyage": 18,
+        "printed_vessel_voyage": 18,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 21,
+        "order": 21,
+        "titles": 21
+      },
+      "front": {
+        "n": 21,
+        "documents": 21,
+        "components": 0,
+        "largest": 0,
+        "style": 21,
+        "same_aspect_1pct": 21,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          7,
+          21,
+          0
+        ],
+        "cargo_order": [
+          6,
+          21,
+          0
+        ],
+        "cargo_titles": [
+          6,
+          21,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          1,
+          20
+        ],
+        "bl_number_text": [
+          15,
+          20
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          21
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          21
+        ],
+        "cargo_header_text": [
+          4,
+          21
+        ],
+        "signature_box": [
+          0,
+          0,
+          1,
+          10
+        ],
+        "signature_text": [
+          2,
+          10
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          6
+        ],
+        "page_number_text": [
+          2,
+          2
+        ]
+      },
+      "repeat": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0,
+        "style": 0,
+        "same_aspect_1pct": 0,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          0,
+          0,
+          0
+        ],
+        "cargo_order": [
+          0,
+          0,
+          0
+        ],
+        "cargo_titles": [
+          0,
+          0,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bl_number_text": [
+          0,
+          0
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cargo_header_text": [
+          0,
+          0
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "signature_text": [
+          0,
+          0
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "page_number_text": [
+          0,
+          0
+        ]
+      },
+      "planned": {
+        "n": 21,
+        "documents": 21,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 21,
+        "printed_bl_number": 21,
+        "page_number": 20,
+        "printed_page_number": 11,
+        "cargo_header": 21,
+        "printed_cargo_header": 21,
+        "cargo_canvas": 21,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 9,
+        "printed_brand_logo": 7,
+        "signature": 13,
+        "printed_signature": 13,
+        "document_title": 11,
+        "printed_document_title": 11,
+        "vessel_voyage": 18,
+        "printed_vessel_voyage": 18,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 21,
+        "order": 21,
+        "titles": 21
+      },
+      "extra": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 0,
+        "printed_bl_number": 0,
+        "page_number": 0,
+        "printed_page_number": 0,
+        "cargo_header": 0,
+        "printed_cargo_header": 0,
+        "cargo_canvas": 0,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 0,
+        "printed_brand_logo": 0,
+        "signature": 0,
+        "printed_signature": 0,
+        "document_title": 0,
+        "printed_document_title": 0,
+        "vessel_voyage": 0,
+        "printed_vessel_voyage": 0,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 0,
+        "order": 0,
+        "titles": 0
+      }
+    },
+    "condition": {
+      "all": {
+        "n": {
+          "n": 120,
+          "eq": 38,
+          "docs": 112,
+          "alternative": [
+            120,
+            38,
+            39.11
+          ]
+        },
+        "order": {
+          "n": 120,
+          "eq": 36,
+          "docs": 112,
+          "alternative": [
+            120,
+            36,
+            36.72
+          ]
+        }
+      },
+      "header": {
+        "n": {
+          "n": 114,
+          "eq": 37,
+          "docs": 106,
+          "alternative": [
+            114,
+            37,
+            37.18
+          ]
+        },
+        "order": {
+          "n": 114,
+          "eq": 35,
+          "docs": 106,
+          "alternative": [
+            114,
+            35,
+            34.96
+          ]
+        }
+      },
+      "planned": {
+        "n": {
+          "n": 76,
+          "eq": 23,
+          "docs": 74,
+          "alternative": [
+            76,
+            23,
+            24.17
+          ]
+        },
+        "order": {
+          "n": 76,
+          "eq": 22,
+          "docs": 74,
+          "alternative": [
+            76,
+            22,
+            22.86
+          ]
+        }
+      }
+    },
+    "rebind": {
+      "n": 120,
+      "states": {
+        "pass": 114,
+        "no_header": 6
+      },
+      "different_count_rebound": 77,
+      "verified_headers": 503
+    },
+    "audit": {
+      "container_seal_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "equipment_type_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      }
+    }
+  },
+  "depth": {
+    "covers": 150,
+    "all": {
+      "n": 129,
+      "documents": 121,
+      "components": 0,
+      "largest": 0,
+      "bl_number": 120,
+      "printed_bl_number": 118,
+      "page_number": 95,
+      "printed_page_number": 83,
+      "cargo_header": 122,
+      "printed_cargo_header": 122,
+      "cargo_canvas": 129,
+      "printed_cargo_canvas": 0,
+      "container_header": 1,
+      "printed_container_header": 1,
+      "container_schedule_band": 5,
+      "printed_container_schedule_band": 2,
+      "brand_logo": 25,
+      "printed_brand_logo": 19,
+      "signature": 42,
+      "printed_signature": 42,
+      "document_title": 66,
+      "printed_document_title": 66,
+      "vessel_voyage": 63,
+      "printed_vessel_voyage": 63,
+      "port_loading": 2,
+      "printed_port_loading": 2,
+      "port_discharge": 3,
+      "printed_port_discharge": 3,
+      "shipper": 0,
+      "printed_shipper": 0,
+      "notify": 0,
+      "printed_notify": 0,
+      "grid": 0,
+      "retained": 2,
+      "printed_retained": 2,
+      "body_and_retained": 2,
+      "retained_groups": {
+        "n": 2,
+        "documents": 2,
+        "components": 0,
+        "largest": 0
+      },
+      "ncols": 129,
+      "order": 129,
+      "titles": 122
+    },
+    "front": {
+      "n": 129,
+      "documents": 121,
+      "components": 0,
+      "largest": 0,
+      "style": 129,
+      "same_aspect_1pct": 129,
+      "same_inventory": 0,
+      "same_kind": 0,
+      "cargo_n": [
+        41,
+        129,
+        0
+      ],
+      "cargo_order": [
+        36,
+        129,
+        0
+      ],
+      "cargo_titles": [
+        33,
+        122,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        4,
+        116
+      ],
+      "bl_number_text": [
+        98,
+        114
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        0,
+        129
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        0,
+        0,
+        122
+      ],
+      "cargo_header_text": [
+        28,
+        122
+      ],
+      "signature_box": [
+        0,
+        0,
+        0,
+        29
+      ],
+      "signature_text": [
+        5,
+        29
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        32
+      ],
+      "page_number_text": [
+        21,
+        21
+      ]
+    },
+    "repeat": {
+      "n": 8,
+      "documents": 8,
+      "components": 0,
+      "largest": 0,
+      "style": 8,
+      "same_aspect_1pct": 8,
+      "same_inventory": 1,
+      "same_kind": 7,
+      "cargo_n": [
+        4,
+        8,
+        0
+      ],
+      "cargo_order": [
+        4,
+        8,
+        0
+      ],
+      "cargo_titles": [
+        4,
+        8,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        1,
+        7
+      ],
+      "bl_number_text": [
+        7,
+        7
+      ],
+      "cargo_canvas_box": [
+        0,
+        1,
+        1,
+        8
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        1,
+        3,
+        8
+      ],
+      "cargo_header_text": [
+        4,
+        8
+      ],
+      "signature_box": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "signature_text": [
+        0,
+        0
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "page_number_text": [
+        1,
+        1
+      ]
+    },
+    "same_role_repeat": {
+      "n": 7,
+      "documents": 7,
+      "components": 0,
+      "largest": 0,
+      "style": 7,
+      "same_aspect_1pct": 7,
+      "same_inventory": 1,
+      "same_kind": 7,
+      "cargo_n": [
+        3,
+        7,
+        0
+      ],
+      "cargo_order": [
+        3,
+        7,
+        0
+      ],
+      "cargo_titles": [
+        3,
+        7,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        1,
+        7
+      ],
+      "bl_number_text": [
+        7,
+        7
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        0,
+        7
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        0,
+        2,
+        7
+      ],
+      "cargo_header_text": [
+        3,
+        7
+      ],
+      "signature_box": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "signature_text": [
+        0,
+        0
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        1
+      ],
+      "page_number_text": [
+        0,
+        0
+      ]
+    },
+    "continuation_rider": {
+      "all": {
+        "n": 108,
+        "documents": 101,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 99,
+        "printed_bl_number": 98,
+        "page_number": 75,
+        "printed_page_number": 68,
+        "cargo_header": 101,
+        "printed_cargo_header": 101,
+        "cargo_canvas": 108,
+        "printed_cargo_canvas": 0,
+        "container_header": 1,
+        "printed_container_header": 1,
+        "container_schedule_band": 5,
+        "printed_container_schedule_band": 2,
+        "brand_logo": 16,
+        "printed_brand_logo": 12,
+        "signature": 29,
+        "printed_signature": 29,
+        "document_title": 55,
+        "printed_document_title": 55,
+        "vessel_voyage": 45,
+        "printed_vessel_voyage": 45,
+        "port_loading": 2,
+        "printed_port_loading": 2,
+        "port_discharge": 3,
+        "printed_port_discharge": 3,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 2,
+        "printed_retained": 2,
+        "body_and_retained": 2,
+        "retained_groups": {
+          "n": 2,
+          "documents": 2,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 108,
+        "order": 108,
+        "titles": 101
+      },
+      "front": {
+        "n": 108,
+        "documents": 101,
+        "components": 0,
+        "largest": 0,
+        "style": 108,
+        "same_aspect_1pct": 108,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          32,
+          108,
+          0
+        ],
+        "cargo_order": [
+          30,
+          108,
+          0
+        ],
+        "cargo_titles": [
+          27,
+          101,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          4,
+          96
+        ],
+        "bl_number_text": [
+          83,
+          95
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          108
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          101
+        ],
+        "cargo_header_text": [
+          23,
+          101
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          20
+        ],
+        "signature_text": [
+          2,
+          20
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          23
+        ],
+        "page_number_text": [
+          16,
+          16
+        ]
+      },
+      "repeat": {
+        "n": 7,
+        "documents": 7,
+        "components": 0,
+        "largest": 0,
+        "style": 7,
+        "same_aspect_1pct": 7,
+        "same_inventory": 1,
+        "same_kind": 7,
+        "cargo_n": [
+          3,
+          7,
+          0
+        ],
+        "cargo_order": [
+          3,
+          7,
+          0
+        ],
+        "cargo_titles": [
+          3,
+          7,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          1,
+          7
+        ],
+        "bl_number_text": [
+          7,
+          7
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          7
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          2,
+          7
+        ],
+        "cargo_header_text": [
+          3,
+          7
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "signature_text": [
+          0,
+          0
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "page_number_text": [
+          0,
+          0
+        ]
+      },
+      "planned": {
+        "n": 56,
+        "documents": 53,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 51,
+        "printed_bl_number": 51,
+        "page_number": 38,
+        "printed_page_number": 34,
+        "cargo_header": 53,
+        "printed_cargo_header": 53,
+        "cargo_canvas": 56,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 3,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 7,
+        "printed_brand_logo": 7,
+        "signature": 14,
+        "printed_signature": 14,
+        "document_title": 28,
+        "printed_document_title": 28,
+        "vessel_voyage": 20,
+        "printed_vessel_voyage": 20,
+        "port_loading": 1,
+        "printed_port_loading": 1,
+        "port_discharge": 1,
+        "printed_port_discharge": 1,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 1,
+        "printed_retained": 1,
+        "body_and_retained": 1,
+        "retained_groups": {
+          "n": 1,
+          "documents": 1,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 56,
+        "order": 56,
+        "titles": 53
+      },
+      "extra": {
+        "n": 52,
+        "documents": 50,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 48,
+        "printed_bl_number": 47,
+        "page_number": 37,
+        "printed_page_number": 34,
+        "cargo_header": 48,
+        "printed_cargo_header": 48,
+        "cargo_canvas": 52,
+        "printed_cargo_canvas": 0,
+        "container_header": 1,
+        "printed_container_header": 1,
+        "container_schedule_band": 2,
+        "printed_container_schedule_band": 2,
+        "brand_logo": 9,
+        "printed_brand_logo": 5,
+        "signature": 15,
+        "printed_signature": 15,
+        "document_title": 27,
+        "printed_document_title": 27,
+        "vessel_voyage": 25,
+        "printed_vessel_voyage": 25,
+        "port_loading": 1,
+        "printed_port_loading": 1,
+        "port_discharge": 2,
+        "printed_port_discharge": 2,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 1,
+        "printed_retained": 1,
+        "body_and_retained": 1,
+        "retained_groups": {
+          "n": 1,
+          "documents": 1,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 52,
+        "order": 52,
+        "titles": 48
+      }
+    },
+    "hybrid_rider": {
+      "all": {
+        "n": 21,
+        "documents": 21,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 21,
+        "printed_bl_number": 20,
+        "page_number": 20,
+        "printed_page_number": 15,
+        "cargo_header": 21,
+        "printed_cargo_header": 21,
+        "cargo_canvas": 21,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 9,
+        "printed_brand_logo": 7,
+        "signature": 13,
+        "printed_signature": 13,
+        "document_title": 11,
+        "printed_document_title": 11,
+        "vessel_voyage": 18,
+        "printed_vessel_voyage": 18,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 21,
+        "order": 21,
+        "titles": 21
+      },
+      "front": {
+        "n": 21,
+        "documents": 21,
+        "components": 0,
+        "largest": 0,
+        "style": 21,
+        "same_aspect_1pct": 21,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          9,
+          21,
+          0
+        ],
+        "cargo_order": [
+          6,
+          21,
+          0
+        ],
+        "cargo_titles": [
+          6,
+          21,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          20
+        ],
+        "bl_number_text": [
+          15,
+          19
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          21
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          21
+        ],
+        "cargo_header_text": [
+          5,
+          21
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          9
+        ],
+        "signature_text": [
+          3,
+          9
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          9
+        ],
+        "page_number_text": [
+          5,
+          5
+        ]
+      },
+      "repeat": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0,
+        "style": 0,
+        "same_aspect_1pct": 0,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          0,
+          0,
+          0
+        ],
+        "cargo_order": [
+          0,
+          0,
+          0
+        ],
+        "cargo_titles": [
+          0,
+          0,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bl_number_text": [
+          0,
+          0
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cargo_header_text": [
+          0,
+          0
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "signature_text": [
+          0,
+          0
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "page_number_text": [
+          0,
+          0
+        ]
+      },
+      "planned": {
+        "n": 21,
+        "documents": 21,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 21,
+        "printed_bl_number": 20,
+        "page_number": 20,
+        "printed_page_number": 15,
+        "cargo_header": 21,
+        "printed_cargo_header": 21,
+        "cargo_canvas": 21,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 9,
+        "printed_brand_logo": 7,
+        "signature": 13,
+        "printed_signature": 13,
+        "document_title": 11,
+        "printed_document_title": 11,
+        "vessel_voyage": 18,
+        "printed_vessel_voyage": 18,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 21,
+        "order": 21,
+        "titles": 21
+      },
+      "extra": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 0,
+        "printed_bl_number": 0,
+        "page_number": 0,
+        "printed_page_number": 0,
+        "cargo_header": 0,
+        "printed_cargo_header": 0,
+        "cargo_canvas": 0,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 0,
+        "printed_brand_logo": 0,
+        "signature": 0,
+        "printed_signature": 0,
+        "document_title": 0,
+        "printed_document_title": 0,
+        "vessel_voyage": 0,
+        "printed_vessel_voyage": 0,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 0,
+        "order": 0,
+        "titles": 0
+      }
+    },
+    "condition": {
+      "all": {
+        "n": {
+          "n": 129,
+          "eq": 41,
+          "docs": 121,
+          "alternative": [
+            129,
+            41,
+            38.2
+          ]
+        },
+        "order": {
+          "n": 129,
+          "eq": 36,
+          "docs": 121,
+          "alternative": [
+            129,
+            36,
+            34.0
+          ]
+        }
+      },
+      "header": {
+        "n": {
+          "n": 122,
+          "eq": 38,
+          "docs": 114,
+          "alternative": [
+            122,
+            38,
+            36.17
+          ]
+        },
+        "order": {
+          "n": 122,
+          "eq": 33,
+          "docs": 114,
+          "alternative": [
+            122,
+            33,
+            32.01
+          ]
+        }
+      },
+      "planned": {
+        "n": {
+          "n": 77,
+          "eq": 28,
+          "docs": 74,
+          "alternative": [
+            77,
+            28,
+            25.0
+          ]
+        },
+        "order": {
+          "n": 77,
+          "eq": 25,
+          "docs": 74,
+          "alternative": [
+            77,
+            25,
+            22.52
+          ]
+        }
+      }
+    },
+    "rebind": {
+      "n": 129,
+      "states": {
+        "pass": 122,
+        "no_header": 7
+      },
+      "different_count_rebound": 84,
+      "verified_headers": 550
+    },
+    "audit": {
+      "container_seal_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "equipment_type_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      }
+    }
+  },
+  "local": {
+    "covers": 150,
+    "all": {
+      "n": 126,
+      "documents": 117,
+      "components": 0,
+      "largest": 0,
+      "bl_number": 118,
+      "printed_bl_number": 116,
+      "page_number": 91,
+      "printed_page_number": 78,
+      "cargo_header": 117,
+      "printed_cargo_header": 117,
+      "cargo_canvas": 126,
+      "printed_cargo_canvas": 0,
+      "container_header": 1,
+      "printed_container_header": 1,
+      "container_schedule_band": 4,
+      "printed_container_schedule_band": 1,
+      "brand_logo": 25,
+      "printed_brand_logo": 20,
+      "signature": 41,
+      "printed_signature": 41,
+      "document_title": 63,
+      "printed_document_title": 63,
+      "vessel_voyage": 60,
+      "printed_vessel_voyage": 60,
+      "port_loading": 2,
+      "printed_port_loading": 2,
+      "port_discharge": 3,
+      "printed_port_discharge": 3,
+      "shipper": 0,
+      "printed_shipper": 0,
+      "notify": 0,
+      "printed_notify": 0,
+      "grid": 0,
+      "retained": 2,
+      "printed_retained": 2,
+      "body_and_retained": 2,
+      "retained_groups": {
+        "n": 2,
+        "documents": 2,
+        "components": 0,
+        "largest": 0
+      },
+      "ncols": 126,
+      "order": 126,
+      "titles": 117
+    },
+    "front": {
+      "n": 126,
+      "documents": 117,
+      "components": 0,
+      "largest": 0,
+      "style": 126,
+      "same_aspect_1pct": 126,
+      "same_inventory": 0,
+      "same_kind": 0,
+      "cargo_n": [
+        40,
+        126,
+        0
+      ],
+      "cargo_order": [
+        36,
+        126,
+        0
+      ],
+      "cargo_titles": [
+        32,
+        117,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        2,
+        113
+      ],
+      "bl_number_text": [
+        103,
+        111
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        0,
+        126
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        0,
+        0,
+        117
+      ],
+      "cargo_header_text": [
+        29,
+        117
+      ],
+      "signature_box": [
+        0,
+        0,
+        2,
+        29
+      ],
+      "signature_text": [
+        7,
+        29
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        31
+      ],
+      "page_number_text": [
+        22,
+        23
+      ]
+    },
+    "repeat": {
+      "n": 9,
+      "documents": 9,
+      "components": 0,
+      "largest": 0,
+      "style": 9,
+      "same_aspect_1pct": 9,
+      "same_inventory": 1,
+      "same_kind": 8,
+      "cargo_n": [
+        4,
+        9,
+        0
+      ],
+      "cargo_order": [
+        4,
+        9,
+        0
+      ],
+      "cargo_titles": [
+        4,
+        9,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        1,
+        8
+      ],
+      "bl_number_text": [
+        8,
+        8
+      ],
+      "cargo_canvas_box": [
+        0,
+        1,
+        2,
+        9
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        1,
+        4,
+        9
+      ],
+      "cargo_header_text": [
+        4,
+        9
+      ],
+      "signature_box": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "signature_text": [
+        0,
+        0
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        3
+      ],
+      "page_number_text": [
+        2,
+        2
+      ]
+    },
+    "same_role_repeat": {
+      "n": 8,
+      "documents": 8,
+      "components": 0,
+      "largest": 0,
+      "style": 8,
+      "same_aspect_1pct": 8,
+      "same_inventory": 1,
+      "same_kind": 8,
+      "cargo_n": [
+        3,
+        8,
+        0
+      ],
+      "cargo_order": [
+        3,
+        8,
+        0
+      ],
+      "cargo_titles": [
+        3,
+        8,
+        0
+      ],
+      "freight_n": [
+        0,
+        0,
+        0
+      ],
+      "freight_order": [
+        0,
+        0,
+        0
+      ],
+      "freight_titles": [
+        0,
+        0,
+        0
+      ],
+      "same_raster": 0,
+      "same_ocr": 0,
+      "bl_number_box": [
+        0,
+        0,
+        1,
+        8
+      ],
+      "bl_number_text": [
+        8,
+        8
+      ],
+      "cargo_canvas_box": [
+        0,
+        0,
+        1,
+        8
+      ],
+      "cargo_canvas_text": [
+        0,
+        0
+      ],
+      "cargo_header_box": [
+        0,
+        0,
+        3,
+        8
+      ],
+      "cargo_header_text": [
+        3,
+        8
+      ],
+      "signature_box": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "signature_text": [
+        0,
+        0
+      ],
+      "page_number_box": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "page_number_text": [
+        1,
+        1
+      ]
+    },
+    "continuation_rider": {
+      "all": {
+        "n": 105,
+        "documents": 97,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 97,
+        "printed_bl_number": 96,
+        "page_number": 71,
+        "printed_page_number": 63,
+        "cargo_header": 96,
+        "printed_cargo_header": 96,
+        "cargo_canvas": 105,
+        "printed_cargo_canvas": 0,
+        "container_header": 1,
+        "printed_container_header": 1,
+        "container_schedule_band": 4,
+        "printed_container_schedule_band": 1,
+        "brand_logo": 16,
+        "printed_brand_logo": 13,
+        "signature": 28,
+        "printed_signature": 28,
+        "document_title": 52,
+        "printed_document_title": 52,
+        "vessel_voyage": 42,
+        "printed_vessel_voyage": 42,
+        "port_loading": 2,
+        "printed_port_loading": 2,
+        "port_discharge": 3,
+        "printed_port_discharge": 3,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 2,
+        "printed_retained": 2,
+        "body_and_retained": 2,
+        "retained_groups": {
+          "n": 2,
+          "documents": 2,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 105,
+        "order": 105,
+        "titles": 96
+      },
+      "front": {
+        "n": 105,
+        "documents": 97,
+        "components": 0,
+        "largest": 0,
+        "style": 105,
+        "same_aspect_1pct": 105,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          31,
+          105,
+          0
+        ],
+        "cargo_order": [
+          30,
+          105,
+          0
+        ],
+        "cargo_titles": [
+          26,
+          96,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          2,
+          93
+        ],
+        "bl_number_text": [
+          86,
+          92
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          105
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          96
+        ],
+        "cargo_header_text": [
+          23,
+          96
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          20
+        ],
+        "signature_text": [
+          4,
+          20
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          22
+        ],
+        "page_number_text": [
+          16,
+          17
+        ]
+      },
+      "repeat": {
+        "n": 8,
+        "documents": 8,
+        "components": 0,
+        "largest": 0,
+        "style": 8,
+        "same_aspect_1pct": 8,
+        "same_inventory": 1,
+        "same_kind": 8,
+        "cargo_n": [
+          3,
+          8,
+          0
+        ],
+        "cargo_order": [
+          3,
+          8,
+          0
+        ],
+        "cargo_titles": [
+          3,
+          8,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          1,
+          8
+        ],
+        "bl_number_text": [
+          8,
+          8
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          1,
+          8
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          3,
+          8
+        ],
+        "cargo_header_text": [
+          3,
+          8
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "signature_text": [
+          0,
+          0
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          2
+        ],
+        "page_number_text": [
+          1,
+          1
+        ]
+      },
+      "planned": {
+        "n": 56,
+        "documents": 53,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 51,
+        "printed_bl_number": 51,
+        "page_number": 38,
+        "printed_page_number": 34,
+        "cargo_header": 53,
+        "printed_cargo_header": 53,
+        "cargo_canvas": 56,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 3,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 7,
+        "printed_brand_logo": 7,
+        "signature": 14,
+        "printed_signature": 14,
+        "document_title": 28,
+        "printed_document_title": 28,
+        "vessel_voyage": 20,
+        "printed_vessel_voyage": 20,
+        "port_loading": 1,
+        "printed_port_loading": 1,
+        "port_discharge": 1,
+        "printed_port_discharge": 1,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 1,
+        "printed_retained": 1,
+        "body_and_retained": 1,
+        "retained_groups": {
+          "n": 1,
+          "documents": 1,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 56,
+        "order": 56,
+        "titles": 53
+      },
+      "extra": {
+        "n": 49,
+        "documents": 47,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 46,
+        "printed_bl_number": 45,
+        "page_number": 33,
+        "printed_page_number": 29,
+        "cargo_header": 43,
+        "printed_cargo_header": 43,
+        "cargo_canvas": 49,
+        "printed_cargo_canvas": 0,
+        "container_header": 1,
+        "printed_container_header": 1,
+        "container_schedule_band": 1,
+        "printed_container_schedule_band": 1,
+        "brand_logo": 9,
+        "printed_brand_logo": 6,
+        "signature": 14,
+        "printed_signature": 14,
+        "document_title": 24,
+        "printed_document_title": 24,
+        "vessel_voyage": 22,
+        "printed_vessel_voyage": 22,
+        "port_loading": 1,
+        "printed_port_loading": 1,
+        "port_discharge": 2,
+        "printed_port_discharge": 2,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 1,
+        "printed_retained": 1,
+        "body_and_retained": 1,
+        "retained_groups": {
+          "n": 1,
+          "documents": 1,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 49,
+        "order": 49,
+        "titles": 43
+      }
+    },
+    "hybrid_rider": {
+      "all": {
+        "n": 21,
+        "documents": 21,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 21,
+        "printed_bl_number": 20,
+        "page_number": 20,
+        "printed_page_number": 15,
+        "cargo_header": 21,
+        "printed_cargo_header": 21,
+        "cargo_canvas": 21,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 9,
+        "printed_brand_logo": 7,
+        "signature": 13,
+        "printed_signature": 13,
+        "document_title": 11,
+        "printed_document_title": 11,
+        "vessel_voyage": 18,
+        "printed_vessel_voyage": 18,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 21,
+        "order": 21,
+        "titles": 21
+      },
+      "front": {
+        "n": 21,
+        "documents": 21,
+        "components": 0,
+        "largest": 0,
+        "style": 21,
+        "same_aspect_1pct": 21,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          9,
+          21,
+          0
+        ],
+        "cargo_order": [
+          6,
+          21,
+          0
+        ],
+        "cargo_titles": [
+          6,
+          21,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          20
+        ],
+        "bl_number_text": [
+          17,
+          19
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          21
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          21
+        ],
+        "cargo_header_text": [
+          6,
+          21
+        ],
+        "signature_box": [
+          0,
+          0,
+          2,
+          9
+        ],
+        "signature_text": [
+          3,
+          9
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          9
+        ],
+        "page_number_text": [
+          6,
+          6
+        ]
+      },
+      "repeat": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0,
+        "style": 0,
+        "same_aspect_1pct": 0,
+        "same_inventory": 0,
+        "same_kind": 0,
+        "cargo_n": [
+          0,
+          0,
+          0
+        ],
+        "cargo_order": [
+          0,
+          0,
+          0
+        ],
+        "cargo_titles": [
+          0,
+          0,
+          0
+        ],
+        "freight_n": [
+          0,
+          0,
+          0
+        ],
+        "freight_order": [
+          0,
+          0,
+          0
+        ],
+        "freight_titles": [
+          0,
+          0,
+          0
+        ],
+        "same_raster": 0,
+        "same_ocr": 0,
+        "bl_number_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "bl_number_text": [
+          0,
+          0
+        ],
+        "cargo_canvas_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cargo_canvas_text": [
+          0,
+          0
+        ],
+        "cargo_header_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "cargo_header_text": [
+          0,
+          0
+        ],
+        "signature_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "signature_text": [
+          0,
+          0
+        ],
+        "page_number_box": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "page_number_text": [
+          0,
+          0
+        ]
+      },
+      "planned": {
+        "n": 21,
+        "documents": 21,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 21,
+        "printed_bl_number": 20,
+        "page_number": 20,
+        "printed_page_number": 15,
+        "cargo_header": 21,
+        "printed_cargo_header": 21,
+        "cargo_canvas": 21,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 9,
+        "printed_brand_logo": 7,
+        "signature": 13,
+        "printed_signature": 13,
+        "document_title": 11,
+        "printed_document_title": 11,
+        "vessel_voyage": 18,
+        "printed_vessel_voyage": 18,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 21,
+        "order": 21,
+        "titles": 21
+      },
+      "extra": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0,
+        "bl_number": 0,
+        "printed_bl_number": 0,
+        "page_number": 0,
+        "printed_page_number": 0,
+        "cargo_header": 0,
+        "printed_cargo_header": 0,
+        "cargo_canvas": 0,
+        "printed_cargo_canvas": 0,
+        "container_header": 0,
+        "printed_container_header": 0,
+        "container_schedule_band": 0,
+        "printed_container_schedule_band": 0,
+        "brand_logo": 0,
+        "printed_brand_logo": 0,
+        "signature": 0,
+        "printed_signature": 0,
+        "document_title": 0,
+        "printed_document_title": 0,
+        "vessel_voyage": 0,
+        "printed_vessel_voyage": 0,
+        "port_loading": 0,
+        "printed_port_loading": 0,
+        "port_discharge": 0,
+        "printed_port_discharge": 0,
+        "shipper": 0,
+        "printed_shipper": 0,
+        "notify": 0,
+        "printed_notify": 0,
+        "grid": 0,
+        "retained": 0,
+        "printed_retained": 0,
+        "body_and_retained": 0,
+        "retained_groups": {
+          "n": 0,
+          "documents": 0,
+          "components": 0,
+          "largest": 0
+        },
+        "ncols": 0,
+        "order": 0,
+        "titles": 0
+      }
+    },
+    "condition": {
+      "all": {
+        "n": {
+          "n": 126,
+          "eq": 40,
+          "docs": 117,
+          "alternative": [
+            126,
+            40,
+            39.83
+          ]
+        },
+        "order": {
+          "n": 126,
+          "eq": 36,
+          "docs": 117,
+          "alternative": [
+            126,
+            36,
+            36.13
+          ]
+        }
+      },
+      "header": {
+        "n": {
+          "n": 117,
+          "eq": 36,
+          "docs": 108,
+          "alternative": [
+            117,
+            36,
+            37.57
+          ]
+        },
+        "order": {
+          "n": 117,
+          "eq": 32,
+          "docs": 108,
+          "alternative": [
+            117,
+            32,
+            34.08
+          ]
+        }
+      },
+      "planned": {
+        "n": {
+          "n": 77,
+          "eq": 28,
+          "docs": 74,
+          "alternative": [
+            77,
+            28,
+            25.76
+          ]
+        },
+        "order": {
+          "n": 77,
+          "eq": 25,
+          "docs": 74,
+          "alternative": [
+            77,
+            25,
+            23.39
+          ]
+        }
+      }
+    },
+    "rebind": {
+      "n": 126,
+      "states": {
+        "pass": 117,
+        "no_header": 9
+      },
+      "different_count_rebound": 81,
+      "verified_headers": 544
+    },
+    "audit": {
+      "container_seal_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      },
+      "equipment_type_explicit": {
+        "n": 0,
+        "documents": 0,
+        "components": 0,
+        "largest": 0
+      }
+    }
+  },
+  "empty_queue": {
+    "n": 100,
+    "types": {
+      "BILL_OF_LADING": 68,
+      "MULTIMODAL_TRANSPORT_DOCUMENT": 9,
+      "SEA_WAYBILL": 22,
+      "MASTER_BILL_OF_LADING": 1
+    },
+    "fonts": {
+      "Times-Roman": 8,
+      "Courier": 47,
+      "Helvetica": 45
+    },
+    "live": {
+      "columns": 438,
+      "mismatch": 21,
+      "different": 21,
+      "geometry": {
+        "valid": 80,
+        "bleed": 20
+      },
+      "crosses": 22,
+      "outside": 26,
+      "missing": 0,
+      "pdf_diff": null
+    },
+    "clean": {
+      "columns": 438,
+      "mismatch": 0,
+      "different": 0,
+      "geometry": {
+        "valid": 80,
+        "bleed": 20
+      },
+      "crosses": 22,
+      "outside": 26,
+      "missing": 0,
+      "pdf_diff": null
+    },
+    "wrap": {
+      "columns": 438,
+      "mismatch": 0,
+      "different": 0,
+      "geometry": {
+        "valid": 100
+      },
+      "crosses": 0,
+      "outside": 0,
+      "missing": 0,
+      "pdf_diff": 0
+    }
+  },
+  "empty_queue_v5_had_rider": {
+    "n": 75,
+    "types": {
+      "BILL_OF_LADING": 49,
+      "MULTIMODAL_TRANSPORT_DOCUMENT": 8,
+      "SEA_WAYBILL": 17,
+      "MASTER_BILL_OF_LADING": 1
+    },
+    "fonts": {
+      "Times-Roman": 7,
+      "Courier": 33,
+      "Helvetica": 35
+    },
+    "live": {
+      "columns": 330,
+      "mismatch": 16,
+      "different": 16,
+      "geometry": {
+        "valid": 58,
+        "bleed": 17
+      },
+      "crosses": 17,
+      "outside": 19,
+      "missing": 0,
+      "pdf_diff": null
+    },
+    "clean": {
+      "columns": 330,
+      "mismatch": 0,
+      "different": 0,
+      "geometry": {
+        "valid": 58,
+        "bleed": 17
+      },
+      "crosses": 17,
+      "outside": 19,
+      "missing": 0,
+      "pdf_diff": null
+    },
+    "wrap": {
+      "columns": 330,
+      "mismatch": 0,
+      "different": 0,
+      "geometry": {
+        "valid": 75
+      },
+      "crosses": 0,
+      "outside": 0,
+      "missing": 0,
+      "pdf_diff": 0
+    }
+  },
+  "scope": "No filled evaluation. Train/val C pages. Recent first 100 and qualification 150 requests per arm. n/order/titles are [equal, both readable, source isolation groups]. box fields are [within 1%, 2%, 5%, both singleton]. text fields are [same, both visible]. alternative/within/outside are [queries, correct, expected random agreement]. Zero source components on synthetic panels mean inapplicable."
+}

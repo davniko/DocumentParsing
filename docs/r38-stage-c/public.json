@@ -1,0 +1,82 @@
+{
+    "bytes": 87815815,
+    "dispositions": {
+        "eligible": 37172,
+        "invalid_trim": 2580,
+        "limits": 25661,
+        "mean_iou": 35929,
+        "min_iou": 776,
+        "no_widget": 292053,
+        "serialized_mean_iou": 2,
+        "serialized_min_iou": 126,
+        "stuck": 1420,
+        "widget_count": 39979
+    },
+    "distinct_families": 19434,
+    "distinct_families_before_matching": 31432,
+    "distinct_sources": 19434,
+    "distinct_sources_before_matching": 21180,
+    "distinct_structures": 16823,
+    "local_exclusion": {
+        "train_pages.jsonl": {
+            "rows": 3214,
+            "sha256": "2fa072bb64e0f308054b6392a5cb983dbe9821215b3b6f4c0bcdda5b0784f5cf"
+        },
+        "val_pages.jsonl": {
+            "rows": 175,
+            "sha256": "b0eadb218e3064550f90c6b6cbec3408274cf396b92a57604be389c5940b2616"
+        }
+    },
+    "matched_local": 13,
+    "n_trees": 19434,
+    "percentiles_0_10_50_90_100": {
+        "max_displacement": [
+            5.551115123125783e-17,
+            0.0006310514537231443,
+            0.004761904041666626,
+            0.013068457745383306,
+            0.013988097428571433
+        ],
+        "mean_iou": [
+            0.9000000000000008,
+            0.9121516919373979,
+            0.9531261927618282,
+            0.9972823624383322,
+            0.9999999999999991
+        ],
+        "min_iou": [
+            0.5000000048122187,
+            0.6827048998690257,
+            0.8888888656513458,
+            0.9921854884248482,
+            0.9999999999999968
+        ],
+        "n_spacers": [
+            0.0,
+            4.0,
+            14.0,
+            32.0,
+            65.0
+        ],
+        "n_widgets": [
+            4.0,
+            5.0,
+            12.0,
+            30.0,
+            100.0
+        ]
+    },
+    "revision": "113eb31af48b24fadb7cfc38a4b87c82eaebadba",
+    "rows": 435698,
+    "sha256": "8badef555284f01997b54263e08a324c6cc06a96713a931afd867151f62b15c6",
+    "shards": 322,
+    "shards_used": 307,
+    "source_sha256": "d48e5e274dc6e39b5191034bbff1855b917277a88cda2520b55bb2707a7a99f8",
+    "split": "train",
+    "totals": {
+        "n_children": 774648,
+        "n_spacers": 320348,
+        "n_splits": 170415,
+        "n_widgets": 303319
+    }
+}
